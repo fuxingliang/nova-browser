@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阅读模式</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+
+  :root {
+    --bg: #10151A; --text: #DDE3EA; --muted: #8A94A0;
+    --bar-bg: rgba(16,21,26,.94); --border: #232B35;
+    --panel: #232B35; --panel-alt: #171D24;
+    --btn-text: #C7D0DA; --btn-border: #313B48; --btn-hover: #2A3440;
+    --link: #8AB4F8; --accent: #5C8DFF; --quote: #AEB8C4;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #F2F4F7; --text: #1C2530; --muted: #6B7A8A;
+    --bar-bg: rgba(242,244,247,.94); --border: #D8DEE6;
+    --panel: #E3E7EC; --panel-alt: #EDF0F4;
+    --btn-text: #3D4A58; --btn-border: #C9D1DA; --btn-hover: #DDE3EA;
+    --link: #2E6BD8; --accent: #2E6BD8; --quote: #5A6570;
+  }
+  :root[data-theme="cyan"] {
+    --bg: #0B1216; --text: #DCE9EC; --muted: #7E98A1;
+    --bar-bg: rgba(11,18,22,.94); --border: #22323E;
+    --panel: #1D2B35; --panel-alt: #15212A;
+    --btn-text: #B9CDD3; --btn-border: #2A3C48; --btn-hover: #22323E;
+    --link: #4DD8DC; --accent: #00C2C7; --quote: #9FB8C0;
+  }
+  :root[data-theme="purple"] {
+    --bg: #12101A; --text: #E9E2F8; --muted: #9C8FC4;
+    --bar-bg: rgba(18,16,26,.94); --border: #2E2850;
+    --panel: #262142; --panel-alt: #1E1A2E;
+    --btn-text: #D3C9EC; --btn-border: #352E54; --btn-hover: #2E2850;
+    --link: #A78BFA; --accent: #8B5CF6; --quote: #B9A8E0;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.75 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  #bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 24px;
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  #site { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav { display: flex; align-items: center; flex: none; }
+  .nav button {
+    margin-left: 10px;
+    background: var(--panel); color: var(--btn-text); border: 1px solid var(--btn-border);
+    border-radius: 6px; padding: 5px 14px; font-size: 13px; cursor: pointer;
+  }
+  .nav button:hover { background: var(--btn-hover); }
+  article { max-width: 46em; margin: 0 auto; padding: 36px 28px 90px; }
+  h1 { font-size: 1.7em; line-height: 1.35; margin: 0 0 10px; }
+  #byline { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  #content { font-size: 1.02em; }
+  #content p { margin: 1.1em 0; }
+  #content img, #content video { max-width: 100%; height: auto; border-radius: 8px; }
+  #content figure { margin: 1.6em 0; }
+  #content figcaption { color: var(--muted); font-size: 13px; text-align: center; margin-top: 8px; }
+  #content a { color: var(--link); text-decoration: none; }
+  #content a:hover { text-decoration: underline; }
+  #content pre, #content code { font-family: Consolas, "Cascadia Mono", monospace; }
+  #content pre {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; font-size: .92em;
+  }
+  #content code { background: var(--panel-alt); border-radius: 4px; padding: 1px 6px; font-size: .9em; }
+  #content pre code { background: none; padding: 0; }
+  #content blockquote {
+    margin: 1.4em 0; padding: 2px 0 2px 16px;
+    border-left: 3px solid var(--accent); color: var(--quote);
+  }
+  #content h2 { font-size: 1.35em; margin: 1.6em 0 .6em; }
+  #content h3 { font-size: 1.15em; margin: 1.5em 0 .5em; }
+  #content hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
+  #content table { border-collapse: collapse; margin: 1.4em 0; }
+  #content th, #content td { border: 1px solid var(--btn-border); padding: 8px 12px; }
+  #content th { background: var(--panel-alt); }
+  #empty { color: var(--muted); text-align: center; margin-top: 80px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span id="site"></span>
+  <span class="nav">
+    <button id="prev" hidden>上一章</button>
+    <button id="back">返回原文</button>
+    <button id="next" hidden>下一章</button>
+  </span>
+</div>
+<article>
+  <h1 id="title"></h1>
+  <div id="byline"></div>
+  <div id="content"></div>
+</article>
+<script>
+  // 主题：外壳带 ?theme=dark|light|cyan|purple，配色由 CSS 变量切换
+  var theme = new URLSearchParams(location.search).get('theme') || 'dark';
+  document.documentElement.dataset.theme = theme;
+
+  // 把相对地址补全成绝对地址（图片跨域防盗链时 Referer 由外壳带原页面域名）
+  function absUrl(href, base) {
+    try { return new URL(href, base).href; } catch (_) { return ''; }
+  }
+  function fixUrls(root, base) {
+    root.querySelectorAll('img').forEach(function (img) {
+      var src = img.currentSrc || img.getAttribute('src') || img.getAttribute('data-src');
+      if (src) { var u = absUrl(src, base); img.src = u || src; }
+      img.removeAttribute('srcset');
+      img.removeAttribute('data-src');
+    });
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      var u = absUrl(a.getAttribute('href'), base);
+      if (u && /^https?:/i.test(u)) a.href = u; else a.removeAttribute('href');
+    });
+    root.querySelectorAll('source').forEach(function (s) { s.remove(); });
+  }
+  // 外壳在导航完成后注入文章数据
+  var prevUrl = '', nextUrl = '';
+  // 翻章（起点等小说站）：通知外壳导航到新章节，加载完成后自动再次进入阅读模式
+  function go(url) {
+    if (!url) return;
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify({ kind: 'reader-chapter', url: url }));
+    }
+  }
+  window.__novaReaderSet = function (article) {
+    article = article || {};
+    var base = article.url || location.href;
+    document.title = article.title || '阅读模式';
+    document.getElementById('site').textContent = article.siteName || '';
+    document.getElementById('title').textContent = article.title || '';
+    var byline = document.getElementById('byline');
+    byline.textContent = article.byline || '';
+    byline.style.display = article.byline ? '' : 'none';
+    prevUrl = article.prevUrl || '';
+    nextUrl = article.nextUrl || '';
+    document.getElementById('prev').hidden = !prevUrl;
+    document.getElementById('next').hidden = !nextUrl;
+    var box = document.getElementById('content');
+    if (article.content) {
+      box.innerHTML = article.content;
+      fixUrls(box, base);
+    } else {
+      box.innerHTML = '<p id="empty">没有提取到正文内容</p>';
+    }
+    window.scrollTo(0, 0);
+  };
+  document.getElementById('prev').addEventListener('click', function () { go(prevUrl); });
+  document.getElementById('next').addEventListener('click', function () { go(nextUrl); });
+  document.getElementById('back').addEventListener('click', function () {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify({ kind: 'reader-exit' }));
+    }
+  });
+  // 键盘翻章：右箭头下一章、左箭头上一章（与起点原网页一致；输入框内不触发）
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(nextUrl); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(prevUrl); }
+  });
+</script>
+</body>
+</html>

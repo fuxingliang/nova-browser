@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova 电视直播</title>
+<style>
+  :root {
+    --bg: #10151A; --panel: #171D24; --panel2: #1D242C; --hover: #2A3440;
+    --border: #262F3A; --text: #E8EDF2; --muted: #8A94A0; --accent: #4A9EFF; --red: #E5484D;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; background:#000; }
+  body { font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif; color:var(--text); }
+
+  /* 纯视频画面：铺满整个视口，无任何干扰 */
+  #stage { position:fixed; inset:0; background:#000; }
+  #stage video { width:100%; height:100%; object-fit:contain; background:#000; outline:none; }
+
+  /* 频道名提示：切台时顶部淡入 3 秒后消失 */
+  #chname { position:absolute; top:20px; left:50%; transform:translateX(-50%);
+    background:rgba(0,0,0,.55); padding:6px 18px; border-radius:16px; font-size:15px;
+    opacity:0; transition:opacity .3s; pointer-events:none; max-width:70%; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  #chname.show { opacity:1; }
+
+  /* 缓冲 / 错误：居中提示，不打扰 */
+  #spin { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:14px; background:rgba(0,0,0,.35); pointer-events:none; }
+  #errbar { position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
+    background:rgba(229,72,77,.9); color:#fff; padding:8px 16px; border-radius:6px;
+    font-size:13px; pointer-events:none; }
+
+  /* 频道面板：按 Enter / 点视频唤出的悬浮浮层（平时完全隐藏，不占地方） */
+  #panel { position:absolute; inset:0; background:rgba(12,16,20,.9); display:flex;
+    flex-direction:column; padding:18px 20px; }
+  #panel .head { display:flex; align-items:center; gap:14px; padding:2px 4px 12px; flex:none; }
+  #panel .head .t { font-size:16px; font-weight:700; color:var(--accent); }
+  #panel .head .hint { margin-left:auto; color:var(--muted); font-size:12px; }
+  #panel .body { flex:1; display:flex; min-height:0; }
+  #panel nav { width:130px; flex:none; overflow-y:auto; border-right:1px solid var(--border); padding-right:6px; }
+  #panel nav button { display:block; width:100%; text-align:left; padding:9px 12px; background:none;
+    border:none; border-radius:6px; color:var(--muted); font-size:13.5px; cursor:pointer; margin-bottom:2px; }
+  #panel nav button:hover { background:var(--hover); color:var(--text); }
+  #panel nav button.active { color:var(--accent); font-weight:700; background:var(--panel2); }
+  #grid { flex:1; overflow-y:auto; display:grid; padding-left:14px; align-content:start;
+    grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:8px; }
+  .card { padding:10px 8px; background:var(--panel); border:1px solid var(--border); border-radius:8px;
+    color:var(--text); font-size:13px; cursor:pointer; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; text-align:center; }
+  .card:hover { background:var(--hover); }
+  .card.focus { border-color:var(--muted); background:var(--panel2); }
+  .card.playing { border-color:var(--accent); color:var(--accent); font-weight:700;
+    box-shadow:0 0 0 1px var(--accent) inset; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <video id="video" playsinline></video>
+    <div id="chname"></div>
+    <div id="spin" class="hidden">缓冲中…</div>
+    <div id="errbar" class="hidden"></div>
+    <div id="panel" class="hidden">
+      <div class="head">
+        <span class="t">频道列表</span>
+        <span class="hint">↑↓ 选台 · ←→ 换分组 · Enter 播放 · Esc 关闭</span>
+      </div>
+      <div class="body">
+        <nav id="groups"></nav>
+        <div id="grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="hls.js"></script>
+  <script>
+  const $ = id => document.getElementById(id);
+  const video = $('video');
+  let data = [], gidx = 0, cidx = 0, hls = null, current = null;
+  let panelOpen = false;
+
+  async function init() {
+    try { data = await (await fetch('/channels')).json(); }
+    catch { setStatus('频道列表加载失败', true); return; }
+    select(0, 0, true);          // 自动播放第一个台
+    document.addEventListener('keydown', onKey);
+    video.addEventListener('click', (e) => {         // 点视频：唤出/收起面板（preventDefault 阻止点击切换播放/暂停）
+      e.preventDefault();
+      togglePanel();
+    });
+  }
+
+  // ── 面板开关 ──
+  function togglePanel() {
+    panelOpen = !panelOpen;
+    $('panel').classList.toggle('hidden', !panelOpen);
+    if (panelOpen) {                              // 打开时定位到当前频道
+      const gi = data.findIndex(g => g.channels.some(c => current && c.id === current.id));
+      if (gi >= 0) {
+        gidx = gi;
+        cidx = Math.max(0, data[gi].channels.findIndex(c => current && c.id === current.id));
+      }
+      renderGroups(); renderGrid();
+      $('grid').children[cidx]?.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  // ── 键盘 ──
+  function onKey(e) {
+    if (e.key === 'Enter') {
+      if (panelOpen) confirmSelect();              // 面板：播放高亮的台
+      else togglePanel();                          // 平时：唤出面板
+    } else if (e.key === 'Escape') {
+      if (panelOpen) togglePanel();                // 面板：关闭；平时：放行给浏览器（退出全屏）
+    } else if (panelOpen) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); moveGroup(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); moveGroup(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); moveChannel(-1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); moveChannel(1); }
+    } else {
+      // 平时：方向键直接换台（↑↓ 组内换台，←→ 换分组）
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveChannel(-1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); moveChannel(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); moveGroup(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); moveGroup(1); }
+    }
+  }
+
+  function moveChannel(d) {
+    const group = data[gidx];
+    if (!group || group.channels.length === 0) return;
+    const n = group.channels.length;
+    cidx = ((cidx + d) % n + n) % n;
+    if (!panelOpen) { select(gidx, cidx, true); return; }
+    renderGrid();
+    $('grid').children[cidx]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function moveGroup(d) {
+    const n = data.length;
+    gidx = ((gidx + d) % n + n) % n;
+    cidx = Math.min(cidx, data[gidx].channels.length - 1);
+    if (!panelOpen) { select(gidx, cidx, true); return; }
+    renderGroups(); renderGrid();
+    $('grid').children[cidx]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function confirmSelect() { select(gidx, cidx, true); }
+
+  function select(g, c, play) {
+    const group = data[g];
+    const ch = group?.channels[c];
+    if (!ch) return;
+    gidx = g; cidx = c;
+    current = ch;
+    flashName(ch.name);                            // 顶部淡入频道名
+    if (panelOpen) togglePanel();                  // 选完台收起面板，回到纯画面
+    renderGroups(); renderGrid();
+    if (play) playUrls(ch.urls, 0);
+  }
+
+  // ── 渲染 ──
+  function renderGroups() {
+    const nav = $('groups');
+    nav.innerHTML = '';
+    data.forEach((g, i) => {
+      const b = document.createElement('button');
+      b.textContent = g.group;
+      b.className = i === gidx ? 'active' : '';
+      b.onclick = () => { gidx = i; cidx = 0; renderGroups(); renderGrid(); };
+      nav.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    const grid = $('grid');
+    grid.innerHTML = '';
+    const group = data[gidx];
+    if (!group) return;
+    group.channels.forEach((ch, i) => {
+      const c = document.createElement('div');
+      c.className = 'card'
+        + (i === cidx ? ' focus' : '')
+        + (current && current.id === ch.id ? ' playing' : '');
+      c.textContent = ch.name;
+      c.onclick = () => select(gidx, i, true);
+      grid.appendChild(c);
+    });
+  }
+
+  // ── 播放 ──
+  let stallRecovered = 0;   // 缓冲停滞自动恢复次数（避免瞬时网络波动直接换台）
+
+  function playUrls(urls, i) {
+    setStatus('缓冲中');
+    if (hls) { hls.destroy(); hls = null; }
+    if (Hls.isSupported()) {
+      hls = new Hls({ liveDurationInfinity: true, liveSyncDurationCount: 3, maxBufferLength: 30 });
+      hls.loadSource(proxyUrl(urls[i]));   // 必须走本地代理：直播源无 CORS 头，直连会被跨域拦截
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); setStatus('播放中'); });
+      hls.on(Hls.Events.ERROR, (e, d) => {
+        const detail = (d.type || '') + ' | ' + (d.details || '') + (d.fatal ? ' | FATAL' : '')
+          + (d.response ? ' | HTTP' + d.response.code : '') + (d.url ? ' | ' + d.url.substring(0, 120) : '');
+        setStatus(detail, true, 8000);
+        if (d.fatal) onHlsFatal(d, urls, i);
+      });
+    } else {
+      video.src = proxyUrl(urls[i]);
+      video.play().catch(() => {});
+      setStatus('播放中');
+    }
+  }
+
+  /// fatal 错误处理：缓冲停滞先让 hls 自行恢复（最多 2 次），仍失败才切下一条线路，全失败才报错。
+  function onHlsFatal(d, urls, i) {
+    if ((d.details === 'bufferStalledError' || d.details === 'manifestStalledError') && stallRecovered < 2 && hls) {
+      stallRecovered++;
+      setStatus('网络波动，正在恢复…');
+      hls.recoverMediaError();          // hls 内部重新缓冲；多数瞬时波动可自愈
+      return;
+    }
+    stallRecovered = 0;
+    const next = i + 1;
+    if (next < urls.length) { setStatus('线路切换中…'); playUrls(urls, next); }  // 自动切备用/高清线路
+    else setStatus('该频道所有源都不可用', true);
+  }
+
+  /// 把直播源 URL 转成本地代理地址（同源，绕过 CORS；服务端再改写分片）。
+  /// base64 里的 + / = 必须 URL 编码，否则服务端会把 + 解析成空格导致解码失败。
+  function proxyUrl(u) { return '/proxy?u=' + encodeURIComponent(btoa(u)); }
+
+  // ── 提示 ──
+  function flashName(name) {
+    const n = $('chname');
+    n.textContent = name;
+    n.classList.add('show');
+    clearTimeout(flashName._t);
+    flashName._t = setTimeout(() => n.classList.remove('show'), 3000);
+  }
+
+  function setStatus(t, err, ms) {
+    const s = $('spin');
+    $('errbar').classList.toggle('hidden', !err);
+    if (err) $('errbar').textContent = t;
+    s.textContent = t;
+    s.classList.toggle('hidden', !t.startsWith('缓冲'));
+    if (err) {
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => $('errbar').classList.add('hidden'), ms || 4000);
+    }
+  }
+
+  init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<UserControl x:Class="Nova.Browser.Controls.BrowserTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid x:Name="RootGrid" Background="{DynamicResource Theme.Bg}">
+        <!-- WinForms 版 WebView2（HWND 托管）：网页渲染在独立进程，主进程不创建 D3D 设备，
+             避开 NVIDIA 覆盖层“未知 exe + D3D = 游戏”的误判提醒 -->
+        <wfi:WindowsFormsHost x:Name="WebViewHost" />
+        <!-- 全屏加载遮罩：恢复标签历史重建 / 阅读模式换章时盖住网页，避免闪现。
+             Border 默认填满父级 Grid，不透明背景遮住下方 WebView 渲染 -->
+        <Border x:Name="ReaderTransition" Visibility="Collapsed" Background="{DynamicResource Theme.Bg}">
+            <TextBlock Text="正在加载…" Foreground="{DynamicResource Theme.TextMuted}" FontSize="14"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>

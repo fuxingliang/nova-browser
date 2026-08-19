@@ -1,0 +1,74 @@
+<Window x:Class="Nova.Browser.WslFolderPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="选择 WSL 下载目录" Width="560" Height="440"
+        MinWidth="460" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Theme.Bg}"
+        Foreground="{DynamicResource Theme.TextPrimary}"
+        FontFamily="Segoe UI">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 发行版（只列出运行中的）+ 刷新 -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button Content="刷新" DockPanel.Dock="Right" Width="70" Height="28" Margin="8,0,0,0"
+                    Background="{DynamicResource Theme.PanelDark}"
+                    Foreground="{DynamicResource Theme.TextSecondary}"
+                    BorderThickness="0" Cursor="Hand" Click="RefreshButton_Click"/>
+            <ComboBox x:Name="DistroBox" Height="28" VerticalContentAlignment="Center"
+                      Background="{DynamicResource Theme.PanelDark}"
+                      Foreground="{DynamicResource Theme.TextPrimary}"
+                      BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                      SelectionChanged="DistroBox_SelectionChanged"
+                      ToolTip="WSL 发行版（来自 wsl -l -v；仅运行中的可访问）"/>
+        </DockPanel>
+
+        <!-- 路径（可编辑，回车/刷新导航） -->
+        <TextBox x:Name="PathBox" Grid.Row="1" Height="30" Margin="0,0,0,10"
+                 FontFamily="Consolas" FontSize="12" VerticalContentAlignment="Center"
+                 Background="{DynamicResource Theme.PanelDark}"
+                 Foreground="{DynamicResource Theme.TextPrimary}"
+                 BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                 KeyDown="PathBox_KeyDown"
+                 ToolTip="WSL 路径（\\wsl.localhost\&lt;发行版&gt;\...），可直接编辑，回车或点刷新导航"/>
+
+        <!-- 目录列表：.. + 子目录，双击进入 -->
+        <ListBox x:Name="DirList" Grid.Row="2"
+                 Background="{DynamicResource Theme.PanelDark}"
+                 Foreground="{DynamicResource Theme.TextPrimary}"
+                 BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 MouseDoubleClick="DirList_MouseDoubleClick"/>
+
+        <!-- 状态 -->
+        <TextBlock x:Name="StatusText" Grid.Row="3" Margin="0,8,0,0" FontSize="12"
+                   Foreground="{DynamicResource Theme.TextSecondary}"
+                   Text="正在加载…"/>
+
+        <!-- 操作按钮 -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="UpButton" Content="上一级" Width="76" Height="32" Margin="0,0,8,0"
+                    Background="{DynamicResource Theme.PanelDark}"
+                    Foreground="{DynamicResource Theme.TextSecondary}"
+                    BorderThickness="0" Cursor="Hand" Click="UpButton_Click"/>
+            <Button x:Name="NewDirButton" Content="新建文件夹" Width="92" Height="32" Margin="0,0,8,0"
+                    Background="{DynamicResource Theme.PanelDark}"
+                    Foreground="{DynamicResource Theme.TextSecondary}"
+                    BorderThickness="0" Cursor="Hand" Click="NewDirButton_Click"/>
+            <Button x:Name="SelectButton" Content="选择此目录" Width="104" Height="32" Margin="0,0,8,0"
+                    Background="{DynamicResource Theme.Accent}" Foreground="White"
+                    BorderThickness="0" Cursor="Hand" Click="SelectButton_Click"/>
+            <Button x:Name="CancelButton" Content="取消" Width="64" Height="32"
+                    Background="{DynamicResource Theme.PanelDark}"
+                    Foreground="{DynamicResource Theme.TextSecondary}"
+                    BorderThickness="0" Cursor="Hand" Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

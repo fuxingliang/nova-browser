@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- net9.0-windows10.0.19041.0：带版本号才加载 WinRT 投影（Windows.Media.Ocr 等），
+         10.0.19041（Win10 2004）起 OcrEngine 稳定可用 -->
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms 版 WebView2 控件（HWND 托管）：WPF 版控件用 D3DImage 把网页拉进 WPF 视觉树，
+         会在主进程创建 D3D 设备，被 NVIDIA 覆盖层启发式误判成游戏弹“Alt+Z 信息浮窗”提醒。
+         HWND 托管下网页渲染全部在 WebView2 独立进程，主进程零 D3D。 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\Nova.ico</ApplicationIcon>
+    <AssemblyName>Nova</AssemblyName>
+    <Product>Nova Browser</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Nova.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\ntp.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\reader.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\tv.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\hls.min.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\translate.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+    <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
+    <!-- DPAPI（ProtectedData）：密码库整库加密，本机当前用户可解密，无需主密码 -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UseWindowsForms 会注入全局 using（System.Windows.Forms / System.Drawing），
+         与 WPF 同名类型（Point/Button/KeyEventArgs/Color 等）全项目歧义；移除，需要的文件显式引用 -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>

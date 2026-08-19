@@ -1,0 +1,201 @@
+<Window x:Class="Nova.Browser.ResourceSnifferWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="资源嗅探"
+        Width="780" Height="580" MinWidth="560" MinHeight="360"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}" FontFamily="Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <!-- 通用按钮（悬停 = 半透明白覆盖层，主色/普通色通用） -->
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- 资源列表项：缩略图 / 类型图标 + 名称 + 类型/尺寸信息 -->
+        <DataTemplate x:Key="ResTemplate">
+            <Grid Margin="4,3" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="58" Height="42" CornerRadius="4" Background="{DynamicResource Theme.Panel}" HorizontalAlignment="Left">
+                    <Grid>
+                        <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                   Foreground="{DynamicResource Theme.TextFaint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Image Source="{Binding Thumb}" Stretch="Uniform" MaxWidth="54" MaxHeight="38"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Theme.TextPrimary}" FontSize="12.5"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}"/>
+                    <TextBlock Text="{Binding Url}" Foreground="{DynamicResource Theme.TextMuted}" FontSize="10.5"
+                               TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="16,0,4,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding DisplayType}" Foreground="{DynamicResource Theme.Link}" FontSize="11"
+                               HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding DisplayInfo}" Foreground="{DynamicResource Theme.TextMuted}" FontSize="11"
+                               HorizontalAlignment="Right" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 自绘标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock Text="资源嗅探" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background"
+                                            Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background"
+                                            Value="{DynamicResource Theme.ClosePressed}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+    <Grid Grid.Row="1">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏：类型过滤 + 刷新 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.PanelAlt}" BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,0,0,1" Padding="12,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" x:Name="RefreshButton" Style="{StaticResource ActBtn}"
+                        Content="&#xE72C; 刷新" Click="RefreshButton_Click"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="类型" Foreground="{DynamicResource Theme.TextMuted}" FontSize="12.5"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="FilterBox" Width="96" Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}"
+                              Foreground="{DynamicResource Theme.TextPrimary}" FontSize="12.5" Padding="6,4"
+                              SelectionChanged="FilterBox_SelectionChanged">
+                        <ComboBoxItem Content="全部" Tag="all" IsSelected="True"/>
+                        <ComboBoxItem Content="图片" Tag="image"/>
+                        <ComboBoxItem Content="视频" Tag="video"/>
+                        <ComboBoxItem Content="音频" Tag="audio"/>
+                    </ComboBox>
+                    <TextBlock x:Name="CountText" Text="正在收集…" Foreground="{DynamicResource Theme.TextMuted}" FontSize="12"
+                               Margin="16,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 资源列表 -->
+        <ListView x:Name="ResourceList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                  SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  ItemTemplate="{StaticResource ResTemplate}"
+                  VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.Template>
+                <ControlTemplate TargetType="ListView">
+                    <Border Background="{DynamicResource Theme.Bg}">
+                        <ScrollViewer x:Name="PART_ScrollViewer" Focusable="false">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </ListView.Template>
+        </ListView>
+
+        <!-- 底栏：提示 + 下载操作 -->
+        <Border Grid.Row="2" Background="{DynamicResource Theme.PanelAlt}" BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,1,0,0" Padding="12,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" x:Name="CloseBtn" Content="关闭" Style="{StaticResource ActBtn}"
+                        Margin="8,0,0,0" Click="CloseBtn_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="DownloadSelectedBtn" Content="下载选中" Style="{StaticResource PrimaryBtn}"
+                        Margin="8,0,0,0" Click="DownloadSelected_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="DownloadAllBtn" Content="全部下载" Style="{StaticResource ActBtn}"
+                        Margin="8,0,0,0" Click="DownloadAll_Click"/>
+                <TextBlock Text="下载自动带上页面 Cookie / Referer，可绕过防盗链与登录限制"
+                           Foreground="{DynamicResource Theme.TextFaint}" FontSize="11.5" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,26 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 深色（默认）：柔和蓝灰，长时间阅读不疲劳 -->
+    <SolidColorBrush x:Key="Theme.Bg" Color="#FF10151A"/>
+    <SolidColorBrush x:Key="Theme.BgAlt" Color="#FF141A20"/>
+    <SolidColorBrush x:Key="Theme.Panel" Color="#FF1D242C"/>
+    <SolidColorBrush x:Key="Theme.PanelAlt" Color="#FF171D24"/>
+    <SolidColorBrush x:Key="Theme.PanelDark" Color="#FF232B35"/>
+    <SolidColorBrush x:Key="Theme.Hover" Color="#FF2A3440"/>
+    <SolidColorBrush x:Key="Theme.Pressed" Color="#FF3A4655"/>
+    <SolidColorBrush x:Key="Theme.Border" Color="#FF313B48"/>
+    <SolidColorBrush x:Key="Theme.BorderStrong" Color="#FF4E5D75"/>
+    <SolidColorBrush x:Key="Theme.TextPrimary" Color="#FFE6EBF0"/>
+    <SolidColorBrush x:Key="Theme.TextSecondary" Color="#FFC7D0DA"/>
+    <SolidColorBrush x:Key="Theme.TextMuted" Color="#FF8A94A0"/>
+    <SolidColorBrush x:Key="Theme.TextFaint" Color="#FF5A6570"/>
+    <SolidColorBrush x:Key="Theme.Accent" Color="#FF5C8DFF"/>
+    <SolidColorBrush x:Key="Theme.AccentStrong" Color="#FF3A6EA5"/>
+    <SolidColorBrush x:Key="Theme.AccentSoft" Color="#FF2E5E8F"/>
+    <SolidColorBrush x:Key="Theme.AccentSoft2" Color="#FF3E4C61"/>
+    <SolidColorBrush x:Key="Theme.Link" Color="#FF8AB4F8"/>
+    <SolidColorBrush x:Key="Theme.CloseHover" Color="#FFC42B1C"/>
+    <SolidColorBrush x:Key="Theme.ClosePressed" Color="#FFA51F12"/>
+<SolidColorBrush x:Key="Theme.HoverOverlay" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Theme.PressedOverlay" Color="#3DFFFFFF"/>
+</ResourceDictionary>

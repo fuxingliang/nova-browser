@@ -1,0 +1,429 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Nova.Browser.Controls;
+
+/// <summary>
+/// Snipaste 式贴图窗口：截图成功后把图片"钉"在屏幕最上层，
+/// 图片下方浮出一排工具条（置顶 / 存盘 / 复制 / 写字 / 关闭），让用户选择处理方式。
+/// - 无边框、无任务栏图标、不抢焦点（WS_EX_NOACTIVATE），浏览网页时贴图始终浮在最上面
+/// - 按住左键拖动移动，滚轮缩放（写字标注中禁用，避免标注坐标漂移）
+/// - 写字：用 InkCanvas 在图上手写标注，存盘 / 复制时标注一并合成进原图
+/// - 每次截图贴一张，可多张并存
+/// </summary>
+public sealed class PostitWindow : Window
+{
+    private const int GWL_EXSTYLE = -20;
+    private const long WS_EX_NOACTIVATE = 0x08000000L;
+    private const long WS_EX_TOOLWINDOW = 0x00000080L;
+    /// <summary>底部工具条 5 个按钮（30 + 2 margin）× 5 = 160px：小截图时窗口宽可能被它撑大。</summary>
+    private const double ToolbarWidth = 160;
+
+    /// <summary>当前所有存活的贴图窗口（用于"悬停贴图 Esc 即删"）。</summary>
+    public static readonly List<PostitWindow> Live = new();
+
+    private readonly BitmapSource _source;
+    private readonly Image _image;
+    private readonly InkCanvas _ink;
+    private readonly ToggleButton _drawButton;
+    private readonly double? _dipW;   // 目标显示尺寸（WPF DIP）= 框选 CSS × 网页缩放：贴图与网页 1:1 的硬依据
+    private readonly double? _dipH;
+    private double _scale = 1.0;
+    private double _dpiScale = 1.0; // 显示器 DPI 缩放：物理像素 → WPF DIP（仅整页截图无选区尺寸时用）
+    private bool _dragging;
+    private Point _dragStart;
+
+    public PostitWindow(BitmapSource source, double? dipWidth = null, double? dipHeight = null)
+    {
+        _source = source;
+        _dipW = dipWidth;
+        _dipH = dipHeight;
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        // 关键：透明窗口必须开 AllowsTransparency，否则 Background=Transparent 无效，
+        // 小截图时被工具条撑大的窗口区域会显示为黑色（而非透明）。
+        AllowsTransparency = true;
+        ShowInTaskbar = false;
+        ShowActivated = false;   // 显示时不激活，不打断用户当前操作
+        Topmost = true;          // 钉在屏幕最上层（可由"置顶"按钮切换）
+        SizeToContent = SizeToContent.WidthAndHeight;
+        Background = Brushes.Transparent;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+
+        // ---- 图片区：深色底板 + 截图 + 手写标注层（同原点对齐，缩放只改元素宽高） ----
+        // 关键：图片必须贴窗口左上角（HorizontalAlignment=Left）。若居中/拉伸，小截图时
+        // 底部工具条把窗口撑宽，图片会被居中推移，贴图就偏离选区（偏移 = (窗口宽-图片宽)/2）。
+        var grid = new Grid();
+        _image = new Image
+        {
+            Source = source,
+            Width = source.PixelWidth,
+            Height = source.PixelHeight,
+            Stretch = Stretch.Fill,
+            Margin = new Thickness(2),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Cursor = Cursors.SizeAll
+        };
+        _ink = new InkCanvas
+        {
+            Width = source.PixelWidth,
+            Height = source.PixelHeight,
+            Margin = new Thickness(2),
+            Background = Brushes.Transparent,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Visibility = Visibility.Collapsed,
+            IsHitTestVisible = false
+        };
+        _ink.DefaultDrawingAttributes.Color = Color.FromRgb(0xE8, 0x4A, 0x3A); // Snipaste 式红笔
+        _ink.DefaultDrawingAttributes.Width = 3;
+        _ink.DefaultDrawingAttributes.Height = 3;
+        _ink.DefaultDrawingAttributes.FitToCurve = true;
+        grid.Children.Add(_image);
+        grid.Children.Add(_ink);
+
+        var border = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(0x10, 0x15, 0x1A)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x46, 0x50, 0x5E)), // 外框蓝灰，避免太黑
+            BorderThickness = new Thickness(1),
+            HorizontalAlignment = HorizontalAlignment.Left, // 不被工具条宽度拉伸，图片始终贴窗口左上
+            VerticalAlignment = VerticalAlignment.Top,
+            Child = grid
+        };
+
+        // ---- 底部工具条（Snipaste 风格：截图下方一排实用按钮） ----
+        var toolbar = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Background = new SolidColorBrush(Color.FromRgb(0x17, 0x1D, 0x24)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 1, 0, 0)
+        };
+        var pinButton = MakeToolButton("\uE718", "置顶", initiallyChecked: true);
+        pinButton.Checked += (_, _) => Topmost = true;
+        pinButton.Unchecked += (_, _) =>
+        {
+            Topmost = false;
+            // 取消置顶瞬间把贴图带回前台：避免"点了置顶贴图就消失"（被主窗口盖住）的错觉
+            OnActivateForKeyboard(this, null!);
+        };
+        _drawButton = MakeToolButton("\uE70F", "写字");
+        _drawButton.Checked += (_, _) => EnterDrawing();
+        _drawButton.Unchecked += (_, _) => ExitDrawing();
+        toolbar.Children.Add(pinButton);
+        toolbar.Children.Add(MakeToolButton("\uE74E", "存盘", () => Save()));
+        toolbar.Children.Add(MakeToolButton("\uE8C8", "复制", () => Copy()));
+        toolbar.Children.Add(_drawButton);
+        toolbar.Children.Add(MakeToolButton("\uE711", "关闭", () => Close()));
+
+        var dock = new DockPanel();
+        DockPanel.SetDock(border, Dock.Top);
+        DockPanel.SetDock(toolbar, Dock.Bottom);
+        dock.Children.Add(border);
+        dock.Children.Add(toolbar);
+        Content = dock;
+
+        _image.MouseLeftButtonDown += OnDragStart;
+        _image.MouseMove += OnDragMove;
+        _image.MouseLeftButtonUp += OnDragEnd;
+        _image.MouseWheel += OnZoom;
+
+        // 窗口任意位置点击都激活贴图（可接收键盘 Esc 删除），包括工具条按钮
+        PreviewMouseLeftButtonDown += (_, _) => OnActivateForKeyboard(this, null!);
+
+        // Esc：删除贴图（需先点击贴图激活，NOACTIVATE 窗口默认不接收键盘）
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) Close();
+        };
+
+        Live.Add(this);
+        Closed += (_, _) => Live.Remove(this);
+
+        PositionNearCursor();
+    }
+
+    /// <summary>
+    /// 返回光标所在点下的贴图窗口（物理像素坐标），没有则 null。
+    /// 供低级键盘钩子"悬停贴图按 Esc 即删"使用：不点击、不抢焦点。
+    /// WPF 内容全部渲染在窗口唯一 HWND 内（无子 HWND），WindowFromPoint 直接命中。
+    /// </summary>
+    public static PostitWindow? FindAtCursor()
+    {
+        GetCursorPos(out var pt);
+        var hwnd = WindowFromPoint(pt);
+        if (hwnd == IntPtr.Zero) return null;
+        foreach (var w in Live)
+        {
+            if (new WindowInteropHelper(w).Handle == hwnd) return w;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 首次点击贴图：临时移除 WS_EX_NOACTIVATE 并激活窗口，让贴图获得键盘焦点
+    /// （此后按 Esc 删除贴图）。不点击时贴图仍浮在网页上不抢焦点。
+    /// </summary>
+    private void OnActivateForKeyboard(object? sender, MouseButtonEventArgs e)
+    {
+        if (IsKeyboardFocusWithin) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        var style = GetWindowLong(hwnd, GWL_EXSTYLE);
+        SetWindowLong(hwnd, GWL_EXSTYLE, style & ~WS_EX_NOACTIVATE);
+        Activate();
+    }
+
+    /// <summary>贴到鼠标附近（截图完成后光标就在截图区域旁），并保证不超出工作区。</summary>
+    private void PositionNearCursor()
+    {
+        GetCursorPos(out var pt);
+        const int offset = 14;
+        var w = Math.Max(_image.Width + 4, ToolbarWidth);   // 窗口实际宽可能被工具条撑大
+        var h = _image.Height;
+        var wa = SystemParameters.WorkArea;
+        double x = pt.X + offset;
+        double y = pt.Y + offset;
+        if (x + w > wa.Right) x = wa.Right - w - offset;
+        if (y + h > wa.Bottom) y = wa.Bottom - h - offset;
+        Left = Math.Max(wa.Left, x);
+        Top = Math.Max(wa.Top, y);
+    }
+
+    /// <summary>
+    /// 把贴图钉到指定屏幕坐标（选区截图：选区左上角），让贴图和截图位置完全重合，
+    /// 模仿 Snipaste "在哪里截图就在哪里显示"。窗口未布局前 ActualWidth 无效，
+    /// 用图片尺寸估算，仅用于把贴图夹取在工作区内。
+    /// </summary>
+    public void PositionAt(double screenX, double screenY)
+    {
+        const int toolbarH = 32;                       // 底部工具条高度
+        const int frame = 3;                           // 窗口左边框(1) + 图片 Margin(2)，让图片左上角对齐选区
+        var wa = SystemParameters.WorkArea;
+        var w = Math.Max((_dipW ?? _image.Width) + 4, ToolbarWidth); // 图片 + 边框，工具条可能更宽
+        var h = (_dipH ?? _image.Height) + 4 + toolbarH;             // 图片 + 边框 + 工具条
+        var x = Math.Max(wa.Left, Math.Min(screenX - frame, wa.Right - w - 8));
+        var y = Math.Max(wa.Top, Math.Min(screenY - frame, wa.Bottom - h - 8));
+        Left = x;
+        Top = y;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // NOACTIVATE：点击贴图不抢焦点；TOOLWINDOW：不出现在任务栏 / Alt+Tab
+        var hwnd = new WindowInteropHelper(this).Handle;
+        var style = GetWindowLong(hwnd, GWL_EXSTYLE);
+        SetWindowLong(hwnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
+
+        // 拿到真实 DPI 缩放后修正显示尺寸：原始像素 ÷ dpiScale = WPF DIP。
+        // 否则 4k 屏 150% 缩放下贴图会比选区大 50%。
+        _dpiScale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        UpdateImageSize();
+    }
+
+    /// <summary>
+    /// 按当前缩放系数刷新图片/标注层显示尺寸（WPF DIP）。
+    /// 选区截图：直接使用目标 DIP 尺寸（框选 CSS × 网页缩放），贴图与网页 1:1，
+    /// 不依赖 DPR / GetDpi 是否一致（否则小截图会被放大）。
+    /// 整页截图（无目标尺寸）：原始像素 ÷ dpiScale 换算。
+    /// </summary>
+    private void UpdateImageSize()
+    {
+        double w, h;
+        if (_dipW is { } dw && _dipH is { } dh)
+        {
+            w = dw * _scale;
+            h = dh * _scale;
+        }
+        else
+        {
+            w = _source.PixelWidth / _dpiScale * _scale;
+            h = _source.PixelHeight / _dpiScale * _scale;
+        }
+        _image.Width = w;
+        _image.Height = h;
+        _ink.Width = w;   // 标注层跟随，坐标仍在同一空间
+        _ink.Height = h;
+    }
+
+    private void OnDragStart(object sender, MouseButtonEventArgs e)
+    {
+        _dragging = true;
+        _dragStart = e.GetPosition(this);
+        _image.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void OnDragMove(object sender, MouseEventArgs e)
+    {
+        if (!_dragging) return;
+        var p = e.GetPosition(this);
+        Left += p.X - _dragStart.X;
+        Top += p.Y - _dragStart.Y;
+    }
+
+    private void OnDragEnd(object sender, MouseButtonEventArgs e)
+    {
+        _dragging = false;
+        _image.ReleaseMouseCapture();
+    }
+
+    private void OnZoom(object sender, MouseWheelEventArgs e)
+    {
+        if (_drawButton.IsChecked == true) return; // 写字标注中不缩放
+        _scale = Math.Clamp(_scale * (e.Delta > 0 ? 1.1 : 1 / 1.1), 0.1, 4.0);
+        UpdateImageSize();
+    }
+
+    private void EnterDrawing()
+    {
+        _ink.Visibility = Visibility.Visible;
+        _ink.IsHitTestVisible = true;
+        _ink.EditingMode = InkCanvasEditingMode.Ink;
+        _image.Cursor = Cursors.Pen;
+    }
+
+    /// <summary>截图工具"写字"：贴图后直接进入手写标注模式。</summary>
+    public void EnterDrawMode() => EnterDrawing();
+
+    private void ExitDrawing()
+    {
+        // 停止继续画，但已画笔画保留显示（贴图上的标注是永久的，Snipaste 同款）。
+        // 同时把手势交还图片（IsHitTestVisible=false），贴图仍可拖拽移动。
+        _ink.EditingMode = InkCanvasEditingMode.None;
+        _ink.IsHitTestVisible = false;
+        _image.Cursor = Cursors.SizeAll;
+    }
+
+    /// <summary>
+    /// 当前成品图：无标注直接返回原图；有标注则把笔画（WPF DIP 坐标）按
+    /// "显示 DIP → 原始像素"的比例换算回原始像素空间后合成。存盘 / 复制都走这里，
+    /// 保证带标注的截图保存/复制后坐标不错位。比例直接用 原始像素宽 ÷ 当前显示宽，
+    /// 无论显示尺寸来自框选 CSS 还是 DPI 换算都精确。
+    /// </summary>
+    private BitmapSource GetCombined()
+    {
+        if (_ink.Strokes.Count == 0) return _source;
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawImage(_source, new Rect(0, 0, _source.PixelWidth, _source.PixelHeight));
+            var s = _source.PixelWidth / _image.Width; // DIP → 原始像素
+            if (s != 1.0)
+                dc.PushTransform(new ScaleTransform(s, s));
+            _ink.Strokes.Draw(dc);
+            if (s != 1.0)
+                dc.Pop();
+        }
+        var rtb = new RenderTargetBitmap(_source.PixelWidth, _source.PixelHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(visual);
+        return rtb;
+    }
+
+    private void Save()
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "保存截图",
+            Filter = "PNG 图片 (*.png)|*.png",
+            FileName = $"Nova截图-{DateTime.Now:yyyyMMdd-HHmmss}.png"
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(GetCombined()));
+            using var fs = System.IO.File.Create(dlg.FileName);
+            encoder.Save(fs);
+        }
+        catch
+        {
+            // 写盘失败（文件被占用等）静默处理
+        }
+    }
+
+    private void Copy()
+    {
+        try { Clipboard.SetImage(GetCombined()); }
+        catch { /* 剪贴板被占用等 */ }
+    }
+
+    /// <summary>工具条按钮：深色圆角，悬停高亮；置顶/写字这类开关按钮选中时蓝色高亮。
+    /// internal：供 CaptureOverlayWindow（Snipaste 式截图工具条）复用同款样式。</summary>
+    internal static ToggleButton MakeToolButton(string glyph, string toolTip,
+        Action? onClick = null, bool initiallyChecked = false)
+    {
+        var btn = new ToggleButton
+        {
+            Content = glyph,
+            ToolTip = toolTip,
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 12,
+            Width = 30,
+            Height = 26,
+            Margin = new Thickness(1),          // 紧凑排列
+            Background = new SolidColorBrush(Color.FromRgb(0x1D, 0x24, 0x2C)), // 不透明深色底
+            Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xD0, 0xDA)),
+            Cursor = Cursors.Hand,
+            IsChecked = initiallyChecked,
+            Template = ToolButtonTemplate()
+        };
+        if (onClick != null)
+            btn.Click += (_, _) => { btn.IsChecked = false; onClick(); }; // 普通动作按钮点击后恢复未选中
+        return btn;
+    }
+
+    internal static ControlTemplate ToolButtonTemplate()
+    {
+        var template = new ControlTemplate(typeof(ToggleButton));
+        var bg = new FrameworkElementFactory(typeof(Border), "Bg");
+        bg.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+        // 默认不透明深色底；悬停 / 选中 / 按下触发器再覆盖
+        bg.SetValue(Border.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0x1D, 0x24, 0x2C)));
+        var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+        presenter.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        presenter.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+        bg.AppendChild(presenter);
+        template.VisualTree = bg;
+
+        var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+        hover.Setters.Add(new Setter(Border.BackgroundProperty,
+            new SolidColorBrush(Color.FromRgb(0x2A, 0x34, 0x40)), "Bg"));
+        var checkedT = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
+        checkedT.Setters.Add(new Setter(Border.BackgroundProperty,
+            new SolidColorBrush(Color.FromRgb(0x2E, 0x5E, 0x8F)), "Bg"));
+        var pressed = new Trigger { Property = ButtonBase.IsPressedProperty, Value = true };
+        pressed.Setters.Add(new Setter(Border.BackgroundProperty,
+            new SolidColorBrush(Color.FromRgb(0x3A, 0x46, 0x55)), "Bg"));
+        template.Triggers.Add(hover);
+        template.Triggers.Add(checkedT);
+        template.Triggers.Add(pressed);
+        return template;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT { public int X, Y; }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetCursorPos(out POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(POINT pt);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern long GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+    private static extern long SetWindowLong(IntPtr hWnd, int nIndex, long dwNewLong);
+}

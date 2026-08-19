@@ -1,0 +1,143 @@
+<Window x:Class="Nova.Browser.DownloadConfirmWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="下载" Width="560" Height="420" MinWidth="500" MinHeight="380"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="CanResize"
+        Background="{DynamicResource Theme.PanelAlt}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+        <Style x:Key="FieldBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Theme.Link}"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource Theme.AccentSoft}"/>
+        </Style>
+        <Style x:Key="ActionBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 自绘标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock Text="下载文件" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Cancel_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background"
+                                            Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background"
+                                            Value="{DynamicResource Theme.ClosePressed}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="1" Margin="20,18,20,14">
+            <!-- 底部按钮 -->
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right"
+                        Margin="0,14,0,0">
+                <Button x:Name="CancelButton" Content="取消" Style="{StaticResource ActionBtn}"
+                        Width="88" Margin="0,0,10,0" Click="Cancel_Click"/>
+                <Button x:Name="SaveButton" Content="保存" Style="{StaticResource ActionBtn}"
+                        Width="88" Background="{DynamicResource Theme.AccentStrong}" Foreground="White"
+                        FontWeight="SemiBold" IsDefault="True" Click="Save_Click"/>
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- 文件名 -->
+                    <TextBlock Text="文件名" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="FileNameBox" Style="{StaticResource FieldBox}"
+                             TextChanged="FileNameBox_TextChanged"/>
+
+                    <!-- 保存位置 -->
+                    <TextBlock Text="保存到" Style="{StaticResource FieldLabel}" Margin="0,14,0,5"/>
+                    <DockPanel>
+                        <Button x:Name="WslBrowseButton" Content="WSL 浏览…" DockPanel.Dock="Right"
+                                Style="{StaticResource ActionBtn}" Width="96" Margin="8,0,0,0"
+                                ToolTip="选择 WSL 里的目录（\\wsl.localhost\&lt;发行版&gt;\...），可被 Ubuntu 里的 llama.cpp 直接读取"
+                                Click="WslBrowse_Click"/>
+                        <Button x:Name="BrowseButton" Content="浏览…" DockPanel.Dock="Right"
+                                Style="{StaticResource ActionBtn}" Width="76" Margin="8,0,0,0"
+                                Click="Browse_Click"/>
+                        <TextBox x:Name="FolderBox" Style="{StaticResource FieldBox}" IsReadOnly="True"/>
+                    </DockPanel>
+                    <TextBlock x:Name="FullPathText" FontSize="11"
+                               Foreground="{DynamicResource Theme.TextFaint}" Margin="0,4,0,0"
+                               TextTrimming="CharacterEllipsis" ToolTipService.ShowDuration="60000"/>
+
+                    <!-- 来源 URL -->
+                    <TextBlock Text="来源地址" Style="{StaticResource FieldLabel}" Margin="0,14,0,5"/>
+                    <DockPanel>
+                        <Button x:Name="CopyUrlButton" Content="复制" DockPanel.Dock="Right"
+                                Style="{StaticResource ActionBtn}" Width="60" Margin="8,0,0,0"
+                                ToolTip="复制完整下载地址" Click="CopyUrl_Click"/>
+                        <Border Background="{DynamicResource Theme.Bg}"
+                                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                            <TextBox x:Name="UrlBox" Style="{StaticResource FieldBox}"
+                                     IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                     VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
+                                     MinHeight="48" MaxHeight="76"
+                                     ToolTip="可选中文字复制，或点右侧「复制」按钮"/>
+                        </Border>
+                    </DockPanel>
+
+                    <!-- 文件信息 -->
+                    <TextBlock Text="文件信息" Style="{StaticResource FieldLabel}" Margin="0,14,0,5"/>
+                    <TextBlock x:Name="InfoText" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Theme.TextSecondary}"
+                               LineHeight="19"/>
+
+                    <!-- 始终保存此类文件 -->
+                    <CheckBox x:Name="AlwaysCheck" Content="始终保存此类文件，不再询问"
+                              Margin="0,14,0,0" FontSize="12.5"
+                              Foreground="{DynamicResource Theme.TextSecondary}"
+                              Cursor="Hand"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Window>

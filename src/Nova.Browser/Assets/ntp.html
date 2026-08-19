@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新标签页 — Nova</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #10151A; --text: #C7D0DA; --title: #8AB4F8; --logo: #8AB4F8;
+    --search-bg: #1D242C; --search-border: #313B48; --search-text: #E6EBF0;
+    --focus-border: #4A6785; --focus-glow: rgba(74,103,133,.25);
+    --hover: #1D242C; --active: #2A3440; --icon-bg: #232B35; --label: #8A94A0;
+    --faint: #5A6570; --add-border: #4A5565; --add-icon: #5A6570;
+    --banner-bg: #1E3A5C; --banner-border: #2E5E8F; --banner-text: #C7D0DA;
+    --modal-bg: #1D242C; --modal-border: #313B48; --input-bg: #10151A;
+    --btn-bg: #232B35; --btn-text: #C7D0DA; --btn-accent: #3A6EA5;
+  }
+  :root[data-theme="light"] {
+    --bg: #F2F4F7; --text: #3D4A58; --title: #2E6BD8; --logo: #2E6BD8;
+    --search-bg: #FFFFFF; --search-border: #C9D1DA; --search-text: #1C2530;
+    --focus-border: #2E6BD8; --focus-glow: rgba(46,107,216,.2);
+    --hover: #E8EBF0; --active: #DDE3EA; --icon-bg: #E3E7EC; --label: #6B7A8A;
+    --faint: #8A94A0; --add-border: #B6C0CB; --add-icon: #8A94A0;
+    --banner-bg: #E3ECF8; --banner-border: #9CC0EA; --banner-text: #2E6BD8;
+    --modal-bg: #FFFFFF; --modal-border: #C9D1DA; --input-bg: #F2F4F7;
+    --btn-bg: #E3E7EC; --btn-text: #3D4A58; --btn-accent: #2E6BD8;
+  }
+  :root[data-theme="cyan"] {
+    --bg: #0B1216; --text: #B9CDD3; --title: #4DD8DC; --logo: #4DD8DC;
+    --search-bg: #15212A; --search-border: #2A3C48; --search-text: #E3F1F3;
+    --focus-border: #00C2C7; --focus-glow: rgba(0,194,199,.25);
+    --hover: #15212A; --active: #22323E; --icon-bg: #1D2B35; --label: #7E98A1;
+    --faint: #546A73; --add-border: #3E5563; --add-icon: #546A73;
+    --banner-bg: #0E3A3D; --banner-border: #00C2C7; --banner-text: #B9CDD3;
+    --modal-bg: #15212A; --modal-border: #2A3C48; --input-bg: #0B1216;
+    --btn-bg: #1D2B35; --btn-text: #B9CDD3; --btn-accent: #00878B;
+  }
+  :root[data-theme="purple"] {
+    --bg: #12101A; --text: #D3C9EC; --title: #A78BFA; --logo: #A78BFA;
+    --search-bg: #1E1A2E; --search-border: #352E54; --search-text: #EFE9FA;
+    --focus-border: #8B5CF6; --focus-glow: rgba(139,92,246,.25);
+    --hover: #1E1A2E; --active: #2E2850; --icon-bg: #262142; --label: #9C8FC4;
+    --faint: #6E6295; --add-border: #4A4080; --add-icon: #6E6295;
+    --banner-bg: #2A1E4E; --banner-border: #8B5CF6; --banner-text: #D3C9EC;
+    --modal-bg: #1E1A2E; --modal-border: #352E54; --input-bg: #12101A;
+    --btn-bg: #262142; --btn-text: #D3C9EC; --btn-accent: #6D3FD9;
+  }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .nova-logo {
+    width: 64px; height: 64px;
+    margin-bottom: 16px;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-size: 32px; font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 28px;
+    color: var(--title);
+  }
+
+  /* ---- 搜索框 ---- */
+  .search-wrap {
+    display: flex; align-items: center;
+    width: 560px; max-width: 90vw;
+    height: 46px;
+    background: var(--search-bg);
+    border: 1px solid var(--search-border);
+    border-radius: 24px;
+    padding: 0 20px;
+    margin-bottom: 40px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-wrap:focus-within {
+    border-color: var(--focus-border);
+    box-shadow: 0 0 0 3px var(--focus-glow);
+  }
+  .search-wrap input {
+    flex: 1; height: 100%;
+    background: transparent; border: none; outline: none;
+    font-size: 15px; color: var(--search-text);
+    caret-color: var(--title);
+  }
+  .search-wrap input::placeholder { color: var(--faint); }
+
+  /* ---- 快捷卡片（Maxthon 式长方形，两种样式：背景色卡 / 网页截图） ---- */
+  /* 固定 8 列网格（模仿 Maxthon：一行 8 个、卡片更大）：
+     每列 minmax(96px, 1fr) 自适应——宽窗口卡片撑大（容器封顶 1440px 居中），
+     窄窗口收缩到 96px 下限，超出时横向滚动 */
+  #cards {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(96px, 1fr));
+    gap: 16px;
+    width: 96vw;
+    max-width: 1440px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .card {
+    position: relative;
+    width: 100%; height: 112px;
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .card:active { transform: scale(.97); }
+  .card .card-face {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  /* 背景色卡：色块 + 大图标/首字 */
+  .card .card-glyph {
+    font-size: 36px; line-height: 1;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,.35);
+    max-width: 76%; overflow: hidden;
+  }
+  /* 网页截图卡：浅底 + favicon */
+  .card-shot .card-face { background: var(--icon-bg); }
+  .card-shot .card-fav {
+    width: 52px; height: 52px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.3));
+  }
+  .card-shot .card-glyph { font-size: 30px; color: var(--text); text-shadow: none; }
+  .card .card-name {
+    height: 30px; line-height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    text-align: center;
+    background: rgba(0,0,0,.28);
+    color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-shot .card-name { background: var(--active); color: var(--text); }
+  /* 编辑/删除按钮：22px 圆底大按钮（半透明深底），点击区域大、不易误触打开网站 */
+  .card-edit, .card-del {
+    position: absolute; top: 8px; z-index: 2;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 1;
+    color: rgba(255,255,255,.95);
+    background: rgba(0,0,0,.45);
+    border-radius: 50%;
+    opacity: 0; transition: opacity 0.15s, background 0.15s;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-edit { right: 34px; }
+  .card-del { right: 8px; }
+  .card-shot .card-edit, .card-shot .card-del { color: var(--text); background: rgba(255,255,255,.55); }
+  .card:hover .card-edit, .card:hover .card-del { opacity: 1; }
+  .card-edit:hover { background: var(--focus-border); color: var(--text); }
+  .card-del:hover { background: #E5484D !important; color: #fff !important; }
+
+  /* 拖拽排序：目标卡片左侧/右侧插入指示 */
+  .card.drop-before { box-shadow: inset 3px 0 0 var(--focus-border); }
+  .card.drop-after { box-shadow: inset -3px 0 0 var(--focus-border); }
+
+  /* "+" 添加卡片（与普通卡片同尺寸，虚线占位） */
+  .add-shortcut { opacity: 0.45; transition: opacity 0.15s; }
+  .add-shortcut:hover { opacity: 0.85; }
+  .add-shortcut .card-face {
+    border: 1px dashed var(--add-border);
+    border-radius: 12px;
+    color: var(--add-icon);
+    font-size: 32px;
+    background: transparent !important;
+  }
+  .add-shortcut .card-name { background: transparent; color: var(--faint); }
+  .card.dragging { opacity: 0.4; }
+
+  /* ---- 卡片编辑弹窗 ---- */
+  .modal-mask {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 340px;
+    background: var(--modal-bg);
+    border: 1px solid var(--modal-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .modal h2 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .modal label { display: block; font-size: 12px; color: var(--faint); margin: 10px 0 4px; }
+  .modal input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--modal-border);
+    border-radius: 6px;
+    color: var(--search-text);
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+  }
+  .modal input:focus { border-color: var(--focus-border); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .presets button {
+    border: 1px solid var(--modal-border);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--focus-border); color: var(--text); }
+  .modal .row { display: flex; gap: 8px; margin-top: 18px; }
+  .modal .row button {
+    flex: 1; height: 32px;
+    border: none; border-radius: 6px;
+    font-size: 13px; cursor: pointer;
+  }
+  .btn-ghost { background: var(--btn-bg); color: var(--btn-text); }
+  .btn-danger { background: transparent; color: #E5484D; border: 1px solid #E5484D !important; }
+  .btn-accent { background: var(--btn-accent); color: #fff; font-weight: 600; }
+
+  /* 卡片样式选择 + 色板 */
+  .mode-row { display: flex; gap: 8px; }
+  .mode-btn {
+    flex: 1; height: 32px;
+    border: 1px solid var(--modal-border);
+    background: var(--btn-bg); color: var(--btn-text);
+    border-radius: 6px; font-size: 12.5px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .mode-btn:hover { border-color: var(--focus-border); }
+  .mode-btn.active {
+    border-color: var(--focus-border);
+    background: var(--btn-accent); color: #fff;
+  }
+  .palette { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+  .swatch {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--modal-border);
+    cursor: pointer; padding: 0;
+    transition: transform .12s;
+  }
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--focus-border); }
+  .mode-note { font-size: 11px; color: var(--faint); margin-top: 8px; }
+
+  /* ---- 私密窗口提示条（外壳带 ?private=1 时显示） ---- */
+  .private-banner {
+    display: none;
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    align-items: center; gap: 8px;
+    padding: 8px 18px;
+    background: var(--banner-bg);
+    border: 1px solid var(--banner-border);
+    border-radius: 20px;
+    color: var(--banner-text);
+    font-size: 13px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.35);
+    white-space: nowrap;
+    z-index: 50;
+  }
+</style>
+</head>
+<body>
+
+<div class="private-banner">正在使用私密窗口 — 关闭窗口后，浏览记录与登录信息不会保存</div>
+<img class="nova-logo" alt="Nova">
+
+<h1>Nova</h1>
+
+<form class="search-wrap" onsubmit="search(event)">
+  <input type="text" id="q" placeholder="搜索网页，或输入网址" autofocus>
+</form>
+
+<div id="cards"></div>
+
+<div class="modal-mask" id="modal">
+  <div class="modal">
+    <h2 id="modal-title">添加卡片</h2>
+    <label>名称</label>
+    <input id="f-name" placeholder="例如：GitHub">
+    <label>网址</label>
+    <input id="f-url" placeholder="https://">
+    <label>图标（一个 Emoji 或文字，可留空用首字）</label>
+    <input id="f-icon" maxlength="4" placeholder="🐙">
+    <label>卡片样式</label>
+    <div class="mode-row">
+      <button type="button" class="mode-btn active" id="m-color">背景色卡</button>
+      <button type="button" class="mode-btn" id="m-shot">网页截图</button>
+    </div>
+    <div class="palette" id="palette"></div>
+    <div class="mode-note" id="mode-note">色卡模式：纯色底 + 图标/首字，点击直达网址</div>
+    <label>常用入口（点击填入后可直接保存）</label>
+    <div class="presets" id="presets"></div>
+    <div class="row">
+      <button class="btn-danger" id="btn-delete" style="display:none">删除</button>
+      <button class="btn-ghost" id="btn-cancel">取消</button>
+      <button class="btn-accent" id="btn-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- 主题 ----
+  var params = new URLSearchParams(location.search);
+  var theme = params.get('theme') || 'dark';
+  document.documentElement.dataset.theme = theme;
+  (function () {
+    var c = getComputedStyle(document.documentElement).getPropertyValue('--logo').trim();
+    document.querySelector('.nova-logo').src =
+      'data:image/svg+xml,' + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
+        "<circle cx='50' cy='50' r='48' fill='none' stroke='" + c + "' stroke-width='3'/>" +
+        "<text x='50' y='68' text-anchor='middle' font-size='52' font-family='serif' fill='" + c + "'>\u{1D4DD}</text></svg>");
+  })();
+  if (params.get('private') === '1')
+    document.querySelector('.private-banner').style.display = 'flex';
+
+  // ---- 搜索 ----
+  var SEARCH_ENGINES = {
+    bing: 'https://www.bing.com/search?q=',
+    google: 'https://www.google.com/search?q=',
+    baidu: 'https://www.baidu.com/s?wd=',
+    duckduckgo: 'https://duckduckgo.com/?q=',
+    sogou: 'https://www.sogou.com/web?query='
+  };
+  var se = params.get('se') || 'bing';
+  var searchBase = SEARCH_ENGINES[se] || SEARCH_ENGINES.bing;
+  function search(e) {
+    e.preventDefault();
+    var q = document.getElementById('q').value.trim();
+    if (!q) return;
+    var url;
+    if (/^https?:\/\//i.test(q) || /^about:/i.test(q) || /^file:/i.test(q)) url = q;
+    else if (q.includes('.') && !q.includes(' ')) url = 'https://' + q;
+    else url = searchBase + encodeURIComponent(q);
+    window.location.href = url;
+  }
+
+  // ---- 卡片：与外壳通过 postMessage 读写（持久化在 %LocalAppData%\Nova\ntp-cards.json） ----
+  var cards = [];
+  var editingIndex = -1;
+  // 常用入口预设：编辑"添加"卡片时一键填入（邮箱 / 微信 / QQ 等）
+  var PRESETS = [
+    { name: 'QQ 邮箱', url: 'https://mail.qq.com', icon: '📮' },
+    { name: '163 邮箱', url: 'https://mail.163.com', icon: '📧' },
+    { name: 'Gmail', url: 'https://mail.google.com', icon: '✉️' },
+    { name: '微信网页版', url: 'https://wx.qq.com', icon: '💬' },
+    { name: '微博', url: 'https://weibo.com', icon: '📣' },
+    { name: '知乎', url: 'https://www.zhihu.com', icon: '🧠' },
+    { name: '淘宝', url: 'https://www.taobao.com', icon: '🛒' },
+    { name: '京东', url: 'https://www.jd.com', icon: '📦' },
+    { name: 'B站', url: 'https://www.bilibili.com', icon: '▶️' },
+    { name: '豆瓣', url: 'https://www.douban.com', icon: '📚' }
+  ];
+  var defaults = [
+    { name: 'GitHub', url: 'https://github.com', icon: '🐙' },
+    { name: 'Bilibili', url: 'https://www.bilibili.com', icon: '▶️' },
+    { name: 'YouTube', url: 'https://www.youtube.com', icon: '📺' },
+    { name: '翻译', url: 'https://translate.google.com', icon: '🌐' },
+    { name: 'Gmail', url: 'https://mail.google.com', icon: '✉️' },
+    { name: 'ChatGPT', url: 'https://chat.openai.com', icon: '🤖' },
+    { name: 'QQ 邮箱', url: 'https://mail.qq.com', icon: '📮' },
+    { name: '163 邮箱', url: 'https://mail.163.com', icon: '📧' },
+    { name: '微信网页版', url: 'https://wx.qq.com', icon: '💬' }
+  ];
+
+  function send(msg) {
+    if (window.chrome && window.chrome.webview)
+      window.chrome.webview.postMessage(JSON.stringify(msg));
+  }
+  function saveCards() {
+    send({ kind: 'ntp-save-cards', cards: cards.map(function (c) {
+      return { name: c.name, url: c.url, icon: c.icon, mode: c.mode || 'color', color: c.color || '' };
+    }) });
+  }
+
+  // 色板：背景色卡模式的 7 种底色（柔和色系，深浅主题都协调）
+  var PALETTE = ['#3A6EA5', '#7C4DFF', '#00939C', '#E07B39', '#3BA55D', '#C2577A', '#5B6470'];
+  // 网页截图（favicon）多源回退：DuckDuckGo → Yandex → Google
+  var FAV_SOURCES = [
+    function (h) { return 'https://icons.duckduckgo.com/ip3/' + h + '.ico'; },
+    function (h) { return 'https://favicon.yandex.net/favicon/v2/' + h; },
+    function (h) { return 'https://www.google.com/s2/favicons?domain=' + h + '&sz=128'; }
+  ];
+  // 依次尝试图标源，全部失败则显示首字占位
+  // 色卡面文字：emoji/字母图标与汉字**共存**——"图标 + 空格 + 名称(≤5宽)"；
+  // 汉字首字图标（历史数据）或空图标 → 直接显示名称（≤8 宽）。
+  // 按"宽度单位"截断：汉字 1 单位、英文 0.55 单位 → 英文字符自然容纳更多（约 14 个）
+  function glyphText(c) {
+    var icon = (c.icon || '').trim();
+    var name = (c.name || '').trim();
+    if (icon && /[\u4e00-\u9fff]/.test(icon)) {
+      return sliceByWidth(name, 8) || icon || '·';
+    }
+    if (icon) {
+      var rest = sliceByWidth(name, 5);
+      return icon + (rest ? ' ' + rest : '');
+    }
+    return sliceByWidth(name, 8) || '·';
+  }
+  // 按视觉宽度截取：超过 maxUnits 宽度就停（至少保留 1 字符）
+  function sliceByWidth(name, maxUnits) {
+    var out = '';
+    var w = 0;
+    for (var i = 0; i < name.length; i++) {
+      var code = name.charCodeAt(i);
+      var uw = code >= 0xD800 && code <= 0xDBFF ? 1.2
+             : (code >= 0x2E80 && code <= 0x9FFF) ? 1
+             : (code >= 0x20 && code <= 0x7E) ? 0.55
+             : 0.4;
+      if (w + uw > maxUnits && out) break;
+      out += name[i];
+      if (code >= 0xD800 && code <= 0xDBFF && i + 1 < name.length) { out += name[i + 1]; i++; }
+      w += uw;
+    }
+    return out || name.slice(0, 1);
+  }
+  // 字号按"视觉宽度"自适应：emoji≈1.2、汉字=1、半角字母数字≈0.55、空格≈0.4。
+  // 卡面可用宽约 118px，字号 = 可用宽 ÷ 宽度，夹在 14~36px——字数越多字越小，8 字也放得下
+  function glyphSize(t) {
+    var w = 0;
+    for (var i = 0; i < t.length; i++) {
+      var code = t.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF) { w += 1.2; i++; }       // emoji（代理对）
+      else if (code >= 0x2E80 && code <= 0x9FFF) w += 1;             // 汉字
+      else if (code >= 0x20 && code <= 0x7E) w += 0.55;              // 半角字母数字
+      else w += 0.4;                                                 // 空格等
+    }
+    return Math.max(14, Math.min(36, Math.floor(118 / Math.max(0.1, w))));
+  }
+
+  function loadFavicon(img, url, idx) {
+    idx = idx || 0;
+    var host = '';
+    try { host = new URL(url).hostname; } catch (e) { }
+    var glyph = img.parentNode.querySelector('.card-glyph');
+    if (!host || idx >= FAV_SOURCES.length) {
+      img.style.display = 'none';
+      if (glyph) glyph.style.display = '';
+      return;
+    }
+    img.onerror = function () { loadFavicon(img, url, idx + 1); };
+    img.onload = function () { if (glyph) glyph.style.display = 'none'; };
+    img.src = FAV_SOURCES[idx](host);
+  }
+
+  function render() {
+    var grid = document.getElementById('cards');
+    grid.innerHTML = '';
+    cards.forEach(function (c, i) {
+      var a = document.createElement('a');
+      a.className = 'card' + (c.mode === 'shot' ? ' card-shot' : '');
+      a.href = c.url;
+      a.draggable = true;
+      a.dataset.index = i;
+      var edit = document.createElement('span');
+      edit.className = 'card-edit';
+      edit.textContent = '✎';
+      edit.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openEditor(i); };
+      var del = document.createElement('span');
+      del.className = 'card-del';
+      del.textContent = '🗑';
+      del.title = '删除';
+      del.onclick = function (e) { e.preventDefault(); e.stopPropagation(); deleteCard(i); };
+      var face = document.createElement('div');
+      face.className = 'card-face';
+      if (c.mode === 'shot') {
+        // 网页截图模式：favicon 卡面（多源回退，失败显示首字）
+        var fav = document.createElement('img');
+        fav.className = 'card-fav';
+        fav.alt = '';
+        var glyph = document.createElement('span');
+        glyph.className = 'card-glyph';
+        glyph.textContent = c.icon || c.name.charAt(0) || '·';
+        face.appendChild(fav);
+        face.appendChild(glyph);
+        loadFavicon(fav, c.url, 0);
+      } else {
+        // 背景色卡模式：色块 + 大图标 / 名称文字（最多 6 汉字，字号自适应）
+        face.style.background = c.color || PALETTE[i % PALETTE.length];
+        var g = document.createElement('span');
+        g.className = 'card-glyph';
+        var gtxt = glyphText(c);
+        g.textContent = gtxt;
+        g.style.fontSize = glyphSize(gtxt) + 'px';
+        face.appendChild(g);
+      }
+      var name = document.createElement('div');
+      name.className = 'card-name';
+      name.textContent = c.name;
+      a.appendChild(edit); a.appendChild(del); a.appendChild(face); a.appendChild(name);
+      grid.appendChild(a);
+    });
+    var plus = document.createElement('div');
+    plus.className = 'card add-shortcut';
+    plus.innerHTML = '<div class="card-face">+</div><div class="card-name">添加</div>';
+    plus.onclick = function () { openEditor(-1); };
+    grid.appendChild(plus);
+  }
+
+  // 删除卡片（带确认，误删可重加）
+  function deleteCard(i) {
+    if (i < 0 || i >= cards.length) return;
+    if (!confirm('删除卡片「' + cards[i].name + '」？')) return;
+    cards.splice(i, 1);
+    render();
+    saveCards();
+  }
+
+  // 拖拽排序：dragover 时在目标卡片左/右侧显示插入指示线，drop 精确落位
+  function clearDropIndicators() {
+    document.querySelectorAll('.card.drop-before, .card.drop-after').forEach(function (el) {
+      el.classList.remove('drop-before', 'drop-after');
+    });
+  }
+  var dragIndex = -1;
+  document.getElementById('cards').addEventListener('dragstart', function (e) {
+    var t = e.target.closest('.card');
+    if (!t || t.classList.contains('add-shortcut')) { e.preventDefault(); return; }
+    dragIndex = +t.dataset.index;
+    t.classList.add('dragging');
+  });
+  document.getElementById('cards').addEventListener('dragend', function (e) {
+    e.target.classList.remove('dragging');
+    clearDropIndicators();
+    dragIndex = -1;
+  });
+  document.getElementById('cards').addEventListener('dragover', function (e) {
+    e.preventDefault();
+    var t = e.target.closest('.card');
+    clearDropIndicators();
+    if (!t || t.classList.contains('add-shortcut') || dragIndex < 0) return;
+    var r = t.getBoundingClientRect();
+    if (e.clientX < r.left + r.width / 2) t.classList.add('drop-before');
+    else t.classList.add('drop-after');
+  });
+  document.getElementById('cards').addEventListener('drop', function (e) {
+    var t = e.target.closest('.card');
+    clearDropIndicators();
+    if (!t || dragIndex < 0) return;
+    var overIndex = +t.dataset.index;
+    var r = t.getBoundingClientRect();
+    var before = e.clientX < r.left + r.width / 2;
+    // 目标绝对位置（移除前）：before→overIndex，after→overIndex+1；落在自己原位则不移动
+    var dest = before ? overIndex : overIndex + 1;
+    if (dest === dragIndex || dest === dragIndex + 1) { dragIndex = -1; return; }
+    var item = cards.splice(dragIndex, 1)[0];
+    if (dest > dragIndex) dest--;
+    dest = Math.max(0, Math.min(dest, cards.length));
+    cards.splice(dest, 0, item);
+    dragIndex = -1;
+    render();
+    saveCards();
+  });
+
+  // 编辑弹窗
+  var modal = document.getElementById('modal');
+  var editMode = 'color';   // 当前编辑的卡片样式
+  var editColor = '';       // 当前编辑的色卡底色
+  function openEditor(i) {
+    editingIndex = i;
+    document.getElementById('modal-title').textContent = i >= 0 ? '编辑卡片' : '添加卡片';
+    document.getElementById('btn-delete').style.display = i >= 0 ? '' : 'none';
+    var c = i >= 0 ? cards[i] : {};
+    document.getElementById('f-name').value = c.name || '';
+    document.getElementById('f-url').value = c.url || '';
+    document.getElementById('f-icon').value = c.icon || '';
+    editMode = c.mode === 'shot' ? 'shot' : 'color';
+    editColor = c.color || '';
+    if (!editColor) editColor = PALETTE[(i >= 0 ? i : cards.length) % PALETTE.length];
+    updateModeUI();
+    modal.classList.add('show');
+    renderPresets();
+    document.getElementById('f-name').focus();
+  }
+  function closeModal() { modal.classList.remove('show'); }
+  // 模式切换 + 色板
+  function updateModeUI() {
+    document.getElementById('m-color').classList.toggle('active', editMode === 'color');
+    document.getElementById('m-shot').classList.toggle('active', editMode === 'shot');
+    document.getElementById('palette').style.display = editMode === 'color' ? 'flex' : 'none';
+    document.getElementById('mode-note').textContent =
+      editMode === 'shot' ? '截图模式：显示网站图标（favicon），图标源失败自动退回首字' :
+      '色卡模式：纯色底 + 图标/首字，点击直达网址';
+    renderPalette();
+  }
+  function renderPalette() {
+    var box = document.getElementById('palette');
+    box.innerHTML = '';
+    PALETTE.forEach(function (col) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (col === editColor ? ' sel' : '');
+      b.style.background = col;
+      b.title = col;
+      b.onclick = function () { editColor = col; renderPalette(); };
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('m-color').onclick = function () { editMode = 'color'; updateModeUI(); };
+  document.getElementById('m-shot').onclick = function () { editMode = 'shot'; updateModeUI(); };
+  // 常用入口预设按钮：仅在"添加"时显示，点击填入表单
+  function renderPresets() {
+    var box = document.getElementById('presets');
+    box.innerHTML = '';
+    if (editingIndex >= 0) return;
+    PRESETS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = p.name;
+      b.onclick = function () {
+        document.getElementById('f-name').value = p.name;
+        document.getElementById('f-url').value = p.url;
+        document.getElementById('f-icon').value = p.icon;
+      };
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('btn-cancel').onclick = closeModal;
+  document.getElementById('btn-delete').onclick = function () {
+    if (editingIndex >= 0) cards.splice(editingIndex, 1);
+    closeModal(); render(); saveCards();
+  };
+  document.getElementById('btn-save').onclick = function () {
+    var name = document.getElementById('f-name').value.trim();
+    var url = document.getElementById('f-url').value.trim();
+    if (!url) { document.getElementById('f-url').focus(); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    var card = {
+      name: name || url.replace(/^https?:\/\//i, '').split('/')[0],
+      url: url,
+      icon: document.getElementById('f-icon').value.trim(),
+      mode: editMode,
+      color: editMode === 'color' ? editColor : ''
+    };
+    if (editingIndex >= 0) cards[editingIndex] = card;
+    else cards.push(card);
+    closeModal(); render(); saveCards();
+  };
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+
+  // 从外壳取卡片；超时兜底用内置默认（直接打开文件时也能用）
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', function (e) {
+      var data = e.data;
+      if (data && data.kind === 'ntp-cards' && Array.isArray(data.cards)) {
+        cards = data.cards;
+        render();
+      }
+    });
+    send({ kind: 'ntp-get-cards' });
+    setTimeout(function () {
+      if (cards.length === 0) { cards = defaults; render(); }
+    }, 300);
+  } else {
+    cards = defaults;
+    render();
+  }
+</script>
+</body>
+</html>
