@@ -1,4 +1,5 @@
 # Nova Browser
+[![GitHub Release](https://img.shields.io/github/v/release/fuxingliang/nova-browser?include_prereleases&label=release&color=4A6FA5)](https://github.com/fuxingliang/nova-browser/releases/latest)
 
 > 自研 WPF 外壳 + WebView2（Edge/Chromium）内核的 Windows 浏览器，灵感来自 Maxthon —— **模仿 Maxthon，超越 Maxthon**。
 > A Windows browser: custom WPF shell + WebView2 (Edge/Chromium) engine, inspired by Maxthon.
@@ -36,6 +37,18 @@ dotnet build src/Nova.Browser/Nova.Browser.csproj -c Release
 ```
 
 本地快速运行可参考仓库根目录的 `run.bat`。
+
+## 下载 / Download
+
+> **Windows 便携版（免安装 / no install）:**
+>
+> [nova-browser-v0.1.0-windows-portable.zip](https://github.com/fuxingliang/nova-browser/releases/download/v0.1.0/nova-browser-v0.1.0-windows-portable.zip)
+> (~75 MB — 解压后双击 `Nova.exe` 即可运行 / unzip and run)
+>
+> 目标机器无需预装 .NET（self-contained）；首次启动自动加载 WebView2 运行时。
+> No .NET required (self-contained); the WebView2 Runtime loads on first launch.
+>
+> [完整 Release 说明 / Full release notes](https://github.com/fuxingliang/nova-browser/releases/tag/v0.1.0)
 
 ## 路线图 / Roadmap
 
