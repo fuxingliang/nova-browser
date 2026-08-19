@@ -14,7 +14,7 @@ Nova Browser is a Windows browser built on a custom WPF shell + the WebView2 (Ed
 >
 > No .NET required (self-contained); the WebView2 Runtime loads on first launch.
 >
-> [Full release notes](https://github.com/fuxingliang/nova-browser/releases/tag/v0.1.0)
+> [What's included?](./docs/portable-release-quickstart.md) · [Full release notes](https://github.com/fuxingliang/nova-browser/releases/tag/v0.1.0)
 
 ## Status
 

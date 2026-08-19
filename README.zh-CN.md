@@ -14,7 +14,7 @@
 >
 > 目标机器无需预装 .NET（self-contained）；首次启动自动加载 WebView2 运行时。
 >
-> [完整 Release 说明](https://github.com/fuxingliang/nova-browser/releases/tag/v0.1.0)
+> [包含哪些内容？](./docs/portable-release-quickstart.zh-CN.md) · [完整 Release 说明](https://github.com/fuxingliang/nova-browser/releases/tag/v0.1.0)
 
 ## 状态
 
