@@ -7,6 +7,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <!-- 默认深色主题；ThemeManager 启动时按设置切换（XAML 均用 DynamicResource 引用） -->
                 <ResourceDictionary Source="Theme/Dark.xaml"/>
+                <!-- 默认简体中文文案；LocaleManager 启动时按设置切换（Str.* 均用 DynamicResource 引用） -->
+                <ResourceDictionary Source="Localization/Strings.zh-CN.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- ================================================================

@@ -1,0 +1,205 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ============================================================
+         UI strings · English. Keys mirror zh-CN exactly.
+         Referenced via {DynamicResource Str.Xxx}; swappable at runtime.
+         ============================================================ -->
+
+    <!-- Common -->
+    <sys:String x:Key="Str.Save">Save</sys:String>
+    <sys:String x:Key="Str.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Str.Close">Close</sys:String>
+    <sys:String x:Key="Str.Settings">Settings</sys:String>
+    <sys:String x:Key="Str.ToggleOn">On</sys:String>
+    <sys:String x:Key="Str.ToggleOff">Off</sys:String>
+
+    <!-- Product name / window title (same in both languages) -->
+    <sys:String x:Key="Str.AppTitle">Nova Browser</sys:String>
+
+    <!-- Main window · title bar / toolbar -->
+    <sys:String x:Key="Str.Minimize">Minimize</sys:String>
+    <sys:String x:Key="Str.Maximize">Maximize</sys:String>
+    <sys:String x:Key="Str.NewTabTip">New Tab (Ctrl+T)</sys:String>
+    <sys:String x:Key="Str.LeftPaneNewTab">New tab in left pane</sys:String>
+    <sys:String x:Key="Str.RightPaneNewTab">New tab in right pane</sys:String>
+    <sys:String x:Key="Str.Back">Back (Alt+←)</sys:String>
+    <sys:String x:Key="Str.Forward">Forward (Alt+→)</sys:String>
+    <sys:String x:Key="Str.Refresh">Refresh (F5)</sys:String>
+    <sys:String x:Key="Str.Home">Home</sys:String>
+    <sys:String x:Key="Str.ReopenClosed">Reopen Closed Tab (Ctrl+Shift+T)</sys:String>
+    <sys:String x:Key="Str.ChooseRestore">Choose a tab to restore</sys:String>
+    <sys:String x:Key="Str.PrivateBadge">Private</sys:String>
+    <sys:String x:Key="Str.PrivateBadgeTip">Private window: cookies &amp; history are isolated from normal windows; nothing is kept after closing</sys:String>
+    <sys:String x:Key="Str.NewPrivateWindow">New Private Window (Incognito, Ctrl+Shift+N)</sys:String>
+    <sys:String x:Key="Str.DownloadManager">Download Manager</sys:String>
+    <sys:String x:Key="Str.Bookmarks">Bookmarks</sys:String>
+    <sys:String x:Key="Str.Capture">Screenshot: left = region, right = full page</sys:String>
+    <sys:String x:Key="Str.Sniffer">Resource Sniffer: one-click media/image download</sys:String>
+    <sys:String x:Key="Str.Reader">Reader Mode: extract clean content (F9)</sys:String>
+    <sys:String x:Key="Str.Tv">Live TV: CCTV / satellite / international</sys:String>
+    <sys:String x:Key="Str.Split">Split view: browse two panes at once (F10)</sys:String>
+    <sys:String x:Key="Str.Zoom">Zoom — click to reset 100% (Ctrl+wheel / Ctrl++ / Ctrl+-)</sys:String>
+    <sys:String x:Key="Str.AddressPlaceholder">Search or enter a URL</sys:String>
+    <sys:String x:Key="Str.FocusLeftPane">Click to focus the left pane</sys:String>
+    <sys:String x:Key="Str.FocusRightPane">Click to focus the right pane</sys:String>
+    <sys:String x:Key="Str.ExitFullscreen">Press Esc or F11 to exit fullscreen</sys:String>
+    <sys:String x:Key="Str.FindPrev">Previous (Shift+Enter)</sys:String>
+    <sys:String x:Key="Str.FindNext">Next (Enter)</sys:String>
+    <sys:String x:Key="Str.FindClose">Close (Esc)</sys:String>
+
+    <!-- Main window · dynamic (code-behind via Locale.Get / Locale.Format) -->
+    <sys:String x:Key="Str.Stop">Stop (Esc)</sys:String>
+    <sys:String x:Key="Str.Restore">Restore</sys:String>
+    <sys:String x:Key="Str.Loading">Loading…</sys:String>
+    <sys:String x:Key="Str.PinTab">Pin Tab</sys:String>
+    <sys:String x:Key="Str.UnpinTab">Unpin Tab</sys:String>
+    <sys:String x:Key="Str.MuteTab">Mute Tab</sys:String>
+    <sys:String x:Key="Str.UnmuteTab">Unmute Tab</sys:String>
+    <sys:String x:Key="Str.SplitExit">Exit Split (F10)</sys:String>
+    <sys:String x:Key="Str.SplitTip">Split view: browse two pages side by side; each side holds multiple tabs, drag across sides (F10)</sys:String>
+    <sys:String x:Key="Str.ClearDataMsg">This will delete: cookies, cache, site data &amp; history. Currently open tabs are unaffected.&#10;Continue?</sys:String>
+    <sys:String x:Key="Str.ClearDataTitle">Clear Browsing Data</sys:String>
+    <sys:String x:Key="Str.DataCleared">Browsing data cleared.</sys:String>
+    <sys:String x:Key="Str.SaveScreenshot">Save Screenshot</sys:String>
+    <sys:String x:Key="Str.PngFilter">PNG image (*.png)|*.png</sys:String>
+    <sys:String x:Key="Str.ScreenshotPrefix">Nova-screenshot-</sys:String>
+    <sys:String x:Key="Str.OcrFail">OCR failed: </sys:String>
+    <sys:String x:Key="Str.OcrTitle">Text Recognition</sys:String>
+    <sys:String x:Key="Str.OcrEmpty">No text recognized (the image may have no text or it is too small).</sys:String>
+    <sys:String x:Key="Str.OcrDone">Recognized {0} lines, {1} characters; enhanced report (layout+color+coordinates) copied to clipboard — paste it to any AI.</sys:String>
+
+    <!-- Tab context menu -->
+    <sys:String x:Key="Str.MenuNewTab">New Tab (Ctrl+T)</sys:String>
+    <sys:String x:Key="Str.MenuReopenClosed">Reopen Closed Tab (Ctrl+Shift+T)</sys:String>
+    <sys:String x:Key="Str.MenuRefresh">Refresh</sys:String>
+    <sys:String x:Key="Str.MenuCopyUrl">Copy URL</sys:String>
+    <sys:String x:Key="Str.MenuDuplicate">Duplicate Tab</sys:String>
+    <sys:String x:Key="Str.MenuPrint">Print… (Ctrl+P)</sys:String>
+    <sys:String x:Key="Str.MenuDevTools">Developer Tools (F12)</sys:String>
+    <sys:String x:Key="Str.MenuMoveToNewWindow">Move to New Window</sys:String>
+    <sys:String x:Key="Str.MenuCloseTab">Close Tab (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str.MenuCloseOthers">Close Other Tabs</sys:String>
+    <sys:String x:Key="Str.MenuCloseRight">Close Tabs to the Right</sys:String>
+
+    <!-- Settings window · title / tabs -->
+    <sys:String x:Key="Str.SettingsTitle">Nova Settings</sys:String>
+    <sys:String x:Key="Str.TabGeneral">General</sys:String>
+    <sys:String x:Key="Str.TabLocalAI">Local AI</sys:String>
+    <sys:String x:Key="Str.TabAppearance">Appearance</sys:String>
+    <sys:String x:Key="Str.TabFonts">Fonts &amp; Page</sys:String>
+    <sys:String x:Key="Str.TabDownload">Downloads</sys:String>
+    <sys:String x:Key="Str.TabPrivacy">Privacy</sys:String>
+    <sys:String x:Key="Str.TabSitePermissions">Site Permissions</sys:String>
+    <sys:String x:Key="Str.TabPerformance">Performance</sys:String>
+    <sys:String x:Key="Str.TabAbout">About</sys:String>
+
+    <!-- Settings · General -->
+    <sys:String x:Key="Str.Language">Language</sys:String>
+    <sys:String x:Key="Str.LanguageNote">Applied immediately and remembered across restarts</sys:String>
+    <sys:String x:Key="Str.HomePage">Home Page</sys:String>
+    <sys:String x:Key="Str.HomePageTip">Page opened by the toolbar Home button</sys:String>
+    <sys:String x:Key="Str.DefaultEngine">Default search engine</sys:String>
+    <sys:String x:Key="Str.Shortcuts">Shortcuts</sys:String>
+    <sys:String x:Key="Str.Capture2">Screenshot</sys:String>
+    <sys:String x:Key="Str.ReaderMode">Reader Mode</sys:String>
+    <sys:String x:Key="Str.Split2">Split</sys:String>
+    <sys:String x:Key="Str.ShortcutNote">Set to disable; applies after saving (responds even when a page has focus)</sys:String>
+    <sys:String x:Key="Str.CaptureGlobalNote">Screenshot hotkey works globally: with Nova minimized/in background, press it in any app to capture (Snipaste-like; occupies that key)</sys:String>
+    <sys:String x:Key="Str.History">History</sys:String>
+    <sys:String x:Key="Str.OpenHistory">Open History… (Ctrl+H)</sys:String>
+    <sys:String x:Key="Str.HistoryNote">Visits grouped by date; double-click to open</sys:String>
+    <sys:String x:Key="Str.ImportBookmarks">Import Bookmarks</sys:String>
+    <sys:String x:Key="Str.ImportBookmarksBtn">Import from browser…</sys:String>
+    <sys:String x:Key="Str.ImportBookmarksNote">Import bookmarks from Chrome / Edge / Maxthon / 360 as NTP quick cards (switch browsers for free)</sys:String>
+    <sys:String x:Key="Str.DefaultBrowser">Default Browser</sys:String>
+    <sys:String x:Key="Str.SetDefaultBrowser">Set as default browser</sys:String>
+    <sys:String x:Key="Str.BackupSync">Backup &amp; Sync</sys:String>
+    <sys:String x:Key="Str.ImportBackup">Import backup…</sys:String>
+    <sys:String x:Key="Str.ExportBackup">Export backup…</sys:String>
+    <sys:String x:Key="Str.BackupPassword">Backup password</sys:String>
+    <sys:String x:Key="Str.BackupNote">Backup = settings + NTP cards, AES-encrypted to a .nova file; drop it in a cloud drive to sync across devices</sys:String>
+    <sys:String x:Key="Str.CloudSync">Cloud sync (WebDAV)</sys:String>
+    <sys:String x:Key="Str.CloudSyncNote">Encrypted backup auto-uploads to your own WebDAV drive (Jianguoyun etc.); same account on multiple PCs syncs; reuses the backup password above</sys:String>
+    <sys:String x:Key="Str.WebDavServer">WebDAV server URL</sys:String>
+    <sys:String x:Key="Str.WebDavServerTip">e.g. https://dav.jianguoyun.com/dav/</sys:String>
+    <sys:String x:Key="Str.WebDavAccount">Account (Jianguoyun = login email)</sys:String>
+    <sys:String x:Key="Str.WebDavPassword">Password (Jianguoyun = third-party app code)</sys:String>
+    <sys:String x:Key="Str.CloudUpload">Upload backup</sys:String>
+    <sys:String x:Key="Str.CloudRestore">Restore from cloud</sys:String>
+
+    <!-- Settings · Local AI -->
+    <sys:String x:Key="Str.LocalModelService">Local model service</sys:String>
+    <sys:String x:Key="Str.LocalModelServiceNote">Web translation is powered by a local LLM (OpenAI-compatible, e.g. llama.cpp / vLLM / sglang)</sys:String>
+    <sys:String x:Key="Str.LlmServiceAddr">Service URL</sys:String>
+    <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI-compatible base URL, e.g. http://localhost:8000/v1</sys:String>
+    <sys:String x:Key="Str.LlmModelName">Model name (blank = server default)</sys:String>
+    <sys:String x:Key="Str.LlmModelNameTip">e.g. Hy-MT2-1.8B; blank uses the server default model</sys:String>
+    <sys:String x:Key="Str.WebTranslate">Web translation</sys:String>
+    <sys:String x:Key="Str.WebTranslateNote">When enabled, a "translate" floating panel appears on the right: full bilingual / Chinese-only / restore English (refresh the page to apply)</sys:String>
+    <sys:String x:Key="Str.TranslateCacheNote">Translation cache is stored locally; the same text is translated only once</sys:String>
+
+    <!-- Settings · Appearance -->
+    <sys:String x:Key="Str.Theme">Theme</sys:String>
+    <sys:String x:Key="Str.ThemeNote">Applied instantly; browser UI / new-tab / reader pages all recolor together</sys:String>
+    <sys:String x:Key="Str.StatusBar">Bottom status bar</sys:String>
+    <sys:String x:Key="Str.StatusBarNote">Show link hover preview &amp; loading status (small text, bottom-left)</sys:String>
+
+    <!-- Settings · Fonts &amp; Page -->
+    <sys:String x:Key="Str.PageWidth">Page column width</sys:String>
+    <sys:String x:Key="Str.PageWidthNote">Cap content max width &amp; center it for comfortable wide-screen reading; leave unlimited to keep the page as-is</sys:String>
+    <sys:String x:Key="Str.DefaultFontSize">Default font size</sys:String>
+    <sys:String x:Key="Str.DefaultFontSizeNote">Affects pages that use relative units; leave as-is to follow the page itself</sys:String>
+    <sys:String x:Key="Str.MinFontSize">Minimum font size</sys:String>
+    <sys:String x:Key="Str.MinFontSizeNote">Prevents page text from being too small (affects icon elements that rely on tiny sizes)</sys:String>
+    <sys:String x:Key="Str.PageFont">Page font</sys:String>
+
+    <!-- Settings · Downloads -->
+    <sys:String x:Key="Str.DownloadDir">Default download folder</sys:String>
+    <sys:String x:Key="Str.Browse">Browse…</sys:String>
+    <sys:String x:Key="Str.WslBrowse">Browse WSL…</sys:String>
+    <sys:String x:Key="Str.WslBrowseTip">Pick a download dir inside WSL (\\wsl.localhost\&lt;distro&gt;\...); model files are directly readable by llama.cpp in Ubuntu</sys:String>
+    <sys:String x:Key="Str.NewSubDir">New subfolder</sys:String>
+    <sys:String x:Key="Str.NewSubDirTip">Create a subfolder under the current path (Windows / WSL paths both work)</sys:String>
+    <sys:String x:Key="Str.DownloadDirNote">Downloads are saved here by default; blank uses the system Downloads folder (auto-created if missing)</sys:String>
+    <sys:String x:Key="Str.WslNote">To store directly in WSL Ubuntu (for llama.cpp): click "Browse WSL…" and pick a dir like \\wsl.localhost\Ubuntu\home\&lt;user&gt;\models; the distro must be running</sys:String>
+    <sys:String x:Key="Str.DownloadAutoOpenNote">The download manager pops up automatically while downloading (the toolbar download button opens it anytime)</sys:String>
+    <sys:String x:Key="Str.DownloadConfirm">Ask for save location before downloading</sys:String>
+    <sys:String x:Key="Str.DownloadConfirmNote">A confirm dialog appears before saving: rename, choose folder, copy source URL; when off, saves directly to the default folder</sys:String>
+    <sys:String x:Key="Str.ClearAutoSave">Clear "always save this type" memory</sys:String>
+    <sys:String x:Key="Str.HfTokenTip">Create one at https://huggingface.co/settings/tokens (Read is enough), paste here; stored locally only (DPAPI-encrypted)</sys:String>
+    <sys:String x:Key="Str.HfTokenNote">Auto-attached when downloading LLMs from Hugging Face (Xet protocol); private/gated models need a token, public ones can be downloaded anonymously. Enter once and it's remembered</sys:String>
+
+    <!-- Settings · Privacy -->
+    <sys:String x:Key="Str.AdBlock">Ad Hunter</sys:String>
+    <sys:String x:Key="Str.AdBlockNote">Built-in rules filter ads &amp; trackers; applies after saving</sys:String>
+    <sys:String x:Key="Str.PasswordAutosave">Auto-save passwords</sys:String>
+    <sys:String x:Key="Str.PasswordAutosaveNote">Prompt to save passwords after login; auto-fill next time (Nova password store, DPAPI-encrypted)</sys:String>
+    <sys:String x:Key="Str.PasswordManager">Password Manager</sys:String>
+    <sys:String x:Key="Str.OpenPasswordManager">Open Password Manager…</sys:String>
+    <sys:String x:Key="Str.PasswordManagerNote">View / edit / delete saved login passwords</sys:String>
+    <sys:String x:Key="Str.OneClickClear">One-click Clear</sys:String>
+    <sys:String x:Key="Str.ClearBrowsingData">Clear Browsing Data…</sys:String>
+    <sys:String x:Key="Str.ClearBrowsingDataNote">Delete cookies, cache, site data &amp; history (Ctrl+Shift+Delete)</sys:String>
+    <sys:String x:Key="Str.ImportLoginCookie">Import login Cookies</sys:String>
+    <sys:String x:Key="Str.ImportOtherBrowserCookie">Import Cookies from another browser…</sys:String>
+    <sys:String x:Key="Str.ImportOtherBrowserCookieNote">Copy Cookies of logged-in sites from Maxthon / Chrome to Nova, avoiding re-login (e.g. YouTube)</sys:String>
+    <sys:String x:Key="Str.PrivateWindow">Private Window</sys:String>
+    <sys:String x:Key="Str.PrivateWindowNote">Ctrl+Shift+N or the toolbar shield button: isolated, deleted on close, leaves no trace</sys:String>
+
+    <!-- Settings · Site Permissions -->
+    <sys:String x:Key="Str.RememberedPermissions">Remembered site permissions (camera / mic / location / notifications…)</sys:String>
+    <sys:String x:Key="Str.DeleteSelected">Delete selected</sys:String>
+    <sys:String x:Key="Str.ClearAll">Clear all</sys:String>
+    <sys:String x:Key="Str.SitePermissionsNote">Asked via popup when a site first requests permission; after choosing "remember allow/deny", manage here</sys:String>
+
+    <!-- Settings · Performance -->
+    <sys:String x:Key="Str.PerfThrottle">Background tab throttling</sys:String>
+    <sys:String x:Key="Str.PerfThrottleNote">Auto-suspend inactive tabs to save CPU/RAM; resume instantly on return, page state preserved</sys:String>
+
+    <!-- Settings · About -->
+    <sys:String x:Key="Str.AboutName">Nova Browser</sys:String>
+    <sys:String x:Key="Str.AboutTagline">Custom shell (WPF + WebView2) — inspired by, and beyond, Maxthon</sys:String>
+    <sys:String x:Key="Str.DataFolder">Data folder</sys:String>
+</ResourceDictionary>

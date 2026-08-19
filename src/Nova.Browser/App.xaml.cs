@@ -51,6 +51,7 @@ public partial class App : Application
         SitePermissions.Load(); // 读站点权限记忆（摄像头/麦克风/位置/通知等）
         PasswordStore.Load(); // 读密码库（DPAPI 加密，本机用户可解密）
         ThemeManager.LoadSaved(); // 按保存的主题加载配色（必须在窗口创建前）
+        LocaleManager.LoadSaved(); // 按保存的语言加载文案（必须在窗口创建前，NTP/设置页据此取文本）
 
         // 全局兜底：任何未捕获异常都写 crash.log，便于事后排查根因。
         // UI 线程异常标记为已处理（浏览器不该因为一个异常就整体退出，尽量继续运行）。

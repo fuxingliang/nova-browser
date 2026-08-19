@@ -1,0 +1,205 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ============================================================
+         界面文案 · 简体中文（默认）。键名与 en-US 一一对应。
+         XAML 用 {DynamicResource Str.Xxx} 引用，运行时可整本切换。
+         ============================================================ -->
+
+    <!-- 通用 -->
+    <sys:String x:Key="Str.Save">保存</sys:String>
+    <sys:String x:Key="Str.Cancel">取消</sys:String>
+    <sys:String x:Key="Str.Close">关闭</sys:String>
+    <sys:String x:Key="Str.Settings">设置</sys:String>
+    <sys:String x:Key="Str.ToggleOn">已开启</sys:String>
+    <sys:String x:Key="Str.ToggleOff">已关闭</sys:String>
+
+    <!-- 产品名 / 窗口标题（两种语言一致） -->
+    <sys:String x:Key="Str.AppTitle">Nova Browser</sys:String>
+
+    <!-- 主窗口 · 标题栏 / 工具栏 -->
+    <sys:String x:Key="Str.Minimize">最小化</sys:String>
+    <sys:String x:Key="Str.Maximize">最大化</sys:String>
+    <sys:String x:Key="Str.NewTabTip">新标签页 (Ctrl+T)</sys:String>
+    <sys:String x:Key="Str.LeftPaneNewTab">左窗格新标签页</sys:String>
+    <sys:String x:Key="Str.RightPaneNewTab">右窗格新标签页</sys:String>
+    <sys:String x:Key="Str.Back">后退 (Alt+←)</sys:String>
+    <sys:String x:Key="Str.Forward">前进 (Alt+→)</sys:String>
+    <sys:String x:Key="Str.Refresh">刷新 (F5)</sys:String>
+    <sys:String x:Key="Str.Home">主页</sys:String>
+    <sys:String x:Key="Str.ReopenClosed">重新打开已关闭标签 (Ctrl+Shift+T)</sys:String>
+    <sys:String x:Key="Str.ChooseRestore">选择要恢复的标签</sys:String>
+    <sys:String x:Key="Str.PrivateBadge">私密</sys:String>
+    <sys:String x:Key="Str.PrivateBadgeTip">私密窗口：Cookie / 历史与正常窗口隔离，关闭后不留任何痕迹</sys:String>
+    <sys:String x:Key="Str.NewPrivateWindow">新建私密窗口（无痕，Ctrl+Shift+N）</sys:String>
+    <sys:String x:Key="Str.DownloadManager">下载管理器</sys:String>
+    <sys:String x:Key="Str.Bookmarks">书签</sys:String>
+    <sys:String x:Key="Str.Capture">截图：左键全屏框选 / 右键整页</sys:String>
+    <sys:String x:Key="Str.Sniffer">资源嗅探：媒体/图片一键下载</sys:String>
+    <sys:String x:Key="Str.Reader">阅读模式：提取正文干净排版 (F9)</sys:String>
+    <sys:String x:Key="Str.Tv">在线电视：央视/卫视/国际直播</sys:String>
+    <sys:String x:Key="Str.Split">分屏：左右两窗格同时浏览 (F10)</sys:String>
+    <sys:String x:Key="Str.Zoom">缩放比例，点击重置 100%（Ctrl+滚轮 / Ctrl++ / Ctrl+- 缩放）</sys:String>
+    <sys:String x:Key="Str.AddressPlaceholder">搜索或输入网址</sys:String>
+    <sys:String x:Key="Str.FocusLeftPane">点击聚焦左窗格（地址栏/前进后退随之切换）</sys:String>
+    <sys:String x:Key="Str.FocusRightPane">点击聚焦右窗格（地址栏/前进后退随之切换）</sys:String>
+    <sys:String x:Key="Str.ExitFullscreen">按 Esc 或 F11 退出全屏</sys:String>
+    <sys:String x:Key="Str.FindPrev">上一个 (Shift+Enter)</sys:String>
+    <sys:String x:Key="Str.FindNext">下一个 (Enter)</sys:String>
+    <sys:String x:Key="Str.FindClose">关闭 (Esc)</sys:String>
+
+    <!-- 主窗口 · 代码动态文案（code-behind 用 Locale.Get / Locale.Format） -->
+    <sys:String x:Key="Str.Stop">停止 (Esc)</sys:String>
+    <sys:String x:Key="Str.Restore">还原</sys:String>
+    <sys:String x:Key="Str.Loading">正在加载…</sys:String>
+    <sys:String x:Key="Str.PinTab">固定标签页</sys:String>
+    <sys:String x:Key="Str.UnpinTab">取消固定标签页</sys:String>
+    <sys:String x:Key="Str.MuteTab">静音标签页</sys:String>
+    <sys:String x:Key="Str.UnmuteTab">取消静音标签页</sys:String>
+    <sys:String x:Key="Str.SplitExit">退出分屏 (F10)</sys:String>
+    <sys:String x:Key="Str.SplitTip">分屏浏览：同时看两个网页，两侧各可开多标签、可跨侧拖动 (F10)</sys:String>
+    <sys:String x:Key="Str.ClearDataMsg">将删除：Cookie、缓存、网站数据与浏览历史。&#10;当前打开的标签页不受影响。确定继续？</sys:String>
+    <sys:String x:Key="Str.ClearDataTitle">清除浏览数据</sys:String>
+    <sys:String x:Key="Str.DataCleared">浏览数据已清除。</sys:String>
+    <sys:String x:Key="Str.SaveScreenshot">保存截图</sys:String>
+    <sys:String x:Key="Str.PngFilter">PNG 图片 (*.png)|*.png</sys:String>
+    <sys:String x:Key="Str.ScreenshotPrefix">Nova截图-</sys:String>
+    <sys:String x:Key="Str.OcrFail">识别失败：</sys:String>
+    <sys:String x:Key="Str.OcrTitle">文字识别</sys:String>
+    <sys:String x:Key="Str.OcrEmpty">未识别到文字（图片可能没有文本或文字太小）。</sys:String>
+    <sys:String x:Key="Str.OcrDone">已识别 {0} 行 {1} 个字符，增强报告（布局+颜色+坐标）已复制到剪贴板，可直接粘贴给 AI。</sys:String>
+
+    <!-- 标签右键菜单 -->
+    <sys:String x:Key="Str.MenuNewTab">新建标签 (Ctrl+T)</sys:String>
+    <sys:String x:Key="Str.MenuReopenClosed">重新打开已关闭标签 (Ctrl+Shift+T)</sys:String>
+    <sys:String x:Key="Str.MenuRefresh">刷新</sys:String>
+    <sys:String x:Key="Str.MenuCopyUrl">复制网址</sys:String>
+    <sys:String x:Key="Str.MenuDuplicate">复制标签页</sys:String>
+    <sys:String x:Key="Str.MenuPrint">打印… (Ctrl+P)</sys:String>
+    <sys:String x:Key="Str.MenuDevTools">开发者工具 (F12)</sys:String>
+    <sys:String x:Key="Str.MenuMoveToNewWindow">移动到新窗口</sys:String>
+    <sys:String x:Key="Str.MenuCloseTab">关闭标签 (Ctrl+W)</sys:String>
+    <sys:String x:Key="Str.MenuCloseOthers">关闭其他标签</sys:String>
+    <sys:String x:Key="Str.MenuCloseRight">关闭右侧标签</sys:String>
+
+    <!-- 设置窗口 · 标题 / 页签 -->
+    <sys:String x:Key="Str.SettingsTitle">Nova 设置</sys:String>
+    <sys:String x:Key="Str.TabGeneral">常规</sys:String>
+    <sys:String x:Key="Str.TabLocalAI">本地 AI</sys:String>
+    <sys:String x:Key="Str.TabAppearance">外观</sys:String>
+    <sys:String x:Key="Str.TabFonts">字体与页面</sys:String>
+    <sys:String x:Key="Str.TabDownload">下载</sys:String>
+    <sys:String x:Key="Str.TabPrivacy">隐私</sys:String>
+    <sys:String x:Key="Str.TabSitePermissions">站点权限</sys:String>
+    <sys:String x:Key="Str.TabPerformance">性能</sys:String>
+    <sys:String x:Key="Str.TabAbout">关于</sys:String>
+
+    <!-- 设置 · 常规 -->
+    <sys:String x:Key="Str.Language">界面语言</sys:String>
+    <sys:String x:Key="Str.LanguageNote">选择后即时生效并记住，重启后保持</sys:String>
+    <sys:String x:Key="Str.HomePage">主页</sys:String>
+    <sys:String x:Key="Str.HomePageTip">点击工具栏「主页」按钮时打开的页面</sys:String>
+    <sys:String x:Key="Str.DefaultEngine">默认搜索引擎</sys:String>
+    <sys:String x:Key="Str.Shortcuts">快捷键</sys:String>
+    <sys:String x:Key="Str.Capture2">截图</sys:String>
+    <sys:String x:Key="Str.ReaderMode">阅读模式</sys:String>
+    <sys:String x:Key="Str.Split2">分屏</sys:String>
+    <sys:String x:Key="Str.ShortcutNote">可设为禁用；保存后立即生效（网页聚焦时也响应）</sys:String>
+    <sys:String x:Key="Str.CaptureGlobalNote">截图热键全局生效：Nova 最小化/后台运行时，在任意软件里按它也能唤起截图（Snipaste 式，会占用该按键）</sys:String>
+    <sys:String x:Key="Str.History">历史记录</sys:String>
+    <sys:String x:Key="Str.OpenHistory">打开历史记录… (Ctrl+H)</sys:String>
+    <sys:String x:Key="Str.HistoryNote">按日期分组的访问记录，双击在浏览器打开</sys:String>
+    <sys:String x:Key="Str.ImportBookmarks">导入书签</sys:String>
+    <sys:String x:Key="Str.ImportBookmarksBtn">导入浏览器书签…</sys:String>
+    <sys:String x:Key="Str.ImportBookmarksNote">从 Chrome / Edge / 傲游 / 360 等导入书签为 NTP 快捷卡片（换浏览器零成本）</sys:String>
+    <sys:String x:Key="Str.DefaultBrowser">默认浏览器</sys:String>
+    <sys:String x:Key="Str.SetDefaultBrowser">设为默认浏览器</sys:String>
+    <sys:String x:Key="Str.BackupSync">备份与同步</sys:String>
+    <sys:String x:Key="Str.ImportBackup">导入备份…</sys:String>
+    <sys:String x:Key="Str.ExportBackup">导出备份…</sys:String>
+    <sys:String x:Key="Str.BackupPassword">备份密码</sys:String>
+    <sys:String x:Key="Str.BackupNote">备份 = 设置 + 新标签页卡片，AES 加密导出为 .nova 文件；放入网盘即可多设备同步</sys:String>
+    <sys:String x:Key="Str.CloudSync">云同步（WebDAV）</sys:String>
+    <sys:String x:Key="Str.CloudSyncNote">加密备份自动上传到自己的 WebDAV 网盘（坚果云等），多台电脑填同一账号即互通；加密密码沿用上方「备份密码」</sys:String>
+    <sys:String x:Key="Str.WebDavServer">WebDAV 服务器地址</sys:String>
+    <sys:String x:Key="Str.WebDavServerTip">例如 https://dav.jianguoyun.com/dav/</sys:String>
+    <sys:String x:Key="Str.WebDavAccount">账号（坚果云 = 登录邮箱）</sys:String>
+    <sys:String x:Key="Str.WebDavPassword">密码（坚果云 = 第三方应用授权码）</sys:String>
+    <sys:String x:Key="Str.CloudUpload">上传备份</sys:String>
+    <sys:String x:Key="Str.CloudRestore">从云端恢复</sys:String>
+
+    <!-- 设置 · 本地 AI -->
+    <sys:String x:Key="Str.LocalModelService">本地模型服务</sys:String>
+    <sys:String x:Key="Str.LocalModelServiceNote">网页翻译由本机大模型提供（OpenAI 兼容接口，如 llama.cpp / vLLM / sglang）</sys:String>
+    <sys:String x:Key="Str.LlmServiceAddr">服务地址</sys:String>
+    <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI 兼容接口基础地址，例如 http://localhost:8000/v1</sys:String>
+    <sys:String x:Key="Str.LlmModelName">模型名（留空用服务端默认）</sys:String>
+    <sys:String x:Key="Str.LlmModelNameTip">例如 Hy-MT2-1.8B；留空则使用服务端默认模型</sys:String>
+    <sys:String x:Key="Str.WebTranslate">网页翻译</sys:String>
+    <sys:String x:Key="Str.WebTranslateNote">开启后网页右侧出现「译」悬浮窗：整页双语对照 / 只看中文 / 纯英还原（改动后需刷新页面生效）</sys:String>
+    <sys:String x:Key="Str.TranslateCacheNote">翻译缓存保存在本机，同一段文本只翻译一次</sys:String>
+
+    <!-- 设置 · 外观 -->
+    <sys:String x:Key="Str.Theme">主题</sys:String>
+    <sys:String x:Key="Str.ThemeNote">切换即时生效，浏览器界面 / 新标签页 / 阅读页同步换色</sys:String>
+    <sys:String x:Key="Str.StatusBar">底部状态栏</sys:String>
+    <sys:String x:Key="Str.StatusBarNote">显示链接悬停预览与加载状态（左下角小字）</sys:String>
+
+    <!-- 设置 · 字体与页面 -->
+    <sys:String x:Key="Str.PageWidth">页面列宽</sys:String>
+    <sys:String x:Key="Str.PageWidthNote">限制页面内容最大宽度并居中，宽屏阅读更舒适；不限制则保持网页原样</sys:String>
+    <sys:String x:Key="Str.DefaultFontSize">默认字号</sys:String>
+    <sys:String x:Key="Str.DefaultFontSizeNote">影响使用相对单位的网页；不覆盖则跟随网页自身</sys:String>
+    <sys:String x:Key="Str.MinFontSize">最小字号</sys:String>
+    <sys:String x:Key="Str.MinFontSizeNote">防止网页文字过小（对依赖小字号的图标元素影响较大）</sys:String>
+    <sys:String x:Key="Str.PageFont">页面字体</sys:String>
+
+    <!-- 设置 · 下载 -->
+    <sys:String x:Key="Str.DownloadDir">默认下载目录</sys:String>
+    <sys:String x:Key="Str.Browse">浏览…</sys:String>
+    <sys:String x:Key="Str.WslBrowse">WSL 浏览…</sys:String>
+    <sys:String x:Key="Str.WslBrowseTip">选择 WSL 里的下载目录（\\wsl.localhost\&lt;发行版&gt;\...），模型文件可被 Ubuntu 里的 llama.cpp 直接读取</sys:String>
+    <sys:String x:Key="Str.NewSubDir">新建子目录</sys:String>
+    <sys:String x:Key="Str.NewSubDirTip">在当前路径下新建子目录（Windows / WSL 路径均可）</sys:String>
+    <sys:String x:Key="Str.DownloadDirNote">下载的文件默认保存到这里；留空使用系统「下载」文件夹，不存在会自动创建</sys:String>
+    <sys:String x:Key="Str.WslNote">想直接存到 WSL Ubuntu（供 llama.cpp 读取）：点「WSL 浏览…」选 \\wsl.localhost\Ubuntu\home\&lt;用户名&gt;\models 之类的目录，需发行版运行中</sys:String>
+    <sys:String x:Key="Str.DownloadAutoOpenNote">下载进行中会自动弹出下载管理器（工具栏下载按钮可随时打开）</sys:String>
+    <sys:String x:Key="Str.DownloadConfirm">下载前询问保存位置</sys:String>
+    <sys:String x:Key="Str.DownloadConfirmNote">下载文件前弹出确认框，可改名、选择保存目录、复制来源地址；关闭后直接保存到默认目录</sys:String>
+    <sys:String x:Key="Str.ClearAutoSave">清除「始终保存此类文件」记忆</sys:String>
+    <sys:String x:Key="Str.HfTokenTip">在 https://huggingface.co/settings/tokens 创建（Read 权限即可），粘贴到这里；仅存本机（DPAPI 加密）</sys:String>
+    <sys:String x:Key="Str.HfTokenNote">从 Hugging Face 下载大模型（Xet 协议）时自动带上；私有 / gated 模型需要 token，公开模型留空也能匿名下载。填一次即记住，无需每次输入</sys:String>
+
+    <!-- 设置 · 隐私 -->
+    <sys:String x:Key="Str.AdBlock">广告猎手</sys:String>
+    <sys:String x:Key="Str.AdBlockNote">内置规则过滤广告与追踪资源，保存后立即生效</sys:String>
+    <sys:String x:Key="Str.PasswordAutosave">密码自动保存</sys:String>
+    <sys:String x:Key="Str.PasswordAutosaveNote">登录网站后提示保存密码，下次自动填充（Nova 密码库，DPAPI 加密存储）</sys:String>
+    <sys:String x:Key="Str.PasswordManager">密码管理器</sys:String>
+    <sys:String x:Key="Str.OpenPasswordManager">打开密码管理器…</sys:String>
+    <sys:String x:Key="Str.PasswordManagerNote">查看 / 编辑 / 删除已保存的登录密码</sys:String>
+    <sys:String x:Key="Str.OneClickClear">一键清理</sys:String>
+    <sys:String x:Key="Str.ClearBrowsingData">清除浏览数据…</sys:String>
+    <sys:String x:Key="Str.ClearBrowsingDataNote">删除 Cookie、缓存、网站数据与浏览历史（快捷键 Ctrl+Shift+Delete）</sys:String>
+    <sys:String x:Key="Str.ImportLoginCookie">导入登录 Cookie</sys:String>
+    <sys:String x:Key="Str.ImportOtherBrowserCookie">导入其他浏览器的 Cookie…</sys:String>
+    <sys:String x:Key="Str.ImportOtherBrowserCookieNote">把傲游 / Chrome 中已登录网站的 Cookie 复制到 Nova，免重新登录（如 YouTube）</sys:String>
+    <sys:String x:Key="Str.PrivateWindow">私密窗口</sys:String>
+    <sys:String x:Key="Str.PrivateWindowNote">Ctrl+Shift+N 或工具栏盾牌按钮：独立隔离、关闭即删、不留痕迹</sys:String>
+
+    <!-- 设置 · 站点权限 -->
+    <sys:String x:Key="Str.RememberedPermissions">已记忆的站点权限（摄像头 / 麦克风 / 位置 / 通知…）</sys:String>
+    <sys:String x:Key="Str.DeleteSelected">删除选中</sys:String>
+    <sys:String x:Key="Str.ClearAll">全部清除</sys:String>
+    <sys:String x:Key="Str.SitePermissionsNote">网站首次请求权限时弹窗询问；选择&quot;记住并允许/拒绝&quot;后在此管理</sys:String>
+
+    <!-- 设置 · 性能 -->
+    <sys:String x:Key="Str.PerfThrottle">后台标签节流</sys:String>
+    <sys:String x:Key="Str.PerfThrottleNote">非当前标签自动挂起，节省 CPU 与内存；切回时立即恢复，页面状态不丢</sys:String>
+
+    <!-- 设置 · 关于 -->
+    <sys:String x:Key="Str.AboutName">Nova 浏览器</sys:String>
+    <sys:String x:Key="Str.AboutTagline">外壳自研（WPF + WebView2）—— 模仿 Maxthon，超越 Maxthon</sys:String>
+    <sys:String x:Key="Str.DataFolder">数据目录</sys:String>
+</ResourceDictionary>

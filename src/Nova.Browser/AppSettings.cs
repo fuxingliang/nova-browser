@@ -60,6 +60,9 @@ public static class AppSettings
     /// <summary>主题 Id（ThemeManager：Dark/Light/Cyan/Purple）。</summary>
     public static string ThemeId { get; set; } = "Dark";
 
+    /// <summary>界面语言（LocaleManager：ZhCn/EnUs）。</summary>
+    public static string Language { get; set; } = "ZhCn";
+
     /// <summary>页面列宽限制（0 = 不限制；&gt;0 = 内容最大宽度 px，居中显示）。</summary>
     public static int MaxPageWidth { get; set; }
 
@@ -170,6 +173,7 @@ public static class AppSettings
         public bool ShowStatusBar { get; set; } = false; // 底部状态栏（链接悬停预览 / 加载状态）
         public bool PasswordAutosaveEnabled { get; set; } = true; // 密码自动保存（内核自动填充）
         public string ThemeId { get; set; } = "Dark";
+        public string Language { get; set; } = "ZhCn";
         public int MaxPageWidth { get; set; }
         public int PageFontSize { get; set; } = 16;
         public int MinPageFontSize { get; set; }
@@ -205,6 +209,7 @@ public static class AppSettings
             ShowStatusBar = dto.ShowStatusBar;
             PasswordAutosaveEnabled = dto.PasswordAutosaveEnabled;
             if (!string.IsNullOrWhiteSpace(dto.ThemeId)) ThemeId = dto.ThemeId.Trim();
+            if (!string.IsNullOrWhiteSpace(dto.Language)) Language = dto.Language.Trim();
             MaxPageWidth = Math.Max(0, dto.MaxPageWidth);
             PageFontSize = Math.Clamp(dto.PageFontSize, 0, 40);
             MinPageFontSize = Math.Clamp(dto.MinPageFontSize, 0, 40);
@@ -248,6 +253,7 @@ public static class AppSettings
                     ShowStatusBar = ShowStatusBar,
                     PasswordAutosaveEnabled = PasswordAutosaveEnabled,
                     ThemeId = ThemeId,
+                    Language = Language,
                     MaxPageWidth = MaxPageWidth,
                     PageFontSize = PageFontSize,
                     MinPageFontSize = MinPageFontSize,

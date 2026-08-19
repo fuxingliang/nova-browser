@@ -300,20 +300,20 @@
 <div class="modal-mask" id="modal">
   <div class="modal">
     <h2 id="modal-title">添加卡片</h2>
-    <label>名称</label>
+    <label data-i18n="labelName">名称</label>
     <input id="f-name" placeholder="例如：GitHub">
-    <label>网址</label>
+    <label data-i18n="labelUrl">网址</label>
     <input id="f-url" placeholder="https://">
-    <label>图标（一个 Emoji 或文字，可留空用首字）</label>
+    <label data-i18n="labelIcon">图标（一个 Emoji 或文字，可留空用首字）</label>
     <input id="f-icon" maxlength="4" placeholder="🐙">
-    <label>卡片样式</label>
+    <label data-i18n="labelCardStyle">卡片样式</label>
     <div class="mode-row">
       <button type="button" class="mode-btn active" id="m-color">背景色卡</button>
       <button type="button" class="mode-btn" id="m-shot">网页截图</button>
     </div>
     <div class="palette" id="palette"></div>
     <div class="mode-note" id="mode-note">色卡模式：纯色底 + 图标/首字，点击直达网址</div>
-    <label>常用入口（点击填入后可直接保存）</label>
+    <label data-i18n="labelPresets">常用入口（点击填入后可直接保存）</label>
     <div class="presets" id="presets"></div>
     <div class="row">
       <button class="btn-danger" id="btn-delete" style="display:none">删除</button>
@@ -327,7 +327,29 @@
   // ---- 主题 ----
   var params = new URLSearchParams(location.search);
   var theme = params.get('theme') || 'dark';
+  var lang = params.get('lang') || 'zh';
   document.documentElement.dataset.theme = theme;
+  // ---- 多语言（外壳通过 ?lang=zh/en 传入）----
+  var I18N = {
+    zh: { title: '新标签页 — Nova', banner: '正在使用私密窗口 — 关闭窗口后，浏览记录与登录信息不会保存', searchPlaceholder: '搜索网页，或输入网址', namePlaceholder: '例如：GitHub', modalTitleAdd: '添加卡片', modalTitleEdit: '编辑卡片', labelName: '名称', labelUrl: '网址', labelIcon: '图标（一个 Emoji 或文字，可留空用首字）', labelCardStyle: '卡片样式', modeColor: '背景色卡', modeShot: '网页截图', modeNoteColor: '色卡模式：纯色底 + 图标/首字，点击直达网址', modeNoteShot: '截图模式：显示网站图标（favicon），图标源失败自动退回首字', labelPresets: '常用入口（点击填入后可直接保存）', addCard: '添加', del: '删除', btnCancel: '取消', btnSave: '保存', confirmDelete: '删除卡片「{0}」？' },
+    en: { title: 'New Tab — Nova', banner: 'Private window — history & logins are not kept after closing', searchPlaceholder: 'Search the web or enter a URL', namePlaceholder: 'e.g. GitHub', modalTitleAdd: 'Add Card', modalTitleEdit: 'Edit Card', labelName: 'Name', labelUrl: 'URL', labelIcon: 'Icon (an emoji or text; blank = first letter)', labelCardStyle: 'Card style', modeColor: 'Color card', modeShot: 'Screenshot', modeNoteColor: 'Color card: solid background + icon/letter; click to open', modeNoteShot: 'Screenshot: shows the site favicon; falls back to the first letter if sources fail', labelPresets: 'Frequent sites (click to fill, then save)', addCard: 'Add', del: 'Delete', btnCancel: 'Cancel', btnSave: 'Save', confirmDelete: 'Delete card "{0}"?' }
+  };
+  var T = I18N[lang] || I18N.zh;
+  document.title = T.title;
+  document.querySelector('.private-banner').textContent = T.banner;
+  document.getElementById('q').placeholder = T.searchPlaceholder;
+  document.getElementById('f-name').placeholder = T.namePlaceholder;
+  document.getElementById('modal-title').textContent = T.modalTitleAdd;
+  document.getElementById('m-color').textContent = T.modeColor;
+  document.getElementById('m-shot').textContent = T.modeShot;
+  document.getElementById('mode-note').textContent = T.modeNoteColor;
+  document.getElementById('btn-delete').textContent = T.del;
+  document.getElementById('btn-cancel').textContent = T.btnCancel;
+  document.getElementById('btn-save').textContent = T.btnSave;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    var k = el.getAttribute('data-i18n');
+    if (T[k]) el.textContent = T[k];
+  });
   (function () {
     var c = getComputedStyle(document.documentElement).getPropertyValue('--logo').trim();
     document.querySelector('.nova-logo').src =
@@ -484,7 +506,7 @@
       var del = document.createElement('span');
       del.className = 'card-del';
       del.textContent = '🗑';
-      del.title = '删除';
+      del.title = T.del;
       del.onclick = function (e) { e.preventDefault(); e.stopPropagation(); deleteCard(i); };
       var face = document.createElement('div');
       face.className = 'card-face';
@@ -517,7 +539,7 @@
     });
     var plus = document.createElement('div');
     plus.className = 'card add-shortcut';
-    plus.innerHTML = '<div class="card-face">+</div><div class="card-name">添加</div>';
+    plus.innerHTML = '<div class="card-face">+</div><div class="card-name">' + T.addCard + '</div>';
     plus.onclick = function () { openEditor(-1); };
     grid.appendChild(plus);
   }
@@ -525,7 +547,7 @@
   // 删除卡片（带确认，误删可重加）
   function deleteCard(i) {
     if (i < 0 || i >= cards.length) return;
-    if (!confirm('删除卡片「' + cards[i].name + '」？')) return;
+    if (!confirm(T.confirmDelete.replace('{0}', cards[i].name))) return;
     cards.splice(i, 1);
     render();
     saveCards();
@@ -583,7 +605,7 @@
   var editColor = '';       // 当前编辑的色卡底色
   function openEditor(i) {
     editingIndex = i;
-    document.getElementById('modal-title').textContent = i >= 0 ? '编辑卡片' : '添加卡片';
+    document.getElementById('modal-title').textContent = i >= 0 ? T.modalTitleEdit : T.modalTitleAdd;
     document.getElementById('btn-delete').style.display = i >= 0 ? '' : 'none';
     var c = i >= 0 ? cards[i] : {};
     document.getElementById('f-name').value = c.name || '';
@@ -604,8 +626,7 @@
     document.getElementById('m-shot').classList.toggle('active', editMode === 'shot');
     document.getElementById('palette').style.display = editMode === 'color' ? 'flex' : 'none';
     document.getElementById('mode-note').textContent =
-      editMode === 'shot' ? '截图模式：显示网站图标（favicon），图标源失败自动退回首字' :
-      '色卡模式：纯色底 + 图标/首字，点击直达网址';
+      editMode === 'shot' ? T.modeNoteShot : T.modeNoteColor;
     renderPalette();
   }
   function renderPalette() {

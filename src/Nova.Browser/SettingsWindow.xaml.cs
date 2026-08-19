@@ -48,6 +48,17 @@ public partial class SettingsWindow : Window
             if (ThemeBox.SelectedValue is ThemeId id) ThemeManager.Apply(id);
         };
 
+        // 语言：中文/英语（即时生效；AppSettings.Language 持久化，重启后保持）
+        LanguageBox.ItemsSource = new[]
+        {
+            new KeyValuePair<string, LocaleId>("中文（简体）", LocaleId.ZhCn),
+            new KeyValuePair<string, LocaleId>("English", LocaleId.EnUs),
+        };
+        LanguageBox.DisplayMemberPath = "Key";
+        LanguageBox.SelectedValuePath = "Value";
+        LanguageBox.SelectedValue = LocaleManager.Current;
+        LanguageBox.SelectionChanged += (_, _) => { if (LanguageBox.SelectedValue is LocaleId id) LocaleManager.Apply(id); };
+
         // 下拉框直接展示内置搜索引擎列表
         EngineBox.ItemsSource = SearchEngines.All;
         EngineBox.DisplayMemberPath = nameof(SearchEngine.Name);

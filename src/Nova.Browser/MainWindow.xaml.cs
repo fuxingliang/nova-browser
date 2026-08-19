@@ -166,7 +166,8 @@ public partial class MainWindow : Window
     {
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "ntp.html").Replace('\\', '/');
         var q = "?se=" + Uri.EscapeDataString(AppSettings.SearchEngineId)
-              + "&theme=" + ThemeManager.Id;
+              + "&theme=" + ThemeManager.Id
+              + "&lang=" + LocaleManager.Code;
         if (IsPrivate) q += "&private=1";
         return "file:///" + path + q;
     }
@@ -523,14 +524,14 @@ public partial class MainWindow : Window
     /// 删除 Cookie、缓存、网站数据与浏览历史；当前打开的标签页不受影响。</summary>
     public static async Task RequestClearBrowsingDataAsync()
     {
-        var msg = "将删除：Cookie、缓存、网站数据与浏览历史。\n当前打开的标签页不受影响。确定继续？";
-        if (MessageBox.Show(msg, "清除浏览数据", MessageBoxButton.YesNo, MessageBoxImage.Warning)
+        var msg = Locale.Get("Str.ClearDataMsg");
+        if (MessageBox.Show(msg, Locale.Get("Str.ClearDataTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning)
             != MessageBoxResult.Yes) return;
         await ClearAllBrowsingDataAsync();
         HistoryStore.Clear(); // 一并清空浏览历史记录
         SitePermissions.Clear(); // 站点权限记忆属"站点数据"，一并清除
         PasswordStore.Clear(); // 密码库属"站点数据"，一并清除
-        MessageBox.Show("浏览数据已清除。", "Nova", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(Locale.Get("Str.DataCleared"), "Nova", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     /// <summary>清除所有窗口所有标签的 Cookie / 缓存 / 存储 / 历史等浏览数据。</summary>
@@ -568,12 +569,12 @@ public partial class MainWindow : Window
         {
             ShowLoadingProgress();
             if (StatusBarBorder.Visibility == Visibility.Visible)
-                StatusBarText.Text = "正在加载…"; // 加载中：状态栏显示加载文案（悬停预览会覆盖）
+                StatusBarText.Text = Locale.Get("Str.Loading"); // 加载中：状态栏显示加载文案（悬停预览会覆盖）
         }
         else
         {
             CompleteLoadingProgress();
-            if (StatusBarText.Text == "正在加载…") StatusBarText.Text = "";
+            if (StatusBarText.Text == Locale.Get("Str.Loading")) StatusBarText.Text = "";
         }
     }
 
@@ -783,7 +784,7 @@ public partial class MainWindow : Window
         {
             BackButton.IsEnabled = ForwardButton.IsEnabled = false;
             RefreshButton.Content = "\uE72C";
-            RefreshButton.ToolTip = "刷新 (F5)";
+            RefreshButton.ToolTip = Locale.Get("Str.Refresh");
             ReaderButton.Background = Brushes.Transparent;
             return;
         }
@@ -792,7 +793,7 @@ public partial class MainWindow : Window
         ForwardButton.IsEnabled = view.CanGoForward;
         // 加载中显示"停止"，空闲显示"刷新"
         RefreshButton.Content = view.IsLoading ? "\uE711" : "\uE72C";
-        RefreshButton.ToolTip = view.IsLoading ? "停止 (Esc)" : "刷新 (F5)";
+        RefreshButton.ToolTip = view.IsLoading ? Locale.Get("Str.Stop") : Locale.Get("Str.Refresh");
         // 阅读模式：当前标签在阅读模式时按钮点亮（高亮底）
         ReaderButton.Background = view.IsReaderMode
             ? ThemeManager.Brush("AccentSoft")
@@ -1238,7 +1239,7 @@ public partial class MainWindow : Window
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
-        MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
+        MaximizeButton.ToolTip = maximized ? Locale.Get("Str.Restore") : Locale.Get("Str.Maximize");
     }
 
     // ==================== 任务栏图标（无边框窗口专用） ====================
@@ -1805,9 +1806,9 @@ public partial class MainWindow : Window
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "保存截图",
-            Filter = "PNG 图片 (*.png)|*.png",
-            FileName = $"Nova截图-{DateTime.Now:yyyyMMdd-HHmmss}.png"
+            Title = Locale.Get("Str.SaveScreenshot"),
+            Filter = Locale.Get("Str.PngFilter"),
+            FileName = Locale.Get("Str.ScreenshotPrefix") + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png"
         };
         if (dlg.ShowDialog() != true) return;
         try
@@ -1844,14 +1845,14 @@ public partial class MainWindow : Window
         }
         if (string.IsNullOrWhiteSpace(report))
         {
-            MessageBox.Show("未识别到文字（图片可能没有文本或文字太小）。", "文字识别",
+            MessageBox.Show(Locale.Get("Str.OcrEmpty"), Locale.Get("Str.OcrTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         try { Clipboard.SetText(report); }
         catch { /* 剪贴板被占用 */ }
-        MessageBox.Show($"已识别 {lineCount} 行 {charCount} 个字符，增强报告（布局+颜色+坐标）已复制到剪贴板，可直接粘贴给 AI。",
-            "文字识别", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(Locale.Format("Str.OcrDone", lineCount, charCount),
+            Locale.Get("Str.OcrTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     /// <summary>
@@ -1911,10 +1912,10 @@ public partial class MainWindow : Window
             switch (item.Tag as string)
             {
                 case "Pin":
-                    item.Header = model?.IsPinned == true ? "取消固定标签页" : "固定标签页";
+                    item.Header = model?.IsPinned == true ? Locale.Get("Str.UnpinTab") : Locale.Get("Str.PinTab");
                     break;
                 case "Mute":
-                    item.Header = model?.IsMuted == true ? "取消静音标签页" : "静音标签页";
+                    item.Header = model?.IsMuted == true ? Locale.Get("Str.UnmuteTab") : Locale.Get("Str.MuteTab");
                     break;
             }
         }
@@ -3215,8 +3216,8 @@ public partial class MainWindow : Window
             ? ThemeManager.Brush("Pressed")
             : Brushes.Transparent;
         SplitButton.ToolTip = _splitActive
-            ? "退出分屏 (F10)"
-            : "分屏浏览：同时看两个网页，两侧各可开多标签、可跨侧拖动 (F10)";
+            ? Locale.Get("Str.SplitExit")
+            : Locale.Get("Str.SplitTip");
     }
 
     // ==================== 标签悬停 2 秒自动聚焦（轮询检测，最可靠） ====================

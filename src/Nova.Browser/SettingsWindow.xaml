@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d"
-        Title="Nova 设置"
+        Title="{DynamicResource Str.SettingsTitle}"
         Width="680" Height="580" SizeToContent="Manual"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         WindowStyle="None"
@@ -40,7 +40,7 @@
             <Setter Property="Padding" Value="8,5"/>
         </Style>
         <Style x:Key="SwitchToggle" TargetType="CheckBox">
-            <Setter Property="Content" Value="已关闭"/>
+            <Setter Property="Content" Value="{DynamicResource Str.ToggleOff}"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -70,7 +70,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Content" Value="已开启"/>
+                    <Setter Property="Content" Value="{DynamicResource Str.ToggleOn}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -143,7 +143,7 @@
         <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
                 BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
             <Grid>
-                <TextBlock Text="Nova 设置" Margin="14,0,0,0" VerticalAlignment="Center"
+                <TextBlock Text="{DynamicResource Str.SettingsTitle}" Margin="14,0,0,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
                         Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
@@ -175,69 +175,72 @@
     <DockPanel Grid.Row="1">
         <TabControl DockPanel.Dock="Top" SelectedIndex="0">
             <!-- 常规 -->
-            <TabItem Header="常规">
+            <TabItem Header="{DynamicResource Str.TabGeneral}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="主页" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.Language}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="LanguageBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
+                    <TextBlock Text="{DynamicResource Str.LanguageNote}" Style="{StaticResource NoteText}" Margin="0,0,0,18"/>
+                    <TextBlock Text="{DynamicResource Str.HomePage}" Style="{StaticResource FieldLabel}"/>
                     <TextBox x:Name="HomePageBox" Style="{StaticResource InputBox}"
-                             ToolTip="点击工具栏「主页」按钮时打开的页面"/>
-                    <TextBlock Text="默认搜索引擎" Style="{StaticResource FieldLabel}" Margin="0,16,0,6"/>
+                             ToolTip="{DynamicResource Str.HomePageTip}"/>
+                    <TextBlock Text="{DynamicResource Str.DefaultEngine}" Style="{StaticResource FieldLabel}" Margin="0,16,0,6"/>
                     <ComboBox x:Name="EngineBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
 
-                    <TextBlock Text="快捷键" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.Shortcuts}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
                     <StackPanel Orientation="Horizontal">
                         <StackPanel>
-                            <TextBlock Text="截图" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="{DynamicResource Str.Capture2}" Style="{StaticResource FieldLabel}"/>
                             <ComboBox x:Name="CaptureKeyBox" Style="{StaticResource Combo}" Width="96"/>
                         </StackPanel>
                         <StackPanel Margin="14,0,0,0">
-                            <TextBlock Text="阅读模式" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="{DynamicResource Str.ReaderMode}" Style="{StaticResource FieldLabel}"/>
                             <ComboBox x:Name="ReaderKeyBox" Style="{StaticResource Combo}" Width="96"/>
                         </StackPanel>
                         <StackPanel Margin="14,0,0,0">
-                            <TextBlock Text="分屏" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="{DynamicResource Str.Split2}" Style="{StaticResource FieldLabel}"/>
                             <ComboBox x:Name="SplitKeyBox" Style="{StaticResource Combo}" Width="96"/>
                         </StackPanel>
                     </StackPanel>
-                    <TextBlock Text="可设为禁用；保存后立即生效（网页聚焦时也响应）" Style="{StaticResource NoteText}"/>
-                    <TextBlock Text="截图热键全局生效：Nova 最小化/后台运行时，在任意软件里按它也能唤起截图（Snipaste 式，会占用该按键）" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.ShortcutNote}" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.CaptureGlobalNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="历史记录" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
-                    <Button x:Name="OpenHistoryButton" Content="打开历史记录… (Ctrl+H)" Width="180" Height="32"
+                    <TextBlock Text="{DynamicResource Str.History}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <Button x:Name="OpenHistoryButton" Content="{DynamicResource Str.OpenHistory}" Width="180" Height="32"
                             HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}"
                             BorderThickness="0" Cursor="Hand" Click="OpenHistoryButton_Click"/>
-                    <TextBlock Text="按日期分组的访问记录，双击在浏览器打开" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.HistoryNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="导入书签" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
-                    <Button x:Name="ImportBookmarksButton" Content="导入浏览器书签…" Width="150" Height="32"
+                    <TextBlock Text="{DynamicResource Str.ImportBookmarks}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <Button x:Name="ImportBookmarksButton" Content="{DynamicResource Str.ImportBookmarksBtn}" Width="150" Height="32"
                             HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}"
                             BorderThickness="0" Cursor="Hand" Click="ImportBookmarksButton_Click"/>
-                    <TextBlock Text="从 Chrome / Edge / 傲游 / 360 等导入书签为 NTP 快捷卡片（换浏览器零成本）"
+                    <TextBlock Text="{DynamicResource Str.ImportBookmarksNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="默认浏览器" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
-                    <Button x:Name="DefaultBrowserButton" Content="设为默认浏览器" Width="140" Height="32"
+                    <TextBlock Text="{DynamicResource Str.DefaultBrowser}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <Button x:Name="DefaultBrowserButton" Content="{DynamicResource Str.SetDefaultBrowser}" Width="140" Height="32"
                             HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}"
                             BorderThickness="0" Cursor="Hand" Click="DefaultBrowserButton_Click"/>
                     <TextBlock x:Name="DefaultBrowserStatus" Text="" Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
 
-                    <TextBlock Text="备份与同步" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.BackupSync}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button x:Name="ImportBackupButton" Content="导入备份…" Width="96" Height="32"
+                            <Button x:Name="ImportBackupButton" Content="{DynamicResource Str.ImportBackup}" Width="96" Height="32"
                                     Margin="8,0,0,0" Background="{DynamicResource Theme.PanelDark}"
                                     Foreground="{DynamicResource Theme.TextSecondary}"
                                     BorderThickness="0" Cursor="Hand" Click="ImportBackupButton_Click"/>
-                            <Button x:Name="ExportBackupButton" Content="导出备份…" Width="96" Height="32"
+                            <Button x:Name="ExportBackupButton" Content="{DynamicResource Str.ExportBackup}" Width="96" Height="32"
                                     Background="{DynamicResource Theme.PanelDark}"
                                     Foreground="{DynamicResource Theme.TextSecondary}"
                                     BorderThickness="0" Cursor="Hand" Click="ExportBackupButton_Click"/>
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Text="备份密码" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                            <TextBlock Text="{DynamicResource Str.BackupPassword}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
                             <PasswordBox x:Name="BackupPasswordBox" Height="32" FontSize="13"
                                          Background="{DynamicResource Theme.Bg}"
                                          BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
@@ -245,31 +248,31 @@
                                          CaretBrush="{DynamicResource Theme.Link}" Padding="10,5"/>
                         </StackPanel>
                     </DockPanel>
-                    <TextBlock Text="备份 = 设置 + 新标签页卡片，AES 加密导出为 .nova 文件；放入网盘即可多设备同步"
+                    <TextBlock Text="{DynamicResource Str.BackupNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="云同步（WebDAV）" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
-                    <TextBlock Text="加密备份自动上传到自己的 WebDAV 网盘（坚果云等），多台电脑填同一账号即互通；加密密码沿用上方「备份密码」"
+                    <TextBlock Text="{DynamicResource Str.CloudSync}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.CloudSyncNote}"
                                Style="{StaticResource NoteText}"/>
-                    <TextBlock Text="WebDAV 服务器地址" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
+                    <TextBlock Text="{DynamicResource Str.WebDavServer}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
                     <TextBox x:Name="WebDavUrlBox" Height="32" FontSize="13"
                              Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                              Foreground="{DynamicResource Theme.TextPrimary}" CaretBrush="{DynamicResource Theme.Link}" Padding="10,5"
-                             ToolTip="例如 https://dav.jianguoyun.com/dav/"/>
-                    <TextBlock Text="账号（坚果云 = 登录邮箱）" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
+                             ToolTip="{DynamicResource Str.WebDavServerTip}"/>
+                    <TextBlock Text="{DynamicResource Str.WebDavAccount}" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
                     <TextBox x:Name="WebDavUserBox" Height="32" FontSize="13"
                              Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                              Foreground="{DynamicResource Theme.TextPrimary}" CaretBrush="{DynamicResource Theme.Link}" Padding="10,5"/>
-                    <TextBlock Text="密码（坚果云 = 第三方应用授权码）" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
+                    <TextBlock Text="{DynamicResource Str.WebDavPassword}" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
                     <PasswordBox x:Name="WebDavPasswordBox" Height="32" FontSize="13"
                                  Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                                  Foreground="{DynamicResource Theme.TextPrimary}" CaretBrush="{DynamicResource Theme.Link}" Padding="10,5"/>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <Button x:Name="CloudUploadButton" Content="上传备份" Width="96" Height="32"
+                        <Button x:Name="CloudUploadButton" Content="{DynamicResource Str.CloudUpload}" Width="96" Height="32"
                                 Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}"
                                 BorderThickness="0" Cursor="Hand" Click="CloudUploadButton_Click"/>
-                        <Button x:Name="CloudRestoreButton" Content="从云端恢复" Width="104" Height="32"
+                        <Button x:Name="CloudRestoreButton" Content="{DynamicResource Str.CloudRestore}" Width="104" Height="32"
                                 Margin="8,0,0,0" Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}"
                                 BorderThickness="0" Cursor="Hand" Click="CloudRestoreButton_Click"/>
@@ -280,103 +283,103 @@
             </TabItem>
 
             <!-- 本地 AI -->
-            <TabItem Header="本地 AI">
+            <TabItem Header="{DynamicResource Str.TabLocalAI}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="本地模型服务" Style="{StaticResource FieldLabel}"/>
-                    <TextBlock Text="网页翻译由本机大模型提供（OpenAI 兼容接口，如 llama.cpp / vLLM / sglang）"
+                    <TextBlock Text="{DynamicResource Str.LocalModelService}" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.LocalModelServiceNote}"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
-                    <TextBlock Text="服务地址" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
+                    <TextBlock Text="{DynamicResource Str.LlmServiceAddr}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
                     <TextBox x:Name="LlmBaseUrlBox" Style="{StaticResource InputBox}"
-                             ToolTip="OpenAI 兼容接口基础地址，例如 http://localhost:8000/v1"/>
-                    <TextBlock Text="模型名（留空用服务端默认）" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
+                             ToolTip="{DynamicResource Str.LlmServiceAddrTip}"/>
+                    <TextBlock Text="{DynamicResource Str.LlmModelName}" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
                     <TextBox x:Name="LlmModelBox" Style="{StaticResource InputBox}"
-                             ToolTip="例如 Hy-MT2-1.8B；留空则使用服务端默认模型"/>
+                             ToolTip="{DynamicResource Str.LlmModelNameTip}"/>
 
-                    <TextBlock Text="网页翻译" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.WebTranslate}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <CheckBox x:Name="LlmTranslateToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="开启后网页右侧出现「译」悬浮窗：整页双语对照 / 只看中文 / 纯英还原（改动后需刷新页面生效）"
+                    <TextBlock Text="{DynamicResource Str.WebTranslateNote}"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
-                    <TextBlock Text="翻译缓存保存在本机，同一段文本只翻译一次" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.TranslateCacheNote}" Style="{StaticResource NoteText}"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- 外观 -->
-            <TabItem Header="外观">
+            <TabItem Header="{DynamicResource Str.TabAppearance}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="主题" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.Theme}" Style="{StaticResource FieldLabel}"/>
                     <ComboBox x:Name="ThemeBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
-                    <TextBlock Text="切换即时生效，浏览器界面 / 新标签页 / 阅读页同步换色" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.ThemeNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="底部状态栏" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.StatusBar}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <CheckBox x:Name="StatusBarToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="显示链接悬停预览与加载状态（左下角小字）" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.StatusBarNote}" Style="{StaticResource NoteText}"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- 字体与页面 -->
-            <TabItem Header="字体与页面">
+            <TabItem Header="{DynamicResource Str.TabFonts}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="页面列宽" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.PageWidth}" Style="{StaticResource FieldLabel}"/>
                     <ComboBox x:Name="PageWidthBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
-                    <TextBlock Text="限制页面内容最大宽度并居中，宽屏阅读更舒适；不限制则保持网页原样"
+                    <TextBlock Text="{DynamicResource Str.PageWidthNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="默认字号" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.DefaultFontSize}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <ComboBox x:Name="FontSizeBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="140"/>
-                    <TextBlock Text="影响使用相对单位的网页；不覆盖则跟随网页自身" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.DefaultFontSizeNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="最小字号" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.MinFontSize}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <ComboBox x:Name="MinFontSizeBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="140"/>
-                    <TextBlock Text="防止网页文字过小（对依赖小字号的图标元素影响较大）" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.MinFontSizeNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="页面字体" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.PageFont}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <ComboBox x:Name="FontFamilyBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- 下载 -->
-            <TabItem Header="下载">
+            <TabItem Header="{DynamicResource Str.TabDownload}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="默认下载目录" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.DownloadDir}" Style="{StaticResource FieldLabel}"/>
                     <DockPanel>
-                        <Button x:Name="BrowseFolderButton" Content="浏览…" DockPanel.Dock="Right"
+                        <Button x:Name="BrowseFolderButton" Content="{DynamicResource Str.Browse}" DockPanel.Dock="Right"
                                 Width="72" Height="32" Margin="8,0,0,0"
                                 Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}"
                                 BorderThickness="0" Cursor="Hand" Click="BrowseFolderButton_Click"/>
-                        <Button x:Name="WslBrowseButton" Content="WSL 浏览…" DockPanel.Dock="Right"
+                        <Button x:Name="WslBrowseButton" Content="{DynamicResource Str.WslBrowse}" DockPanel.Dock="Right"
                                 Width="88" Height="32" Margin="8,0,0,0"
                                 Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}"
                                 BorderThickness="0" Cursor="Hand" Click="WslBrowseButton_Click"
-                                ToolTip="选择 WSL 里的下载目录（\\wsl.localhost\&lt;发行版&gt;\...），模型文件可被 Ubuntu 里的 llama.cpp 直接读取"/>
-                        <Button x:Name="NewDirButton" Content="新建子目录" DockPanel.Dock="Right"
+                                ToolTip="{DynamicResource Str.WslBrowseTip}"/>
+                        <Button x:Name="NewDirButton" Content="{DynamicResource Str.NewSubDir}" DockPanel.Dock="Right"
                                 Width="92" Height="32" Margin="8,0,0,0"
                                 Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}"
                                 BorderThickness="0" Cursor="Hand" Click="NewDirButton_Click"
-                                ToolTip="在当前路径下新建子目录（Windows / WSL 路径均可）"/>
+                                ToolTip="{DynamicResource Str.NewSubDirTip}"/>
                         <TextBox x:Name="DownloadFolderBox" Style="{StaticResource InputBox}"/>
                     </DockPanel>
-                    <TextBlock Text="下载的文件默认保存到这里；留空使用系统「下载」文件夹，不存在会自动创建"
+                    <TextBlock Text="{DynamicResource Str.DownloadDirNote}"
                                Style="{StaticResource NoteText}"/>
-                    <TextBlock Text="想直接存到 WSL Ubuntu（供 llama.cpp 读取）：点「WSL 浏览…」选 \\wsl.localhost\Ubuntu\home\&lt;用户名&gt;\models 之类的目录，需发行版运行中"
+                    <TextBlock Text="{DynamicResource Str.WslNote}"
                                Style="{StaticResource NoteText}"/>
-                    <TextBlock Text="下载进行中会自动弹出下载管理器（工具栏下载按钮可随时打开）"
+                    <TextBlock Text="{DynamicResource Str.DownloadAutoOpenNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="下载前询问保存位置" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.DownloadConfirm}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <CheckBox x:Name="DownloadConfirmToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="下载文件前弹出确认框，可改名、选择保存目录、复制来源地址；关闭后直接保存到默认目录"
+                    <TextBlock Text="{DynamicResource Str.DownloadConfirmNote}"
                                Style="{StaticResource NoteText}"/>
-                    <Button x:Name="ResetAutoSaveButton" Content="清除「始终保存此类文件」记忆" Width="200" Height="30"
+                    <Button x:Name="ResetAutoSaveButton" Content="{DynamicResource Str.ClearAutoSave}" Width="200" Height="30"
                             Margin="0,10,0,0" HorizontalAlignment="Left"
                             Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}"
@@ -385,101 +388,101 @@
 
                     <TextBlock Text="Hugging Face token" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <TextBox x:Name="HfTokenBox" Style="{StaticResource InputBox}"
-                             ToolTip="在 https://huggingface.co/settings/tokens 创建（Read 权限即可），粘贴到这里；仅存本机（DPAPI 加密）"/>
-                    <TextBlock Text="从 Hugging Face 下载大模型（Xet 协议）时自动带上；私有 / gated 模型需要 token，公开模型留空也能匿名下载。填一次即记住，无需每次输入"
+                             ToolTip="{DynamicResource Str.HfTokenTip}"/>
+                    <TextBlock Text="{DynamicResource Str.HfTokenNote}"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- 隐私 -->
-            <TabItem Header="隐私">
+            <TabItem Header="{DynamicResource Str.TabPrivacy}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="广告猎手" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.AdBlock}" Style="{StaticResource FieldLabel}"/>
                     <CheckBox x:Name="AdBlockToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="内置规则过滤广告与追踪资源，保存后立即生效" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.AdBlockNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="密码自动保存" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.PasswordAutosave}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <CheckBox x:Name="PasswordAutosaveToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="登录网站后提示保存密码，下次自动填充（Nova 密码库，DPAPI 加密存储）"
+                    <TextBlock Text="{DynamicResource Str.PasswordAutosaveNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="密码管理器" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
-                    <Button x:Name="PasswordManagerButton" Content="打开密码管理器…" Width="160" Height="32"
+                    <TextBlock Text="{DynamicResource Str.PasswordManager}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <Button x:Name="PasswordManagerButton" Content="{DynamicResource Str.OpenPasswordManager}" Width="160" Height="32"
                             HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}" BorderThickness="0"
                             Cursor="Hand" Click="PasswordManagerButton_Click"/>
-                    <TextBlock Text="查看 / 编辑 / 删除已保存的登录密码" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.PasswordManagerNote}" Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="一键清理" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
-                    <Button x:Name="ClearDataButton" Content="清除浏览数据…" Width="150" Height="32"
+                    <TextBlock Text="{DynamicResource Str.OneClickClear}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <Button x:Name="ClearDataButton" Content="{DynamicResource Str.ClearBrowsingData}" Width="150" Height="32"
                             HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}" BorderThickness="0"
                             Cursor="Hand" Click="ClearDataButton_Click"/>
-                    <TextBlock Text="删除 Cookie、缓存、网站数据与浏览历史（快捷键 Ctrl+Shift+Delete）"
+                    <TextBlock Text="{DynamicResource Str.ClearBrowsingDataNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="导入登录 Cookie" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
-                    <Button x:Name="ImportCookiesButton" Content="导入其他浏览器的 Cookie…" Width="180" Height="32"
+                    <TextBlock Text="{DynamicResource Str.ImportLoginCookie}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <Button x:Name="ImportCookiesButton" Content="{DynamicResource Str.ImportOtherBrowserCookie}" Width="180" Height="32"
                             HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                             Foreground="{DynamicResource Theme.TextSecondary}" BorderThickness="0"
                             Cursor="Hand" Click="ImportCookiesButton_Click"/>
-                    <TextBlock Text="把傲游 / Chrome 中已登录网站的 Cookie 复制到 Nova，免重新登录（如 YouTube）"
+                    <TextBlock Text="{DynamicResource Str.ImportOtherBrowserCookieNote}"
                                Style="{StaticResource NoteText}"/>
 
-                    <TextBlock Text="私密窗口" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
-                    <TextBlock Text="Ctrl+Shift+N 或工具栏盾牌按钮：独立隔离、关闭即删、不留痕迹"
+                    <TextBlock Text="{DynamicResource Str.PrivateWindow}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.PrivateWindowNote}"
                                Style="{StaticResource NoteText}"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- 站点权限 -->
-            <TabItem Header="站点权限">
+            <TabItem Header="{DynamicResource Str.TabSitePermissions}">
                 <StackPanel>
-                    <TextBlock Text="已记忆的站点权限（摄像头 / 麦克风 / 位置 / 通知…）" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.RememberedPermissions}" Style="{StaticResource FieldLabel}"/>
                     <ListBox x:Name="PermissionList" Height="240"
                              Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}"
                              Foreground="{DynamicResource Theme.TextPrimary}" FontSize="13"
                              SelectionMode="Single"/>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <Button x:Name="RemovePermissionButton" Content="删除选中" Width="100" Height="32"
+                        <Button x:Name="RemovePermissionButton" Content="{DynamicResource Str.DeleteSelected}" Width="100" Height="32"
                                 HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}" BorderThickness="0"
                                 Cursor="Hand" Click="RemovePermissionButton_Click"/>
-                        <Button x:Name="ClearPermissionsButton" Content="全部清除" Width="100" Height="32" Margin="10,0,0,0"
+                        <Button x:Name="ClearPermissionsButton" Content="{DynamicResource Str.ClearAll}" Width="100" Height="32" Margin="10,0,0,0"
                                 HorizontalAlignment="Left" Background="{DynamicResource Theme.PanelDark}"
                                 Foreground="{DynamicResource Theme.TextSecondary}" BorderThickness="0"
                                 Cursor="Hand" Click="ClearPermissionsButton_Click"/>
                     </StackPanel>
-                    <TextBlock Text="网站首次请求权限时弹窗询问；选择&quot;记住并允许/拒绝&quot;后在此管理" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.SitePermissionsNote}" Style="{StaticResource NoteText}"/>
                 </StackPanel>
             </TabItem>
 
             <!-- 性能 -->
-            <TabItem Header="性能">
+            <TabItem Header="{DynamicResource Str.TabPerformance}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="后台标签节流" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{DynamicResource Str.PerfThrottle}" Style="{StaticResource FieldLabel}"/>
                     <CheckBox x:Name="ThrottleToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
-                    <TextBlock Text="非当前标签自动挂起，节省 CPU 与内存；切回时立即恢复，页面状态不丢"
+                    <TextBlock Text="{DynamicResource Str.PerfThrottleNote}"
                                Style="{StaticResource NoteText}"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- 关于 -->
-            <TabItem Header="关于">
+            <TabItem Header="{DynamicResource Str.TabAbout}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="Nova 浏览器" FontSize="18" FontWeight="SemiBold"
+                    <TextBlock Text="{DynamicResource Str.AboutName}" FontSize="18" FontWeight="SemiBold"
                                Foreground="{DynamicResource Theme.TextPrimary}"/>
                     <TextBlock Text="{Binding Version, RelativeSource={RelativeSource AncestorType=Window}}"
                                Style="{StaticResource NoteText}" Margin="0,6,0,0"/>
-                    <TextBlock Text="外壳自研（WPF + WebView2）—— 模仿 Maxthon，超越 Maxthon"
+                    <TextBlock Text="{DynamicResource Str.AboutTagline}"
                                Style="{StaticResource NoteText}"/>
-                    <TextBlock Text="数据目录" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <TextBlock Text="{DynamicResource Str.DataFolder}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
                     <TextBlock Text="{Binding DataFolder, RelativeSource={RelativeSource AncestorType=Window}}"
                                FontSize="11" Foreground="{DynamicResource Theme.TextFaint}"
                                TextWrapping="Wrap"/>
@@ -491,10 +494,10 @@
         <!-- 底部按钮 -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,20,14"
                     DockPanel.Dock="Bottom">
-            <Button x:Name="CancelButton" Content="取消" Width="88" Height="32" Margin="0,0,10,0"
+            <Button x:Name="CancelButton" Content="{DynamicResource Str.Cancel}" Width="88" Height="32" Margin="0,0,10,0"
                     Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
                     BorderThickness="0" Click="CancelButton_Click"/>
-            <Button x:Name="SaveButton" Content="保存" Width="88" Height="32"
+            <Button x:Name="SaveButton" Content="{DynamicResource Str.Save}" Width="88" Height="32"
                     Background="{DynamicResource Theme.AccentStrong}" Foreground="White" BorderThickness="0"
                     FontWeight="SemiBold" Click="SaveButton_Click"/>
         </StackPanel>

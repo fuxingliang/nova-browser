@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d"
-        Title="Nova"
+        Title="{DynamicResource Str.AppTitle}"
         Height="820" Width="1280" MinHeight="480" MinWidth="720"
         WindowState="Maximized"
         WindowStyle="None" ResizeMode="CanResize"
@@ -169,20 +169,20 @@
                 MouseLeftButtonUp="TabChip_Click" MouseDown="TabChip_MouseDown">
             <Border.ContextMenu>
                 <ContextMenu Opened="TabContextMenu_Opened">
-                    <MenuItem Header="新建标签 (Ctrl+T)" Click="TabMenuNew_Click"/>
-                    <MenuItem Header="重新打开已关闭标签 (Ctrl+Shift+T)" Click="TabMenuReopenClosed_Click"/>
-                    <MenuItem Header="刷新" Click="TabMenuRefresh_Click"/>
-                    <MenuItem Header="复制网址" Click="TabMenuCopyUrl_Click"/>
-                    <MenuItem Header="复制标签页" Click="TabMenuDuplicate_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuNewTab}" Click="TabMenuNew_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuReopenClosed}" Click="TabMenuReopenClosed_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuRefresh}" Click="TabMenuRefresh_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuCopyUrl}" Click="TabMenuCopyUrl_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuDuplicate}" Click="TabMenuDuplicate_Click"/>
                     <MenuItem Tag="Pin" Click="TabMenuPin_Click"/>
                     <MenuItem Tag="Mute" Click="TabMenuMute_Click"/>
-                    <MenuItem Header="打印… (Ctrl+P)" Click="TabMenuPrint_Click"/>
-                    <MenuItem Header="开发者工具 (F12)" Click="TabMenuDevTools_Click"/>
-                    <MenuItem Header="移动到新窗口" Click="TabMenuMoveToNewWindow_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuPrint}" Click="TabMenuPrint_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuDevTools}" Click="TabMenuDevTools_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuMoveToNewWindow}" Click="TabMenuMoveToNewWindow_Click"/>
                     <Separator/>
-                    <MenuItem Header="关闭标签 (Ctrl+W)" IsEnabled="{Binding CanClose}" Click="TabMenuClose_Click"/>
-                    <MenuItem Header="关闭其他标签" Click="TabMenuCloseOthers_Click"/>
-                    <MenuItem Header="关闭右侧标签" Click="TabMenuCloseRight_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuCloseTab}" IsEnabled="{Binding CanClose}" Click="TabMenuClose_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuCloseOthers}" Click="TabMenuCloseOthers_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuCloseRight}" Click="TabMenuCloseRight_Click"/>
                 </ContextMenu>
             </Border.ContextMenu>
             <Border.Style>
@@ -296,11 +296,11 @@
                 <!-- 窗口控制按钮（最右侧） -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" Content="&#xE921;"
-                            ToolTip="最小化" Click="MinimizeButton_Click"/>
+                            ToolTip="{DynamicResource Str.Minimize}" Click="MinimizeButton_Click"/>
                     <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}" Content="&#xE922;"
                             ToolTip="最大化" Click="MaximizeButton_Click"/>
                     <Button x:Name="CloseButton" Style="{StaticResource WindowCloseButton}" Content="&#xE8BB;"
-                            ToolTip="关闭" Click="CloseButton_Click"/>
+                            ToolTip="{DynamicResource Str.Close}" Click="CloseButton_Click"/>
                 </StackPanel>
                 <!-- 左侧 Nova 标识（纯装饰，不拦截鼠标，空白处仍可拖动窗口） -->
                 <Border DockPanel.Dock="Left" Margin="12,0,6,0" VerticalAlignment="Center">
@@ -326,7 +326,7 @@
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
                             <Button x:Name="AddTabButton" Style="{StaticResource ToolbarIconButton}"
-                                    Content="&#xE710;" ToolTip="新标签页 (Ctrl+T)" Width="30" Height="30"
+                                    Content="&#xE710;" ToolTip="{DynamicResource Str.NewTabTip}" Width="30" Height="30"
                                     Margin="2,0,4,0" VerticalAlignment="Center" Cursor="Arrow"
                                     shell:WindowChrome.IsHitTestVisibleInChrome="True"
                                     Click="AddTabButton_Click"/>
@@ -367,7 +367,7 @@
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
                             <Button x:Name="AddTabRightButton" Style="{StaticResource ToolbarIconButton}"
-                                    Content="&#xE710;" ToolTip="右窗格新标签页" Width="30" Height="30"
+                                    Content="&#xE710;" ToolTip="{DynamicResource Str.RightPaneNewTab}" Width="30" Height="30"
                                     Margin="2,0,4,0" VerticalAlignment="Center" Cursor="Arrow"
                                     shell:WindowChrome.IsHitTestVisibleInChrome="True"
                                     Click="AddTabButton_Click"/>
@@ -387,25 +387,25 @@
             <Grid>
             <DockPanel Margin="10,8">
                 <Button x:Name="BackButton" Content="&#xE72B;" Style="{StaticResource ToolbarIconButton}"
-                        ToolTip="后退 (Alt+←)" Click="BackButton_Click"
+                        ToolTip="{DynamicResource Str.Back}" Click="BackButton_Click"
                         ContextMenuOpening="NavButton_ContextMenuOpening"/>
                 <Button x:Name="ForwardButton" Content="&#xE72A;" Style="{StaticResource ToolbarIconButton}"
-                        ToolTip="前进 (Alt+→)" Click="ForwardButton_Click"
+                        ToolTip="{DynamicResource Str.Forward}" Click="ForwardButton_Click"
                         ContextMenuOpening="NavButton_ContextMenuOpening"/>
                 <Button x:Name="RefreshButton" Content="&#xE72C;" Style="{StaticResource ToolbarIconButton}"
-                        ToolTip="刷新 (F5)" Click="RefreshButton_Click"/>
+                        ToolTip="{DynamicResource Str.Refresh}" Click="RefreshButton_Click"/>
                 <Button x:Name="HomeButton" Content="&#xE80F;" Style="{StaticResource ToolbarIconButton}"
-                        ToolTip="主页" Click="HomeButton_Click"/>
+                        ToolTip="{DynamicResource Str.Home}" Click="HomeButton_Click"/>
                 <!-- 重新打开已关闭标签（Maxthon 式）：E7A7=逆时针撤回箭头（撤销恢复最近一个）；
                      点小三角弹出列表任选恢复。E7C3 是"新窗口打开"图标（看着像新开网页），已弃用 -->
                 <StackPanel Orientation="Horizontal">
                     <Button x:Name="ReopenButton" Content="&#xE7A7;" Style="{StaticResource ToolbarIconButton}"
                             Width="26" FontSize="13" Margin="0"
-                            ToolTip="重新打开已关闭标签 (Ctrl+Shift+T)"
+                            ToolTip="{DynamicResource Str.ReopenClosed}"
                             Click="ReopenButton_Click"/>
                     <Button x:Name="ReopenMenuButton" Content="&#xE70D;" Style="{StaticResource ToolbarIconButton}"
                             Width="14" FontSize="8" Margin="0" Padding="0"
-                            ToolTip="选择要恢复的标签"
+                            ToolTip="{DynamicResource Str.ChooseRestore}"
                             Click="ReopenMenuButton_Click"/>
                 </StackPanel>
                 <!-- 私密窗口徽标：仅私密窗口显示（Ctrl+Shift+N 打开） -->
@@ -415,42 +415,42 @@
                     <StackPanel Orientation="Horizontal" Margin="12,4">
                         <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
-                        <TextBlock Text="私密" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}"
+                        <TextBlock Text="{DynamicResource Str.PrivateBadge}" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}"
                                    Margin="5,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
                 <Button x:Name="SettingsButton" Content="&#xE713;" Style="{StaticResource ToolbarIconButton}"
-                        DockPanel.Dock="Right" ToolTip="设置" Click="SettingsButton_Click"
+                        DockPanel.Dock="Right" ToolTip="{DynamicResource Str.Settings}" Click="SettingsButton_Click"
                         Margin="8,0,0,0" Cursor="Arrow"/>
                 <!-- 私密窗口开关：新建独立隔离的无痕窗口（快捷键 Ctrl+Shift+N） -->
                 <Button x:Name="PrivateButton" Content="&#xE72E;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="新建私密窗口（无痕，Ctrl+Shift+N）" Click="PrivateButton_Click"/>
+                        ToolTip="{DynamicResource Str.NewPrivateWindow}" Click="PrivateButton_Click"/>
                 <!-- 下载管理器 -->
                 <Button x:Name="DownloadButton" Content="&#xE74E;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="下载管理器" Click="DownloadButton_Click"/>
+                        ToolTip="{DynamicResource Str.DownloadManager}" Click="DownloadButton_Click"/>
                 <!-- 书签 -->
                 <Button x:Name="BookmarkButton" Content="&#xE734;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="书签" Click="BookmarkButton_Click"/>
+                        ToolTip="{DynamicResource Str.Bookmarks}" Click="BookmarkButton_Click"/>
                 <!-- 截图按钮：紧挨设置按钮（右侧）。左键全屏框选截图，右键整页截图 -->
                 <Button x:Name="CaptureButton" Content="&#xE7B3;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="16" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="截图：左键全屏框选 / 右键整页"
+                        ToolTip="{DynamicResource Str.Capture}"
                         Click="CaptureButton_Click" PreviewMouseRightButtonUp="CaptureButton_RightClick"/>
                 <!-- 资源嗅探：列出当前页面媒体/图片，带 Cookie/Referer 一键下载 -->
                 <Button x:Name="SnifferButton" Content="&#xE896;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="资源嗅探：媒体/图片一键下载" Click="SnifferButton_Click"/>
+                        ToolTip="{DynamicResource Str.Sniffer}" Click="SnifferButton_Click"/>
                 <!-- 阅读模式：提取正文，干净排版（F9 快捷键；当前标签在阅读模式时按钮高亮） -->
                 <Button x:Name="ReaderButton" Content="&#xE8F1;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="阅读模式：提取正文干净排版 (F9)" Click="ReaderButton_Click"/>
+                        ToolTip="{DynamicResource Str.Reader}" Click="ReaderButton_Click"/>
                 <!-- 在线电视：央视/卫视/CGTN 直播（本地代理拉流，无 CORS 问题） -->
                 <Button x:Name="TvButton" Content="&#xE7F4;" Style="{StaticResource ToolbarIconButton}"
                         FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="在线电视：央视/卫视/国际直播" Click="TvButton_Click"/>
+                        ToolTip="{DynamicResource Str.Tv}" Click="TvButton_Click"/>
                 <!-- 分屏：左右两窗格同时浏览，两侧各可开多标签、标签可跨侧拖动（F10 快捷键） -->
                 <Button x:Name="SplitButton" Style="{StaticResource ToolbarIconButton}"
                         DockPanel.Dock="Right" Margin="8,0,0,0" Click="SplitButton_Click">
@@ -462,7 +462,7 @@
                 <!-- 缩放百分比：显示当前标签缩放比例，点击重置 100%（Ctrl+0 / Ctrl+滚轮 / Ctrl± 可调） -->
                 <Button x:Name="ZoomLabel" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,0" Height="24"
                         Background="Transparent" BorderThickness="0" Cursor="Hand"
-                        ToolTip="缩放比例，点击重置 100%（Ctrl+滚轮 / Ctrl++ / Ctrl+- 缩放）"
+                        ToolTip="{DynamicResource Str.Zoom}"
                         Click="ZoomLabel_Click">
                     <TextBlock x:Name="ZoomLabelText" Text="100%" FontSize="11"
                                Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
@@ -474,7 +474,7 @@
                                  PreviewKeyDown="AddressBar_KeyDown"
                                  GotKeyboardFocus="AddressBar_GotFocus"/>
                         <!-- 占位提示：地址栏为空且未聚焦时显示（NTP 新标签页地址为空时的 Chrome 式提示） -->
-                        <TextBlock Text="搜索或输入网址" IsHitTestVisible="False"
+                        <TextBlock Text="{DynamicResource Str.AddressPlaceholder}" IsHitTestVisible="False"
                                    Foreground="{DynamicResource Theme.TextFaint}" FontSize="13"
                                    VerticalAlignment="Center" Margin="12,0,0,0">
                             <TextBlock.Style>
@@ -511,7 +511,7 @@
             <!-- 左窗格标题栏（分屏时可见）：只显示该窗格当前标签的标题；点击 → 聚焦该窗格 -->
             <Border x:Name="PaneTitleLeft" Grid.Column="0" Grid.Row="0" Visibility="Collapsed"
                     Background="{DynamicResource Theme.BgAlt}" BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,0,0,1"
-                    MouseLeftButtonDown="PaneTitleLeft_MouseDown" ToolTip="点击聚焦左窗格（地址栏/前进后退随之切换）">
+                    MouseLeftButtonDown="PaneTitleLeft_MouseDown" ToolTip="{DynamicResource Str.FocusLeftPane}">
                 <TextBlock x:Name="PaneTitleLeftText" Text="" VerticalAlignment="Center"
                            Margin="12,0,8,0" Foreground="{DynamicResource Theme.TextPrimary}" FontSize="12"
                            TextTrimming="CharacterEllipsis"/>
@@ -519,7 +519,7 @@
             <!-- 右窗格标题栏（分屏时可见）：只显示该窗格当前标签的标题；点击 → 聚焦该窗格 -->
             <Border x:Name="PaneTitleRight" Grid.Column="2" Grid.Row="0" Visibility="Collapsed"
                     Background="{DynamicResource Theme.BgAlt}" BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,0,0,1"
-                    MouseLeftButtonDown="PaneTitleRight_MouseDown" ToolTip="点击聚焦右窗格（地址栏/前进后退随之切换）">
+                    MouseLeftButtonDown="PaneTitleRight_MouseDown" ToolTip="{DynamicResource Str.FocusRightPane}">
                 <TextBlock x:Name="PaneTitleRightText" Text="" VerticalAlignment="Center"
                            Margin="12,0,8,0" Foreground="{DynamicResource Theme.TextPrimary}" FontSize="12"
                            TextTrimming="CharacterEllipsis"/>
@@ -556,7 +556,7 @@
                    PlacementTarget="{Binding ElementName=ContentHost}" IsOpen="False">
                 <Border Background="#D91D242C" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                         CornerRadius="6" Padding="14,7" IsHitTestVisible="False">
-                    <TextBlock Text="按 Esc 或 F11 退出全屏" FontSize="12"
+                    <TextBlock Text="{DynamicResource Str.ExitFullscreen}" FontSize="12"
                                Foreground="{DynamicResource Theme.TextPrimary}"/>
                 </Border>
             </Popup>
@@ -580,11 +580,11 @@
                     <TextBlock x:Name="FindCount" Text="" Margin="8,0,6,0" VerticalAlignment="Center"
                                FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"/>
                     <Button x:Name="FindPrevButton" Style="{StaticResource ToolbarIconButton}" Width="26" Height="26"
-                            Content="&#xE70E;" ToolTip="上一个 (Shift+Enter)" Click="FindPrevButton_Click"/>
+                            Content="&#xE70E;" ToolTip="{DynamicResource Str.FindPrev}" Click="FindPrevButton_Click"/>
                     <Button x:Name="FindNextButton" Style="{StaticResource ToolbarIconButton}" Width="26" Height="26"
-                            Content="&#xE70D;" ToolTip="下一个 (Enter)" Click="FindNextButton_Click"/>
+                            Content="&#xE70D;" ToolTip="{DynamicResource Str.FindNext}" Click="FindNextButton_Click"/>
                     <Button x:Name="FindCloseButton" Style="{StaticResource ToolbarIconButton}" Width="26" Height="26"
-                            Content="&#xE711;" ToolTip="关闭 (Esc)" Click="FindCloseButton_Click"/>
+                            Content="&#xE711;" ToolTip="{DynamicResource Str.FindClose}" Click="FindCloseButton_Click"/>
                 </StackPanel>
             </Border>
         </Popup>
