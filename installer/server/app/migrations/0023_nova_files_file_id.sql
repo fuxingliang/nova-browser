@@ -1,0 +1,1 @@
+ALTER TABLE nova_files ADD COLUMN file_id TEXT NOT NULL DEFAULT ''

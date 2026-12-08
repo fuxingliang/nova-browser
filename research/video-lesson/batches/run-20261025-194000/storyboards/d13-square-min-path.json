@@ -1,0 +1,949 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-194452-cef0bc",
+ "title": "正方形中折线段和的最小值",
+ "subtitle": "对称转化 · 化折为直",
+ "problem": {
+  "text": "正方形 \\(ABCD\\) 的边长为 6，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 是正方形对角线 \\(BD\\) 上一动点。求 \\(PE+PC\\) 的最小值。",
+  "condition": "正方形 ABCD 边长 6，E 为 BC 中点，P 在 BD 上",
+  "note": "几何最值 · 轴对称",
+  "marks": [
+   {
+    "text": "正方形 \\(ABCD\\) 的边长为 6",
+    "style": "wave",
+    "figure": [
+     "AB",
+     "BC",
+     "CD",
+     "DA"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.2
+    }
+   },
+   {
+    "text": "\\(E\\) 是 \\(BC\\) 的中点",
+    "style": "wave",
+    "figure": [
+     "B",
+     "C",
+     "E"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.6
+    }
+   },
+   {
+    "text": "求 \\(PE+PC\\) 的最小值",
+    "style": "mark",
+    "figure": [
+     "BD"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.5
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 7,
+  "yMin": -1,
+  "yMax": 7
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "PE+PC 的和最小，关键要做什么？",
+    "hint": "把两条线段搬到一起",
+    "hintAfter": 3,
+    "answer": "想办法让它们首尾相接，化折为直",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "正方形 ABCD 的边长是 6，E 是 BC 的中点，P 是正方形对角线 BD 上的一个动点。",
+     "show": "正方形 \\(ABCD\\) 的边长为 6，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 是对角线 \\(BD\\) 上一动点"
+    },
+    {
+     "say": "题目要求 PE 加 PC 的最小值，也就是两条线段长度和的最小值。",
+     "show": "求 \\(PE+PC\\) 的最小值"
+    },
+    {
+     "say": "P 在 BD 上移动时，PE 和 PC 都在变，直接求最小值不好下手。",
+     "show": "\\(P\\) 在 \\(BD\\) 上运动，\\(PE\\)、\\(PC\\) 都在变化"
+    },
+    {
+     "say": "我们先在图上把已知条件标出来，再想办法转化。",
+     "show": "先标条件，再转化"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.95
+     },
+     "seconds": 6,
+     "figure": [
+      "B",
+      "C",
+      "E",
+      "BD"
+     ],
+     "label": "E 在 BC 上，P 在对角线 BD 上"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 边长 6",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.2
+     }
+    },
+    {
+     "text": "② E 是中点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    },
+    {
+     "text": "③ P 在 BD 上",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.9
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "tone": "equal",
+     "figure": [
+      "tick-be",
+      "tick-ec",
+      "E"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：正方形 \\(ABCD\\) 边长 6，\\(E\\) 为 \\(BC\\) 中点，\\(P\\) 在 \\(BD\\) 上"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "动点在对称轴上，先想对称转化"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "B",
+       "sentence": 1
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 6,
+       "y": 0,
+       "label": "C",
+       "sentence": 1
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 6,
+       "y": 6,
+       "label": "D",
+       "sentence": 1
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 0,
+       "y": 6,
+       "label": "A",
+       "sentence": 1
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B",
+       "sentence": 1
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C",
+       "sentence": 1
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D",
+       "sentence": 1
+      },
+      {
+       "id": "DA",
+       "type": "segment",
+       "a": "D",
+       "b": "A",
+       "sentence": 1
+      },
+      {
+       "id": "BD",
+       "type": "segment",
+       "a": "B",
+       "b": "D",
+       "sentence": 1
+      },
+      {
+       "id": "E",
+       "type": "midpoint",
+       "a": "B",
+       "b": "C",
+       "label": "E",
+       "sentence": 1
+      },
+      {
+       "id": "tick-be",
+       "type": "ticks",
+       "from": "B",
+       "to": "E",
+       "count": 1,
+       "sentence": 1
+      },
+      {
+       "id": "tick-ec",
+       "type": "ticks",
+       "from": "E",
+       "to": "C",
+       "count": 1,
+       "sentence": 1
+      },
+      {
+       "id": "BE",
+       "type": "segment",
+       "a": "B",
+       "b": "E"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond1",
+   "label": "对称",
+   "gap": {
+    "seconds": 8,
+    "label": "PC 和 PA 相等吗？为什么？",
+    "hint": "沿 BD 对折，C 与 A 重合",
+    "hintAfter": 3,
+    "answer": "因为 BD 垂直平分 AC，所以 PC=PA",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "正方形是一个轴对称图形，它关于对角线 BD 所在的直线对称。",
+     "show": "正方形关于对角线 \\(BD\\) 对称"
+    },
+    {
+     "say": "也就是说，沿着 BD 把正方形对折，点 C 会正好落在点 A 上。",
+     "show": "沿 \\(BD\\) 对折，点 \\(C\\) 与点 \\(A\\) 重合"
+    },
+    {
+     "say": "我们连一下对角线 AC，两条对角线交于点 O，那么 BD 垂直平分 AC。",
+     "show": "连接 \\(AC\\) 交 \\(BD\\) 于 \\(O\\)，则 \\(BD\\perp AC\\)，且 \\(OA=OC\\)"
+    },
+    {
+     "say": "所以 PC 和 PA 长度相等，求 PE 加 PC，就可以换成求 PE 加 PA。",
+     "show": "\\(PC=PA\\)，故 \\(PE+PC=PE+PA\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.8
+     },
+     "seconds": 6,
+     "figure": [
+      "BD",
+      "A",
+      "C"
+     ],
+     "label": "沿 BD 对折"
+    },
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 3,
+      "frac": 0.8
+     },
+     "seconds": 6,
+     "figure": [
+      "AC",
+      "O",
+      "BD"
+     ],
+     "label": "BD 垂直平分 AC"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 沿 BD 对折",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "⑤ C 落 A 处",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "⑥ 垂直平分",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "tone": "right",
+     "figure": [
+      "BD",
+      "AC",
+      "ra-o"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 4,
+     "kind": "claim",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "由正方形对称性，\\(PC=PA\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "reason",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(BD\\) 垂直平分 \\(AC\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "沿 \\(BD\\) 对折，\\(C\\) 与 \\(A\\) 重合"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "O",
+       "type": "midpoint",
+       "a": "A",
+       "b": "C",
+       "label": "O",
+       "sentence": 3
+      },
+      {
+       "id": "ra-o",
+       "type": "rightAngle",
+       "atPoint": "O",
+       "from": "A",
+       "to": "B",
+       "sentence": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "transform",
+   "label": "转化",
+   "gap": {
+    "seconds": 8,
+    "label": "PE+PA 的最小值是哪条线段的长？",
+    "hint": "把 A、E 直接连起来",
+    "hintAfter": 3,
+    "answer": "AE 的长",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们试着连一下 AE，这条线段连着两个定点 A 和 E。",
+     "show": "连接 \\(AE\\)"
+    },
+    {
+     "say": "P 在 BD 上移动，当 P 正好落在 AE 与 BD 的交点时，折线 A-P-E 就变成了线段 AE。",
+     "show": "当 \\(P\\) 为 \\(AE\\) 与 \\(BD\\) 的交点时，\\(A-P-E\\) 化为线段 \\(AE\\)"
+    },
+    {
+     "say": "这时 PE 加 PA 就等于 AE，而其他位置 PE 加 PA 都大于 AE。",
+     "show": "\\(PE+PA=AE\\)，其余位置 \\(PE+PA>AE\\)"
+    },
+    {
+     "say": "所以 PE 加 PC 的最小值，就是 AE 的长度。",
+     "show": "\\(PE+PC\\) 的最小值就是 \\(AE\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "transform",
+      "sentence": 1,
+      "frac": 0.8
+     },
+     "seconds": 6,
+     "figure": [
+      "A",
+      "E",
+      "AE"
+     ],
+     "label": "连接两个定点 A、E"
+    },
+    {
+     "at": {
+      "section": "transform",
+      "sentence": 2,
+      "frac": 0.7
+     },
+     "seconds": 6,
+     "figure": [
+      "P",
+      "BD",
+      "AE"
+     ],
+     "label": "P 落在 AE 与 BD 的交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑦ 连 AE",
+     "tone": "key",
+     "at": {
+      "section": "transform",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "⑧ 交点 P",
+     "tone": "key",
+     "at": {
+      "section": "transform",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "⑨ 化折为直",
+     "tone": "key",
+     "at": {
+      "section": "transform",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "连接 \\(AE\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "key",
+     "level": 2,
+     "region": "main",
+     "text": "当 \\(P\\) 为 \\(AE\\) 与 \\(BD\\) 交点时，\\(PE+PA=AE\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "claim",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(PE+PC=PE+PA\\ge AE\\)，最小值即 \\(AE\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "AE",
+       "type": "segment",
+       "a": "A",
+       "b": "E",
+       "aux": true,
+       "sentence": 1
+      },
+      {
+       "id": "P",
+       "type": "point",
+       "x": 2,
+       "y": 2,
+       "label": "P",
+       "sentence": 2
+      },
+      {
+       "id": "PE",
+       "type": "segment",
+       "a": "P",
+       "b": "E",
+       "sentence": 3
+      },
+      {
+       "id": "PA",
+       "type": "segment",
+       "a": "P",
+       "b": "A",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "PC",
+       "type": "segment",
+       "a": "P",
+       "b": "C",
+       "sentence": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "calc",
+   "label": "计算",
+   "gap": {
+    "seconds": 8,
+    "label": "AE 等于多少？",
+    "hint": "在直角三角形 ABE 中用勾股定理",
+    "hintAfter": 3,
+    "answer": "3√5",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "最后来算 AE。在直角三角形 ABE 中，AB 等于 6，BE 等于 BC 的一半，也就是 3。",
+     "show": "在 \\(Rt\\triangle ABE\\) 中，\\(AB=6\\)，\\(BE=3\\)"
+    },
+    {
+     "say": "根据勾股定理，AE 等于根号下 6 的平方加 3 的平方。",
+     "show": "\\(AE=\\sqrt{6^2+3^2}\\)"
+    },
+    {
+     "say": "也就是根号 36 加 9，等于根号 45。",
+     "show": "\\(=\\sqrt{36+9}=\\sqrt{45}\\)"
+    },
+    {
+     "say": "化简得 3 倍根号 5，所以 PE 加 PC 的最小值是 3 倍根号 5。",
+     "show": "\\(\\sqrt{45}=3\\sqrt5\\)，所以最小值为 \\(3\\sqrt5\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "A",
+      "B",
+      "E",
+      "AB",
+      "BE"
+     ],
+     "label": "看直角三角形 ABE"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑩ 直角三角形",
+     "tone": "key",
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "⑪ 最小值 3√5",
+     "tone": "key",
+     "at": {
+      "section": "calc",
+      "sentence": 4,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "tone": "right",
+     "figure": [
+      "ra-b",
+      "AB",
+      "BE"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "在 \\(Rt\\triangle ABE\\) 中，\\(AB=6\\)，\\(BE=3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AE=\\sqrt{6^2+3^2}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(=\\sqrt{45}=3\\sqrt5\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "所以 \\(PE+PC\\) 的最小值为 \\(3\\sqrt5\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "ra-b",
+       "type": "rightAngle",
+       "atPoint": "B",
+       "from": "A",
+       "to": "E",
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 7,
+    "label": "这类题的第一步应该做什么？",
+    "hint": "找对称轴",
+    "hintAfter": 3,
+    "answer": "把动点所在的直线当作对称轴，作对称点",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "回顾一下，这道题的关键是发现正方形关于对角线 BD 对称，把 PC 换成 PA。",
+     "show": "关键：正方形关于 \\(BD\\) 对称，\\(PC=PA\\)"
+    },
+    {
+     "say": "这样就把求两条线段和的最小值，转化成了两点之间线段最短的问题。",
+     "show": "化折为直：\\(PE+PC=PE+PA\\ge AE\\)"
+    },
+    {
+     "say": "注意，P 的位置是 AE 与 BD 的交点，不是随意取的。",
+     "show": "\\(P\\) 为 \\(AE\\) 与 \\(BD\\) 的交点"
+    },
+    {
+     "say": "以后遇到动点在对称轴上的折线和，先找对称点，再化折为直。",
+     "show": "口诀：动点在轴，先对称，再化折为直"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [
+    {
+     "text": "⑫ 先找对称点",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "⑬ 化折为直",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：动点在轴，先对称，再化折为直"
+    },
+    {
+     "sentence": 3,
+     "kind": "warn",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：不是让 \\(PE\\)、\\(PC\\) 各自最小"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "AB = BC",
+   "a": "A",
+   "b": "B",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "E 是 BC 中点",
+   "point": "E",
+   "a": "B",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "AC ⊥ BD",
+   "a": "A",
+   "b": "C",
+   "c": "B",
+   "d": "D"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "O 是 AC 中点",
+   "point": "O",
+   "a": "A",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "B、O、D 共线",
+   "points": [
+    "B",
+    "O",
+    "D"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、P、E 共线",
+   "points": [
+    "A",
+    "P",
+    "E"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "B、P、D 共线",
+   "points": [
+    "B",
+    "P",
+    "D"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "PA = PC",
+   "a": "P",
+   "b": "A",
+   "c": "P",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ABE = 90°",
+   "at": "B",
+   "from": "A",
+   "to": "E",
+   "expect": 90
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "正方形 \\(ABCD\\) 的边长为 8，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 是对角线 \\(BD\\) 上一动点，求 \\(PE+PC\\) 的最小值。",
+   "hint": "先沿 \\(BD\\) 把 \\(C\\) 对称到 \\(A\\)，再看直角三角形 \\(ABE\\)。",
+   "answer": "\\(4\\sqrt5\\)。\\(BE=4\\)，\\(AE=\\sqrt{8^2+4^2}=\\sqrt{80}=4\\sqrt5\\)。",
+   "seconds": 22,
+   "replay": "transform",
+   "replayLabel": "看化折为直"
+  },
+  {
+   "kind": "variant",
+   "operator": "weaken",
+   "stem": "正方形 \\(ABCD\\) 的边长为 6，\\(E\\) 是 \\(BC\\) 上一点，且 \\(BE=2\\)，\\(P\\) 是对角线 \\(BD\\) 上一动点，求 \\(PE+PC\\) 的最小值。",
+   "hint": "对称后 \\(PE+PC=PE+PA\\)，最小值还是 \\(AE\\)。",
+   "answer": "\\(2\\sqrt{10}\\)。\\(BE=2\\)，\\(AE=\\sqrt{6^2+2^2}=\\sqrt{40}=2\\sqrt{10}\\)。",
+   "seconds": 24,
+   "replay": "cond1",
+   "replayLabel": "看对称转化"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "正方形 \\(ABCD\\) 的边长为 6，\\(E\\) 是 \\(BC\\) 的中点，\\(F\\) 是 \\(CD\\) 上一点且 \\(CF=2\\)，\\(P\\) 是对角线 \\(BD\\) 上一动点，求 \\(PE+PF\\) 的最小值。",
+   "hint": "作 \\(F\\) 关于 \\(BD\\) 的对称点 \\(G\\)，则 \\(PE+PF=PE+PG\\)，最小值是 \\(EG\\)。",
+   "answer": "\\(\\sqrt{37}\\)。\\(F(6,2)\\) 关于 \\(BD\\) 的对称点为 \\(G(2,6)\\)，\\(E(3,0)\\)，\\(EG=\\sqrt{1^2+6^2}=\\sqrt{37}\\)。",
+   "seconds": 26,
+   "replay": "cond1",
+   "replayLabel": "看对称点"
+  }
+ ],
+ "output": "g5-g5-20261025-194452-cef0bc.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

@@ -1,0 +1,935 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-181433-46b3fb",
+ "title": "平行四边形的对角线互相平分",
+ "subtitle": "用全等三角形证线段相等",
+ "problem": {
+  "text": "在平行四边形 \\(ABCD\\) 中，对角线 \\(AC\\)、\\(BD\\) 交于点 \\(O\\)。求证：\\(OA=OC\\)，\\(OB=OD\\)。",
+  "condition": "\\(ABCD\\) 是平行四边形，\\(O\\) 是对角线的交点",
+  "note": "几何证明 · 全等三角形",
+  "marks": [
+   {
+    "text": "平行四边形 \\(ABCD\\)",
+    "style": "wave",
+    "figure": [
+     "AB",
+     "BC",
+     "CD",
+     "DA"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.45
+    }
+   },
+   {
+    "text": "对角线 \\(AC\\)、\\(BD\\) 交于点 \\(O\\)",
+    "style": "mark",
+    "figure": [
+     "AO",
+     "OC",
+     "BO",
+     "OD",
+     "O"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.8
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1.5,
+  "xMax": 9.5,
+  "yMin": -2,
+  "yMax": 6
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "题目里的平行四边形，能给我们哪些现成的条件？",
+    "hint": "想一想对边的位置和长短",
+    "hintAfter": 3,
+    "answer": "对边平行，并且对边相等",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先读题。题目说，在平行四边形 A B C D 中，对角线 A C 和 B D 交于点 O，要我们证明 O A 等于 O C，O B 等于 O D。",
+     "show": "在平行四边形 \\(ABCD\\) 中，对角线 \\(AC\\)、\\(BD\\) 交于点 \\(O\\)。求证：\\(OA=OC\\)，\\(OB=OD\\)。"
+    },
+    {
+     "say": "也就是说，交点 O 把每条对角线都分成了相等的两段。这正是平行四边形对角线互相平分的性质，今天我们要把它证出来。",
+     "show": "要证：\\(OA=OC\\)，\\(OB=OD\\)。"
+    },
+    {
+     "say": "要证线段相等，我们最熟悉的办法是找全等三角形，所以先盯着这两个交点分出来的小三角形看。",
+     "show": "目标：证 \\(OA=OC\\)，\\(OB=OD\\)，可考虑证三角形全等。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "AO",
+      "OC",
+      "BO",
+      "OD",
+      "O"
+     ],
+     "label": "请看交点 O，两条对角线被分成四段"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 平行四边形",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "② 交点分四段",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "已知：四边形 \\(ABCD\\) 是平行四边形，\\(AC\\)、\\(BD\\) 交于点 \\(O\\)",
+     "figure": [
+      "AO",
+      "OC",
+      "BO",
+      "OD",
+      "O"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "要证线段相等 → 想全等三角形"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 6,
+       "y": 0,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 8,
+       "y": 4,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 2,
+       "y": 4,
+       "label": "D"
+      },
+      {
+       "id": "O",
+       "type": "point",
+       "x": 4,
+       "y": 2,
+       "label": "O"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B",
+       "sentence": 1
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C",
+       "sentence": 1
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D",
+       "sentence": 1
+      },
+      {
+       "id": "DA",
+       "type": "segment",
+       "a": "D",
+       "b": "A",
+       "sentence": 1
+      },
+      {
+       "id": "AO",
+       "type": "segment",
+       "a": "A",
+       "b": "O",
+       "sentence": 2
+      },
+      {
+       "id": "OC",
+       "type": "segment",
+       "a": "O",
+       "b": "C",
+       "sentence": 2
+      },
+      {
+       "id": "BO",
+       "type": "segment",
+       "a": "B",
+       "b": "O",
+       "sentence": 2
+      },
+      {
+       "id": "OD",
+       "type": "segment",
+       "a": "O",
+       "b": "D",
+       "sentence": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond1",
+   "label": "找等量",
+   "gap": {
+    "seconds": 8,
+    "label": "AB 和 CD 这一组对边，能用在哪两个三角形里？",
+    "hint": "看看它们各自是哪个小三角形的一条边",
+    "hintAfter": 3,
+    "answer": "AB 是三角形 AOB 的边，CD 是三角形 COD 的边",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "因为是平行四边形，它的对边平行而且相等，所以 A B 平行 C D，并且 A B 等于 C D。",
+     "show": "∵ 四边形 \\(ABCD\\) 是平行四边形，∴ \\(AB\\parallel CD\\)，\\(AB=CD\\)。"
+    },
+    {
+     "say": "请看图形，这条 A B 正好是三角形 A O B 的一条边，而和它相等的 C D，正好是三角形 C O D 的一条边。",
+     "show": "\\(AB\\) 在 \\(\\triangle AOB\\) 中，\\(CD\\) 在 \\(\\triangle COD\\) 中。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "CD"
+     ],
+     "label": "这两条对边平行且相等"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 对边相等",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "∵ 四边形 \\(ABCD\\) 是平行四边形",
+     "figure": [
+      "AB",
+      "CD"
+     ]
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "∴ \\(AB\\parallel CD\\)，\\(AB=CD\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "两条相等线段 → 分别放进两个三角形"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.85
+     },
+     "tone": "equal",
+     "figure": [
+      "AB",
+      "CD",
+      "tick-ab",
+      "tick-cd"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "tick-ab",
+       "type": "ticks",
+       "from": "A",
+       "to": "B",
+       "count": 1,
+       "sentence": 1
+      },
+      {
+       "id": "tick-cd",
+       "type": "ticks",
+       "from": "C",
+       "to": "D",
+       "count": 1,
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond2",
+   "label": "找等角",
+   "gap": {
+    "seconds": 10,
+    "label": "AB 平行 CD，再被对角线所截，能得到哪些角相等？",
+    "hint": "两条平行线被第三条直线所截，想想内错角",
+    "hintAfter": 3,
+    "answer": "得到内错角相等：∠OAB = ∠OCD，∠OBA = ∠ODC",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "有了平行，就有角的关系。A B 平行 C D，被对角线 A C 所截，角 O A B 和角 O C D 是一对内错角，所以它们相等。",
+     "show": "∵ \\(AB\\parallel CD\\)，∴ \\(\\angle OAB=\\angle OCD\\)。"
+    },
+    {
+     "say": "同样，A B 平行 C D 被对角线 B D 所截，角 O B A 和角 O D C 也是一对内错角，也相等。",
+     "show": "同理 \\(\\angle OBA=\\angle ODC\\)。"
+    },
+    {
+     "say": "再加上角 A O B 和角 C O D 是对顶角，也相等。这样一来，两个三角形的角就全对上了。",
+     "show": "\\(\\angle AOB=\\angle COD\\)（对顶角相等）。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "AB",
+      "AO",
+      "CD",
+      "OC"
+     ],
+     "label": "请看这一对内错角，它们被 AC 截出来"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 内错角相等",
+     "tone": "key",
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "∵ \\(AB\\parallel CD\\)，∴ \\(\\angle OAB=\\angle OCD\\)（内错角）",
+     "figure": [
+      "ang-oab",
+      "ang-ocd"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "同理 \\(\\angle OBA=\\angle ODC\\)（内错角）",
+     "figure": [
+      "ang-oba",
+      "ang-odc"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "找内错角别数错：要认准截线"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.9
+     },
+     "tone": "angle",
+     "figure": [
+      "AB",
+      "AO",
+      "CD",
+      "OC",
+      "ang-oab",
+      "ang-ocd"
+     ]
+    },
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 2,
+      "frac": 0.85
+     },
+     "tone": "angle",
+     "figure": [
+      "AB",
+      "BO",
+      "CD",
+      "OD",
+      "ang-oba",
+      "ang-odc"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "ang-oab",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "B",
+       "to": "O",
+       "radius": 1.0,
+       "count": 1,
+       "sentence": 1
+      },
+      {
+       "id": "ang-ocd",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "D",
+       "to": "O",
+       "radius": 1.0,
+       "count": 1,
+       "sentence": 1
+      },
+      {
+       "id": "ang-oba",
+       "type": "angle",
+       "atPoint": "B",
+       "from": "A",
+       "to": "O",
+       "radius": 1.0,
+       "count": 2,
+       "sentence": 2
+      },
+      {
+       "id": "ang-odc",
+       "type": "angle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "O",
+       "radius": 1.0,
+       "count": 2,
+       "sentence": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "proof",
+   "label": "证全等",
+   "gap": {
+    "seconds": 10,
+    "label": "现在手里的三个条件，能判定这两个三角形全等吗？依据是什么？",
+    "hint": "两个角，加上它们的夹边",
+    "hintAfter": 3,
+    "answer": "能，依据是角边角，三角形 AOB 全等于三角形 COD",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们把两个三角形摆在一起看：一个是三角形 A O B，另一个是三角形 C O D。",
+     "show": "在 \\(\\triangle AOB\\) 和 \\(\\triangle COD\\) 中"
+    },
+    {
+     "say": "角 O A B 等于角 O C D，角 O B A 等于角 O D C，还有 A B 等于 C D，三个条件都齐了。",
+     "show": "\\(\\angle OAB=\\angle OCD\\)，\\(\\angle OBA=\\angle ODC\\)，\\(AB=CD\\)。"
+    },
+    {
+     "say": "两个角分别相等，并且它们的夹边也相等，所以三角形 A O B 全等于三角形 C O D，依据是角边角。",
+     "show": "∴ \\(\\triangle AOB\\cong\\triangle COD\\)（ASA）。"
+    },
+    {
+     "say": "全等三角形的对应边相等，于是 O A 等于 O C，O B 等于 O D，这就证完了。",
+     "show": "∴ \\(OA=OC\\)，\\(OB=OD\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "AB",
+      "AO",
+      "BO"
+     ],
+     "label": "先看左边这个三角形 AOB"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 两个三角形",
+     "tone": "key",
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "在 \\(\\triangle AOB\\) 和 \\(\\triangle COD\\) 中："
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=CD\\)，\\(\\angle OAB=\\angle OCD\\)，\\(\\angle OBA=\\angle ODC\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "∴ \\(\\triangle AOB\\cong\\triangle COD\\)（ASA）"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "∴ \\(OA=OC\\)，\\(OB=OD\\)",
+     "figure": [
+      "AO",
+      "OC",
+      "BO",
+      "OD"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "对应顶点别写错：A 对 C，B 对 D"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.55
+     },
+     "tone": "equal",
+     "figure": [
+      "AB",
+      "AO",
+      "BO"
+     ],
+     "fill": [
+      "A",
+      "B",
+      "O"
+     ]
+    },
+    {
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.7
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "CD",
+      "OC",
+      "OD"
+     ],
+     "fill": [
+      "C",
+      "D",
+      "O"
+     ]
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "以后遇到平行四边形的对角线，可以直接用什么结论？",
+    "hint": "交点把每条对角线分成了相等的两段",
+    "hintAfter": 3,
+    "answer": "平行四边形的对角线互相平分",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "回头看这道题，关键是把要证的线段放进两个三角形里，用全等去证。",
+     "show": "思路：证 \\(OA=OC\\)，\\(OB=OD\\) → 证 \\(\\triangle AOB\\cong\\triangle COD\\)。"
+    },
+    {
+     "say": "用到的条件，一处来自对边相等，两处来自平行得到的内错角，正好凑成角边角。",
+     "show": "条件：\\(AB=CD\\)，\\(\\angle OAB=\\angle OCD\\)，\\(\\angle OBA=\\angle ODC\\)。"
+    },
+    {
+     "say": "由此我们还得到一个常用结论：平行四边形的对角线互相平分。以后可以直接拿来用。",
+     "show": "结论：平行四边形的对角线互相平分。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "AO",
+      "OC",
+      "BO",
+      "OD"
+     ],
+     "label": "四条线段两两相等"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑥ 对角线平分",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "见对角线交点 → 想全等三角形"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "平行四边形的对角线互相平分",
+     "figure": [
+      "AO",
+      "OC",
+      "BO",
+      "OD"
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 3,
+      "frac": 0.6
+     },
+     "tone": "equal",
+     "figure": [
+      "AO",
+      "OC",
+      "BO",
+      "OD",
+      "tick-oa",
+      "tick-oc",
+      "tick-ob",
+      "tick-od"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "tick-oa",
+       "type": "ticks",
+       "from": "O",
+       "to": "A",
+       "count": 2,
+       "sentence": 1
+      },
+      {
+       "id": "tick-oc",
+       "type": "ticks",
+       "from": "O",
+       "to": "C",
+       "count": 2,
+       "sentence": 1
+      },
+      {
+       "id": "tick-ob",
+       "type": "ticks",
+       "from": "O",
+       "to": "B",
+       "count": 3,
+       "sentence": 1
+      },
+      {
+       "id": "tick-od",
+       "type": "ticks",
+       "from": "O",
+       "to": "D",
+       "count": 3,
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "AB = CD",
+   "a": "A",
+   "b": "B",
+   "c": "C",
+   "d": "D"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "AD = BC",
+   "a": "A",
+   "b": "D",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、O、C 共线",
+   "points": [
+    "A",
+    "O",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "B、O、D 共线",
+   "points": [
+    "B",
+    "O",
+    "D"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "O 是 AC 中点",
+   "point": "O",
+   "a": "A",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "O 是 BD 中点",
+   "point": "O",
+   "a": "B",
+   "b": "D"
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在平行四边形 \\(ABCD\\) 中，对角线 \\(AC\\)、\\(BD\\) 交于点 \\(O\\)。若 \\(AC=12\\)，\\(BD=8\\)，则 \\(OA\\) 与 \\(OB\\) 分别是多少？",
+   "hint": "对角线互相平分，各取一半就行",
+   "answer": "\\(OA=6\\)，\\(OB=4\\)。因为平行四边形对角线互相平分，所以 \\(OA=\\frac{1}{2}AC=6\\)，\\(OB=\\frac{1}{2}BD=4\\)。",
+   "seconds": 22,
+   "replay": "summary",
+   "replayLabel": "看对角线平分的结论"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "四边形 \\(ABCD\\) 中，对角线 \\(AC\\)、\\(BD\\) 交于点 \\(O\\)，且 \\(OA=OC\\)，\\(OB=OD\\)。求证：四边形 \\(ABCD\\) 是平行四边形。",
+   "hint": "先证 \\(\\triangle AOB\\cong\\triangle COD\\)，得到 \\(AB=CD\\) 和一组内错角",
+   "answer": "由 \\(OA=OC\\)，\\(OB=OD\\)，\\(\\angle AOB=\\angle COD\\) 得 \\(\\triangle AOB\\cong\\triangle COD\\)，所以 \\(AB=CD\\)，\\(\\angle OAB=\\angle OCD\\)，于是 \\(AB\\parallel CD\\)。一组对边平行且相等，故 \\(ABCD\\) 是平行四边形。",
+   "seconds": 30,
+   "replay": "proof",
+   "replayLabel": "回看全等证明"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在平行四边形 \\(ABCD\\) 中，对角线 \\(AC\\)、\\(BD\\) 交于点 \\(O\\)。过点 \\(O\\) 作一条直线，分别交 \\(AD\\) 于点 \\(E\\)、交 \\(BC\\) 于点 \\(F\\)。求证：\\(OE=OF\\)。",
+   "hint": "证 \\(\\triangle AOE\\cong\\triangle COF\\)，用 \\(OA=OC\\) 和一组内错角",
+   "answer": "由 \\(AD\\parallel BC\\) 得 \\(\\angle OAE=\\angle OCF\\)，又 \\(OA=OC\\)，\\(\\angle AOE=\\angle COF\\)，所以 \\(\\triangle AOE\\cong\\triangle COF\\)（ASA），故 \\(OE=OF\\)。",
+   "seconds": 28,
+   "replay": "cond2",
+   "replayLabel": "回看内错角这一步"
+  }
+ ],
+ "output": "g5-g5-20261025-181433-46b3fb.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

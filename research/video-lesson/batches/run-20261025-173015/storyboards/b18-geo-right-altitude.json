@@ -1,0 +1,1076 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-173701-ff7e42",
+ "title": "直角三角形斜边上的高",
+ "subtitle": "用相似三角形证明射影定理",
+ "problem": {
+  "text": "在直角三角形 \\(ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。求证：\\(CD^2=AD\\cdot BD\\)。",
+  "condition": "\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\)",
+  "note": "几何证明",
+  "marks": [
+   {
+    "text": "\\(\\angle ACB=90^\\circ\\)",
+    "style": "wave",
+    "figure": [
+     "ra-C"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "\\(CD\\perp AB\\)",
+    "style": "wave",
+    "figure": [
+     "CD",
+     "AB",
+     "ra-D"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.6
+    }
+   },
+   {
+    "text": "\\(CD^2=AD\\cdot BD\\)",
+    "style": "mark",
+    "figure": [
+     "CD",
+     "AD",
+     "BD"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.2
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 5,
+  "yMin": -1,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "sentences": [
+    {
+     "say": "先看题：在直角三角形ABC中，角ACB等于90度，CD垂直AB于D，要证CD的平方等于AD乘BD。",
+     "show": "在直角三角形 \\(ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。求证：\\(CD^2=AD\\cdot BD\\)。"
+    },
+    {
+     "say": "题目给了两个直角条件，一个是角ACB，一个是CD垂直AB，我们要把它们和线段AD、BD、CD联系起来。",
+     "show": "关键条件：\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "label": "先认准四个点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 直角三角形",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.7
+     }
+    },
+    {
+     "text": "② 斜边上的高",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 1.92,
+       "y": 1.44,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      },
+      {
+       "id": "ra-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "id": "ra-D",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B"
+      },
+      {
+       "id": "ang-CAD",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "C",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠CAD",
+       "count": 1
+      },
+      {
+       "id": "ang-BCD",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "B",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠BCD",
+       "count": 1
+      },
+      {
+       "id": "AD",
+       "type": "segment",
+       "a": "A",
+       "b": "D"
+      },
+      {
+       "id": "BD",
+       "type": "segment",
+       "a": "B",
+       "b": "D"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "right",
+   "label": "找直角",
+   "gap": {
+    "seconds": 8,
+    "label": "图中有几个直角？",
+    "hint": "看 C 和 D 两处",
+    "hintAfter": 3,
+    "answer": "三个：∠ACB、∠ADC、∠CDB",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "请看图形：角ACB是直角，所以AC和BC垂直。",
+     "show": "\\(\\angle ACB=90^\\circ\\)，即 \\(AC\\perp BC\\)。"
+    },
+    {
+     "say": "CD又垂直AB，所以角CDA和角CDB也都是直角。",
+     "show": "\\(CD\\perp AB\\Rightarrow \\angle CDA=\\angle CDB=90^\\circ\\)。"
+    },
+    {
+     "say": "这样图上就有三个直角，其中角ADC和角CDB相等。",
+     "show": "\\(\\angle ADC=\\angle CDB=90^\\circ\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "right",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "ra-C"
+     ],
+     "label": "这里是直角"
+    },
+    {
+     "at": {
+      "section": "right",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "ra-D",
+      "CD",
+      "AB"
+     ],
+     "label": "这里也是直角"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 两个直角",
+     "tone": "key",
+     "at": {
+      "section": "right",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "right",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "tone": "right",
+     "figure": [
+      "ra-C"
+     ]
+    },
+    {
+     "at": {
+      "section": "right",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "tone": "right",
+     "figure": [
+      "ra-D",
+      "CD",
+      "AB"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\angle ACB=90^\\circ\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 3,
+     "region": "main",
+     "text": "由 \\(CD\\perp AB\\) 得 \\(\\angle ADC=\\angle CDB=90^\\circ\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "别漏 D 处的直角"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 1.92,
+       "y": 1.44,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      },
+      {
+       "id": "ra-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "id": "ra-D",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B"
+      },
+      {
+       "id": "ang-CAD",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "C",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠CAD",
+       "count": 1
+      },
+      {
+       "id": "ang-BCD",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "B",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠BCD",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equal-angle",
+   "label": "找等角",
+   "gap": {
+    "seconds": 10,
+    "label": "为什么 ∠CAD=∠BCD？",
+    "hint": "都加上 ∠ACD 等于 90°",
+    "hintAfter": 3,
+    "answer": "同角的余角相等",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "在直角三角形ACD中，角CAD和角ACD互余。",
+     "show": "\\(\\angle CAD+\\angle ACD=90^\\circ\\)。"
+    },
+    {
+     "say": "又因为角ACB等于90度，所以角ACD和角BCD也互余。",
+     "show": "\\(\\angle ACD+\\angle BCD=90^\\circ\\)。"
+    },
+    {
+     "say": "同一个角ACD的余角相等，因此角CAD等于角BCD。",
+     "show": "\\(\\angle CAD=\\angle BCD\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "equal-angle",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "ang-CAD",
+      "ang-BCD"
+     ],
+     "label": "盯住这对锐角"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 锐角相等",
+     "tone": "key",
+     "at": {
+      "section": "equal-angle",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "equal-angle",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "angle",
+     "figure": [
+      "ang-CAD",
+      "ang-BCD"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\angle CAD+\\angle ACD=90^\\circ\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\angle ACD+\\angle BCD=90^\\circ\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\therefore \\angle CAD=\\angle BCD\\)",
+     "figure": [
+      "ang-CAD",
+      "ang-BCD"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "同角的余角相等"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 1.92,
+       "y": 1.44,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      },
+      {
+       "id": "ra-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "id": "ra-D",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B"
+      },
+      {
+       "id": "ang-CAD",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "C",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠CAD",
+       "count": 1
+      },
+      {
+       "id": "ang-BCD",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "B",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠BCD",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "similar",
+   "label": "证相似",
+   "gap": {
+    "seconds": 10,
+    "label": "相似后能写出什么比例？",
+    "hint": "对应边成比例",
+    "hintAfter": 3,
+    "answer": "AD/CD = CD/BD",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "现在看两个小三角形：三角形ACD和三角形CBD。",
+     "show": "\\(\\triangle ACD\\) 与 \\(\\triangle CBD\\)。"
+    },
+    {
+     "say": "它们已经有两组角相等：角ADC等于角CDB，角CAD等于角BCD。",
+     "show": "\\(\\angle ADC=\\angle CDB,\\ \\angle CAD=\\angle BCD\\)。"
+    },
+    {
+     "say": "根据两角分别相等的两个三角形相似，得到三角形ACD相似于三角形CBD。",
+     "show": "\\(\\triangle ACD\\sim\\triangle CBD\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "similar",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "A",
+      "C",
+      "D",
+      "B"
+     ],
+     "label": "分别看两个小三角形"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\angle ADC=\\angle CDB,\\ \\angle CAD=\\angle BCD\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\therefore \\triangle ACD\\sim\\triangle CBD\\)",
+     "figure": [
+      "A",
+      "C",
+      "D",
+      "B"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "对应顶点：A↔C，C↔B，D↔D"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 1.92,
+       "y": 1.44,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      },
+      {
+       "id": "ra-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "id": "ra-D",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B"
+      },
+      {
+       "id": "ang-CAD",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "C",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠CAD",
+       "count": 1
+      },
+      {
+       "id": "ang-BCD",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "B",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠BCD",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conclude",
+   "label": "得结论",
+   "sentences": [
+    {
+     "say": "由相似三角形对应边成比例，写出AD比CD等于CD比BD。",
+     "show": "\\(\\dfrac{AD}{CD}=\\dfrac{CD}{BD}\\)。"
+    },
+    {
+     "say": "交叉相乘，就得到CD的平方等于AD乘BD。",
+     "show": "\\(CD^2=AD\\cdot BD\\)。"
+    },
+    {
+     "say": "这就是直角三角形斜边上的高的常用结论：高的平方等于两段射影的乘积。",
+     "show": "结论：\\(CD^2=AD\\cdot BD\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "conclude",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "AD",
+      "CD",
+      "BD"
+     ],
+     "label": "看这三条边的比例"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 射影定理",
+     "tone": "key",
+     "at": {
+      "section": "conclude",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\dfrac{AD}{CD}=\\dfrac{CD}{BD}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\therefore CD^2=AD\\cdot BD\\)",
+     "figure": [
+      "CD",
+      "AD",
+      "BD"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：高² = 两段射影积"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 1.92,
+       "y": 1.44,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      },
+      {
+       "id": "ra-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "id": "ra-D",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B"
+      },
+      {
+       "id": "ang-CAD",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "C",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠CAD",
+       "count": 1
+      },
+      {
+       "id": "ang-BCD",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "B",
+       "to": "D",
+       "radius": 0.8,
+       "label": "∠BCD",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ACB = 90°",
+   "at": "C",
+   "from": "A",
+   "to": "B",
+   "expect": 90
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "CD ⊥ AB",
+   "a": "C",
+   "b": "D",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、D、B 共线",
+   "points": [
+    "A",
+    "D",
+    "B"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠CDB = 90°",
+   "at": "D",
+   "from": "C",
+   "to": "B",
+   "expect": 90
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在 Rt△ABC 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。若 \\(AD=2\\)，\\(BD=8\\)，求 \\(CD\\)。",
+   "hint": "直接套用刚证的结论",
+   "answer": "\\(CD=4\\)。由 \\(CD^2=AD\\cdot BD=16\\)，取正值得 4。",
+   "seconds": 22,
+   "replay": "conclude",
+   "replayLabel": "看结论"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在 Rt△ABC 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。若 \\(CD=6\\)，\\(AD=4\\)，求 \\(BD\\)。",
+   "hint": "把结论反过来用",
+   "answer": "\\(BD=9\\)。由 \\(6^2=4\\cdot BD\\)，得 \\(BD=9\\)。",
+   "seconds": 22,
+   "replay": "conclude",
+   "replayLabel": "看结论"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在 Rt△ABC 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)，\\(AD=1\\)，\\(BD=4\\)，\\(E\\) 是 \\(BC\\) 的中点，求 \\(DE\\)。",
+   "hint": "先求 CD，再取 D 为原点算 E 的位置",
+   "answer": "\\(DE=\\sqrt5\\)。由 \\(CD^2=4\\) 得 \\(CD=2\\)，取 \\(D(0,0)\\) 可算 \\(E(2,1)\\)。",
+   "seconds": 30,
+   "replay": "conclude",
+   "replayLabel": "看结论"
+  }
+ ],
+ "output": "g5-g5-20261025-173701-ff7e42.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

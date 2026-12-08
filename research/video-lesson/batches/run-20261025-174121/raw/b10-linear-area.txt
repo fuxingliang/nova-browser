@@ -1,0 +1,315 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "line-triangle-yaxis-area",
+  "title": "两直线与 y 轴围成的三角形面积",
+  "subtitle": "先求截距定底，再求交点定高",
+  "problem": {
+    "text": "已知直线 \\(y=x+2\\) 与直线 \\(y=-2x+5\\) 交于点 \\(P\\)，且分别与 \\(y\\) 轴交于 \\(A\\)、\\(B\\) 两点。求三角形 \\(PAB\\) 的面积。",
+    "condition": "两直线交于 \\(P\\)，又分别与 \\(y\\) 轴交于 \\(A\\)、\\(B\\)",
+    "note": "一次函数图象 · 求面积",
+    "marks": [
+      {
+        "text": "交于点 \\(P\\)",
+        "style": "wave",
+        "figure": ["P"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "分别与 \\(y\\) 轴交于 \\(A\\)、\\(B\\) 两点",
+        "style": "wave",
+        "figure": ["A", "B"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.65}
+      },
+      {
+        "text": "求三角形 \\(PAB\\) 的面积",
+        "style": "mark",
+        "figure": ["P", "A", "B"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.35}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -3, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "要求面积，最少得知道哪几个点？",
+        "hint": "看三角形的三个顶点",
+        "hintAfter": 3,
+        "answer": "顶点 P、A、B，三个点都要有坐标",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先读题。这里有两条直线，一条是 y 等于 x 加 2，另一条是 y 等于负 2 x 加 5，它们交于点 P，又分别跟 y 轴交于 A、B 两点，要求三角形 P A B 的面积。",
+          "show": "直线 \\(y=x+2\\) 与 \\(y=-2x+5\\) 交于点 \\(P\\)，分别与 \\(y\\) 轴交于 \\(A\\)、\\(B\\)，求 \\(S_{\\triangle PAB}\\)。"
+        },
+        {
+          "say": "要求面积，最稳的路子是把三角形的三个顶点都找出来。P 是两条直线的交点，A 和 B 是它们在 y 轴上的落点，条件已经够用了。",
+          "show": "顶点 \\(P\\)：两直线交点；顶点 \\(A\\)、\\(B\\)：直线与 \\(y\\) 轴的交点。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["P", "A", "B"],
+          "label": "三角形的三个顶点都在图上"
+        }
+      ],
+      "figureNotes": [
+        {"text": "① 交点 P", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.4}},
+        {"text": "② y 轴两落点", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.8}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：两直线交于 \\(P\\)，与 \\(y\\) 轴交于 \\(A\\)、\\(B\\)"},
+        {"sentence": 2, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "先定三个顶点，再谈面积"}
+      ],
+      "figures": [
+        {"type": "line", "id": "l1", "base": "none", "k": 1, "m": 2},
+        {"type": "line", "id": "l2", "base": "none", "k": -2, "m": 5},
+        {"type": "points", "id": "A", "points": [{"x": 0, "y": 2, "label": "A(0,2)", "dx": -48, "dy": 16}]},
+        {"type": "points", "id": "B", "points": [{"x": 0, "y": 5, "label": "B(0,5)", "dx": -48, "dy": 16}]},
+        {"type": "points", "id": "P", "points": [{"x": 1, "y": 3, "label": "P(1,3)", "dx": 24, "dy": 18}]}
+      ]
+    },
+    {
+      "id": "ab",
+      "label": "求截距定底边",
+      "gap": {
+        "seconds": 10,
+        "label": "A、B 的坐标怎么求？",
+        "hint": "它们都在 y 轴上，横坐标是几？",
+        "hintAfter": 4,
+        "answer": "A(0,2)，B(0,5)，所以 AB = 3",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "先看 A、B 这两个点。它们都趴在 y 轴上，而 y 轴上的点，横坐标一律是 0。",
+          "show": "\\(A\\)、\\(B\\) 在 \\(y\\) 轴上，所以横坐标 \\(x=0\\)。"
+        },
+        {
+          "say": "把 x 等于 0 代进第一条直线，y 就等于 0 加 2，也就是 2，所以 A 是 0 逗号 2。",
+          "show": "在 \\(y=x+2\\) 中令 \\(x=0\\)，得 \\(y=2\\)，所以 \\(A(0,2)\\)。"
+        },
+        {
+          "say": "同样代进第二条直线，y 等于负 2 乘 0 再加 5，等于 5，所以 B 是 0 逗号 5。",
+          "show": "在 \\(y=-2x+5\\) 中令 \\(x=0\\)，得 \\(y=5\\)，所以 \\(B(0,5)\\)。"
+        },
+        {
+          "say": "两点都在 y 轴上，AB 的长就是纵坐标的差，5 减 2 等于 3。这条底边就找到了。",
+          "show": "\\(AB=5-2=3\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "ab", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["A", "B"],
+          "label": "先看 y 轴上这两个点"
+        }
+      ],
+      "figureNotes": [
+        {"text": "③ 底边长 3", "tone": "key", "at": {"section": "ab", "sentence": 4, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "\\(A\\)、\\(B\\) 在 \\(y\\) 轴上 \\(\\Rightarrow x=0\\)", "figure": ["A", "B"]},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(y=0+2=2\\Rightarrow A(0,2)\\)", "figure": ["A"]},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(y=-2\\times0+5=5\\Rightarrow B(0,5)\\)", "figure": ["B"]},
+        {"sentence": 4, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(AB=5-2=3\\)", "figure": ["A", "B"]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "ab", "sentence": 4, "frac": 0.3},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "p",
+      "label": "求交点定高",
+      "gap": {
+        "seconds": 12,
+        "label": "交点 P 的坐标怎么算？",
+        "hint": "让两个 y 相等，解出 x",
+        "hintAfter": 4,
+        "answer": "x = 1，y = 3，所以 P(1,3)",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "接下来找交点 P。P 同时在这两条直线上，所以同一个 x 算出来的 y 必须一样。",
+          "show": "交点 \\(P\\)：令 \\(x+2=-2x+5\\)。"
+        },
+        {
+          "say": "解这个方程。负 2 x 移到左边变成 3 x，5 减 2 等于 3，所以 x 等于 1。",
+          "show": "\\(x+2=-2x+5\\Rightarrow 3x=3\\Rightarrow x=1\\)。"
+        },
+        {
+          "say": "把 x 等于 1 代回第一条直线，y 等于 1 加 2 等于 3，所以 P 是一逗号三。",
+          "show": "\\(y=1+2=3\\)，得 \\(P(1,3)\\)。"
+        },
+        {
+          "say": "注意，P 的横坐标是 1，说明它离 y 轴的距离就是 1。这一步马上要用到。",
+          "show": "\\(P\\) 到 \\(y\\) 轴的距离 \\(=|x_P|=1\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "p", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["l1", "l2", "P"],
+          "label": "两条直线的交点就是 P"
+        }
+      ],
+      "figureNotes": [
+        {"text": "④ 高就是 1", "tone": "key", "at": {"section": "p", "sentence": 4, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "交点处两式相等：\\(x+2=-2x+5\\)", "figure": ["l1", "l2"]},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(3x=3\\Rightarrow x=1\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(y=1+2=3\\Rightarrow P(1,3)\\)", "figure": ["P"]},
+        {"sentence": 4, "kind": "key", "role": "reason", "level": 2, "region": "main", "text": "\\(P\\) 到 \\(y\\) 轴的距离 \\(=1\\)", "figure": ["P"]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "p", "sentence": 4, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["P", "A", "B"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "area",
+      "label": "算面积",
+      "gap": {
+        "seconds": 10,
+        "label": "三角形 PAB 的高是多少？",
+        "hint": "高就是 P 到 y 轴的距离",
+        "hintAfter": 4,
+        "answer": "高是 1，面积是二分之三",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "现在把三角形 PAB 摆出来看。它的底可以选在 y 轴上的 AB，对应的顶点就是 P。",
+          "show": "选 \\(AB\\) 为底，高为 \\(P\\) 到 \\(y\\) 轴的距离。"
+        },
+        {
+          "say": "底 AB 的长是 3，高是 P 到 y 轴的距离，也就是 1。",
+          "show": "\\(AB=3\\)，\\(h=1\\)。"
+        },
+        {
+          "say": "套面积公式，二分之一乘 3 再乘 1，等于二分之三。",
+          "show": "\\(S=\\dfrac{1}{2}\\times 3\\times 1=\\dfrac{3}{2}\\)。"
+        },
+        {
+          "say": "所以三角形 PAB 的面积就是二分之三。",
+          "show": "\\(S_{\\triangle PAB}=\\dfrac{3}{2}\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "area", "sentence": 1, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["P", "A", "B"],
+          "label": "底在 y 轴上，高从这里来"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "以 \\(AB\\) 为底，高为 \\(P\\) 到 \\(y\\) 轴的距离", "figure": ["A", "B", "P"]},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(AB=3\\)，\\(h=1\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(S=\\frac{1}{2}\\times3\\times1=\\frac{3}{2}\\)"},
+        {"sentence": 4, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "\\(S_{\\triangle PAB}=\\frac{3}{2}\\)"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "area", "sentence": 1, "frac": 0.5},
+          "tone": "equal",
+          "figure": ["P", "A", "B"],
+          "fill": ["P", "A", "B"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "回头总结一下：当底边落在 y 轴上时，三角形的高就是另一个顶点的横坐标的绝对值。",
+          "show": "底在 \\(y\\) 轴 \\(\\Rightarrow\\) 高 \\(=|x_P|\\)。"
+        },
+        {
+          "say": "如果交点的横坐标是负数，高也照样取绝对值，面积必须是正的。",
+          "show": "\\(x_P<0\\) 时取 \\(h=|x_P|\\)，面积恒为正。"
+        },
+        {
+          "say": "这类题就三步：先求截距定底边，再求交点定高，最后底乘高除以二。",
+          "show": "截距 \\(\\rightarrow\\) 交点 \\(\\rightarrow\\) 底 \\(\\times\\) 高 \\(\\div 2\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "底在 \\(y\\) 轴 \\(\\Rightarrow\\) 高 \\(=|x_P|\\)"},
+        {"sentence": 2, "kind": "warn", "role": "warn", "level": 3, "region": "side", "text": "\\(x_P<0\\) 时高取绝对值，面积为正"},
+        {"sentence": 3, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "截距 \\(\\rightarrow\\) 交点 \\(\\rightarrow\\) 底 \\(\\times\\) 高 \\(\\div2\\)"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "A 的纵坐标", "expr": "0+2", "expect": "2"},
+    {"type": "value_at", "label": "B 的纵坐标", "expr": "-2*0+5", "expect": "5"},
+    {"type": "value_at", "label": "交点 P 的横坐标", "expr": "Rational(5-2,3)", "expect": "1"},
+    {"type": "value_at", "label": "三角形 PAB 的面积", "expr": "Rational(1,2)*3*1", "expect": "3/2"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "直线 \\(y=x+1\\) 与直线 \\(y=-2x+7\\) 交于点 \\(P\\)，且分别与 \\(y\\) 轴交于 \\(A\\)、\\(B\\) 两点，求 \\(S_{\\triangle PAB}\\)。",
+      "hint": "先令 x = 0 求出两个截距，再联立求交点。",
+      "answer": "\\(6\\)。截距 \\(A(0,1)\\)、\\(B(0,7)\\)，底 \\(AB=6\\)；联立得 \\(x=2\\)，高为 2，所以 \\(S=\\frac{1}{2}\\times6\\times2=6\\)。",
+      "seconds": 22,
+      "replay": "ab",
+      "replayLabel": "重看求截距"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "直线 \\(y=x+2\\) 与直线 \\(y=-2x+b\\) 交于点 \\(P\\)，且分别与 \\(y\\) 轴交于 \\(A\\)、\\(B\\)。若 \\(S_{\\triangle PAB}=\\frac{3}{2}\\)，求 \\(b\\) 的值。",
+      "hint": "交点横坐标是 \\(\\frac{b-2}{3}\\)，底长是 \\(|b-2|\\)，高是它的绝对值。",
+      "answer": "\\(b=5\\) 或 \\(b=-1\\)。由 \\(\\frac{(b-2)^2}{6}=\\frac{3}{2}\\) 得 \\((b-2)^2=9\\)，所以 \\(b-2=\\pm3\\)。",
+      "seconds": 30,
+      "replay": "p",
+      "replayLabel": "重看求交点"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "直线 \\(y=x+2\\) 与 \\(y=-2x+5\\) 交于点 \\(P\\)，它们分别与 \\(x\\) 轴交于 \\(C\\)、\\(D\\) 两点，求 \\(S_{\\triangle PCD}\\)。",
+      "hint": "底换成 \\(x\\) 轴上的 \\(CD\\)，高就是点 \\(P\\) 的纵坐标。",
+      "answer": "\\(\\frac{27}{4}\\)。\\(C(-2,0)\\)、\\(D(\\frac{5}{2},0)\\)，\\(CD=\\frac{9}{2}\\)；\\(P(1,3)\\) 到 \\(x\\) 轴的距离是 3，所以 \\(S=\\frac{1}{2}\\times\\frac{9}{2}\\times3=\\frac{27}{4}\\)。",
+      "seconds": 28,
+      "replay": "area",
+      "replayLabel": "重看面积公式"
+    }
+  ]
+}

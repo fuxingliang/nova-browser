@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -37,13 +38,15 @@ public sealed class CaptureOverlayWindow : Window
     public const string ToolOcr = "ocr";
     public const string ToolDraw = "draw";
     public const string ToolCancel = "cancel";
+    /// <summary>录屏模式：确认选区并开始录制（独立覆盖窗的"开始录制"按钮）。</summary>
+    public const string ToolRecord = "record";
 
     internal const double MaskAlpha = 0.35;   // 选区外遮罩透明度（Snipaste 风格，DrawLayer 自绘用）
     internal const int HandleSize = 8;        // 缩放手柄边长（DrawLayer 自绘用）
     private const double MinSel = 10;        // 选区最小边长
-    private const double ToolbarW = 192;     // 6 按钮 × (30 + 2 margin) 估算
 
     private readonly Action<Result> _onComplete;
+    private readonly bool _recording;         // true = 录屏选区模式（工具条只有"开始录制/取消"）
     private readonly double _bgX, _bgY, _bgW, _bgH;      // 视口截图在窗口中的位置/尺寸（DIP）
     private readonly double _screenLeft, _screenTop;     // 虚拟屏幕原点（窗口坐标 → 屏幕坐标）
 
@@ -69,9 +72,11 @@ public sealed class CaptureOverlayWindow : Window
         Cursors.SizeNWSE, Cursors.SizeNS, Cursors.SizeNESW, Cursors.SizeWE,
     };
 
-    public CaptureOverlayWindow(CaptureBackground bg, Action<Result> onComplete)
+    /// <param name="recording">true = 录屏选区模式：工具条只有「开始录制 / 取消」，提示文案同步切换。</param>
+    public CaptureOverlayWindow(CaptureBackground bg, Action<Result> onComplete, bool recording = false)
     {
         _onComplete = onComplete;
+        _recording = recording;
 
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -126,12 +131,23 @@ public sealed class CaptureOverlayWindow : Window
 
         // 3. 工具条（选区下方浮现，选工具即执行）
         _toolbar = new StackPanel { Orientation = Orientation.Horizontal };
-        _toolbar.Children.Add(PostitWindow.MakeToolButton("\uE718", "贴图", () => Complete(ToolPin)));
-        _toolbar.Children.Add(PostitWindow.MakeToolButton("\uE74E", "存盘", () => Complete(ToolSave)));
-        _toolbar.Children.Add(PostitWindow.MakeToolButton("\uE8C8", "复制", () => Complete(ToolCopy)));
-        _toolbar.Children.Add(PostitWindow.MakeToolButton("\uE943", "识别", () => Complete(ToolOcr))); // 文字识别（Windows OCR）
-        _toolbar.Children.Add(PostitWindow.MakeToolButton("\uE70F", "写字", () => Complete(ToolDraw)));
-        _toolbar.Children.Add(PostitWindow.MakeToolButton("\uE711", "取消", () => Complete(ToolCancel)));
+        if (_recording)
+        {
+            // 录屏模式：只有"开始录制 / 取消"两个动作，文字按钮让意图一目了然
+            _toolbar.Children.Add(MakeTextButton("\uE714", Locale.Get("Str.RecordStart"), Locale.Get("Str.RecordStartTip"),
+                () => Complete(ToolRecord)));
+            _toolbar.Children.Add(MakeTextButton("\uE711", Locale.Get("Str.RecordCancelShort"), Locale.Get("Str.RecordCancelTip"),
+                () => Complete(ToolCancel)));
+        }
+        else
+        {
+            _toolbar.Children.Add(MakeOverlayTool("\uE718", "贴图", () => Complete(ToolPin)));
+            _toolbar.Children.Add(MakeOverlayTool("\uE74E", "存盘", () => Complete(ToolSave)));
+            _toolbar.Children.Add(MakeOverlayTool("\uE8C8", "复制", () => Complete(ToolCopy)));
+            _toolbar.Children.Add(MakeOverlayTool("\uE943", "识别", () => Complete(ToolOcr))); // 文字识别（Windows OCR）
+            _toolbar.Children.Add(MakeOverlayTool("\uE70F", "写字", () => Complete(ToolDraw)));
+            _toolbar.Children.Add(MakeOverlayTool("\uE711", "取消", () => Complete(ToolCancel)));
+        }
         _toolbarFrame = new Border
         {
             Background = new SolidColorBrush(Color.FromRgb(0x17, 0x1D, 0x24)),
@@ -153,14 +169,17 @@ public sealed class CaptureOverlayWindow : Window
             Padding = new Thickness(14, 6, 14, 6),
             Child = new TextBlock
             {
-                Text = "按住左键框选截图区域 · 右键重新框选 · Esc 取消",
+                Text = _recording
+                    ? Locale.Get("Str.RecordSelectHint")
+                    : "按住左键框选截图区域 · 右键重新框选 · Esc 取消",
                 Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xD0, 0xDA)),
                 FontSize = 13
             },
             IsHitTestVisible = false
         };
         canvas.Children.Add(_hint);
-        Canvas.SetLeft(_hint, (Width - 340) / 2);
+        _hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(_hint, Math.Max(4, (Width - _hint.DesiredSize.Width) / 2));
         Canvas.SetTop(_hint, Height - 52);
 
         // 统一用窗口预览事件处理交互（先于子元素），保证任何位置都能框选
@@ -168,6 +187,8 @@ public sealed class CaptureOverlayWindow : Window
         PreviewMouseMove += OnPreviewMove;
         PreviewMouseLeftButtonUp += OnPreviewLeftUp;
         PreviewMouseRightButtonDown += OnPreviewRightDown;
+        // 一体机触摸：手指点在工具条上直接触发按钮，不依赖触摸→鼠标的提升
+        PreviewTouchDown += OnPreviewTouchDown;
         PreviewKeyDown += OnPreviewKeyDown;
 
         _sel = new Rect(0, 0, 0, 0);
@@ -270,6 +291,29 @@ public sealed class CaptureOverlayWindow : Window
         }
     }
 
+    /// <summary>触摸屏上「手指点按钮」常常没被提升成鼠标按下；这里直接把工具条上的触点转成按钮点击。</summary>
+    private void OnPreviewTouchDown(object? sender, TouchEventArgs e)
+    {
+        var p = e.GetTouchPoint((UIElement)Content).Position;
+        if (!IsOverToolbar(p)) return;
+        var hit = ((UIElement)Content).InputHitTest(p) as DependencyObject;
+        var btn = Ancestor<ButtonBase>(hit);
+        if (btn is null) return;
+        e.Handled = true;   // 不再进入框选，也不会再被提升成一次鼠标按下（避免点两次）
+        btn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, btn));
+    }
+
+    private static T? Ancestor<T>(DependencyObject? node) where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T t) return t;
+            try { node = VisualTreeHelper.GetParent(node); }
+            catch { return null; }
+        }
+        return null;
+    }
+
     private void OnPreviewRightDown(object sender, MouseButtonEventArgs e)
     {
         // 右键：重新框选（清空当前选区与工具条）
@@ -284,7 +328,14 @@ public sealed class CaptureOverlayWindow : Window
     {
         if (e.Key == Key.Escape)
         {
-            Complete(ToolCancel); // Esc：取消本次截图
+            Complete(ToolCancel); // Esc：取消本次截图 / 录屏
+            e.Handled = true;
+            return;
+        }
+        // 录屏模式：选区就绪后按 Enter 直接开录（键盘流用户不必去点工具条）
+        if (_recording && e.Key == Key.Enter && _sel.Width >= MinSel && _sel.Height >= MinSel)
+        {
+            Complete(ToolRecord);
             e.Handled = true;
         }
     }
@@ -375,9 +426,18 @@ public sealed class CaptureOverlayWindow : Window
     private bool IsOverToolbar(Point p)
     {
         if (_toolbarFrame.Visibility != Visibility.Visible) return false;
-        var r = new Rect(Canvas.GetLeft(_toolbarFrame), Canvas.GetTop(_toolbarFrame),
-            ToolbarW, 34); // 5 按钮 × 32 + 边框
+        var size = MeasureToolbar();
+        var r = new Rect(Canvas.GetLeft(_toolbarFrame), Canvas.GetTop(_toolbarFrame), size.Width, size.Height);
         return r.Contains(p);
+    }
+
+    /// <summary>工具条实际尺寸（按钮数量随模式变化，宽度不再写死）。</summary>
+    private Size MeasureToolbar()
+    {
+        _toolbarFrame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return new Size(
+            Math.Max(_toolbarFrame.DesiredSize.Width, _toolbarFrame.ActualWidth),
+            Math.Max(_toolbarFrame.DesiredSize.Height, _toolbarFrame.ActualHeight));
     }
 
     private int HitTestHandle(Point p)
@@ -442,10 +502,57 @@ public sealed class CaptureOverlayWindow : Window
 
     private void PositionToolbar()
     {
-        var tx = _sel.X + _sel.Width / 2 - ToolbarW / 2;
+        var size = MeasureToolbar();
+        var tx = _sel.X + _sel.Width / 2 - size.Width / 2;
         var ty = _sel.Bottom + 8;
-        Canvas.SetLeft(_toolbarFrame, Math.Max(4, Math.Min(tx, Width - ToolbarW - 4)));
-        Canvas.SetTop(_toolbarFrame, Math.Max(4, Math.Min(ty, Height - 34)));
+        // 选区贴近屏幕底边时下方放不下 → 翻到选区上方，保证工具条始终可见可点
+        if (ty + size.Height > Height - 4) ty = _sel.Y - size.Height - 8;
+        Canvas.SetLeft(_toolbarFrame, Math.Max(4, Math.Min(tx, Width - size.Width - 4)));
+        Canvas.SetTop(_toolbarFrame, Math.Max(4, Math.Min(ty, Height - size.Height - 4)));
+    }
+
+    /// <summary>截图工具条按钮：比贴图工具条大一档（42×38），一体机上手指也点得中。</summary>
+    private static ToggleButton MakeOverlayTool(string glyph, string tip, Action onClick)
+    {
+        var btn = PostitWindow.MakeToolButton(glyph, tip, onClick);
+        btn.Width = 42;
+        btn.Height = 38;
+        btn.FontSize = 16;
+        return btn;
+    }
+
+    /// <summary>录屏工具条的"图标 + 文字"按钮（复用截图工具条的同款深色圆角样式）。</summary>
+    private static ToggleButton MakeTextButton(string glyph, string text, string tip, Action onClick)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(new TextBlock
+        {
+            Text = glyph,
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 14,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        row.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = 13.5,
+            Margin = new Thickness(7, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        var btn = new ToggleButton
+        {
+            Content = row,
+            ToolTip = tip,
+            Height = 38,
+            Margin = new Thickness(1),
+            Padding = new Thickness(14, 0, 14, 0),
+            Background = new SolidColorBrush(Color.FromRgb(0x1D, 0x24, 0x2C)),
+            Foreground = new SolidColorBrush(Color.FromRgb(0xC7, 0xD0, 0xDA)),
+            Cursor = Cursors.Hand,
+            Template = PostitWindow.ToolButtonTemplate()
+        };
+        btn.Click += (_, _) => { btn.IsChecked = false; onClick(); };
+        return btn;
     }
 
     private void CaptureInput() => ((UIElement)Content).CaptureMouse();

@@ -1,0 +1,356 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-173109-c46654",
+ "title": "一元二次方程根的判别式",
+ "subtitle": "由“两个不相等实根”求参数范围",
+ "problem": {
+  "text": "已知关于 \\(x\\) 的一元二次方程 \\(x^2-2x+k=0\\) 有两个不相等的实数根。求 \\(k\\) 的取值范围。",
+  "condition": "两个不相等的实数根",
+  "note": "代数 · 判别式求参数范围",
+  "marks": [
+   {
+    "text": "有两个不相等的实数根",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.65
+    }
+   },
+   {
+    "text": "求 \\(k\\) 的取值范围",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.9
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路与易错",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "判断根的情况，先看哪个式子？",
+    "hint": "和 b 平方减 4ac 有关",
+    "hintAfter": 3,
+    "answer": "判别式 Δ",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "这是一道关于一元二次方程根的情况的问题。题目说，方程 x 平方减 2x 加 k 等于 0，有两个不相等的实数根。",
+     "show": "方程 \\(x^2-2x+k=0\\) 有两个不相等的实数根。"
+    },
+    {
+     "say": "看到“两个不相等的实数根”，我们马上想到判别式，也就是 b 平方减 4ac。",
+     "show": "两个不相等实根 \\(\\Leftrightarrow \\Delta>0\\)，其中 \\(\\Delta=b^2-4ac\\)。"
+    },
+    {
+     "say": "所以关键是把判别式算出来，再让判别式大于零。",
+     "show": "关键：算出 \\(\\Delta\\)，再令 \\(\\Delta>0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(x^2-2x+k=0\\) 有两个不相等实根"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "key",
+     "level": 2,
+     "region": "main",
+     "text": "两个不相等实根 \\(\\Leftrightarrow \\Delta>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "思路：根的情况 → 看判别式"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "discriminant",
+   "label": "算判别式",
+   "gap": {
+    "seconds": 8,
+    "label": "判别式算出来等于多少？",
+    "hint": "b 平方是 4，4ac 是 4k",
+    "hintAfter": 3,
+    "answer": "Δ=4-4k",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先把方程和一般式对照：a 等于 1，b 等于负 2，c 等于 k。",
+     "show": "一般式 \\(ax^2+bx+c=0\\)：\\(a=1,\\ b=-2,\\ c=k\\)。"
+    },
+    {
+     "say": "把这三个数代入判别式，得到负 2 的平方，减去 4 乘 1 乘 k。",
+     "show": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot k\\)。"
+    },
+    {
+     "say": "算出来，判别式等于 4 减 4k。",
+     "show": "\\(\\Delta=4-4k\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "对照一般式：\\(a=1,\\ b=-2,\\ c=k\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot k\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=4-4k\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "列不等式",
+   "gap": {
+    "seconds": 8,
+    "label": "解 4 减 4k 大于 0，k 的范围是什么？",
+    "hint": "先移项，再两边除以 4",
+    "hintAfter": 3,
+    "answer": "k<1",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "题目要求两个不相等的实数根，所以判别式必须大于零。",
+     "show": "两个不相等实根 \\(\\Rightarrow \\Delta>0\\)。"
+    },
+    {
+     "say": "把判别式等于 4 减 4k 代进去，得到 4 减 4k 大于 0。",
+     "show": "\\(4-4k>0\\)。"
+    },
+    {
+     "say": "移项得 4k 小于 4，两边再除以 4，得到 k 小于 1。",
+     "show": "\\(4k<4\\)，所以 \\(k<1\\)。"
+    },
+    {
+     "say": "所以 k 的取值范围是 k 小于 1。",
+     "show": "所以 \\(k<1\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "key",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\Delta>0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(4-4k>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(4k<4\\)，所以 \\(k<1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "解不等式：移项后不等号方向不变"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(k<1\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "检验小结",
+   "gap": {
+    "seconds": 8,
+    "label": "如果改成有两个相等实数根，k 是多少？",
+    "hint": "令判别式等于零",
+    "hintAfter": 3,
+    "answer": "k=1",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后检查一下：二次项系数 a 等于 1，不等于 0，方程确实是一元二次方程。",
+     "show": "\\(a=1\\ne0\\)，方程确为一元二次方程。"
+    },
+    {
+     "say": "当 k 小于 1 时，判别式大于 0，方程一定有两个不相等的实数根。",
+     "show": "\\(k<1\\Rightarrow\\Delta=4-4k>0\\)。"
+    },
+    {
+     "say": "注意，题目说的是“不相等”，所以判别式只能严格大于零，不能取等号。",
+     "show": "“不相等”对应 \\(\\Delta>0\\)，不能写成 \\(\\Delta\\ge0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "\\(a=1\\ne0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(k<1\\Rightarrow\\Delta=4-4k>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "“不相等” \\(\\Rightarrow \\Delta>0\\)，不能取等号"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "k=0 时 Δ",
+   "expr": "(-2)**2-4*1*0",
+   "expect": "4"
+  },
+  {
+   "type": "value_at",
+   "label": "k=1 时 Δ",
+   "expr": "(-2)**2-4*1*1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "k=2 时 Δ",
+   "expr": "(-2)**2-4*1*2",
+   "expect": "-4"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "若方程 \\(x^2-6x+k=0\\) 有两个不相等的实数根，求 \\(k\\) 的取值范围。",
+   "hint": "先写出 a、b、c，再算判别式。",
+   "answer": "\\(k<9\\)。因为 \\(\\Delta=36-4k>0\\)。",
+   "seconds": 22,
+   "replay": "discriminant",
+   "replayLabel": "回看判别式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若方程 \\(x^2-2x+k=0\\) 有两个相等的实数根，求 \\(k\\) 的值。",
+   "hint": "两个相等实根对应判别式等于零。",
+   "answer": "\\(k=1\\)。令 \\(\\Delta=4-4k=0\\)。",
+   "seconds": 22,
+   "replay": "solve",
+   "replayLabel": "回看列不等式"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "若方程 \\(x^2-2x+k=0\\) 有实数根，求 \\(k\\) 的取值范围。",
+   "hint": "有实根只需判别式大于或等于零。",
+   "answer": "\\(k\\le1\\)。把 \\(\\Delta>0\\) 改成 \\(\\Delta\\ge0\\)。",
+   "seconds": 22,
+   "replay": "summary",
+   "replayLabel": "回看小结"
+  }
+ ],
+ "output": "g5-g5-20261025-173109-c46654.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

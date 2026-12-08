@@ -1,0 +1,445 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "chord-center-distance",
+  "title": "圆心到弦的距离",
+  "subtitle": "垂径定理 + 勾股定理",
+  "problem": {
+    "text": "⊙O 的半径为 5，弦 \\(AB=8\\)，求圆心 \\(O\\) 到弦 \\(AB\\) 的距离。",
+    "condition": "半径 5，弦长 8",
+    "note": "垂径定理与勾股定理",
+    "marks": [
+      {
+        "text": "半径为 5",
+        "style": "wave",
+        "figure": ["O", "A"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "弦 \\(AB=8\\)",
+        "style": "wave",
+        "figure": ["AB"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -7,
+    "xMax": 7,
+    "yMin": -7,
+    "yMax": 7
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "圆心到弦的距离是哪一条线段？",
+        "hint": "过圆心作弦的垂线",
+        "hintAfter": 3,
+        "answer": "垂线段 OD",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "已知圆 O 的半径是五，弦 AB 长八，要求圆心 O 到弦 AB 的距离。",
+          "show": "已知 ⊙O 的半径为 5，弦 \\(AB=8\\)，求圆心 \\(O\\) 到弦 \\(AB\\) 的距离。"
+        },
+        {
+          "say": "请看图形，圆心到弦的距离，就是过圆心作弦的垂线段。",
+          "show": "圆心到弦的距离：过 \\(O\\) 作 \\(AB\\) 的垂线段。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["O", "AB"],
+          "label": "请看圆心和弦 AB"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "① 半径 5",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+        },
+        {
+          "text": "② 弦长 8",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+        },
+        {
+          "text": "③ 求弦心距",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.6}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "弦心距：圆心到弦的垂线段"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "O", "type": "point", "x": 0, "y": 0, "label": "O"},
+            {"id": "A", "type": "point", "x": -4, "y": 3, "label": "A"},
+            {"id": "B", "type": "point", "x": 4, "y": 3, "label": "B"},
+            {"id": "circle-O", "type": "circle", "center": "O", "radius": 5, "label": "⊙O"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "OA", "type": "segment", "a": "O", "b": "A"},
+            {"id": "OB", "type": "segment", "a": "O", "b": "B"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "construct",
+      "label": "构造",
+      "gap": {
+        "seconds": 8,
+        "label": "AD 和 DB 各是多少？",
+        "hint": "AB 长 8，D 是中点",
+        "hintAfter": 2,
+        "answer": "AD=DB=4",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "我们试着从圆心 O 向弦 AB 作垂线，垂足为 D。",
+          "show": "作 \\(OD \\perp AB\\) 于 \\(D\\)。"
+        },
+        {
+          "say": "因为 OD 垂直于弦 AB，根据垂径定理，D 是 AB 的中点。",
+          "show": "由垂径定理，\\(D\\) 是 \\(AB\\) 的中点。"
+        },
+        {
+          "say": "所以 AD 等于 DB，都等于 AB 的一半，也就是四。",
+          "show": "\\(AD=DB=\\frac{1}{2}AB=4\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "construct", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["OD", "D"],
+          "label": "这条垂线就是弦心距"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "construct", "sentence": 3, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["AD", "DB", "tick-ad", "tick-db"]
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "④ D 是中点",
+          "tone": "key",
+          "at": {"section": "construct", "sentence": 2, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "作 \\(OD \\perp AB\\) 于 \\(D\\)",
+          "figure": ["OD", "D"]
+        },
+        {
+          "sentence": 2,
+          "kind": "reason",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "垂径定理：\\(AD=DB\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AD=DB=\\frac{1}{2}AB=4\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "见弦作弦心距"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "D", "type": "midpoint", "a": "A", "b": "B", "label": "D", "sentence": 1},
+            {"id": "OD", "type": "segment", "a": "O", "b": "D", "aux": true, "sentence": 1},
+            {"id": "AD", "type": "segment", "a": "A", "b": "D", "sentence": 3},
+            {"id": "DB", "type": "segment", "a": "D", "b": "B", "sentence": 3},
+            {"id": "right-D", "type": "rightAngle", "atPoint": "D", "from": "O", "to": "B", "sentence": 2},
+            {"id": "tick-ad", "type": "ticks", "from": "A", "to": "D", "count": 2, "sentence": 3},
+            {"id": "tick-db", "type": "ticks", "from": "D", "to": "B", "count": 2, "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calculate",
+      "label": "计算",
+      "gap": {
+        "seconds": 8,
+        "label": "OD 是多少？",
+        "hint": "用勾股定理：5²−4²",
+        "hintAfter": 3,
+        "answer": "OD=3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "现在看直角三角形 OAD。半径 OA 是五，AD 是四。",
+          "show": "在 \\(Rt\\triangle OAD\\) 中，\\(OA=5\\)，\\(AD=4\\)。"
+        },
+        {
+          "say": "由勾股定理，OD 的平方等于 OA 的平方减去 AD 的平方，也就是二十五减十六。",
+          "show": "\\(OD^2=OA^2-AD^2=25-16=9\\)。"
+        },
+        {
+          "say": "所以 OD 等于三。",
+          "show": "\\(OD=3\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "calculate", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["OA", "AD", "OD"],
+          "label": "看直角三角形 OAD"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "calculate", "sentence": 1, "frac": 0.3},
+          "tone": "right",
+          "figure": ["OD", "right-D"]
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "在 \\(Rt\\triangle OAD\\) 中，\\(OA=5\\)，\\(AD=4\\)",
+          "figure": ["OA", "AD", "OD"]
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(OD^2=OA^2-AD^2=25-16=9\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(OD=3\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "半径、半弦、弦心距构成直角三角形"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "如果半径是 13、弦长是 24，弦心距是多少？",
+        "hint": "半弦是 12",
+        "hintAfter": 3,
+        "answer": "5",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "回顾一下：遇到弦长，先作弦心距，用垂径定理得到半弦长。",
+          "show": "见弦作弦心距，垂径定理得半弦长。"
+        },
+        {
+          "say": "再把半径、半弦、弦心距放进同一个直角三角形，用勾股定理求解。",
+          "show": "半径、半弦、弦心距构成直角三角形。"
+        },
+        {
+          "say": "所以圆心 O 到弦 AB 的距离是 3。",
+          "show": "所以圆心 \\(O\\) 到弦 \\(AB\\) 的距离为 \\(3\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [
+        {
+          "text": "⑤ 距离为 3",
+          "tone": "key",
+          "at": {"section": "summary", "sentence": 3, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "弦心距、半弦、半径构成直角三角形"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(OD^2=r^2-\\left(\\frac{AB}{2}\\right)^2\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(OD=3\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：见弦作垂线，垂径得半弦，勾股求弦心距"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "geom",
+      "op": "equal_length",
+      "label": "OA = OB",
+      "a": "O",
+      "b": "A",
+      "c": "O",
+      "d": "B"
+    },
+    {
+      "type": "geom",
+      "op": "midpoint",
+      "label": "D 是 AB 中点",
+      "point": "D",
+      "a": "A",
+      "b": "B"
+    },
+    {
+      "type": "geom",
+      "op": "perpendicular",
+      "label": "OD ⊥ AB",
+      "a": "O",
+      "b": "D",
+      "c": "A",
+      "d": "B"
+    },
+    {
+      "type": "geom",
+      "op": "collinear",
+      "label": "A、D、B 共线",
+      "points": ["A", "D", "B"]
+    },
+    {
+      "type": "geom",
+      "op": "nondegenerate",
+      "label": "O、A、B 不共线",
+      "points": ["O", "A", "B"]
+    },
+    {
+      "type": "geom",
+      "op": "angle",
+      "label": "∠ODA = 90°",
+      "at": "D",
+      "from": "O",
+      "to": "A",
+      "expect": 90
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "⊙O 的半径为 10，弦 AB=12，求圆心 O 到弦 AB 的距离。",
+      "hint": "先取弦中点，再用勾股定理。",
+      "answer": "8。半弦长为 6，弦心距为 \\(\\sqrt{10^2-6^2}=8\\)。",
+      "seconds": 22,
+      "replay": "calculate",
+      "replayLabel": "看勾股定理那一步"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "⊙O 的半径为 5，圆心 O 到弦 AB 的距离为 3，求弦 AB 的长。",
+      "hint": "先求半弦长，再乘 2。",
+      "answer": "8。半弦长为 \\(\\sqrt{5^2-3^2}=4\\)，所以弦长为 8。",
+      "seconds": 22,
+      "replay": "construct",
+      "replayLabel": "看垂径定理那一步"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在半径为 5 的 ⊙O 中，弦 AB=8，再画一条与 AB 平行的弦 CD=6，且两弦在圆心同侧，求 AB 与 CD 之间的距离。",
+      "hint": "分别求两条弦的弦心距，再相减。",
+      "answer": "1。AB 的弦心距为 3，CD 的弦心距为 4，同侧距离为 \\(4-3=1\\)。",
+      "seconds": 30,
+      "replay": "construct",
+      "replayLabel": "再看垂径定理"
+    }
+  ]
+}

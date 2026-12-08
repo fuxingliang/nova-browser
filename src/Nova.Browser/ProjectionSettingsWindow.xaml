@@ -1,0 +1,269 @@
+<Window x:Class="Nova.Browser.ProjectionSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="投影效果设置"
+        Width="1020" Height="700" MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="StepBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+        <!-- 百分比既能点加减，也能直接输入：细调字号不用一路点 -->
+        <Style x:Key="ValueInput" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="ToolTip" Value="可直接输入百分比，回车生效"/>
+        </Style>
+        <Style x:Key="Chip" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,16,0,2"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="56"/>
+        </Grid.RowDefinitions>
+
+        <!-- 自绘标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock Text="投影效果 · 默认字号与版式" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="410"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左：参数 -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="18,4,8,0">
+                <StackPanel Margin="0,0,6,16">
+                    <TextBlock Text="整份课件" Style="{StaticResource GroupTitle}"/>
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="这两项对整个课件的所有文字生效；加减步进 1%，也能直接输入数字。"/>
+                    <StackPanel x:Name="GlobalRows" Margin="0,10,0,0"/>
+
+                    <TextBlock Text="分类字号（相对引擎默认）" Style="{StaticResource GroupTitle}"/>
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="只放大某一类文字：标题更醒目、答案更突出、图形标注更清楚，其余保持原样。"/>
+                    <StackPanel x:Name="CategoryRows" Margin="0,10,0,0"/>
+
+                    <TextBlock Text="版式预设" Style="{StaticResource GroupTitle}"/>
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="同一份课件适配不同题型：几何 / 函数图像题用「图文对照」，纯推理计算用「板书优先」。"/>
+                    <WrapPanel x:Name="LayoutChoices" Margin="0,10,0,0"/>
+
+                    <Border Margin="0,18,0,0" Padding="12,10" CornerRadius="8"
+                            Background="{DynamicResource Theme.PanelAlt}"
+                            BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                        <TextBlock Style="{StaticResource Note}"
+                                   Text="这些只是「投影默认值」，只影响课堂播放效果，不会改动课件文件；课堂里用底部的字号 / 版式按钮或「调整」也能临时改。"/>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 右：效果预览（按模板真实字号比例） -->
+            <Grid Grid.Column="1" Margin="8,8,18,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="效果预览（按课件模板的真实字号比例）" Style="{StaticResource GroupTitle}"
+                           Margin="0,4,0,8"/>
+                <Border Grid.Row="1" Background="#0A1020" CornerRadius="10" ClipToBounds="True"
+                        BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                    <Viewbox Stretch="Uniform" Margin="10">
+                        <Grid Width="1920" Height="1080" Background="#0A1020" ClipToBounds="True">
+                            <Canvas Width="1920" Height="1080" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Canvas.RenderTransform>
+                                    <ScaleTransform x:Name="PreviewZoom" ScaleX="1" ScaleY="1"/>
+                                </Canvas.RenderTransform>
+
+                                <TextBlock x:Name="PvTitle" Canvas.Left="64" Canvas.Top="92"
+                                           Text="代数式求值 · 整体代入" Foreground="#F5EFE0"
+                                           FontSize="60" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="PvStem" Canvas.Left="64" Canvas.Top="182" Width="1660"
+                                           Text="已知 x² − 3x + 1 = 0，求 x² + 1/x² 的值" Foreground="#DCE6F5"
+                                           TextWrapping="Wrap" FontSize="68"/>
+
+                                <Border x:Name="PvFigure" Canvas.Left="46" Canvas.Top="320" Width="840" Height="360"
+                                        CornerRadius="14" Background="#101B31"
+                                        BorderBrush="#22314F" BorderThickness="1">
+                                    <TextBlock x:Name="PvFigureText" Text="图形区（几何 / 函数图像）"
+                                               Foreground="#8FA3C7" FontSize="60" TextWrapping="Wrap"
+                                               TextAlignment="Center" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Margin="20,0"/>
+                                </Border>
+
+                                <Border x:Name="PvCallout" Canvas.Left="46" Canvas.Top="700" Width="840" Height="180"
+                                        CornerRadius="16" Background="#16233C"
+                                        BorderBrush="#2A3C60" BorderThickness="1" Padding="24,0">
+                                    <TextBlock x:Name="PvCalloutText" Text="这三问的共同套路是什么？"
+                                               Foreground="#FFFFFF" FontSize="120" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <Border x:Name="PvBoard" Canvas.Left="932" Canvas.Top="320" Width="928" Height="560">
+                                    <StackPanel>
+                                        <Border Height="118" CornerRadius="14" Background="#13203A"
+                                                BorderBrush="#5F9BD6" BorderThickness="4,0,0,0"
+                                                Margin="0,0,0,14">
+                                            <TextBlock x:Name="PvRow1" Text="x² + 1/x² = (x + 1/x)² − 2"
+                                                       Foreground="#FFFFFF" FontSize="62" TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" Margin="24,0"/>
+                                        </Border>
+                                        <Border Height="118" CornerRadius="14" Background="#1B1A16"
+                                                Margin="0,0,0,14">
+                                            <TextBlock x:Name="PvRow2" Text="核心：x + 1/x = 3"
+                                                       Foreground="#FFD479" FontSize="62" FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" VerticalAlignment="Center" Margin="24,0"/>
+                                        </Border>
+                                        <Border Height="140" CornerRadius="14" Background="#242018"
+                                                BorderBrush="#4A3B23" BorderThickness="1">
+                                            <TextBlock x:Name="PvAnswer" Text="所以 x² + 1/x² = 7"
+                                                       Foreground="#FFF3D0" FontSize="76" FontWeight="Bold"
+                                                       TextWrapping="Wrap" VerticalAlignment="Center" Margin="24,0"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border x:Name="PvCaptionBar" Canvas.Left="60" Canvas.Top="896" Width="1800" Height="100"
+                                        CornerRadius="16" Background="#0F1626">
+                                    <TextBlock x:Name="PvCaption"
+                                               Text="口诀：见平方和，想完全平方；平方一次，减 2 一次"
+                                               Foreground="#EAF2FF" FontSize="60" TextAlignment="Center"
+                                               TextWrapping="Wrap" VerticalAlignment="Center" Margin="30,0"/>
+                                </Border>
+                            </Canvas>
+                        </Grid>
+                    </Viewbox>
+                </Border>
+                <TextBlock Grid.Row="2" Style="{StaticResource Note}" Margin="0,8,0,0"
+                           Text="版式缩放低于 100% 四周会留黑边，高于 100% 会裁掉画面边缘（播放时可用拖动查看）；预览按模板真实 px 等比例放大，各类文字的相对大小与实际投影一致。"/>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,1,0,0"
+                Padding="18,0">
+            <Grid>
+                <Button Content="恢复默认（115% 字号 / 标准版式）" Style="{StaticResource ActBtn}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Click="ResetAll_Click"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="取消" Style="{StaticResource ActBtn}" Margin="0,0,8,0" Click="Cancel_Click"/>
+                    <Button Content="保存" Style="{StaticResource PrimaryBtn}" Click="Save_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

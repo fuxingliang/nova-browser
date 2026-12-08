@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小考线工作台 · 设计稿</title>
+<style>
+/* ============ 主题（与 Nova 主题资源同源） ============ */
+:root[data-theme="dark"]{
+  --bg:#10151A; --bg-alt:#141A20; --panel:#1D242C; --panel-alt:#171D24; --panel-dark:#232B35;
+  --hover:#2A3440; --pressed:#3A4655; --border:#313B48; --border-strong:#4E5D75;
+  --text:#E6EBF0; --text2:#C7D0DA; --muted:#8A94A0; --faint:#5A6570;
+  --accent:#5C8DFF; --accent-strong:#3A6EA5; --accent-soft:#2E5E8F;
+  --ok:#3BA55D; --ok-soft:rgba(59,165,93,.16);
+  --warn:#E6A23C; --warn-soft:rgba(230,162,60,.16);
+  --bad:#E05252; --bad-soft:rgba(224,82,82,.16);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --scrim:rgba(6,9,12,.55);
+  --qr-bg:#fff;
+}
+:root[data-theme="light"]{
+  --bg:#F2F4F7; --bg-alt:#E8EBF0; --panel:#FFFFFF; --panel-alt:#F6F8FA; --panel-dark:#E3E7EC;
+  --hover:#DDE3EA; --pressed:#CBD3DD; --border:#C9D1DA; --border-strong:#A9B4C0;
+  --text:#1C2530; --text2:#3D4A58; --muted:#6B7A8A; --faint:#8A94A0;
+  --accent:#2E6BD8; --accent-strong:#2456AD; --accent-soft:#DCE7FA;
+  --ok:#1E8E4B; --ok-soft:rgba(30,142,75,.12);
+  --warn:#B8730F; --warn-soft:rgba(184,115,15,.12);
+  --bad:#C42B1C; --bad-soft:rgba(196,43,28,.10);
+  --shadow:0 8px 24px rgba(28,37,48,.10);
+  --scrim:rgba(28,37,48,.28);
+  --qr-bg:#fff;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text2);
+  font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button{font-family:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ 外壳 ============ */
+.app{
+  height:100vh;display:grid;
+  grid-template-columns:212px 1fr;
+  grid-template-rows:46px 1fr;
+}
+.titlebar{
+  grid-column:1/-1;display:flex;align-items:center;gap:10px;
+  padding:0 0 0 16px;background:var(--panel);
+  border-bottom:1px solid var(--border);user-select:none;
+}
+.titlebar .brand{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text)}
+.brand-mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent-strong));
+  display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.titlebar .spacer{flex:1}
+.chip-ghost{font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 8px}
+.tb-btn{width:38px;height:46px;border:0;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.tb-btn:hover{background:var(--hover);color:var(--text)}
+.tb-btn.close:hover{background:#C42B1C;color:#fff}
+
+/* ============ 左侧导航 ============ */
+.rail{
+  background:var(--panel-alt);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:12px 10px;gap:10px;overflow:auto;
+}
+.session-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;
+}
+.session-card .row{display:flex;align-items:flex-start;gap:8px}
+.session-card h2{margin:0;font-size:13.5px;font-weight:650;color:var(--text);line-height:1.35;flex:1;min-width:0}
+.icon-btn{
+  width:26px;height:26px;border:0;border-radius:6px;background:transparent;
+  display:grid;place-items:center;color:var(--muted);flex:none;
+}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.session-meta{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.session-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel-dark);color:var(--text2);border:1px solid var(--border)}
+.session-count{display:flex;align-items:baseline;gap:6px;margin-top:10px;color:var(--muted);font-size:11.5px}
+.session-count b{font-size:20px;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+
+.steps{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.step{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+  border:0;background:transparent;text-align:left;color:var(--muted);font-size:12.5px;
+}
+.step:hover{background:var(--hover);color:var(--text2)}
+.step .num{
+  width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-strong);
+  display:grid;place-items:center;font-size:11px;color:var(--muted);flex:none;
+}
+.step.done .num{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.step.current{background:var(--accent-soft);color:var(--text);font-weight:600}
+.step.current .num{background:var(--accent);border-color:transparent;color:#fff}
+.step .hint{margin-left:auto;font-size:10.5px;color:var(--faint)}
+.rail .grow{flex:1}
+.rail-bottom{border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.model-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--border)}
+.model-row .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.model-row .name{flex:1;min-width:0;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link-btn{border:0;background:transparent;color:var(--accent);font-size:11.5px;padding:0}
+
+/* ============ 主区 ============ */
+.content{
+  min-width:0;display:grid;grid-template-rows:auto auto 1fr auto auto;
+  padding:14px 16px 10px;gap:12px;overflow:hidden;
+}
+.page-head{display:flex;align-items:flex-start;gap:12px}
+.page-head h1{margin:0;font-size:19px;font-weight:650;color:var(--text);letter-spacing:.2px}
+.page-head .sub{margin-top:4px;font-size:12px;color:var(--muted)}
+.head-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+/* 统计卡 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;
+}
+.stat .label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat .value{font-size:26px;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.15}
+.stat .value small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.stat .sub{font-size:11px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.stat .bar{height:4px;border-radius:999px;background:var(--panel-dark);margin-top:3px;overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.stat.ok .bar i{background:var(--ok)}
+.stat.warn .bar i{background:var(--warn)}
+.stat .corner{position:absolute;right:10px;top:10px;color:var(--faint)}
+
+/* 工作区 */
+.workspace{display:grid;grid-template-columns:290px 1fr;gap:12px;min-height:0}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  display:flex;flex-direction:column;min-height:0;
+}
+.card-head{
+  display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border);
+}
+.card-head h3{margin:0;font-size:13px;font-weight:650;color:var(--text)}
+.card-head .spacer{flex:1}
+.card-body{padding:14px;overflow:auto;min-height:0}
+
+/* 二维码卡 */
+.qr-card .seg{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:3px;margin-bottom:12px}
+.qr-card .seg button{flex:1;border:0;background:transparent;padding:6px 0;border-radius:6px;font-size:12px;color:var(--muted)}
+.qr-card .seg button.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+.qr-box{background:var(--qr-bg);border-radius:10px;padding:12px;display:grid;place-items:center;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.qr-box canvas{width:210px;height:210px;display:block}
+.qr-note{font-size:11.5px;color:var(--muted);line-height:1.65;margin-top:10px}
+.addr{display:flex;gap:8px;align-items:flex-start;margin-top:10px}
+.addr .k{font-size:11.5px;color:var(--muted);flex:none;padding-top:1px}
+.addr .v{font-family:Consolas,ui-monospace,monospace;font-size:12px;color:var(--text2);word-break:break-all}
+.qr-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qr-stat{display:flex;align-items:center;gap:7px;margin-top:14px;padding-top:11px;border-top:1px solid var(--border);
+  font-size:11.5px;color:var(--muted)}
+.qr-stat .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.qr-stat b{color:var(--text);font-variant-numeric:tabular-nums}
+.qr-collapsed{display:none}
+.workspace.qr-off{grid-template-columns:44px 1fr}
+.workspace.qr-off .qr-card .card-body,.workspace.qr-off .qr-card .card-head h3,
+.workspace.qr-off .qr-card .card-head .spacer,.workspace.qr-off .qr-card .card-head .icon-btn{display:none}
+.workspace.qr-off .qr-card .card-head{padding:8px 0;justify-content:center;border-bottom:0}
+.workspace.qr-off .qr-collapsed{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;color:var(--muted);font-size:11px;writing-mode:vertical-rl;letter-spacing:2px}
+.workspace.qr-off .qr-expand{display:grid !important}
+
+/* 表格卡 */
+.table-card .card-head{flex-wrap:wrap;row-gap:8px}
+.toolbar{display:flex;align-items:center;gap:8px;margin-left:auto}
+.search{
+  display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;
+  background:var(--bg);border:1px solid var(--border);color:var(--muted);width:220px;
+}
+.search input{border:0;background:transparent;color:var(--text);font-size:12.5px;outline:none;width:100%}
+.search input::placeholder{color:var(--faint)}
+.filters{display:flex;gap:6px}
+.filters button{border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11.5px;padding:4px 10px;border-radius:999px}
+.filters button.on{background:var(--accent-soft);border-color:transparent;color:var(--text);font-weight:600}
+
+.table-wrap{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+thead th{
+  position:sticky;top:0;z-index:2;background:var(--panel-alt);color:var(--muted);
+  font-weight:600;font-size:11.5px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);white-space:nowrap}
+tbody tr{position:relative}
+tbody tr:hover{background:var(--hover)}
+tbody tr.selected{background:var(--accent-soft)}
+tbody tr.zebra{background:rgba(127,127,127,.035)}
+tbody tr.zebra:hover{background:var(--hover)}
+td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+td.name{color:var(--text);font-weight:550}
+td.detail{max-width:340px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:11.5px}
+
+/* 排序表头 */
+th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+th.sortable:hover{color:var(--text)}
+th .arrow{display:inline-block;width:10px;margin-left:5px;color:var(--faint);font-size:9px}
+th.sorted{color:var(--text)}
+th.sorted .arrow{color:var(--accent)}
+
+/* 展开箭头 */
+.chev{border:0;background:transparent;color:var(--muted);width:20px;height:20px;border-radius:5px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:2px}
+.chev:hover{background:var(--hover);color:var(--text)}
+.chev.open svg{transform:rotate(90deg)}
+
+/* 页签芯片 */
+.page-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pchip{
+  display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--bg);
+  color:var(--muted);font-size:11px;padding:2px 7px;border-radius:6px;white-space:nowrap;
+}
+.pchip:hover{border-color:var(--accent);color:var(--text)}
+.pchip b{color:var(--text);font-variant-numeric:tabular-nums}
+.pchip.ok{border-color:rgba(59,165,93,.35);background:var(--ok-soft);color:var(--ok)}
+.pchip.ok b{color:var(--ok)}
+.pchip.warn{border-color:rgba(230,162,60,.4);background:var(--warn-soft);color:var(--warn)}
+.pchip.warn b{color:var(--warn)}
+.pchip.miss{border-style:dashed;color:var(--faint);background:transparent}
+.pchip.miss b{color:var(--faint);font-weight:500}
+
+/* 展开后的子表 */
+tr.subrow>td{padding:0;background:var(--panel-alt);border-bottom:1px solid var(--border)}
+.subtable{padding:8px 14px 10px 42px;display:flex;flex-direction:column;gap:2px}
+.sub-head,.sub-line{display:grid;grid-template-columns:70px 92px 100px 92px 76px 1fr 190px;gap:10px;align-items:center}
+.sub-head{font-size:10.5px;color:var(--faint);padding:2px 6px 5px}
+.sub-line{font-size:12px;color:var(--text2);padding:6px;border-radius:6px}
+.sub-line:hover{background:var(--hover)}
+.sub-line .pg{color:var(--text);font-weight:600}
+.sub-line .acts{display:flex;gap:4px;justify-content:flex-end}
+.sub-line .acts button{border:0;background:transparent;color:var(--accent);font-size:11px;padding:2px 5px;border-radius:4px}
+.sub-line .acts button:hover{background:var(--accent-soft)}
+.sub-line .acts button.danger{color:var(--bad)}
+.sub-line .acts button.danger:hover{background:var(--bad-soft)}
+
+/* 视图切换 */
+.seg-sm{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:2px}
+.seg-sm button{border:0;background:transparent;color:var(--muted);font-size:11.5px;padding:4px 10px;border-radius:5px}
+.seg-sm button.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.badge .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.wait{background:var(--panel-dark);color:var(--muted)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.score{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+.score small{color:var(--faint);font-weight:400;font-size:11px}
+.row-actions{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .12s}
+tbody tr:hover .row-actions{opacity:1}
+.row-actions .icon-btn{background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+
+/* 底部动作条 */
+.actionbar{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--border);
+}
+.progress-line{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.progress-line .txt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.progress-line .track{width:180px;height:5px;border-radius:999px;background:var(--panel-dark);overflow:hidden;flex:none}
+.progress-line .track i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.btn{
+  height:32px;padding:0 14px;border-radius:7px;border:1px solid var(--border);
+  background:var(--panel-dark);color:var(--text2);font-size:12.5px;display:inline-flex;align-items:center;gap:7px;
+}
+.btn:hover{border-color:var(--border-strong);color:var(--text)}
+.btn.primary{background:var(--accent-strong);border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.danger{color:var(--bad);border-color:transparent;background:transparent}
+.btn.danger:hover{background:var(--bad-soft)}
+
+.statusline{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);padding:0 4px 2px;min-height:18px}
+.statusline .sep{color:var(--faint)}
+
+/* ============ 弹出菜单 ============ */
+.menu{
+  position:fixed;z-index:60;min-width:230px;background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;box-shadow:var(--shadow);padding:6px;display:none;
+}
+.menu.open{display:block}
+.menu .group{font-size:10.5px;color:var(--faint);padding:7px 10px 4px;letter-spacing:.4px}
+.menu button{
+  width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;
+  padding:8px 10px;border-radius:6px;font-size:12.5px;color:var(--text2);text-align:left;
+}
+.menu button:hover{background:var(--hover);color:var(--text)}
+.menu button .kbd{margin-left:auto;font-size:10.5px;color:var(--faint)}
+.menu button.danger{color:var(--bad)}
+.menu button.danger:hover{background:var(--bad-soft)}
+.menu .hr{height:1px;background:var(--border);margin:5px 6px}
+.menu button[disabled]{opacity:.45;cursor:default}
+.menu button[disabled]:hover{background:transparent;color:var(--text2)}
+
+/* ============ 右侧抽屉 ============ */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:46px;right:0;bottom:0;width:400px;z-index:50;
+  background:var(--panel);border-left:1px solid var(--border);box-shadow:var(--shadow);
+  transform:translateX(102%);transition:transform .2s ease;display:flex;flex-direction:column;
+}
+.drawer.on{transform:none}
+.drawer-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.drawer-head h3{margin:0;font-size:15px;color:var(--text);font-weight:650}
+.drawer-head .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.drawer-body{flex:1;overflow:auto;padding:14px 16px}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:8px 10px;font-size:12.5px}
+.kv .k{color:var(--muted)}
+.kv .v{color:var(--text2)}
+.sep-title{font-size:11.5px;color:var(--muted);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sep-title:after{content:"";flex:1;height:1px;background:var(--border)}
+.crops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.crop{
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff;position:relative;aspect-ratio:3/4;
+}
+.crop .paper{
+  position:absolute;inset:6px;background:
+    repeating-linear-gradient(to bottom, #e9edf3 0 1px, transparent 1px 11px),
+    linear-gradient(#fff,#fdfefe);
+  border-radius:2px;
+}
+.crop .box{position:absolute;left:14%;right:12%;top:18%;height:38%;border:1.5px solid #3BA55D;border-radius:2px;
+  box-shadow:0 0 0 999px rgba(255,255,255,0)}
+.crop .lab{position:absolute;left:6px;top:5px;font-size:9.5px;color:#3a4655;background:rgba(255,255,255,.9);
+  padding:0 4px;border-radius:3px;border:1px solid #dbe2ea;font-weight:600}
+.crop .sc{position:absolute;right:6px;bottom:5px;font-size:9.5px;color:#1E8E4B;background:rgba(255,255,255,.92);
+  padding:0 4px;border-radius:3px;font-weight:600;border:1px solid #cfe8d8}
+.drawer-foot{padding:12px 16px 14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px}
+.drawer-foot .right{margin-left:auto;display:flex;gap:8px}
+
+/* 抽屉内的页切换 / 标签页 / 逐题明细 */
+.page-switch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.page-switch button{
+  border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:11.5px;
+  padding:4px 10px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;
+}
+.page-switch button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--text);font-weight:600}
+.page-switch button b{font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:0 -16px 12px;padding:0 12px}
+.tabs button{border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:9px 12px;
+  border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--text2)}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.ditem{display:grid;grid-template-columns:34px 56px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed var(--border)}
+.ditem:last-child{border-bottom:0}
+.ditem .qno{font-size:12px;font-weight:600;color:var(--text);padding-top:1px}
+.ditem .qscore{font-size:11px;font-weight:600;padding-top:2px;text-align:center;border-radius:5px;height:20px}
+.ditem .qscore.ok{color:var(--ok);background:var(--ok-soft)}
+.ditem .qscore.warn{color:var(--warn);background:var(--warn-soft)}
+.ditem .qscore.bad{color:var(--bad);background:var(--bad-soft)}
+.ditem .qtext{font-size:11.5px;line-height:1.55;color:var(--muted)}
+.ditem .qtext b{color:var(--text2);font-weight:550}
+.ditem .qtext .ref{color:var(--faint);margin-top:2px}
+.detail-sum{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.detail-sum b{color:var(--text);font-variant-numeric:tabular-nums}
+.rawbox{aspect-ratio:3/4;border:1px dashed var(--border);border-radius:10px;background:var(--bg);
+  display:grid;place-items:center;text-align:center;color:var(--faint);font-size:12.5px;line-height:1.8}
+
+/* 提示条 */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+  background:var(--panel);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);
+  padding:9px 14px;font-size:12.5px;color:var(--text2);opacity:0;pointer-events:none;transition:.2s;z-index:70;
+}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+/* 窗口较窄时：收窄侧栏与统计卡 */
+@media (max-width:1240px){
+  .app{grid-template-columns:190px 1fr}
+  .workspace{grid-template-columns:260px 1fr}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stat .value{font-size:22px}
+  .content{padding:12px 12px 8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 标题栏 -->
+  <header class="titlebar">
+    <div class="brand"><span class="brand-mark">N</span>小考线 · 手机拍照阅卷</div>
+    <span class="chip-ghost">设计稿 · 高保真静态预览</span>
+    <div class="spacer"></div>
+    <button class="tb-btn" id="themeBtn" title="切换深色 / 浅色">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+    </button>
+    <button class="tb-btn" title="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="tb-btn" title="最大化"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
+    <button class="tb-btn close" title="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+  </header>
+
+  <!-- 左栏 -->
+  <aside class="rail">
+    <div class="session-card">
+      <div class="row">
+        <h2>测试功能1</h2>
+        <button class="icon-btn" id="sessionMenuBtn" title="场次操作">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        </button>
+      </div>
+      <div class="session-meta">2026下学期 · 七年级数学上册<br>考试日期 2026-10-17</div>
+      <div class="session-tags"><span class="tag">2602</span><span class="tag">2605</span><span class="tag">每生 2 页</span></div>
+      <div class="session-count"><b>4</b><span>/ 101 人已交</span></div>
+    </div>
+
+    <nav class="steps">
+      <button class="step done"><span class="num">✓</span>建场次<span class="hint">已完成</span></button>
+      <button class="step done"><span class="num">✓</span>切割方案<span class="hint">2 页</span></button>
+      <button class="step current"><span class="num">3</span>手机收卷<span class="hint">进行中</span></button>
+      <button class="step"><span class="num">4</span>判分<span class="hint">2 人</span></button>
+      <button class="step"><span class="num">5</span>成绩归档</button>
+    </nav>
+
+    <div class="grow"></div>
+    <div class="rail-bottom">
+      <div class="model-row">
+        <span class="dot"></span>
+        <span class="name">deepseek v4.1 flash</span>
+        <button class="link-btn">更换</button>
+      </div>
+      <button class="step"><span class="num">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </span>设置</button>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="content">
+    <div class="page-head">
+      <div>
+        <h1>七年级数学上册 1017</h1>
+        <div class="sub">测试功能1 · 2026下学期 · 2602 / 2605 · 每生 2 页</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost" id="metaBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+          归档信息
+        </button>
+        <button class="btn primary" id="newSessionBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          新建场次
+        </button>
+      </div>
+    </div>
+
+    <!-- 统计卡 -->
+    <section class="stats">
+      <div class="stat">
+        <div class="label">应收
+          <svg class="corner" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </div>
+        <div class="value">101 <small>人</small></div>
+        <div class="sub">共 202 页（每生 2 页）</div>
+        <div class="bar"><i style="width:100%;background:var(--border-strong)"></i></div>
+      </div>
+      <div class="stat ok">
+        <div class="label">已收</div>
+        <div class="value">4 <small>人</small></div>
+        <div class="sub">7 页 · 最近 12:06</div>
+        <div class="bar"><i style="width:3%"></i></div>
+      </div>
+      <div class="stat warn">
+        <div class="label">缺交</div>
+        <div class="value">97 <small>人</small></div>
+        <div class="sub">其中 1 人缺第 2 页</div>
+        <div class="bar"><i style="width:96%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="label">已判分</div>
+        <div class="value">2 <small>人</small></div>
+        <div class="sub">4 页 · 平均 12.4 秒 / 页</div>
+        <div class="bar"><i style="width:67%"></i></div>
+      </div>
+    </section>
+
+    <!-- 工作区 -->
+    <section class="workspace" id="workspace">
+      <!-- 扫码卡 -->
+      <div class="card qr-card">
+        <div class="card-head">
+          <h3>扫码收卷</h3>
+          <div class="spacer"></div>
+          <button class="icon-btn" id="collapseQr" title="收起扫码区">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="seg">
+            <button class="on" data-seg="app">手机 App</button>
+            <button data-seg="web">网页版（免安装）</button>
+          </div>
+          <div class="qr-box"><canvas id="qr" width="420" height="420"></canvas></div>
+          <div class="qr-note" id="qrNote">手机与电脑需在同一 WiFi。打开 Nova 手机端 → 扫码 → 选学生 → 拍照上传；每生 2 页。</div>
+          <div class="addr"><span class="k">接收地址</span><span class="v" id="addr">http://192.168.3.2:8787</span></div>
+          <div class="qr-links">
+            <button class="btn sm">在浏览器打开接收页</button>
+            <button class="btn sm">网页版拍照</button>
+          </div>
+          <div class="qr-stat">
+            <span class="dot"></span>本次已收 <b>4</b> 人 · 7 页
+          </div>
+        </div>
+        <div class="qr-collapsed">
+          <button class="icon-btn qr-expand" id="expandQr" style="display:none" title="展开扫码区">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <span>扫码收卷</span>
+        </div>
+      </div>
+
+      <!-- 答卷列表 -->
+      <div class="card table-card">
+        <div class="card-head">
+          <h3>答卷列表</h3>
+          <span class="badge ok" style="margin-left:2px"><span class="d"></span>名册齐全</span>
+          <div class="seg-sm" id="viewSeg" style="margin-left:10px">
+            <button class="on" data-view="student">按学生</button>
+            <button data-view="page">按图片</button>
+          </div>
+          <div class="toolbar">
+            <div class="search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="searchInput" placeholder="搜学号或姓名">
+            </div>
+            <div class="filters" id="filters">
+              <button class="on" data-f="all">全部 4</button>
+              <button data-f="done">已判 2</button>
+              <button data-f="wait">待判 1</button>
+              <button data-f="missing">缺页 1</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部动作条 -->
+    <footer class="actionbar">
+      <div class="progress-line">
+        <span class="txt">已收 <b style="color:var(--text)">4</b> / 101 人（7 页）</span>
+        <span class="track"><i style="width:4%"></i></span>
+        <span class="txt">已判 4 页 · 平均 <b style="color:var(--text)">12.4 秒</b>/页</span>
+        <span class="sep">|</span>
+        <span class="txt">全部收齐后预计阅卷 <b style="color:var(--text)">≈ 42 分钟</b></span>
+      </div>
+      <button class="btn" id="moreBtn">
+        更多
+        <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+      <button class="btn primary" id="mainBtn">导出成绩表…</button>
+      <span class="statusline" style="flex:none;padding:0 2px">
+        <span class="sep">|</span> 4 人已交 · 2 人已判
+      </span>
+    </footer>
+
+    <div class="statusline">
+      已导出 2 名学生（4 页）：G:\test picture\成绩表_七年级数学上册_2602、2605_测试功能1_20261017_125557.csv
+    </div>
+  </main>
+</div>
+
+<!-- 抽屉遮罩 -->
+<div class="scrim" id="scrim"></div>
+
+<!-- 右侧详情抽屉 -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3 id="dTitle">黄国龙</h3>
+      <div class="sub" id="dSub">2605 班 · 学号 12 · 2 页 · 总分 90/180</div>
+    </div>
+    <div class="spacer" style="flex:1"></div>
+    <button class="icon-btn" id="closeDrawer" title="关闭">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="page-switch" id="dPages"></div>
+    <div class="tabs" id="dTabs">
+      <button class="on" data-tab="crops">切图</button>
+      <button data-tab="detail">逐题明细</button>
+      <button data-tab="raw">原图</button>
+    </div>
+
+    <div id="tabCrops">
+      <div class="kv">
+        <span class="k">状态</span><span class="v" id="dStatus"><span class="badge ok"><span class="d"></span>已判分</span></span>
+        <span class="k">得分</span><span class="v"><span class="score" id="dScore">33 <small>/ 90</small></span></span>
+        <span class="k">阅卷耗时</span><span class="v"><b id="dSecs" style="color:var(--text)">14.2 秒</b><span style="color:var(--muted);font-size:11.5px"> · 22 题</span></span>
+        <span class="k">平均每题</span><span class="v"><span id="dAvg">0.6 秒</span><span style="color:var(--muted);font-size:11.5px">（4 路并发）</span></span>
+        <span class="k">切图</span><span class="v" id="dCropsLabel">22 张（第 1 页）</span>
+        <span class="k">原图</span><span class="v" id="dFile" style="font-family:Consolas,monospace;font-size:11.5px">papers/2_12_黄国龙_p1.jpg</span>
+      </div>
+
+      <div class="sep-title">切图预览<span style="font-weight:400;color:var(--faint)">（前 6 张）</span>
+        <button class="link-btn" style="margin-left:auto;font-weight:500">查看全部 22 张 →</button>
+      </div>
+      <div class="crops" id="crops"></div>
+    </div>
+
+    <div id="tabDetail" hidden>
+      <div class="detail-sum" id="detailSum"></div>
+      <div id="detailList"></div>
+    </div>
+
+    <div id="tabRaw" hidden>
+      <div class="rawbox">原图预览<br><span style="font-size:11px">（实际软件里点「查看原图」用系统看图打开）</span></div>
+    </div>
+
+    <div class="sep-title">操作</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn sm">查看原图</button>
+      <button class="btn sm">打开文件夹</button>
+      <button class="btn sm" id="actRegradePage">重判这一页</button>
+      <button class="btn sm" id="actRegradeStu">重判该生全部页</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+      <button class="btn sm danger" data-del="page">删除这一页…</button>
+      <button class="btn sm danger" data-del="student">删除该学生全部页…</button>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:8px;line-height:1.6">
+      删除会同时移除原图、切图与判分结果，且不可恢复；删除后手机可重新上传这一页。
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn" id="prevStu">上一名学生</button>
+    <button class="btn" id="nextStu">下一名学生</button>
+    <div class="right">
+      <button class="btn primary" id="closeDrawer2">关闭</button>
+    </div>
+  </div>
+</aside>
+
+<!-- 弹出菜单 -->
+<div class="menu" id="moreMenu">
+  <div class="group">方案</div>
+  <button>制作切割方案…</button>
+  <button>重新切割试卷</button>
+  <div class="hr"></div>
+  <div class="group">判分</div>
+  <button id="regradeOne" disabled>这一份重判…<span class="kbd">先选一行</span></button>
+  <button>全部重判…</button>
+  <div class="hr"></div>
+  <div class="group">输出</div>
+  <button>导出成绩表…</button>
+  <button>导出归档…</button>
+  <button>批改图…</button>
+  <button>成绩上云与家长绑定…</button>
+  <div class="hr"></div>
+  <div class="group">设置</div>
+  <button>班级与名册…</button>
+  <button>管理模型…</button>
+</div>
+
+<div class="menu" id="sessionMenu">
+  <button>编辑归档信息…</button>
+  <button>班级与名册…</button>
+  <div class="hr"></div>
+  <button class="danger">删除整个场次…</button>
+</div>
+
+<div class="menu" id="rowMenu">
+  <button data-act="view">查看详情</button>
+  <button data-act="expand">展开逐页</button>
+  <button data-act="regrade">重判该生全部页</button>
+  <button data-act="raw">查看原始照片</button>
+  <div class="hr"></div>
+  <button class="danger" data-act="delPage">删除这一页…</button>
+  <button class="danger" data-act="delStudent">删除该学生全部页…</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 模拟数据 ---------- */
+const PAGES_PER_STUDENT = 2;      // 方案页数（每生应拍 2 页）
+const QUESTIONS_PER_PAGE = 22;
+
+const STUDENTS = [
+  {cls:'2605', no:'12', name:'黄国龙', pages:[
+    {page:1, status:'done', score:33, max:90, time:'12:01:02', secs:14.2, seq:1},
+    {page:2, status:'done', score:57, max:90, time:'12:01:13', secs:11.8, seq:2}
+  ]},
+  {cls:'2605', no:'40', name:'许宇辰', pages:[
+    {page:1, status:'done', score:39, max:90, time:'12:01:35', secs:12.6, seq:3},
+    {page:2, status:'done', score:52, max:90, time:'12:01:47', secs:10.9, seq:4}
+  ]},
+  {cls:'2605', no:'15', name:'靖翼冉', pages:[
+    {page:1, status:'wait', score:null, max:90, time:'12:05:12', secs:null, seq:5}
+  ]},
+  {cls:'2605', no:'23', name:'李思远', pages:[
+    {page:1, status:'wait', score:null, max:90, time:'12:06:20', secs:null, seq:6},
+    {page:2, status:'wait', score:null, max:90, time:'12:06:31', secs:null, seq:7}
+  ]}
+];
+
+function stuKey(s){ return `${s.cls}|${s.no}|${s.name}`; }
+function findStu(key){ return STUDENTS.find(s=>stuKey(s)===key); }
+function pageOf(s, p){ return s.pages.find(x=>x.page===p); }
+function stuReceived(s){ return s.pages.length; }
+function stuTotal(s){ return s.pages.reduce((a,p)=>a+(p.score||0),0); }
+function stuSecs(s){ return s.pages.reduce((a,p)=>a+(p.secs||0),0); }
+function stuLastTime(s){ return s.pages.map(p=>p.time).sort().pop() || ''; }
+function stuStatus(s){
+  if (stuReceived(s) < PAGES_PER_STUDENT) return 'missing';
+  if (s.pages.every(p=>p.status==='done')) return 'done';
+  return 'wait';
+}
+
+/* 逐题明细（演示数据；实际来自判分结果）。
+   这里按整页得分反推每题得分，保证「逐题之和 = 整页得分」，避免演示数据自相矛盾。 */
+function detailFor(pageNo, score){
+  const maxes = Array.from({length:QUESTIONS_PER_PAGE},(_,i)=> i === QUESTIONS_PER_PAGE-1 ? 2 : 4);
+  let remain = Math.max(0, score || 0);
+  let partialDone = false;
+  return maxes.map((mx,i)=>{
+    let got;
+    if(remain >= mx){ got = mx; remain -= mx; }
+    else if(remain > 0 && !partialDone){ got = remain; remain = 0; partialDone = true; }
+    else got = 0;
+    return {
+      no: i + 1, got, max: mx,
+      ans: got === mx ? '选 B' : got === 0 ? '选 A' : '选 B（步骤不全）',
+      ref: 'B',
+      note: got === mx ? '与参考答案一致'
+           : got === 0 ? '与参考答案不一致'
+           : `步骤基本正确，得 ${got} 分`
+    };
+  });
+}
+
+/* ---------- 状态栏 / 主题 ---------- */
+const root = document.documentElement;
+document.getElementById('themeBtn').addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  drawQR();
+  toast(root.dataset.theme === 'dark' ? '已切换到深色主题' : '已切换到浅色主题');
+});
+
+/* ---------- 伪二维码（纯本地绘制） ---------- */
+function drawQR(){
+  const cv = document.getElementById('qr');
+  const ctx = cv.getContext('2d');
+  const n = 29, cell = cv.width / n;
+  const dark = '#101820';
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = dark;
+  let seed = 20261017;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    if(inFinder(x,y,n)) continue;
+    if(rnd() > .52) ctx.fillRect(x*cell,y*cell,cell,cell);
+  }
+  [[0,0],[n-7,0],[0,n-7]].forEach(([fx,fy])=>{
+    ctx.fillStyle = dark;
+    ctx.fillRect(fx*cell,fy*cell,7*cell,7*cell);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect((fx+1)*cell,(fy+1)*cell,5*cell,5*cell);
+    ctx.fillStyle = dark;
+    ctx.fillRect((fx+2)*cell,(fy+2)*cell,3*cell,3*cell);
+  });
+  function inFinder(x,y,n){
+    return (x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+  }
+}
+drawQR();
+
+/* ---------- 列表状态 ---------- */
+const rowsEl = document.getElementById('rows');
+const theadEl = document.getElementById('thead');
+let view = 'student';             // student = 按学生聚合；page = 按图片
+let filter = 'all';
+let query = '';
+let sort = { key:'no', dir:1 };
+let expanded = new Set();
+let selected = { key:null, page:1 };
+const collator = new Intl.Collator('zh-Hans-CN');
+
+function badgeFor(status){
+  if(status === 'done')  return '<span class="badge ok"><span class="d"></span>已判分</span>';
+  if(status === 'wait')  return '<span class="badge wait"><span class="d"></span>待判分</span>';
+  if(status === 'missing') return '<span class="badge wait" style="color:var(--warn);background:var(--warn-soft)"><span class="d"></span>缺页</span>';
+  return '<span class="badge bad"><span class="d"></span>失败</span>';
+}
+
+function visibleStudents(){
+  return STUDENTS.filter(s=>{
+    const st = stuStatus(s);
+    if(filter === 'done' && st !== 'done') return false;
+    if(filter === 'wait' && st !== 'wait') return false;
+    if(filter === 'missing' && st !== 'missing') return false;
+    if(query && !(s.no.includes(query) || s.name.includes(query))) return false;
+    return true;
+  }).sort(cmpStudent);
+}
+function cmpStudent(a,b){
+  const k = sort.key;
+  let r = 0;
+  if(k === 'no')         r = (parseInt(a.no,10)||0) - (parseInt(b.no,10)||0);
+  else if(k === 'name')  r = collator.compare(a.name, b.name);
+  else if(k === 'cls')   r = collator.compare(a.cls, b.cls);
+  else if(k === 'total') r = stuTotal(a) - stuTotal(b);
+  else if(k === 'secs')  r = stuSecs(a) - stuSecs(b);
+  else if(k === 'time')  r = stuLastTime(a) < stuLastTime(b) ? -1 : 1;
+  return r * sort.dir;
+}
+
+function arrowFor(k){
+  return sort.key === k ? (sort.dir > 0 ? '▲' : '▼') : '';
+}
+
+function renderHead(){
+  if(view === 'student'){
+    theadEl.innerHTML = `
+      <tr>
+        <th style="width:26px"></th>
+        <th class="sortable ${sort.key==='no'?'sorted':''}" data-sort="no" style="width:60px">学号<span class="arrow">${arrowFor('no')}</span></th>
+        <th class="sortable ${sort.key==='name'?'sorted':''}" data-sort="name" style="width:88px">姓名<span class="arrow">${arrowFor('name')}</span></th>
+        <th class="sortable ${sort.key==='cls'?'sorted':''}" data-sort="cls" style="width:64px">班级<span class="arrow">${arrowFor('cls')}</span></th>
+        <th style="width:200px">各页得分</th>
+        <th style="width:84px">状态</th>
+        <th class="sortable ${sort.key==='total'?'sorted':''}" data-sort="total" style="width:86px">总分<span class="arrow">${arrowFor('total')}</span></th>
+        <th class="sortable ${sort.key==='secs'?'sorted':''}" data-sort="secs" style="width:68px">耗时<span class="arrow">${arrowFor('secs')}</span></th>
+        <th>判分明细</th>
+        <th style="width:36px"></th>
+      </tr>`;
+  }else{
+    theadEl.innerHTML = `
+      <tr>
+        <th class="sortable ${sort.key==='no'?'sorted':''}" data-sort="no" style="width:60px">学号<span class="arrow">${arrowFor('no')}</span></th>
+        <th class="sortable ${sort.key==='name'?'sorted':''}" data-sort="name" style="width:88px">姓名<span class="arrow">${arrowFor('name')}</span></th>
+        <th class="sortable ${sort.key==='cls'?'sorted':''}" data-sort="cls" style="width:64px">班级<span class="arrow">${arrowFor('cls')}</span></th>
+        <th class="sortable" data-sort="page" style="width:60px">页</th>
+        <th class="sortable ${sort.key==='status'?'sorted':''}" data-sort="status" style="width:86px">状态<span class="arrow">${arrowFor('status')}</span></th>
+        <th class="sortable ${sort.key==='score'?'sorted':''}" data-sort="score" style="width:80px">得分<span class="arrow">${arrowFor('score')}</span></th>
+        <th class="sortable ${sort.key==='time'?'sorted':''}" data-sort="time" style="width:84px">上传时间<span class="arrow">${arrowFor('time')}</span></th>
+        <th class="sortable ${sort.key==='secs'?'sorted':''}" data-sort="secs" style="width:68px">耗时<span class="arrow">${arrowFor('secs')}</span></th>
+        <th>判分明细</th>
+        <th style="width:36px"></th>
+      </tr>`;
+  }
+  theadEl.querySelectorAll('th.sortable').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const k = th.dataset.sort;
+      sort = { key:k, dir: sort.key === k ? -sort.dir : 1 };
+      render();
+    });
+  });
+}
+
+function chipsFor(s){
+  let html = '';
+  for(let p=1; p<=PAGES_PER_STUDENT; p++){
+    const pg = pageOf(s, p);
+    const key = stuKey(s);
+    if(!pg){
+      html += `<span class="pchip miss">第${p}页 <b>缺</b></span>`;
+    }else if(pg.status === 'done'){
+      html += `<button class="pchip ok" data-open="${key}" data-page="${p}">第${p}页 <b>${pg.score}</b></button>`;
+    }else{
+      html += `<button class="pchip warn" data-open="${key}" data-page="${p}">第${p}页 <b>—</b></button>`;
+    }
+  }
+  return html;
+}
+
+function renderStudentRows(list){
+  let html = '';
+  list.forEach((s, idx)=>{
+    const key = stuKey(s);
+    const st = stuStatus(s);
+    const total = stuTotal(s);
+    const maxTotal = PAGES_PER_STUDENT * 90;
+    const secs = stuSecs(s);
+    const graded = s.pages.filter(p=>p.status==='done').length;
+    const detailCount = s.pages.reduce((a,p)=>a + (p.status==='done' ? QUESTIONS_PER_PAGE : 0), 0);
+    html += `
+      <tr class="stu-row ${idx%2?'zebra':''} ${selected.key===key?'selected':''}" data-key="${key}">
+        <td style="padding:0 2px">
+          <button class="chev ${expanded.has(key)?'open':''}" data-exp="${key}" title="展开逐页">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </td>
+        <td class="num">${s.no}</td>
+        <td class="name">${s.name}</td>
+        <td>${s.cls}</td>
+        <td><div class="page-chips">${chipsFor(s)}</div></td>
+        <td>${badgeFor(st)}</td>
+        <td>${graded ? `<span class="score">${total}<small>/${maxTotal}</small></span>` : '<span style="color:var(--faint)">—</span>'}</td>
+        <td class="num">${secs ? secs.toFixed(1)+'s' : '—'}</td>
+        <td>${detailCount ? `<button class="link-btn" data-open="${key}" data-page="1">${detailCount} 题 · 查看全部</button>` : '<span style="color:var(--faint)">—</span>'}</td>
+        <td style="width:36px;padding:0 4px">
+          <div class="row-actions">
+            <button class="icon-btn" data-more="${key}" title="更多操作">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+
+    if(expanded.has(key)){
+      let lines = '';
+      for(let p=1; p<=PAGES_PER_STUDENT; p++){
+        const pg = pageOf(s, p);
+        if(!pg){
+          lines += `<div class="sub-line">
+            <span class="pg">第${p}页</span>
+            <span><span class="badge wait" style="color:var(--warn);background:var(--warn-soft)"><span class="d"></span>未上传</span></span>
+            <span>—</span><span>—</span><span>—</span>
+            <span style="color:var(--faint)">手机可补拍这一页</span>
+            <span class="acts"><button disabled style="color:var(--faint);cursor:default">无</button></span>
+          </div>`;
+          continue;
+        }
+        const pgBadge = pg.status==='done'
+          ? '<span class="badge ok"><span class="d"></span>已判分</span>'
+          : '<span class="badge wait"><span class="d"></span>待判分</span>';
+        lines += `<div class="sub-line">
+          <span class="pg">第${p}页</span>
+          <span>${pgBadge}</span>
+          <span>${pg.score!=null ? `<span class="score">${pg.score}<small>/${pg.max}</small></span>` : '—'}</span>
+          <span>${pg.time}</span>
+          <span>${pg.secs!=null ? pg.secs.toFixed(1)+'s' : '—'}</span>
+          <span>${pg.status==='done' ? `<button class="link-btn" data-open="${key}" data-page="${p}">查看逐题明细</button>` : '<span style="color:var(--faint)">待判分</span>'}</span>
+          <span class="acts">
+            <button data-open="${key}" data-page="${p}">看图</button>
+            <button data-regrade="${key}" data-page="${p}">重判</button>
+            <button class="danger" data-delpage="${key}" data-page="${p}">删除这一页…</button>
+          </span>
+        </div>`;
+      }
+      html += `<tr class="subrow"><td colspan="10"><div class="subtable">
+        <div class="sub-head"><span>页</span><span>状态</span><span>得分</span><span>上传时间</span><span>耗时</span><span>判分明细</span><span style="text-align:right">操作</span></div>
+        ${lines}
+      </div></td></tr>`;
+    }
+  });
+  rowsEl.innerHTML = html;
+}
+
+function renderPageRows(list){
+  const flat = [];
+  list.forEach(s=>{
+    s.pages.forEach(p=>flat.push({s,p}));
+  });
+  flat.sort((a,b)=>{
+    const k = sort.key;
+    let r = 0;
+    if(k === 'no')        r = (parseInt(a.s.no,10)||0) - (parseInt(b.s.no,10)||0);
+    else if(k === 'name') r = collator.compare(a.s.name, b.s.name);
+    else if(k === 'cls')  r = collator.compare(a.s.cls, b.s.cls);
+    else if(k === 'page') r = a.p.page - b.p.page;
+    else if(k === 'score')r = (a.p.score||0) - (b.p.score||0);
+    else if(k === 'secs') r = (a.p.secs||0) - (b.p.secs||0);
+    else if(k === 'status') r = (a.p.status==='done'?1:0) - (b.p.status==='done'?1:0);
+    else if(k === 'time') r = a.p.time < b.p.time ? -1 : 1;
+    return r * sort.dir;
+  });
+  rowsEl.innerHTML = flat.map(({s,p}, idx)=>{
+    const key = stuKey(s);
+    const count = p.status==='done' ? QUESTIONS_PER_PAGE : 0;
+    return `<tr class="${idx%2?'zebra':''} ${selected.key===key&&selected.page===p.page?'selected':''}" data-key="${key}" data-page="${p.page}">
+      <td class="num">${s.no}</td>
+      <td class="name">${s.name}</td>
+      <td>${s.cls}</td>
+      <td class="num">第${p.page}页</td>
+      <td>${badgeFor(p.status)}</td>
+      <td>${p.score!=null ? `<span class="score">${p.score}<small>/${p.max}</small></span>` : '—'}</td>
+      <td class="num">${p.time}</td>
+      <td class="num">${p.secs!=null ? p.secs.toFixed(1)+'s' : '—'}</td>
+      <td>${count ? `<button class="link-btn" data-open="${key}" data-page="${p.page}">${count} 题 · 查看全部</button>` : '<span style="color:var(--faint)">待判分</span>'}</td>
+      <td style="width:36px;padding:0 4px">
+        <div class="row-actions">
+          <button class="icon-btn" data-more="${key}" data-page="${p.page}" title="更多操作">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function render(){
+  renderHead();
+  const list = visibleStudents();
+  if(view === 'student') renderStudentRows(list);
+  else renderPageRows(list);
+}
+render();
+
+/* ---------- 列表交互（事件委托） ---------- */
+rowsEl.addEventListener('click', e=>{
+  const exp = e.target.closest('[data-exp]');
+  if(exp){
+    e.stopPropagation();
+    const k = exp.dataset.exp;
+    expanded.has(k) ? expanded.delete(k) : expanded.add(k);
+    render();
+    return;
+  }
+  const more = e.target.closest('[data-more]');
+  if(more){
+    e.stopPropagation();
+    const r = more.getBoundingClientRect();
+    openRowMenu(r.left - 200, r.bottom + 4, more.dataset.more, +(more.dataset.page||1));
+    return;
+  }
+  const open = e.target.closest('[data-open]');
+  if(open){
+    e.stopPropagation();
+    openDrawer(open.dataset.open, +(open.dataset.page||1));
+    return;
+  }
+  const del = e.target.closest('[data-delpage]');
+  if(del){
+    e.stopPropagation();
+    const s = findStu(del.dataset.delpage);
+    toast(`确认后删除：${s.name} 第${del.dataset.page}页（不可恢复）`);
+    return;
+  }
+  const rg = e.target.closest('[data-regrade]');
+  if(rg){
+    e.stopPropagation();
+    const s = findStu(rg.dataset.regrade);
+    toast(`已提交重判：${s.name} 第${rg.dataset.page}页`);
+    return;
+  }
+  const tr = e.target.closest('tr[data-key]');
+  if(tr){
+    openDrawer(tr.dataset.key, +(tr.dataset.page||1));
+  }
+});
+
+rowsEl.addEventListener('contextmenu', e=>{
+  const tr = e.target.closest('tr[data-key]');
+  if(!tr) return;
+  e.preventDefault();
+  openRowMenu(e.clientX, e.clientY, tr.dataset.key, +(tr.dataset.page||1));
+});
+
+document.getElementById('searchInput').addEventListener('input', e=>{
+  query = e.target.value.trim(); render();
+});
+document.getElementById('filters').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on', x===b));
+  render();
+});
+document.getElementById('viewSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  view = b.dataset.view;
+  // 两种视图的可用排序列不同，切换时回落到学号，避免出现「没有箭头却在排序」的状态
+  const valid = view === 'student'
+    ? ['no','name','cls','total','secs']
+    : ['no','name','cls','page','status','score','time','secs'];
+  if(!valid.includes(sort.key)) sort = { key:'no', dir:1 };
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  render();
+});
+
+/* ---------- 抽屉 ---------- */
+const drawer = document.getElementById('drawer');
+const scrim = document.getElementById('scrim');
+const dEls = {
+  title: document.getElementById('dTitle'),
+  sub: document.getElementById('dSub'),
+  pages: document.getElementById('dPages'),
+  tabs: document.getElementById('dTabs'),
+  status: document.getElementById('dStatus'),
+  score: document.getElementById('dScore'),
+  secs: document.getElementById('dSecs'),
+  avg: document.getElementById('dAvg'),
+  cropsLabel: document.getElementById('dCropsLabel'),
+  file: document.getElementById('dFile'),
+  crops: document.getElementById('crops'),
+  detailSum: document.getElementById('detailSum'),
+  detailList: document.getElementById('detailList'),
+  tabCrops: document.getElementById('tabCrops'),
+  tabDetail: document.getElementById('tabDetail'),
+  tabRaw: document.getElementById('tabRaw')
+};
+let dStu = null, dPage = 1, dTab = 'crops';
+
+function openDrawer(key, page){
+  const s = findStu(key); if(!s) return;
+  dStu = s;
+  dPage = page || 1;
+  selected = { key, page:dPage };
+  dTab = 'crops';
+  renderDrawer();
+  render();
+  drawer.classList.add('on'); scrim.classList.add('on');
+}
+
+function renderDrawer(){
+  const s = dStu; if(!s) return;
+  const pg = pageOf(s, dPage);
+  const total = stuTotal(s);
+  const maxTotal = PAGES_PER_STUDENT * 90;
+
+  dEls.title.textContent = s.name;
+  dEls.sub.textContent = `${s.cls} 班 · 学号 ${s.no} · ${stuReceived(s)}/${PAGES_PER_STUDENT} 页 · 总分 ${total}/${maxTotal}`;
+
+  dEls.pages.innerHTML = Array.from({length:PAGES_PER_STUDENT},(_,i)=>{
+    const p = i + 1, x = pageOf(s, p);
+    const label = x ? (x.status==='done' ? `<b>${x.score}</b>` : '<b>—</b>') : '<b>缺</b>';
+    return `<button class="${p===dPage?'on':''}" data-dpage="${p}" ${x?'':'disabled'}>第${p}页 ${label}</button>`;
+  }).join('');
+  dEls.pages.querySelectorAll('[data-dpage]').forEach(b=>{
+    b.addEventListener('click', ()=>{ dPage = +b.dataset.dpage; renderDrawer(); });
+  });
+
+  dEls.tabs.querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.tab === dTab);
+    b.onclick = ()=>{
+      dTab = b.dataset.tab;
+      dEls.tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+      dEls.tabCrops.hidden = dTab !== 'crops';
+      dEls.tabDetail.hidden = dTab !== 'detail';
+      dEls.tabRaw.hidden = dTab !== 'raw';
+    };
+  });
+  dEls.tabCrops.hidden = dTab !== 'crops';
+  dEls.tabDetail.hidden = dTab !== 'detail';
+  dEls.tabRaw.hidden = dTab !== 'raw';
+
+  if(!pg){
+    dEls.status.innerHTML = '<span class="badge wait" style="color:var(--warn);background:var(--warn-soft)"><span class="d"></span>该页未上传</span>';
+    dEls.score.textContent = '—';
+    dEls.secs.textContent = '—';
+    dEls.avg.textContent = '—';
+    dEls.cropsLabel.textContent = '—';
+    dEls.file.textContent = '—';
+    dEls.crops.innerHTML = '<div style="grid-column:1/-1;color:var(--faint);font-size:12px;padding:18px 0;text-align:center">这一页还没有上传，手机可补拍。</div>';
+    dEls.detailSum.textContent = '';
+    dEls.detailList.innerHTML = '<div style="color:var(--faint);font-size:12px;padding:18px 0;text-align:center">暂无判分结果。</div>';
+    return;
+  }
+
+  dEls.status.innerHTML = badgeFor(pg.status);
+  dEls.score.innerHTML = pg.score != null ? `${pg.score} <small>/ ${pg.max}</small>` : '—';
+  dEls.secs.textContent = pg.secs != null ? `${pg.secs.toFixed(1)} 秒` : '—';
+  dEls.avg.textContent = pg.secs != null ? `${(pg.secs / QUESTIONS_PER_PAGE).toFixed(1)} 秒` : '—';
+  dEls.cropsLabel.textContent = `${QUESTIONS_PER_PAGE} 张（第 ${dPage} 页）`;
+  dEls.file.textContent = `papers/${s.no}_${s.name}_p${dPage}.jpg`;
+
+  const det = detailFor(dPage, pg.score);
+  dEls.crops.innerHTML = det.slice(0,6).map(d=>{
+    const color = d.got===d.max ? '#1E8E4B' : d.got===0 ? '#C42B1C' : '#B8730F';
+    return `<div class="crop">
+      <div class="paper"></div>
+      <div class="box"></div>
+      <span class="lab">${d.no} 题</span>
+      <span class="sc" style="color:${color}">${d.got}/${d.max}</span>
+    </div>`;
+  }).join('');
+
+  if(pg.status === 'done'){
+    dEls.detailSum.innerHTML = `<span>第 ${dPage} 页 · ${QUESTIONS_PER_PAGE} 题</span>
+      <span>得分 <b>${pg.score}</b>/${pg.max}</span>
+      <span>满分 <b>${det.filter(x=>x.got===x.max).length}</b> 题</span>
+      <span>零分 <b>${det.filter(x=>x.got===0).length}</b> 题</span>`;
+    dEls.detailList.innerHTML = det.map(d=>{
+      const cls = d.got===d.max ? 'ok' : (d.got===0 ? 'bad' : 'warn');
+      return `<div class="ditem">
+        <span class="qno">${d.no} 题</span>
+        <span class="qscore ${cls}">${d.got}/${d.max}</span>
+        <div class="qtext"><div><b>学生作答：</b>${d.ans}　<b>参考答案：</b>${d.ref}</div><div class="ref">${d.note}</div></div>
+      </div>`;
+    }).join('');
+  }else{
+    dEls.detailSum.textContent = '';
+    dEls.detailList.innerHTML = '<div style="color:var(--faint);font-size:12px;padding:18px 0;text-align:center">这一页还没判分。</div>';
+  }
+}
+
+function closeDrawer(){ drawer.classList.remove('on'); scrim.classList.remove('on'); }
+document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+document.getElementById('closeDrawer2').addEventListener('click', closeDrawer);
+scrim.addEventListener('click', closeDrawer);
+
+/* 上一名 / 下一名学生（按当前列表顺序） */
+function moveStudent(delta){
+  const list = visibleStudents();
+  const i = list.findIndex(x=>dStu && stuKey(x)===stuKey(dStu));
+  if(i < 0) return;
+  const next = list[i + delta];
+  if(!next) return;
+  openDrawer(stuKey(next), 1);
+}
+document.getElementById('prevStu').addEventListener('click', ()=>moveStudent(-1));
+document.getElementById('nextStu').addEventListener('click', ()=>moveStudent(1));
+
+/* 抽屉内的操作 */
+document.getElementById('actRegradePage').addEventListener('click', ()=>toast(`已提交重判：${dStu.name} 第${dPage}页`));
+document.getElementById('actRegradeStu').addEventListener('click', ()=>toast(`已提交重判：${dStu.name} 全部 ${PAGES_PER_STUDENT} 页`));
+document.querySelectorAll('.drawer [data-del]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    toast(b.dataset.del === 'page'
+      ? `确认后删除：${dStu.name} 第${dPage}页（不可恢复）`
+      : `确认后删除：${dStu.name} 全部 ${PAGES_PER_STUDENT} 页（不可恢复）`);
+  });
+});
+
+/* ---------- 菜单定位 ---------- */
+function showMenu(el, x, y){
+  document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'));
+  el.classList.add('open');
+  const r = el.getBoundingClientRect();
+  const px = Math.min(Math.max(8,x), innerWidth - r.width - 8);
+  const py = Math.min(Math.max(8,y), innerHeight - r.height - 8);
+  el.style.left = px + 'px'; el.style.top = py + 'px';
+}
+function closeMenus(){ document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open')); }
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.menu') && !e.target.closest('[data-more]') &&
+     !e.target.closest('#moreBtn') && !e.target.closest('#sessionMenuBtn')) closeMenus();
+});
+
+document.getElementById('moreBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  const one = document.getElementById('regradeOne');
+  const hasSel = !!selected.key;
+  one.disabled = !hasSel;
+  one.querySelector('.kbd').textContent = hasSel ? '' : '先选一行';
+  const r = e.currentTarget.getBoundingClientRect();
+  showMenu(document.getElementById('moreMenu'), r.right - 240, r.top - 360);
+});
+document.getElementById('sessionMenuBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  const r = e.currentTarget.getBoundingClientRect();
+  showMenu(document.getElementById('sessionMenu'), r.left - 180, r.bottom + 4);
+});
+
+let menuCtx = { key:null, page:1 };
+function openRowMenu(x, y, key, page){
+  const s = findStu(key); if(!s) return;
+  menuCtx = { key, page: page || 1 };
+  // 学生视图下不在行菜单里做「删除这一页」，避免指代不清；页级删除在展开行与抽屉里。
+  const delPage = document.querySelector('#rowMenu [data-act="delPage"]');
+  delPage.style.display = view === 'page' ? '' : 'none';
+  showMenu(document.getElementById('rowMenu'), x, y);
+}
+document.getElementById('rowMenu').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  closeMenus();
+  const s = findStu(menuCtx.key); if(!s) return;
+  const act = b.dataset.act;
+  if(act === 'view') openDrawer(menuCtx.key, menuCtx.page);
+  else if(act === 'expand'){ expanded.has(menuCtx.key) ? expanded.delete(menuCtx.key) : expanded.add(menuCtx.key); render(); }
+  else if(act === 'regrade') toast(`已提交重判：${s.name} 全部 ${PAGES_PER_STUDENT} 页`);
+  else if(act === 'raw') toast(`打开原图：${s.name} 第${menuCtx.page}页`);
+  else if(act === 'delPage') toast(`确认后删除：${s.name} 第${menuCtx.page}页（不可恢复）`);
+  else if(act === 'delStudent') toast(`确认后删除：${s.name} 全部 ${PAGES_PER_STUDENT} 页（不可恢复）`);
+});
+document.getElementById('sessionMenu').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  closeMenus();
+  if(b.classList.contains('danger')) toast('确认后删除整个场次「测试功能1」');
+  else toast(b.textContent.trim());
+});
+document.getElementById('moreMenu').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b || b.disabled) return;
+  closeMenus(); toast(b.textContent.trim());
+});
+
+/* ---------- 扫码区收起 ---------- */
+const workspace = document.getElementById('workspace');
+document.getElementById('collapseQr').addEventListener('click', ()=>{
+  workspace.classList.add('qr-off');
+  document.getElementById('expandQr').style.display = 'grid';
+});
+document.getElementById('expandQr').addEventListener('click', ()=>{
+  workspace.classList.remove('qr-off');
+});
+
+/* ---------- 扫码方式切换 ---------- */
+document.querySelectorAll('.qr-card .seg button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.qr-card .seg button').forEach(x=>x.classList.toggle('on', x===b));
+    const web = b.dataset.seg === 'web';
+    document.getElementById('addr').textContent = web ? 'http://192.168.3.2:8787/app' : 'http://192.168.3.2:8787';
+    document.getElementById('qrNote').textContent = web
+      ? '手机浏览器直接打开拍照页，不装 App；拍完可点「调整」手动框住试卷四角。'
+      : '手机与电脑需在同一 WiFi。打开 Nova 手机端 → 扫码 → 选学生 → 拍照上传；每生 2 页。';
+  });
+});
+
+/* ---------- 提示 ---------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('on'), 1800);
+}
+document.getElementById('metaBtn').addEventListener('click', ()=>toast('打开归档信息编辑（科目 / 班级 / 学期 / 日期）'));
+document.getElementById('newSessionBtn').addEventListener('click', ()=>toast('打开新建场次面板'));
+document.getElementById('mainBtn').addEventListener('click', ()=>toast('导出成绩表…'));
+</script>
+</body>
+</html>

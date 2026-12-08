@@ -1,0 +1,589 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-181820-1cbd1a",
+ "title": "二次函数的顶点、对称轴与 x 轴交点",
+ "subtitle": "配方法 · 令 y=0 · 因式分解",
+ "problem": {
+  "text": "已知二次函数 \\(y=x^2-2x-3\\)。求它的顶点坐标、对称轴，以及图象与 \\(x\\) 轴的交点坐标。",
+  "condition": "二次函数 \\(y=x^2-2x-3\\)",
+  "note": "二次函数图象性质",
+  "marks": [
+   {
+    "text": "二次函数 \\(y=x^2-2x-3\\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "顶点坐标、对称轴",
+    "style": "mark",
+    "figure": [
+     "vertex"
+    ],
+    "at": {
+     "section": "vertex",
+     "sentence": 1,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "图象与 \\(x\\) 轴的交点坐标",
+    "style": "mark",
+    "figure": [
+     "roots"
+    ],
+    "at": {
+     "section": "roots",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 5,
+  "yMin": -6,
+  "yMax": 8
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个抛物线开口向哪边？",
+    "hint": "看二次项系数 a",
+    "hintAfter": 3,
+    "answer": "向上",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们先看题目给出的二次函数，它的表达式是 y 等于 x 平方减 2x 减 3。",
+     "show": "已知二次函数 \\(y=x^2-2x-3\\)。"
+    },
+    {
+     "say": "因为二次项系数是 1，大于零，所以抛物线开口向上。",
+     "show": "二次项系数 \\(a=1>0\\)，开口向上。"
+    },
+    {
+     "say": "要求顶点、对称轴和与 x 轴的交点，先抓住这个函数的基本形状。",
+     "show": "目标：顶点坐标、对称轴、与 \\(x\\) 轴交点。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "seconds": 6,
+     "figure": [
+      "curve"
+     ],
+     "label": "先看这条抛物线的开口方向"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "开口向上",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(y=x^2-2x-3\\)",
+     "figure": [
+      "curve"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(a=1>0\\)，开口向上",
+     "figure": [
+      "curve"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先看开口，再找特殊点"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": 1,
+     "b": -2,
+     "c": -3
+    }
+   ]
+  },
+  {
+   "id": "vertex",
+   "label": "求顶点",
+   "gap": {
+    "seconds": 10,
+    "label": "配方后顶点坐标是什么？",
+    "hint": "先写成 x 减一的平方再减四的形式",
+    "hintAfter": 4,
+    "answer": "顶点是一逗号负四",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "求顶点，我们可以把一般式配成顶点式。",
+     "show": "配方：\\(y=x^2-2x-3\\)。"
+    },
+    {
+     "say": "给前两项配上一次项系数一半的平方，也就是加一减一，得到 y 等于 x 减一的平方再减四。",
+     "show": "\\(y=(x^2-2x+1)-1-3=(x-1)^2-4\\)。"
+    },
+    {
+     "say": "所以顶点坐标是一逗号负四，对称轴是直线 x 等于一。",
+     "show": "顶点 \\((1,-4)\\)，对称轴 \\(x=1\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "seconds": 6,
+     "figure": [
+      "curve",
+      "vertex"
+     ],
+     "label": "顶点在最低处，对称轴穿过它"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "顶点最低",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "对称轴直线",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.7
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 配方求顶点"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=x^2-2x+1-4=(x-1)^2-4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "顶点 \\((1,-4)\\)，对称轴 \\(x=1\\)",
+     "figure": [
+      "vertex"
+     ]
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "配方法：加一次项系数一半的平方"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "加一还要减一，别漏"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 1,
+       "y": -4,
+       "label": "P(1,-4)",
+       "dx": 10,
+       "dy": -18
+      }
+     ],
+     "sentence": 3
+    }
+   ]
+  },
+  {
+   "id": "roots",
+   "label": "求交点",
+   "gap": {
+    "seconds": 10,
+    "label": "因式分解后得到哪两个根？",
+    "hint": "看 x 减三和 x 加一",
+    "hintAfter": 4,
+    "answer": "x 等于三或 x 等于负一",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "再看与 x 轴的交点，交点意味着函数值 y 等于零。",
+     "show": "令 \\(y=0\\)：\\(x^2-2x-3=0\\)。"
+    },
+    {
+     "say": "这个方程可以因式分解为 x 减三乘以 x 加一等于零，所以 x 等于三或 x 等于负一。",
+     "show": "\\((x-3)(x+1)=0\\)，得 \\(x_1=3\\)，\\(x_2=-1\\)。"
+    },
+    {
+     "say": "因此图象与 x 轴交于负一逗号零和三逗号零。",
+     "show": "交点 \\((-1,0)\\)，\\((3,0)\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "roots",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "seconds": 6,
+     "figure": [
+      "curve",
+      "roots"
+     ],
+     "label": "两个交点就是图象与 x 轴相遇的位置"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "两交点",
+     "tone": "key",
+     "at": {
+      "section": "roots",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "roots",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "roots"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 令 \\(y=0\\) 求交点"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x^2-2x-3=0 \\Rightarrow (x-3)(x+1)=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "交点 \\((-1,0)\\)，\\((3,0)\\)",
+     "figure": [
+      "roots"
+     ]
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "与 x 轴交点：令 y=0"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "roots",
+     "points": [
+      {
+       "x": -1,
+       "y": 0,
+       "label": "A(-1,0)",
+       "dx": -18,
+       "dy": 30
+      },
+      {
+       "x": 3,
+       "y": 0,
+       "label": "B(3,0)",
+       "dx": 10,
+       "dy": 30
+      }
+     ],
+     "sentence": 3
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "核对",
+   "gap": {
+    "seconds": 8,
+    "label": "对称轴为什么在两交点正中间？",
+    "hint": "算两交点横坐标的平均数",
+    "hintAfter": 3,
+    "answer": "负一加三除以二等于一",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "把顶点和两个交点放回图象，可以看到抛物线在 x 等于一处最低，左右对称。",
+     "show": "图象验证：顶点 \\((1,-4)\\)，交点 \\((-1,0),(3,0)\\)。"
+    },
+    {
+     "say": "对称轴 x 等于一，正好在负一和三的正中间。",
+     "show": "对称轴 \\(x=1\\) 是两交点横坐标的中点。"
+    },
+    {
+     "say": "所以答案就是：顶点一逗号负四，对称轴直线 x 等于一，交点负一逗号零和三逗号零。",
+     "show": "顶点 \\((1,-4)\\)；对称轴 \\(x=1\\)；交点 \\((-1,0),(3,0)\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "curve",
+      "vertex",
+      "roots"
+     ],
+     "label": "把三个要素放在同一张图上核对"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "互相吻合",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "图象验证：顶点最低，左右对称",
+     "figure": [
+      "curve",
+      "vertex",
+      "roots"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "对称轴 \\(x=1\\) 是两交点横坐标的中点"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答案：顶点 \\((1,-4)\\)；对称轴 \\(x=1\\)；交点 \\((-1,0),(3,0)\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "检查：顶点、对称轴、交点是否互相吻合"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "对称轴 x=1",
+   "expr": "-(-2)/(2*1)",
+   "expect": "1"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标 y=-4",
+   "expr": "1**2-2*1-3",
+   "expect": "-4"
+  },
+  {
+   "type": "value_at",
+   "label": "x=3 时函数值为 0",
+   "expr": "3**2-2*3-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-1 时函数值为 0",
+   "expr": "(-1)**2-2*(-1)-3",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "求 \\(y=x^2-6x+5\\) 的顶点坐标和对称轴。",
+   "hint": "先配方成 \\(y=(x-3)^2-4\\)",
+   "answer": "顶点 \\((3,-4)\\)，对称轴 \\(x=3\\)。",
+   "seconds": 22,
+   "replay": "vertex",
+   "replayLabel": "看配方",
+   "card": "parabola-vertex",
+   "params": {
+    "m": 1,
+    "n": 5
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "weaken",
+   "stem": "已知抛物线 \\(y=x^2-2x-3\\)，求它与 \\(y\\) 轴的交点坐标。",
+   "hint": "令 \\(x=0\\)，直接算函数值。",
+   "answer": "交点为 \\((0,-3)\\)。",
+   "seconds": 18,
+   "replay": "roots",
+   "replayLabel": "看交点"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "将抛物线 \\(y=x^2-2x-3\\) 向上平移 3 个单位，求新图象与 \\(x\\) 轴的交点坐标。",
+   "hint": "向上平移 3 个单位，函数值整体加 3。",
+   "answer": "新图象为 \\(y=x^2-2x\\)，交点为 \\((0,0)\\) 和 \\((2,0)\\)。",
+   "seconds": 25,
+   "replay": "summary",
+   "replayLabel": "看图象"
+  }
+ ],
+ "output": "g5-g5-20261025-181820-1cbd1a.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

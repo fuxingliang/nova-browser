@@ -1,0 +1,40 @@
+{
+  "schema": "nova.problem/0",
+  "id": "isosceles-angle",
+  "type": "geom-proof",
+  "title": "等腰三角形三线合一 · 求角",
+  "text_template": "在 \\(\\triangle ABC\\) 中，\\(AB=AC\\)，\\(D\\) 是 \\(BC\\) 的中点。若 \\(\\angle B={B}^\\circ\\)，求 \\(\\angle BAD\\)。",
+  "parameters": {
+    "B": {
+      "choices": [40, 45, 50, 55, 60, 65, 70, 75],
+      "constraints": ["0 < B < 90"]
+    }
+  },
+  "answer_expr": "90 - B",
+  "answer_text": "\\({value}^\\circ\\)：由 \\(AB=AC\\) 得 \\(\\angle C=\\angle B\\)，所以 \\(\\angle BAC=180^\\circ-2\\angle B\\)；三线合一，\\(AD\\) 平分顶角",
+  "hint": "先求顶角，再想 AD 是不是角平分线",
+  "trace": "等腰 → 两底角相等 → 顶角 → 三线合一 → 顶角的一半",
+  "inverse": {
+    "text": "把条件和结论换一换：在 \\(\\triangle ABC\\) 中，\\(AB=AC\\)，\\(AD\\perp BC\\)。求证：\\(BD=DC\\)。",
+    "hint": "两个直角三角形，斜边和一条直角边相等",
+    "answer": "成立。Rt\\(\\triangle ABD\\cong\\)Rt\\(\\triangle ACD\\)（HL），所以 \\(BD=DC\\)",
+    "construction": {
+      "type": "construction",
+      "objects": [
+        { "id": "B", "type": "point", "x": 0, "y": 0, "label": "B" },
+        { "id": "C", "type": "point", "x": 6, "y": 0, "label": "C" },
+        { "id": "A", "type": "point", "x": 3, "y": 4, "label": "A" },
+        { "id": "D", "type": "foot", "p": "A", "line": ["B", "C"], "label": "D" },
+        { "id": "AD", "type": "segment", "a": "A", "b": "D", "aux": true },
+        { "id": "BD", "type": "segment", "a": "B", "b": "D" },
+        { "id": "DC", "type": "segment", "a": "D", "b": "C" }
+      ]
+    },
+    "checks": [
+      { "type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"] },
+      { "type": "geom", "op": "equal_length", "label": "AB = AC 仍然成立", "a": "A", "b": "B", "c": "A", "d": "C" },
+      { "type": "geom", "op": "perpendicular", "label": "AD ⊥ BC（新条件）", "a": "A", "b": "D", "c": "B", "d": "C" },
+      { "type": "geom", "op": "equal_length", "label": "BD = DC（新结论）", "a": "B", "b": "D", "c": "D", "d": "C" }
+    ]
+  }
+}

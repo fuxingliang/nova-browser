@@ -24,9 +24,7 @@ public sealed class PasswordEntry
 /// </summary>
 public static class PasswordStore
 {
-    private static readonly string StorePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Nova", "passwords.dat");
+    private static readonly string StorePath = Path.Combine(App.DataRoot, "passwords.dat");
 
     private static List<PasswordEntry> _items = [];
 

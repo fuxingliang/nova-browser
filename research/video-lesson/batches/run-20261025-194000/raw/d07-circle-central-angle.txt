@@ -1,0 +1,364 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "circle-radius-chord-central-angle",
+  "title": "半径与弦相等，圆心角是多少",
+  "subtitle": "连半径 · 构造等边三角形",
+  "problem": {
+    "text": "\\(\\odot O\\) 的半径为 5，弦 \\(AB=5\\)，求圆心角 \\(\\angle AOB\\) 的度数。",
+    "condition": "半径 \\(OA=OB=5\\)，弦 \\(AB=5\\)",
+    "note": "圆 · 求圆心角",
+    "marks": [
+      {
+        "text": "半径为 5",
+        "style": "wave",
+        "figure": ["O", "A", "B"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.4}
+      },
+      {
+        "text": "弦 \\(AB=5\\)",
+        "style": "wave",
+        "figure": ["AB"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+      },
+      {
+        "text": "\\(\\angle AOB\\)",
+        "style": "mark",
+        "figure": ["O", "A", "B"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.4}
+      }
+    ]
+  },
+  "figure": {"xMin": -6, "xMax": 7, "yMin": -6, "yMax": 7},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "图里哪几条线段等于 5？",
+        "hint": "从圆心出发到圆上的线段都是半径",
+        "hintAfter": 4,
+        "answer": "半径 OA、OB 都等于 5，弦 AB 也等于 5",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "先读题：圆 O 的半径是 5，弦 AB 的长也是 5，要求圆心角 AOB 的度数。", "show": "\\(\\odot O\\) 的半径为 5，弦 \\(AB=5\\)，求 \\(\\angle AOB\\)。"},
+        {"say": "题目给的两个数，一个在半径上，一个在弦上，我们到图上把它们标出来。", "show": "半径 5，弦 \\(AB=5\\)"},
+        {"say": "要求的是圆心角，也就是顶点在圆心的那个角。", "show": "求圆心角 \\(\\angle AOB\\)"}
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["AB"],
+          "label": "这条弦的长是 5"
+        }
+      ],
+      "figureNotes": [
+        {"text": "① 半径 5", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.7}},
+        {"text": "② 弦 5", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.4}},
+        {"text": "③ 求圆心角", "tone": "key", "at": {"section": "intro", "sentence": 3, "frac": 0.5}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(\\odot O\\) 中半径 \\(R=5\\)，弦 \\(AB=5\\)，求 \\(\\angle AOB\\)。"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "见弦就连半径，把圆的问题变成三角形的问题"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "O", "type": "point", "x": 0, "y": 0, "label": "O", "sentence": 1},
+            {"id": "A", "type": "point", "x": 5, "y": 0, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": 2.5, "y": 4.330127019, "label": "B", "sentence": 1},
+            {"id": "arc-a-b", "type": "arc", "center": "O", "from": "A", "to": "B", "sentence": 1},
+            {"id": "arc-b-a", "type": "arc", "center": "O", "from": "B", "to": "A", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond",
+      "label": "找关系",
+      "gap": {
+        "seconds": 10,
+        "label": "三角形 OAB 的三条边分别是多少？它是什么三角形？",
+        "hint": "OA、OB 都是同一个圆的半径",
+        "hintAfter": 5,
+        "answer": "三边都是 5，三角形 OAB 是等边三角形",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {"say": "把圆心 O 和点 A、点 B 分别连起来，OA 和 OB 就都是半径。", "show": "连接 \\(OA\\)、\\(OB\\)"},
+        {"say": "同一个圆里半径都相等，所以 OA 等于 OB，都等于 5。", "show": "\\(OA=OB=5\\)"},
+        {"say": "再看弦 AB，题目说它也等于 5，三条边都是 5，三角形 OAB 就是等边三角形。", "show": "\\(OA=OB=AB=5\\)，\\(\\triangle OAB\\) 为等边三角形"}
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond", "sentence": 1, "frac": 0.7},
+          "seconds": 6,
+          "figure": ["OA", "OB"],
+          "label": "这两条都是半径，都等于 5"
+        }
+      ],
+      "figureNotes": [
+        {"text": "④ 连半径", "tone": "key", "at": {"section": "cond", "sentence": 1, "frac": 0.8}},
+        {"text": "⑤ 三边相等", "tone": "key", "at": {"section": "cond", "sentence": 3, "frac": 0.6}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["OA", "OB", "tick-oa", "tick-ob"]
+        },
+        {
+          "at": {"section": "cond", "sentence": 3, "frac": 0.4},
+          "tone": "equal",
+          "figure": ["AB", "tick-ab"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "连 \\(OA\\)、\\(OB\\)，则 \\(OA=OB=5\\)（同圆半径相等）。",
+          "figure": ["OA", "OB"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "又 \\(AB=5\\)，所以 \\(OA=OB=AB\\)，\\(\\triangle OAB\\) 是等边三角形。",
+          "figure": ["AB"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "OA", "type": "segment", "a": "O", "b": "A", "sentence": 1},
+            {"id": "OB", "type": "segment", "a": "O", "b": "B", "sentence": 1},
+            {"id": "tick-oa", "type": "ticks", "from": "O", "to": "A", "count": 1, "sentence": 2},
+            {"id": "tick-ob", "type": "ticks", "from": "O", "to": "B", "count": 1, "sentence": 2},
+            {"id": "tick-ab", "type": "ticks", "from": "A", "to": "B", "count": 1, "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solve",
+      "label": "得结论",
+      "gap": {
+        "seconds": 8,
+        "label": "等边三角形的每个内角是多少度？",
+        "hint": "三边相等的三角形，三个角也一样大",
+        "hintAfter": 3,
+        "answer": "\\(60^\\circ\\)，所以 \\(\\angle AOB=60^\\circ\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "等边三角形的三个内角都是 60 度。", "show": "等边三角形每个内角都是 \\(60^\\circ\\)"},
+        {"say": "所以圆心角 AOB 就等于 60 度。", "show": "\\(\\angle AOB=60^\\circ\\)"},
+        {"say": "检验一下：半径 5、弦 5，这条弦正好是圆内接正六边形的一条边，对应的圆心角就是 60 度，答案合理。", "show": "检验：弦长等于半径，对应正六边形的一边"}
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 2, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["O", "A", "B"],
+          "label": "看这个圆心角 AOB"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑥ 角 60°", "tone": "key", "at": {"section": "solve", "sentence": 2, "frac": 0.5}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "等边三角形每个内角都是 \\(60^\\circ\\)。"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "所以 \\(\\angle AOB=60^\\circ\\)。"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "angle-aob", "type": "angle", "atPoint": "O", "from": "A", "to": "B", "radius": 1.2, "count": 1, "label": "60°", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "label": "变式对照",
+      "gap": {
+        "seconds": 9,
+        "label": "如果弦长变成 5 倍根号 2，圆心角还是 60 度吗？",
+        "hint": "算一算两边的平方和，再和 AB 的平方比一比",
+        "hintAfter": 4,
+        "answer": "不是，\\(25+25=50=AB^2\\)，\\(\\triangle OAB\\) 是直角三角形，\\(\\angle AOB=90^\\circ\\)",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "我们换个数字试试：半径还是 5，如果弦 AB 变成 5 倍根号 2，会怎样？", "show": "若 \\(AB=5\\sqrt2\\)，\\(OA=OB=5\\)"},
+        {"say": "这时 OA 的平方加 OB 的平方等于 25 加 25 得 50，而 AB 的平方也正好是 50。", "show": "\\(OA^2+OB^2=25+25=50=AB^2\\)"},
+        {"say": "两边平方和等于第三边平方，三角形 OAB 就是直角三角形，圆心角 AOB 变成 90 度。", "show": "\\(\\angle AOB=90^\\circ\\)"},
+        {"say": "对照记住：弦长等于半径，圆心角 60 度；弦长等于根号 2 倍半径，圆心角 90 度。", "show": "弦 \\(=\\) 半径 → \\(60^\\circ\\)；弦 \\(=\\sqrt2\\) 半径 → \\(90^\\circ\\)"}
+      ],
+      "focus": [
+        {
+          "at": {"section": "compare", "sentence": 3, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["OA", "OB", "AB"],
+          "label": "这三条边满足勾股定理"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑦ 弦变长", "tone": "key", "at": {"section": "compare", "sentence": 1, "frac": 0.6}}
+      ],
+      "board": [
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "若 \\(AB=5\\sqrt2\\)：\\(OA^2+OB^2=25+25=50=AB^2\\)。"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "answer",
+          "level": 2,
+          "region": "main",
+          "text": "所以 \\(\\triangle OAB\\) 是直角三角形，\\(\\angle AOB=90^\\circ\\)。"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 7,
+        "label": "遇到已知弦长求圆心角，第一步做什么？",
+        "hint": "想想圆的半径有什么特点",
+        "hintAfter": 3,
+        "answer": "连半径，先判断三角形 OAB 是什么三角形",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "这道题的关键只有一句话：半径处处相等，把圆心和端点连起来，圆的问题就变成了三角形的问题。", "show": "关键：连半径，圆的问题 → 三角形问题"},
+        {"say": "再加上题目给的弦长，三条边一比较，等边三角形就出来了。", "show": "三边相等 → 等边三角形 → 每个角 \\(60^\\circ\\)"},
+        {"say": "以后遇到求圆心角的题，先连半径，再看三角形的形状，答案自然就有了。", "show": "求圆心角：先连半径，再看三角形形状"}
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["OA", "OB", "AB"],
+          "label": "连半径，构造三角形"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑧ 连半径", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.6}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "口诀：见弦连半径，圆题变三角"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "弦 \\(=\\) 半径 → \\(60^\\circ\\)；弦 \\(=\\sqrt2\\) 半径 → \\(90^\\circ\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "equal_length", "label": "OA = OB", "a": "O", "b": "A", "c": "O", "d": "B"},
+    {"type": "geom", "op": "equal_length", "label": "OA = AB", "a": "O", "b": "A", "c": "A", "d": "B"},
+    {"type": "geom", "op": "equal_length", "label": "OB = AB", "a": "O", "b": "B", "c": "A", "d": "B"},
+    {"type": "geom", "op": "angle", "label": "∠AOB = 60°", "at": "O", "from": "A", "to": "B", "expect": 60},
+    {"type": "geom", "op": "nondegenerate", "label": "O、A、B 不共线", "points": ["O", "A", "B"]}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "\\(\\odot O\\) 的半径为 6，弦 \\(AB=6\\)，求圆心角 \\(\\angle AOB\\) 的度数。",
+      "hint": "连 OA、OB，看看三角形 OAB 的三条边。",
+      "answer": "\\(60^\\circ\\)：OA=OB=AB=6，是等边三角形",
+      "seconds": 22,
+      "replay": "cond",
+      "replayLabel": "连半径看三边"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "\\(\\odot O\\) 的半径为 5，若 \\(\\angle AOB=60^\\circ\\)，求弦 \\(AB\\) 的长。",
+      "hint": "先判断三角形 OAB 是什么形状。",
+      "answer": "\\(AB=5\\)：OA=OB=5 且夹角 \\(60^\\circ\\)，是等边三角形",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回到 60° 的结论"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "\\(\\odot O\\) 的半径为 5，弦 \\(AB=5\\)，过 O 作 \\(OC\\perp AB\\) 于 C，求 \\(OC\\) 的长。",
+      "hint": "等边三角形的高，也可以用勾股定理。",
+      "answer": "\\(OC=\\frac{5\\sqrt3}{2}\\)：等边三角形的高，或由 \\(AC=\\frac52\\) 用勾股定理",
+      "seconds": 25,
+      "replay": "cond",
+      "replayLabel": "再看等边三角形"
+    }
+  ]
+}

@@ -1,0 +1,537 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-line-intersection",
+  "title": "抛物线与直线的交点及线段长",
+  "subtitle": "联立 · 解方程 · 坐标 · 距离",
+  "problem": {
+    "text": "已知抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 A、B 两点。求 A、B 两点的坐标及线段 AB 的长度。",
+    "condition": "抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 \\(A\\)、\\(B\\) 两点",
+    "note": "函数图象交点 · 两点间距离",
+    "marks": [
+      {
+        "text": "抛物线 \\(y=x^2-2x-3\\)",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.25}
+      },
+      {
+        "text": "直线 \\(y=x+1\\)",
+        "style": "wave",
+        "figure": ["line"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "相交于 A、B 两点",
+        "style": "mark",
+        "figure": ["pts"],
+        "at": {"section": "read", "sentence": 2, "frac": 0.4}
+      },
+      {
+        "text": "线段 AB 的长度",
+        "style": "mark",
+        "figure": ["pts"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.85}
+      }
+    ]
+  },
+  "figure": {"xMin": -4, "xMax": 6, "yMin": -6, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "A、B 为什么能同时表示两个图象的位置？",
+        "hint": "它们都在两条曲线上",
+        "hintAfter": 3,
+        "answer": "它们是两个图象的交点",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先读题。抛物线和直线相交于 A、B 两点，要求两个交点的坐标和这条线段的长。",
+          "show": "已知抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 \\(A\\)、\\(B\\) 两点。"
+        },
+        {
+          "say": "请看图形，A、B 就是两条图象的公共点，所以它们的坐标要同时满足两个解析式。",
+          "show": "\\(A\\)、\\(B\\) 是两条图象的公共点，坐标同时满足两个解析式。"
+        },
+        {
+          "say": "这就提示我们，先把两个解析式联立起来。",
+          "show": "思路：联立两个解析式。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "read", "sentence": 1, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["curve", "line"],
+          "label": "先看抛物线和直线"
+        },
+        {
+          "at": {"section": "read", "sentence": 2, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "圈出两个交点"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "read", "sentence": 2, "frac": 0.6},
+          "tone": "equal",
+          "figure": ["pts"]
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "① 抛物线",
+          "tone": "key",
+          "at": {"section": "read", "sentence": 1, "frac": 0.2}
+        },
+        {
+          "text": "② 直线",
+          "tone": "key",
+          "at": {"section": "read", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "③ 交点",
+          "tone": "key",
+          "at": {"section": "read", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：找图象交点"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "side",
+          "text": "交点同时满足两个解析式"
+        }
+      ],
+      "figures": [
+        {
+          "type": "parabola",
+          "id": "curve",
+          "base": "none",
+          "a": 1,
+          "b": -2,
+          "c": -3
+        },
+        {
+          "type": "line",
+          "id": "line",
+          "base": "none",
+          "k": 1,
+          "m": 1
+        },
+        {
+          "type": "points",
+          "id": "pts",
+          "points": [
+            {"x": -1, "y": 0, "label": "A(-1,0)", "dx": -14, "dy": 32},
+            {"x": 4, "y": 5, "label": "B(4,5)", "dx": 12, "dy": -18}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solve",
+      "label": "联立解横坐标",
+      "gap": {
+        "seconds": 10,
+        "label": "联立后得到的方程，你会怎样解？",
+        "hint": "移项后因式分解",
+        "hintAfter": 3,
+        "answer": "\\(x=-1\\) 或 \\(x=4\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们把两个解析式联立，消去 y，得到 x 方减二 x 减三等于 x 加一。",
+          "show": "联立：\\(x^2-2x-3=x+1\\)。"
+        },
+        {
+          "say": "整理，把右边移到左边，得到 x 方减三 x 减四等于零。",
+          "show": "整理得 \\(x^2-3x-4=0\\)。"
+        },
+        {
+          "say": "因式分解成 x 减四乘 x 加一等于零，所以横坐标是四或负一。",
+          "show": "\\((x-4)(x+1)=0\\)，所以 \\(x=4\\) 或 \\(x=-1\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["curve", "line"],
+          "label": "两个式子相等"
+        },
+        {
+          "at": {"section": "solve", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "横坐标定出两个交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "④ 联立",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 1, "frac": 0.2}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "联立 \\(y=x^2-2x-3\\) 与 \\(y=x+1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x^2-2x-3=x+1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x^2-3x-4=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x=4\\) 或 \\(x=-1\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先消去 y，再解 x"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "coords",
+      "label": "代回求坐标",
+      "gap": {
+        "seconds": 10,
+        "label": "把横坐标代回哪个式子求纵坐标更简单？",
+        "hint": "代回直线 \\(y=x+1\\)",
+        "hintAfter": 3,
+        "answer": "\\(A(-1,0)\\)，\\(B(4,5)\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "横坐标有了，代回直线 y 等于 x 加一，纵坐标就好算。",
+          "show": "代回 \\(y=x+1\\) 求纵坐标。"
+        },
+        {
+          "say": "当 x 等于负一，y 等于零，所以 A 是负一逗号零。",
+          "show": "当 \\(x=-1\\) 时，\\(y=0\\)，得 \\(A(-1,0)\\)。"
+        },
+        {
+          "say": "当 x 等于四，y 等于五，所以 B 是四逗号五。",
+          "show": "当 \\(x=4\\) 时，\\(y=5\\)，得 \\(B(4,5)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "coords", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "把横坐标代回去"
+        },
+        {
+          "at": {"section": "coords", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "得到 A 点"
+        },
+        {
+          "at": {"section": "coords", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "得到 B 点"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "代回直线 \\(y=x+1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "当 \\(x=-1\\) 时，\\(y=0\\)，得 \\(A(-1,0)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "当 \\(x=4\\) 时，\\(y=5\\)，得 \\(B(4,5)\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "代回直线更简便"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "length",
+      "label": "求线段长",
+      "gap": {
+        "seconds": 10,
+        "label": "要求 AB，需要先找什么？",
+        "hint": "横、纵坐标的差",
+        "hintAfter": 3,
+        "answer": "\\(5\\sqrt{2}\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "最后求线段 AB 的长，用两点间距离公式。",
+          "show": "\\(AB=\\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}\\)。"
+        },
+        {
+          "say": "横坐标差是四减负一得五，纵坐标差是五减零得五。",
+          "show": "\\(AB=\\sqrt{(4-(-1))^2+(5-0)^2}\\)。"
+        },
+        {
+          "say": "所以 AB 等于根号五十，也就是五倍根号二。",
+          "show": "\\(AB=\\sqrt{50}=5\\sqrt{2}\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "length", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "看两点的横纵差"
+        },
+        {
+          "at": {"section": "length", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "距离定下来"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "⑤ 距离",
+          "tone": "key",
+          "at": {"section": "length", "sentence": 1, "frac": 0.2}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(AB=\\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AB=\\sqrt{(4-(-1))^2+(5-0)^2}\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "所以 \\(AB=5\\sqrt{2}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先算横纵差"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "如果直线换成 \\(y=x+b\\)，方法会变吗？",
+        "hint": "仍然先联立",
+        "hintAfter": 2,
+        "answer": "方法不变，只多一个参数",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "这道题的四步是：联立、解方程、代回求坐标、再用距离公式。",
+          "show": "联立 → 解方程 → 代回 → 距离公式。"
+        },
+        {
+          "say": "交点坐标是桥梁，先有坐标，长度才有办法算。",
+          "show": "交点坐标是求线段长的桥梁。"
+        },
+        {
+          "say": "记住，代回直线通常比代回抛物线更省力。",
+          "show": "小窍门：代回直线更简便。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.3},
+          "seconds": 6,
+          "figure": ["curve", "line", "pts"],
+          "label": "整条思路串起来"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 方法小结"
+        },
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "联立 → 解方程 → 代回 → 距离公式"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "代回直线更简便"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "A 在抛物线上",
+      "expr": "(-1)**2 - 2*(-1) - 3",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "A 在直线上",
+      "expr": "-1 + 1",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "B 在抛物线上",
+      "expr": "4**2 - 2*4 - 3",
+      "expect": "5"
+    },
+    {
+      "type": "value_at",
+      "label": "B 在直线上",
+      "expr": "4 + 1",
+      "expect": "5"
+    },
+    {
+      "type": "value_at",
+      "label": "AB 长",
+      "expr": "sqrt((4-(-1))**2 + (5-0)**2)",
+      "expect": "5*sqrt(2)"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "求抛物线 \\(y=x^2+2x-8\\) 与 \\(x\\) 轴交点的坐标。",
+      "hint": "令 \\(y=0\\)，再因式分解。",
+      "answer": "交点为 \\((2,0)\\)、\\((-4,0)\\)；由 \\((x-2)(x+4)=0\\) 得。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "联立方程",
+      "card": "parabola-roots",
+      "params": {"m": 2, "n": -4}
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "若直线 \\(y=x+b\\) 与抛物线 \\(y=x^2-2x-3\\) 只有一个公共点，求 \\(b\\) 的值。",
+      "hint": "联立后令判别式等于零。",
+      "answer": "\\(b=-\\frac{21}{4}\\)；联立得 \\(x^2-3x-(3+b)=0\\)，判别式 \\(21+4b=0\\)。",
+      "seconds": 28,
+      "replay": "solve",
+      "replayLabel": "重新联立"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "在 \\(A(-1,0)\\)、\\(B(4,5)\\) 确定后，设 \\(P\\) 是抛物线上 \\(A\\)、\\(B\\) 之间的一点，求 \\(\\triangle PAB\\) 面积的最大值。",
+      "hint": "设 \\(P(t,t^2-2t-3)\\)，用点到直线 \\(AB\\) 的距离表示面积。",
+      "answer": "最大值为 \\(\\frac{125}{8}\\)；面积化为 \\(\\frac{5}{2}(-t^2+3t+4)\\)，\\(t=\\frac{3}{2}\\) 时取到。",
+      "seconds": 35,
+      "replay": "length",
+      "replayLabel": "用 AB 求面积"
+    }
+  ]
+}

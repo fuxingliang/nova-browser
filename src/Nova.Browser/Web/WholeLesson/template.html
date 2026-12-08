@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="nova-whole-template" content="__TPL__">
+<title>整课课件</title>
+<style>
+/*__WHOLE_CSS__*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">NOVA · 整课课件</div>
+  <div class="lesson" id="lessonTitle"></div>
+  <div class="clock" id="clockBox"><i class="dot"></i><span id="clockLabel">本环节</span><b id="clock">--:--</b></div>
+</header>
+
+<div class="shell">
+  <main>
+    <section class="stage" id="stage">
+      <div class="pagewrap" id="pagewrap">
+        <div class="kick" id="kick"></div>
+        <h1 id="title"></h1>
+        <div id="body"></div>
+        <canvas id="annot"></canvas>
+      </div>
+    </section>
+    <aside class="board" id="boardBox">
+      <div class="board-card">
+        <!-- 标题和板书控制并成一行：黑板能多出整整一行的高度 -->
+        <div class="bhead">
+          <h3>B O A R D · 板书</h3>
+          <!-- 板书稿：默认不写出来，学生先想；老师点「下一行」一行行写，跟真实黑板一样 -->
+          <div class="bscript">
+            <button class="bsbtn" id="pinQ" title="显示 / 收起本页题目（全屏时自动显示）；每道题有自己独立的板书">题目</button>
+          </div>
+        </div>
+        <div class="btools">
+          <!-- 题号：全部 / 1 / 2 / 3 —— 放工具条最左侧，不额外占一行 -->
+          <div class="qtabs" id="qtabs"></div>
+          <button class="btool" id="grpWrite" title="手写 / 批注 / 橡皮">书写 ▾</button>
+          <button class="btool" id="grpPen" title="笔尖粗细 / 颜色">笔型 ▾</button>
+          <button class="btool" id="grpGeo" title="几何图形 / 辅助线">画图 ▾</button>
+          <button class="btool" id="grpEdit" title="圈选 / 撤销 / 重做 / 清空">编辑 ▾</button>
+          <button class="btool" id="grpView" title="展开 / 变窄 / 变宽 / 网格">版面 ▾</button>
+          <button class="btool" id="fullBtn" title="板书全屏：整屏当黑板，随便写">全屏</button>
+
+          <div class="bpanel" id="panWrite">
+            <div class="brow3">
+              <button class="btool" id="inkBtn" title="开启后可直接用鼠标写（一体机用手指写）">手写</button>
+              <button class="btool" id="annotBtn" title="直接在左侧题干 / 知识点上写字、划记号">批注</button>
+              <button class="btool" id="eraseBtn" title="点一下或划一下，擦掉手写笔画">橡皮</button>
+              <button class="btool" id="palmBtn" title="掌擦：手掌大面积压屏就当橡皮，几个学生可以各擦各的；怕误擦可关掉">掌擦</button>
+            </div>
+          </div>
+
+          <div class="bpanel" id="panPen">
+            <div class="brow3"><span class="blbl">笔尖</span>
+              <button class="btool" data-pw="2.6" title="细笔">细</button>
+              <button class="btool" data-pw="4.2" title="中笔">中</button>
+              <button class="btool" data-pw="6.8" title="粗笔，后排也看得清">粗</button>
+              <button class="btool" data-pw="10" title="特粗，画几何图形时用">特粗</button>
+            </div>
+            <div class="brow3"><span class="blbl">颜色</span>
+              <button class="sw" data-pc="#eef3ee" title="白" style="background:#eef3ee"></button>
+              <button class="sw" data-pc="#ffd279" title="黄" style="background:#ffd279"></button>
+              <button class="sw" data-pc="#ff7a6b" title="红" style="background:#ff7a6b"></button>
+              <button class="sw" data-pc="#6cb8ff" title="蓝" style="background:#6cb8ff"></button>
+              <button class="sw" data-pc="#7ee0a2" title="绿" style="background:#7ee0a2"></button>
+              <input type="color" id="penColor" class="cpick" title="更多颜色（打开 Windows 取色器）">
+            </div>
+          </div>
+
+          <div class="bpanel" id="panGeo">
+            <div class="geois">
+              <div class="gtabs">
+                <button class="btool on" data-gtab="basic">基本</button>
+                <button class="btool" data-gtab="aux">辅助</button>
+                <button class="btool" data-gtab="tri">三角形</button>
+                <button class="btool" data-gtab="quad">四边形</button>
+                <button class="btool" data-gtab="xf">变换</button>
+                <button class="btool" data-gtab="func">函数</button>
+                <button class="btool" data-gtab="mark">标注</button>
+              </div>
+              <div class="gbody">
+                <div class="gpage" data-gpage="basic">
+              <div class="brow3">
+                <button class="btool" data-geo="select" title="点一下图形选中，拖顶点可改形；空白处拖出矩形 = 框选">选择</button>
+                <button class="btool" id="geoUndo" title="撤销上一步（手写和图形一起撤）">撤销</button>
+                <button class="btool" id="geoRedo" title="重做">重做</button>
+                <button class="btool" id="geoCopy" title="复制选中的图形（偏移一点放，可撤销）">复制</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="point" title="点一下放一个点；会自动吸到线上、顶点、中点或交点">点</button>
+                <button class="btool" data-geo="cross" title="点在两条线的交叉处：自动算出精确交点（函数曲线也认）">交点</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="join" title="依次点两个已有的点（顶点 / 交点 / 中点），直接连成线段，点动了线跟着走">连接</button>
+                <button class="btool" data-geo="segment" title="拖一下画线段，或点两下">线段</button>
+                <button class="btool" data-geo="ray" title="从起点拖出方向">射线</button>
+                <button class="btool" data-geo="line" title="拖一下画直线，或点两下">直线</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="circle" title="从圆心拖出半径">圆</button>
+                <button class="btool" data-geo="ellipse" title="拖出椭圆">椭圆</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="numberline" title="放一条带刻度和数字的数轴（选中后拖「1」缩放）">数轴</button>
+                <button class="btool" data-geo="axes" title="放一个带刻度和网格的坐标系（选中后拖「1」缩放）">坐标系</button>
+              </div>
+            </div>
+            <div class="gpage" data-gpage="aux" hidden>
+              <div class="brow3">
+                <button class="btool" data-geo="perp" title="先点一条线，再点一点：作垂线（作高）">垂线</button>
+                <button class="btool" data-geo="para" title="先点一条线，再点一点：过该点作平行线段">平行线</button>
+                <button class="btool" data-geo="mid" title="点一条边：直接在该边中点放一个点">中点</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="foot" title="先点一条线，再点一点：作出垂足（点到直线的距离）">垂足</button>
+                <button class="btool" data-geo="mirror" title="先点一条线（对称轴），再点一点：作出对称点并用虚线连起来">对称点</button>
+              </div>
+            </div>
+            <div class="gpage" data-gpage="tri" hidden>
+              <div class="brow3">
+                <button class="btool" data-geo="triangle" title="点三个顶点成三角形">三角形</button>
+                <button class="btool" data-geo="isc" title="点 A、B 定底边，再点顶点（自动落在中垂线上）">等腰</button>
+                <button class="btool" data-geo="equ" title="点 A、B，再点一下选一侧，自动成等边三角形">等边</button>
+                <button class="btool" data-geo="right" title="点直角顶点 A、B，再点 C（自动落到垂线）">直角</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="median" title="点一下三角形：画出三条中线，跟着三角形一起动">中线</button>
+                <button class="btool" data-geo="alt" title="点一下三角形：画出三条高（虚线），跟着三角形一起动">高</button>
+                <button class="btool" data-geo="bis" title="点一下三角形：画出三条角平分线，跟着三角形一起动">角平分线</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="centroid" title="点一下三角形：标出重心（三中线交点）">重心</button>
+                <button class="btool" data-geo="incenter" title="点一下三角形：标出内心（三角平分线交点）">内心</button>
+                <button class="btool" data-geo="circumcenter" title="点一下三角形：标出外心（三边中垂线交点）">外心</button>
+                <button class="btool" data-geo="orthocenter" title="点一下三角形：标出垂心（三条高交点）">垂心</button>
+              </div>
+            </div>
+            <div class="gpage" data-gpage="quad" hidden>
+              <div class="brow3">
+                <button class="btool" data-geo="rect" title="拖出矩形，或点两下（对角）">矩形</button>
+                <button class="btool" data-geo="square" title="拖出正方形，或点两下">正方形</button>
+                <button class="btool" data-geo="quad" title="点四个顶点成四边形">四边形</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="trapezoid" title="点三个顶点：下底 A B、上底 C，自动成梯形">梯形</button>
+                <button class="btool" data-geo="parallelogram" title="点 A、B、C，第四点自动补齐">平行四边形</button>
+                <button class="btool" data-geo="free" title="一个个点顶点，回到起点或点「完成」结束">多边形</button>
+              </div>
+            </div>
+            <div class="gpage" data-gpage="xf" hidden>
+              <div class="brow3">
+                <button class="btool" data-geo="symmetry" title="先选中图形，再点一条对称轴（线段 / 直线 / 坐标轴）：生成轴对称图形">轴对称</button>
+                <button class="btool" data-geo="central" title="先选中图形，再点对称中心：生成中心对称图形">中心对称</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="translate" title="先选中图形，点起点再点终点：生成平移后的图形">平移</button>
+                <button class="btool" data-geo="rotate" title="先选中图形，点旋转中心再点方向：生成旋转后的图形">旋转</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-geo="scaleUp" title="把选中的图形原地放大 1.25 倍">放大</button>
+                <button class="btool" data-geo="scaleDown" title="把选中的图形原地缩小到 0.8 倍">缩小</button>
+              </div>
+            </div>
+            <div class="gpage" data-gpage="func" hidden>
+              <div class="brow3">
+                <span class="blbl">函数</span>
+                <input class="binput" id="funcExpr" placeholder="y=2x+1 / y=x^2 / y=1/x">
+                <button class="btool" id="funcDraw" title="按解析式画图（和页面上的坐标系共用一套轴）">画</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-func="y=2x+1" title="示例：一次函数">y=2x+1</button>
+                <button class="btool" data-func="y=x^2" title="示例：二次函数">y=x^2</button>
+                <button class="btool" data-func="y=1/x" title="示例：反比例函数">y=1/x</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" data-func="y=x^3" title="示例：三次函数">y=x^3</button>
+                <button class="btool" data-func="y=sin(x)" title="示例：正弦曲线">y=sin(x)</button>
+                <button class="btool" data-func="y=2^x" title="示例：指数函数">y=2^x</button>
+              </div>
+              <div class="brow3">
+                <span class="blbl">区域</span>
+                <input class="binput" id="ineqExpr" placeholder="y&gt;x^2 / y&lt;=2x+1 / x&gt;3">
+                <button class="btool" id="ineqDraw" title="画不等式表示的区域（边界虚线 = 不含等号）">填充</button>
+              </div>
+            </div>
+            <div class="gpage" data-gpage="mark" hidden>
+              <div class="brow3">
+                <button class="btool" id="optLetters" title="把这个图形的所有顶点一次标成 A B C…（默认打开）">全标</button>
+                <button class="btool" id="optCoord" title="顶点坐标（默认打开；需要页面上有坐标系）">坐标</button>
+                <button class="btool" data-geo="letter" title="点顶点或点，加 A / B / C…；再点已标的字母可改">字母</button>
+              </div>
+              <div class="brow3">
+                <button class="btool" id="optDims" title="边长 / 半径，1 格 = 32px">长度</button>
+                <button class="btool" id="optAngles" title="内角度数（多边形）">角度</button>
+                <button class="btool" id="optDash" title="画虚线（作辅助线用）">虚线</button>
+              </div>
+            </div>
+            <div class="brow3">
+              <button class="btool" id="geoDone" title="多边形 / 少点一个顶点时，点这里收尾">完成</button>
+              <button class="btool" id="geoDel" title="删除当前选中的图形">删除</button>
+            </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bpanel" id="panEdit">
+            <div class="brow3">
+              <button class="btool" id="inkSelect" title="圈住写好的手写，就能拖动位置、双指缩放">圈选</button>
+              <button class="btool" id="inkUndo">撤销</button>
+              <button class="btool" id="inkRedo">重做</button>
+              <button class="btool" id="inkClear">清空</button>
+            </div>
+          </div>
+
+          <div class="bpanel" id="panView">
+            <div class="brow3">
+              <button class="btool" id="inkFull" title="整屏当黑板，写长题也够用">展开</button>
+              <button class="btool" id="inkNarrow" title="板书区变窄">变窄</button>
+              <button class="btool" id="inkWide" title="板书区变宽">变宽</button>
+              <button class="btool" id="gridBtn" title="铺一层网格，写坐标、列表格时对齐">网格</button>
+            </div>
+          </div>
+        </div>
+        <!-- 板书区顶部的题目：默认收起，全屏自动出现；「全部」= 多题同屏，各留一块答题区 -->
+        <div class="qbar" id="qbar">
+          <div class="qlist" id="qlist"></div>
+        </div>
+        <canvas id="ink"></canvas>
+        <div class="inkhint" id="inkHint">圈住要移动的手写 → 拖动移动 · 双指缩放</div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="edge l">
+    <button class="ecam" id="camL" title="拍照到板书：手机扫码拍学生解答，传上来直接铺到黑板">拍照</button>
+    <button class="epick" id="pickL" title="课堂工具：随机点名 / 表扬 / 待改进 / 违纪">点名</button>
+    <button id="prevL" title="上一页（← / PageUp）">‹</button>
+    <span class="navgap" aria-hidden="true"></span>
+    <button id="nextL" title="下一页（→ / PageDown）">›</button>
+    <button class="eclr" id="clrL" title="清屏：擦掉本页全部手写和批注（可撤销）">清屏</button>
+    <button class="ewait" id="waitL" title="等你：给学生留思考时间（点一下 30 秒，再点 60 / 90 / 关）">等你</button>
+    <button class="eboard" id="boardL" title="切到板书：在「教学 ▾ → 板书」那块黑板上写批注；板书里点「回课件」回来">板书</button>
+  </div>
+  <div class="edge r">
+    <button class="ecam" id="camR" title="拍照到板书：手机扫码拍学生解答，传上来直接铺到黑板">拍照</button>
+    <button class="epick" id="pickR" title="课堂工具：随机点名 / 表扬 / 待改进 / 违纪">点名</button>
+    <button id="prevR" title="上一页（← / PageUp）">‹</button>
+    <span class="navgap" aria-hidden="true"></span>
+    <button id="nextR" title="下一页（→ / PageDown）">›</button>
+    <button class="eclr" id="clrR" title="清屏：擦掉本页全部手写和批注（可撤销）">清屏</button>
+    <button class="ewait" id="waitR" title="等你：给学生留思考时间（点一下 30 秒，再点 60 / 90 / 关）">等你</button>
+    <button class="eboard" id="boardR" title="切到板书：在「教学 ▾ → 板书」那块黑板上写批注；板书里点「回课件」回来">板书</button>
+  </div>
+
+  <div class="console">
+    <div class="tools">
+      <button class="tool nav" id="btnPrev" title="上一页（← / PageUp）">‹</button>
+      <button class="tool nav" id="btnNext" title="下一页（→ / PageDown）">›</button>
+    </div>
+    <span class="pageno" id="page">1 / 1</span>
+    <div class="flow" id="cycles"></div>
+    <div class="tools">
+      <button class="tool dupe" id="fsDown" title="缩小字号（-）">A−</button>
+      <button class="tool dupe" id="fsUp" title="放大字号（+）">A＋</button>
+      <button class="tool" id="layoutBtn" title="切换版式（V）">三栏</button>
+      <button class="tool" id="themeBtn" title="亮色 / 暗色（T）">暗色</button>
+      <button class="tool" id="stepsMode" title="逐条登场（R）：默认开，按「下一步」一条一条出现；关掉则整页一次显示">逐条</button>
+      <button class="tool" id="waitBtn" title="等你：给学生留思考时间（点一下 30 秒，再点 60 / 90 / 关）">等你</button>
+      <button class="tool" id="reveal" hidden>答案</button>
+    </div>
+  </div>
+</div>
+
+<!-- 揭示：右下角浮出的「下一条」，不用先打开工具栏；揭示完自动隐藏 -->
+<button class="reveal-chip" id="revealChip" hidden>揭示</button>
+<button id="projExit" title="退出投影模式（P / Esc）">退出投影</button>
+
+<!-- 同屏对比：把解1～解4 各自写好的板书并排摆出来（只读，点一格就回到那块板书继续写） -->
+<div class="cmp" id="cmp">
+  <div class="cmp-head">
+    <span id="cmpTitle">同屏对比</span>
+    <div class="r">
+      <button class="bsbtn" id="cmpPrev" title="同屏里看上一页（解1～解4 一起翻）" style="display:none">‹</button>
+      <span class="cmp-page" id="cmpPage" style="display:none">第 1 / 1 页</span>
+      <button class="bsbtn" id="cmpNext" title="同屏里看下一页（解1～解4 一起翻）" style="display:none">›</button>
+      <button class="bsbtn" id="cmpMode" title="切换排版：1×4 四栏竖排 / 2×2 田字格">2×2</button>
+      <button class="bsbtn" id="cmpClose" title="退出对比，回到板书">退出对比</button>
+    </div>
+  </div>
+  <div class="cmp-grid" id="cmpGrid"></div>
+</div>
+
+<!-- 等一等：思考计时（老师点「等一等」开始，右下角走表，到点轻声提示） -->
+<div class="waitring" id="waitRing"><span id="waitTxt">00:30</span></div>
+
+<!-- 名字菜单：板书上点同学的名字，就地表扬 / 待改进 / 违纪 / 请假 / 换人 -->
+<div class="stu-menu" id="stuMenu">
+  <button data-act="praise">👍 表扬</button>
+  <button data-act="improve">💡 待改进</button>
+  <button data-act="violation">⚠ 违纪</button>
+  <button data-act="absent" class="danger">✕ 请假</button>
+  <button data-act="swap">⇄ 换人</button>
+</div>
+
+<!-- 字母选择器：26 个大写字母 + 上标 / 下标，全部点选，不调输入法 -->
+<div class="lblpick" id="lblPick">
+  <div class="lph">选择字母（可再点上标 ′ ″ 或下标 1 2 3）</div>
+  <div class="lpgrid" id="lblGrid"></div>
+  <div class="lprow">
+    <button class="btool" data-mark="′">′</button>
+    <button class="btool" data-mark="″">″</button>
+    <button class="btool" data-mark="₁">₁</button>
+    <button class="btool" data-mark="₂">₂</button>
+    <button class="btool" data-mark="₃">₃</button>
+    <button class="btool" id="lblClear">清除</button>
+    <button class="btool" id="lblClose">关闭</button>
+  </div>
+</div>
+
+<!-- 橡皮图章：跟随手指的圆形光标（DOM 跟随，不重绘画布） -->
+<div class="eraser-dot" id="inkDot"></div>
+<!-- 操作回执：清空 / 删除后的一行提示 -->
+<div class="inktoast" id="inkToast"></div>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { enableMenu: false },
+  startup: { typeset: false }
+};
+</script>
+__MATHJAXLOADER__
+<script>
+const D = __DATA__;
+(function(){
+  "use strict";
+  const $ = function(id){ return document.getElementById(id); };
+
+/*__WHOLE_JS__*/})();
+</script>
+</body>
+</html>

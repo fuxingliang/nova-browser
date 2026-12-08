@@ -1,0 +1,128 @@
+<Window x:Class="Nova.Browser.PhoneInputWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="手机连接" Width="430" Height="640" MinWidth="400" MinHeight="560"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <TextBlock Text="&#xE8EA;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                               Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                    <TextBlock Text="手机连接" Margin="9,0,0,0" FontSize="13.5"
+                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock Text="扫码登录 / 切换账号 + 输入 · 遥控 · 讲评" Margin="12,0,0,0" FontSize="11.5"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="46" Height="40"
+                        Background="Transparent" BorderThickness="0" HorizontalAlignment="Right"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.ClosePressed}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="22,18,22,20">
+                <Border x:Name="QrFrame" Width="280" Height="280" HorizontalAlignment="Center"
+                        Background="White" CornerRadius="10" Padding="10">
+                    <Image x:Name="QrImage" Stretch="Uniform"/>
+                </Border>
+
+                <TextBlock Text="任何老师扫码即可登录 / 切换这台电脑的账号" HorizontalAlignment="Center" Margin="0,14,0,0"
+                           FontSize="14" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                <TextBlock Text="这一个码就是手机端总入口：手机输入法 · 遥控 · 白板 · 讲评 · 小考拍照"
+                           HorizontalAlignment="Center" Margin="0,6,0,0" FontSize="11.5" TextWrapping="Wrap"
+                           TextAlignment="Center" Foreground="{DynamicResource Theme.TextFaint}"/>
+                <TextBlock Text="同一 WiFi 全功能；不在同一 WiFi 时输入、遥控、拍照自动走云端"
+                           HorizontalAlignment="Center" Margin="0,6,0,0" FontSize="11.5" TextWrapping="Wrap"
+                           TextAlignment="Center" Foreground="{DynamicResource Theme.TextFaint}"/>
+                <TextBlock Text="扫码登录/切换成功后此窗口会自动关闭"
+                           HorizontalAlignment="Center" Margin="0,6,0,0" FontSize="11.5"
+                           Foreground="{DynamicResource Theme.TextFaint}"/>
+
+                <Border Background="{DynamicResource Theme.PanelAlt}" CornerRadius="8" Padding="12,10"
+                        Margin="0,16,0,0" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="手机打不开二维码时，在手机浏览器输入：" FontSize="11.5"
+                                   Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <TextBlock x:Name="UrlText" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                    <Button Content="复制链接" Style="{StaticResource ActBtn}" Click="CopyButton_Click"/>
+                    <Button Content="刷新二维码" Style="{StaticResource ActBtn}" Margin="8,0,0,0"
+                            Click="RefreshButton_Click"/>
+                </StackPanel>
+
+                <TextBlock x:Name="StatusText" Margin="0,18,0,0" FontSize="12.5" TextAlignment="Center"
+                           TextWrapping="Wrap" Foreground="{DynamicResource Theme.TextMuted}"/>
+
+                <TextBlock Margin="0,18,0,0" FontSize="11.5" LineHeight="20" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Theme.TextFaint}"
+                           Text="手机端页面已拦截返回键，误触不会退出，可常驻上课使用。用「手机输入」时：先在电脑上点一下要填写的输入框（网页搜索框、教案、练习单、讲评等都行），再在手机上打字并点「发送到电脑」，文字会插入光标处。教室公用电脑下课后，可在手机页点「让这台电脑下线」退出账号。"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

@@ -1,0 +1,384 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-192719-fa8ef1",
+ "title": "含参方程有两个实数根，求参数范围",
+ "subtitle": "先保二次，再判判别式",
+ "problem": {
+  "text": "已知关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个实数根，求 \\(m\\) 的取值范围。",
+  "condition": "\\((m-1)x^2-2x+1=0\\) 有两个实数根",
+  "note": "含参一元二次方程 · 求参数范围",
+  "marks": [
+   {
+    "text": "\\((m-1)x^2-2x+1=0\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "有两个实数根",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.7
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "single",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 1.0
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个方程一定是二次方程吗？",
+    "hint": "先看二次项系数 m-1",
+    "hintAfter": 3,
+    "answer": "不一定；m=1 时它是一次方程",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看题目：已知关于 x 的方程，m 减一倍的 x 平方，减二 x，加一等于零，有两个实数根，求 m 的取值范围。",
+     "show": "已知关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个实数根，求 \\(m\\) 的取值范围。"
+    },
+    {
+     "say": "这个方程里，二次项系数是 m 减一，它含着参数，所以方程的类型并不确定。",
+     "show": "二次项系数为 \\(m-1\\)，含参数。"
+    },
+    {
+     "say": "题目说有两个实数根，这句话到底在提示我们什么？先停一停，想一想。",
+     "show": "“有两个实数根”意味着什么？"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 审题：二次项系数含参数 \\(m-1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "方程类型由 \\(m-1\\) 是否为 0 决定"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "cond1",
+   "label": "定类型",
+   "gap": {
+    "seconds": 8,
+    "label": "m 能等于 1 吗？",
+    "hint": "把 m=1 代进去看看方程变成什么",
+    "hintAfter": 3,
+    "answer": "不能，m=1 时方程变成一次方程",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "因为题目说方程有两个实数根，通常默认它是一元二次方程，所以二次项系数不能为零。",
+     "show": "若方程为一元二次方程，则 \\(m-1\\neq 0\\)。"
+    },
+    {
+     "say": "也就是 m 不等于一。这一点很容易漏掉，因为当 m 等于一时，方程变成负二 x 加一等于零，只是一次方程，只有一个根。",
+     "show": "\\(m\\neq 1\\)；当 \\(m=1\\) 时，方程化为 \\(-2x+1=0\\)，只有一个根。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "因为有两个实数根，所以方程应为一元二次方程"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "二次项系数 \\(m-1\\neq 0\\)，得 \\(m\\neq 1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "main",
+     "text": "易漏：\\(m=1\\) 时方程化为 \\(-2x+1=0\\)，只有一个根"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "disc",
+   "label": "算判别式",
+   "gap": {
+    "seconds": 8,
+    "label": "判别式应大于零还是大于等于零？",
+    "hint": "两个实数根包括两个相等的实根",
+    "hintAfter": 3,
+    "answer": "大于等于零",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "在一元二次方程的前提下，有两个实数根，就要求判别式大于或等于零。",
+     "show": "\\(\\Delta=b^2-4ac\\ge 0\\)。"
+    },
+    {
+     "say": "这里 a 等于 m 减一，b 等于负二，c 等于一。代入判别式：负二的平方，减去四倍的 m 减一，再乘一。",
+     "show": "\\(\\Delta=(-2)^2-4(m-1)\\cdot 1\\)。"
+    },
+    {
+     "say": "化简得到四减去四 m 加四，也就是八减四 m，要求它大于或等于零。",
+     "show": "\\(\\Delta=4-4m+4=8-4m\\ge 0\\)。"
+    },
+    {
+     "say": "解这个不等式，得到 m 小于或等于二。",
+     "show": "解得 \\(m\\le 2\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "有两个实数根 \\(\\Leftrightarrow \\Delta\\ge 0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=(-2)^2-4(m-1)\\cdot 1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=8-4m\\ge 0\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "解得 \\(m\\le 2\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "merge",
+   "label": "合并答案",
+   "gap": {
+    "seconds": 8,
+    "label": "最终答案能只写 m≤2 吗？",
+    "hint": "别忘了二次项系数不能为零",
+    "hintAfter": 3,
+    "answer": "不能，还要加上 m≠1",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "把两个条件合在一起：m 要小于或等于二，同时 m 不能等于一。",
+     "show": "\\(m\\le 2\\) 且 \\(m\\neq 1\\)。"
+    },
+    {
+     "say": "所以 m 的取值范围是 m 小于或等于二，且 m 不等于一。",
+     "show": "\\(m\\le 2\\) 且 \\(m\\neq 1\\)。"
+    },
+    {
+     "say": "写成区间就是负无穷到一，并上一到二，注意一处取不到，二处取得到。",
+     "show": "\\((-\\infty,1)\\cup(1,2]\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "合并条件：\\(m\\le 2\\) 且 \\(m\\neq 1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(m\\) 的取值范围是 \\(m\\le 2\\) 且 \\(m\\neq 1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "区间表示：\\((-\\infty,1)\\cup(1,2]\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "sentences": [
+    {
+     "say": "回顾一下，这道题的关键有两步：先保证是二次方程，再用判别式。",
+     "show": "两步：二次项系数不为零；判别式非负。"
+    },
+    {
+     "say": "最容易错的地方，是把 m 等于一漏掉，或者把判别式写成大于零。",
+     "show": "易错：漏 \\(m\\neq 1\\)；误用 \\(\\Delta>0\\)。"
+    },
+    {
+     "say": "如果题目改成有两个不相等的实数根，判别式就要大于零，答案也会跟着变。",
+     "show": "若“有两个不相等的实数根”，则 \\(\\Delta>0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "④ 小结：先看二次项系数，再算判别式"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 2,
+     "region": "main",
+     "text": "易错：漏 \\(m\\neq 1\\)；把 \\(\\Delta\\ge 0\\) 误写成 \\(\\Delta>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 2,
+     "region": "main",
+     "text": "若“有两个不相等的实数根”，则 \\(\\Delta>0\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "m=2 时判别式",
+   "expr": "(-2)**2-4*(2-1)*1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "m=0 时判别式",
+   "expr": "(-2)**2-4*(0-1)*1",
+   "expect": "8"
+  },
+  {
+   "type": "value_at",
+   "label": "m=1 时二次项系数",
+   "expr": "1-1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "m=2 时重根",
+   "expr": "-(-2)/(2*(2-1))",
+   "expect": "1"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "关于 \\(x\\) 的方程 \\((m-2)x^2-4x+2=0\\) 有两个实数根，求 \\(m\\) 的取值范围。",
+   "hint": "先让二次项系数不为零，再算判别式",
+   "answer": "\\(m\\le 4\\) 且 \\(m\\neq 2\\)。判别式 \\(16-8(m-2)\\ge 0\\)，得 \\(m\\le 4\\)，再补上 \\(m\\neq 2\\)。",
+   "seconds": 25,
+   "replay": "disc",
+   "replayLabel": "看判别式"
+  },
+  {
+   "kind": "variant",
+   "operator": "weaken",
+   "stem": "若关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有实数根，求 \\(m\\) 的取值范围。",
+   "hint": "有实数根不一定是二次方程，\\(m=1\\) 要单独看",
+   "answer": "\\(m\\le 2\\)。当 \\(m=1\\) 时是一次方程，也有实根，所以不用排除 \\(m=1\\)。",
+   "seconds": 28,
+   "replay": "cond1",
+   "replayLabel": "回看 m=1"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "若关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个相等的实数根，求 \\(m\\) 的值。",
+   "hint": "两个相等实根说明判别式等于零",
+   "answer": "\\(m=2\\)。由 \\(8-4m=0\\) 得 \\(m=2\\)。",
+   "seconds": 20,
+   "replay": "disc",
+   "replayLabel": "判别式"
+  }
+ ],
+ "output": "g5-g5-20261025-192719-fa8ef1.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

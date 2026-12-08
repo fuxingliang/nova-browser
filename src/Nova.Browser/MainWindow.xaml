@@ -58,6 +58,74 @@
             </Setter>
         </Style>
 
+        <!-- 工具栏文字按钮（带文字标签的入口，如"教学 ▾"） -->
+        <Style x:Key="ToolbarTextButton" TargetType="Button">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="Padding" Value="9,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 工具栏分组分隔线（1px 竖线，视觉上把按钮分成账号/内容/教学/采集/视图几组） -->
+        <Style x:Key="ToolbarDivider" TargetType="Border">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Border}"/>
+        </Style>
+
+        <!-- 下拉面板里的菜单项（图标 + 文字，整行左对齐，悬停高亮） -->
+        <Style x:Key="ToolbarMenuItem" TargetType="Button">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- 窗口控制按钮（最小化/最大化/关闭） -->
         <Style x:Key="WindowButton" TargetType="Button">
             <Setter Property="Width" Value="46"/>
@@ -178,6 +246,7 @@
                     <MenuItem Tag="Mute" Click="TabMenuMute_Click"/>
                     <MenuItem Header="{DynamicResource Str.MenuPrint}" Click="TabMenuPrint_Click"/>
                     <MenuItem Header="{DynamicResource Str.MenuDevTools}" Click="TabMenuDevTools_Click"/>
+                    <MenuItem Header="{DynamicResource Str.MenuTextbookDownload}" Click="TabMenuTextbookDownload_Click"/>
                     <MenuItem Header="{DynamicResource Str.MenuMoveToNewWindow}" Click="TabMenuMoveToNewWindow_Click"/>
                     <Separator/>
                     <MenuItem Header="{DynamicResource Str.MenuCloseTab}" IsEnabled="{Binding CanClose}" Click="TabMenuClose_Click"/>
@@ -413,60 +482,100 @@
                         CornerRadius="12" Margin="8,0,0,0" VerticalAlignment="Center"
                         ToolTip="私密窗口：Cookie / 历史与正常窗口隔离，关闭后不留任何痕迹">
                     <StackPanel Orientation="Horizontal" Margin="12,4">
-                        <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                        <TextBlock Text="&#xE727;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                    Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource Str.PrivateBadge}" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}"
                                    Margin="5,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
+                <!-- 说明：DockPanel 右对齐时 XAML 声明顺序与视觉顺序相反（先声明的在最右）。
+                     视觉分组（左→右）：缩放 | 阅读·电视·分屏 | 截图·录屏 | 教学▾ | 书签·下载 | 私密·设置·账号 -->
+
+                <!-- 校园账号：图标 + 状态文字 + 状态点，显眼显示是否登录 / 登录的是谁；
+                     点击弹出账号操作菜单（登录 / 激活、续期、修改密码、忘记密码、退出） -->
+                <Button x:Name="AccountButton" Style="{StaticResource ToolbarIconButton}"
+                        Width="Auto" MinWidth="36" DockPanel.Dock="Right" ToolTip="校园账号"
+                        Click="AccountButton_Click" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="8,0">
+                        <TextBlock x:Name="AccountIcon" Text="&#xE77B;" FontFamily="Segoe MDL2 Assets"
+                                   FontSize="15" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="AccountLabel" Text="未登录" FontFamily="Segoe UI"
+                                   FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
+                                   MaxWidth="130" TextTrimming="CharacterEllipsis"/>
+                        <Ellipse x:Name="AccountDot" Width="8" Height="8" Margin="7,0,0,0"
+                                 VerticalAlignment="Center" Fill="{DynamicResource Theme.TextFaint}"/>
+                    </StackPanel>
+                </Button>
+                <!-- 手机当键盘：扫码后用手机输入法输入，文字直接填入当前输入框（Ctrl+Alt+K） -->
+                <Button x:Name="PhoneInputButton" Content="&#xE8EA;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="15" DockPanel.Dock="Right" ToolTip="手机端入口（输入·遥控·讲评）Ctrl+Alt+K"
+                        Click="PhoneInputButton_Click"/>
                 <Button x:Name="SettingsButton" Content="&#xE713;" Style="{StaticResource ToolbarIconButton}"
                         DockPanel.Dock="Right" ToolTip="{DynamicResource Str.Settings}" Click="SettingsButton_Click"
-                        Margin="8,0,0,0" Cursor="Arrow"/>
-                <!-- 私密窗口开关：新建独立隔离的无痕窗口（快捷键 Ctrl+Shift+N） -->
-                <Button x:Name="PrivateButton" Content="&#xE72E;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
+                        Cursor="Arrow"/>
+                <!-- 私密窗口开关：新建独立隔离的无痕窗口（快捷键 Ctrl+Shift+N）；E727 是 InPrivate 语义图标 -->
+                <Button x:Name="PrivateButton" Content="&#xE727;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="15" DockPanel.Dock="Right"
                         ToolTip="{DynamicResource Str.NewPrivateWindow}" Click="PrivateButton_Click"/>
-                <!-- 下载管理器 -->
-                <Button x:Name="DownloadButton" Content="&#xE74E;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
+                <Border DockPanel.Dock="Right" Style="{StaticResource ToolbarDivider}"/>
+                <!-- 下载管理器（E896 是标准的下载托盘箭头，原来误用在资源嗅探上） -->
+                <Button x:Name="DownloadButton" Content="&#xE896;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="15" DockPanel.Dock="Right"
                         ToolTip="{DynamicResource Str.DownloadManager}" Click="DownloadButton_Click"/>
                 <!-- 书签 -->
                 <Button x:Name="BookmarkButton" Content="&#xE734;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
+                        FontSize="14" DockPanel.Dock="Right"
                         ToolTip="{DynamicResource Str.Bookmarks}" Click="BookmarkButton_Click"/>
-                <!-- 截图按钮：紧挨设置按钮（右侧）。左键全屏框选截图，右键整页截图 -->
-                <Button x:Name="CaptureButton" Content="&#xE7B3;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="16" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="{DynamicResource Str.Capture}"
-                        Click="CaptureButton_Click" PreviewMouseRightButtonUp="CaptureButton_RightClick"/>
-                <!-- 资源嗅探：列出当前页面媒体/图片，带 Cookie/Referer 一键下载 -->
-                <Button x:Name="SnifferButton" Content="&#xE896;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="{DynamicResource Str.Sniffer}" Click="SnifferButton_Click"/>
-                <!-- 阅读模式：提取正文，干净排版（F9 快捷键；当前标签在阅读模式时按钮高亮） -->
-                <Button x:Name="ReaderButton" Content="&#xE8F1;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="{DynamicResource Str.Reader}" Click="ReaderButton_Click"/>
-                <!-- 在线电视：央视/卫视/CGTN 直播（本地代理拉流，无 CORS 问题） -->
-                <Button x:Name="TvButton" Content="&#xE7F4;" Style="{StaticResource ToolbarIconButton}"
-                        FontSize="14" DockPanel.Dock="Right" Margin="8,0,0,0"
-                        ToolTip="{DynamicResource Str.Tv}" Click="TvButton_Click"/>
-                <!-- 分屏：左右两窗格同时浏览，两侧各可开多标签、标签可跨侧拖动（F10 快捷键） -->
-                <Button x:Name="SplitButton" Style="{StaticResource ToolbarIconButton}"
-                        DockPanel.Dock="Right" Margin="8,0,0,0" Click="SplitButton_Click">
+                <Border DockPanel.Dock="Right" Style="{StaticResource ToolbarDivider}"/>
+                <!-- 教学工具：把自动阅卷 / 小考线 / 资源嗅探收进下拉菜单，按钮带文字标签，
+                     既省出地址栏宽度，也不再让三个低频图标混在常用按钮里 -->
+                <Button x:Name="TeachingButton" Style="{StaticResource ToolbarTextButton}" DockPanel.Dock="Right"
+                        ToolTip="{DynamicResource Str.TeachingTip}" Click="TeachingButton_Click">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="6" Height="14" Background="{DynamicResource Theme.TextSecondary}" CornerRadius="1.5"/>
-                        <Border Width="6" Height="14" Background="{DynamicResource Theme.TextSecondary}" CornerRadius="1.5" Margin="4,0,0,0"/>
+                        <TextBlock Text="{DynamicResource Str.Teaching}" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="8"
+                                   Margin="5,1,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <!-- 缩放百分比：显示当前标签缩放比例，点击重置 100%（Ctrl+0 / Ctrl+滚轮 / Ctrl± 可调） -->
-                <Button x:Name="ZoomLabel" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,0" Height="24"
-                        Background="Transparent" BorderThickness="0" Cursor="Hand"
-                        ToolTip="{DynamicResource Str.Zoom}"
-                        Click="ZoomLabel_Click">
-                    <TextBlock x:Name="ZoomLabelText" Text="100%" FontSize="11"
-                               Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
-                </Button>
+                <Border DockPanel.Dock="Right" Style="{StaticResource ToolbarDivider}"/>
+                <!-- 录屏按钮：选区录屏（全局 F2）。录制中变红并显示已录时长，点击即结束并保存 -->
+                <Button x:Name="RecordButton" Content="&#xE714;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="16" DockPanel.Dock="Right"
+                        ToolTip="{DynamicResource Str.Record}" Click="RecordButton_Click"/>
+                <!-- 截图按钮：左键全屏框选截图，右键整页截图 -->
+                <Button x:Name="CaptureButton" Content="&#xE7B3;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="16" DockPanel.Dock="Right"
+                        ToolTip="{DynamicResource Str.Capture}"
+                        Click="CaptureButton_Click" PreviewMouseRightButtonUp="CaptureButton_RightClick"/>
+                <Border DockPanel.Dock="Right" Style="{StaticResource ToolbarDivider}"/>
+                <!-- 分屏：左右两窗格同时浏览，两侧各可开多标签、标签可跨侧拖动（F10 快捷键）；E7C4 是左右分栏窗格 -->
+                <Button x:Name="SplitButton" Content="&#xE7C4;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="15" DockPanel.Dock="Right" Click="SplitButton_Click"/>
+                <!-- 在线电视：央视/卫视/CGTN 直播（本地代理拉流，无 CORS 问题） -->
+                <Button x:Name="TvButton" Content="&#xE7F4;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="14" DockPanel.Dock="Right"
+                        ToolTip="{DynamicResource Str.Tv}" Click="TvButton_Click"/>
+                <!-- 阅读模式：提取正文，干净排版（F9 快捷键；当前标签在阅读模式时按钮高亮） -->
+                <Button x:Name="ReaderButton" Content="&#xE8F1;" Style="{StaticResource ToolbarIconButton}"
+                        FontSize="14" DockPanel.Dock="Right"
+                        ToolTip="{DynamicResource Str.Reader}" Click="ReaderButton_Click"/>
+                <Border DockPanel.Dock="Right" Style="{StaticResource ToolbarDivider}"/>
+                <!-- 缩放：− 当前比例 +（点击百分比重置 100%；非 100% 时数字变主题色，一眼看出被缩过） -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ZoomOutButton" Content="&#xE738;" Style="{StaticResource ToolbarIconButton}"
+                            Width="24" Height="24" FontSize="10" Margin="0"
+                            ToolTip="{DynamicResource Str.ZoomOut}" Click="ZoomOutButton_Click"/>
+                    <Button x:Name="ZoomLabel" Style="{StaticResource ToolbarTextButton}"
+                            Width="48" Height="24" Margin="0" Padding="0"
+                            ToolTip="{DynamicResource Str.Zoom}"
+                            Click="ZoomLabel_Click">
+                        <TextBlock x:Name="ZoomLabelText" Text="100%" FontSize="11"
+                                   Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button x:Name="ZoomInButton" Content="&#xE710;" Style="{StaticResource ToolbarIconButton}"
+                            Width="24" Height="24" FontSize="10" Margin="0"
+                            ToolTip="{DynamicResource Str.ZoomIn}" Click="ZoomInButton_Click"/>
+                </StackPanel>
                 <Border x:Name="AddressBarBorder" Margin="8,0,0,0" Background="{DynamicResource Theme.Bg}" CornerRadius="16"
                         BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
                     <Grid>
@@ -495,10 +604,15 @@
                     </Grid>
                 </Border>
             </DockPanel>
-            <!-- 加载进度条：2px 细条，页面加载时从 0 平滑推进到 90%，加载完成冲到 100% 后淡出 -->
-            <Border x:Name="LoadingProgressBar" Height="2" VerticalAlignment="Bottom"
+            <!-- 加载进度条：3px 细条，页面加载时从 0 平滑推进到 90%，加载完成冲到 100% 后淡出。
+                 加 DropShadow（同色晕光）让它在浅色/白色背景下也能被识别（否则 2-3px 蓝条夹在工具栏和白底 WebView 之间对比度不足）。 -->
+            <Border x:Name="LoadingProgressBar" Height="3" VerticalAlignment="Bottom"
                     HorizontalAlignment="Left" Width="0" Visibility="Collapsed"
-                    Background="{DynamicResource Theme.Accent}" IsHitTestVisible="False"/>
+                    Background="{DynamicResource Theme.Accent}" IsHitTestVisible="False">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.55"/>
+                </Border.Effect>
+            </Border>
             </Grid>
         </Border>
 
@@ -585,6 +699,172 @@
                             Content="&#xE70D;" ToolTip="{DynamicResource Str.FindNext}" Click="FindNextButton_Click"/>
                     <Button x:Name="FindCloseButton" Style="{StaticResource ToolbarIconButton}" Width="26" Height="26"
                             Content="&#xE711;" ToolTip="{DynamicResource Str.FindClose}" Click="FindCloseButton_Click"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- 「教学 ▾」下拉面板：自动阅卷 / 小考线 / 资源嗅探。
+             用主题化 Popup 而非系统 ContextMenu（后者在深色主题下是白底，很突兀）。 -->
+        <Popup x:Name="TeachingPopup" PlacementTarget="{Binding ElementName=TeachingButton}"
+               Placement="Bottom" VerticalOffset="4"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.BorderStrong}"
+                    BorderThickness="1" CornerRadius="8" Padding="6" MinWidth="215">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.45"/>
+                </Border.Effect>
+                <StackPanel>
+                    <!-- 总入口：按“课前 / 课中 / 课后 / 资源”组织的教学工作台 -->
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="教学工作台"
+                            Click="TeachingMenuWorkbench_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="教学工作台" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Height="1" Margin="8,5" Background="{DynamicResource Theme.Border}"/>
+
+                    <!-- 菜单按老师上课的时间顺序分组，低频项不再和常用项混在一起 -->
+                    <TextBlock Text="备课" FontSize="10.5" Margin="12,6,10,3"
+                               Foreground="{DynamicResource Theme.TextFaint}"/>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="讲题课件"
+                            Click="TeachingMenuLesson_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BE;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="讲题课件" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="整课课件"
+                            Click="TeachingMenuWholeLesson_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="整课课件" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="教案设计"
+                            Click="TeachingMenuPlan_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="教案设计" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="练习单 / 分层作业"
+                            Click="TeachingMenuSheet_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="练习单 / 分层作业" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="上课" FontSize="10.5" Margin="12,8,10,3"
+                               Foreground="{DynamicResource Theme.TextFaint}"/>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="课堂讲评"
+                            Click="TeachingMenuReview_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="课堂讲评" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="计时、随机点名、小组计分"
+                            Click="TeachingMenuTools_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE916;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="课堂工具" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="独立板书：整屏黑板，可粘贴题目、手写批注、画图"
+                            Click="TeachingMenuBoard_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="板书" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="教材 + 板书：左边教材 PDF、右边板书，一键左右分屏"
+                            Click="TeachingMenuBoardSplit_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7C4;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                            <TextBlock Text="教材 + 板书（左右分屏）" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="作业与考试" FontSize="10.5" Margin="12,8,10,3"
+                               Foreground="{DynamicResource Theme.TextFaint}"/>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="{DynamicResource Str.AutoMark}"
+                            Click="TeachingMenuAutoMark_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Str.AutoMarkMenu}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="{DynamicResource Str.SmallExam}"
+                            Click="TeachingMenuSmallExam_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D5;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Str.SmallExamMenu}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="资源" FontSize="10.5" Margin="12,8,10,3"
+                               Foreground="{DynamicResource Theme.TextFaint}"/>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="课件库"
+                            Click="TeachingMenuLibrary_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="课件库" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="{DynamicResource Str.Sniffer}"
+                            Click="TeachingMenuSniffer_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Str.SnifferMenu}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}" ToolTip="{DynamicResource Str.MenuTextbookDownload}"
+                            Click="TeachingMenuTextbook_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Str.MenuTextbookDownload}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="帮助" FontSize="10.5" Margin="12,8,10,3"
+                               Foreground="{DynamicResource Theme.TextFaint}"/>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="小考线 / 自动阅卷怎么用：图文教程 + 界面内分步引导"
+                            Click="TeachingMenuTutorial_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="使用教程" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="课件写作规范（schema/指南/示例）：导出给灵犀或任何大模型，校验 yaml"
+                            Click="TeachingMenuContract_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="写作规范" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </Popup>

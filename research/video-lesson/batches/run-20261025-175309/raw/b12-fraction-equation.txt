@@ -1,0 +1,280 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "fractional-equation-cross-multiply",
+  "title": "解分式方程",
+  "subtitle": "一去分母，二检验",
+  "problem": {
+    "text": "解分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)。",
+    "condition": "分母 \\(x-1\\ne 0\\)，\\(x+1\\ne 0\\)",
+    "note": "分式方程 · 去分母与检验",
+    "marks": [
+      {
+        "text": "\\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)",
+        "style": "wave",
+        "at": {"section": "intro", "sentence": 1, "frac": 0.45}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这个方程里，x 不能取哪些值？",
+        "hint": "让每一个分母都不等于零",
+        "hintAfter": 3,
+        "answer": "\\(x\\ne 1\\) 且 \\(x\\ne -1\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看题目，这是一个分式方程，等号左边分母是 x 减一，右边分母是 x 加一。",
+          "show": "解分式方程：\\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)"
+        },
+        {
+          "say": "解分式方程之前先盯住分母：分母不能为零，所以 x 不能等于一，也不能等于负一。",
+          "show": "分母不为零：\\(x-1\\ne 0\\)，\\(x+1\\ne 0\\)，即 \\(x\\ne 1\\) 且 \\(x\\ne -1\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "先看分母：\\(x\\ne 1\\) 且 \\(x\\ne -1\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "clear",
+      "label": "去分母",
+      "gap": {
+        "seconds": 8,
+        "label": "去分母后，方程变成了什么？",
+        "hint": "左边剩下 x 加一，右边剩下二倍的 x 减一",
+        "hintAfter": 3,
+        "answer": "\\(x+1=2(x-1)\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "接下来去分母，两边同时乘 x 减一与 x 加一的积，这个积就是最简公分母。",
+          "show": "两边同乘 \\((x-1)(x+1)\\)"
+        },
+        {
+          "say": "左边约掉 x 减一，剩下 x 加一；右边约掉 x 加一，剩下二倍的 x 减一。",
+          "show": "\\(x+1=2(x-1)\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "两边同乘 \\((x-1)(x+1)\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x+1=2(x-1)\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解整式方程",
+      "gap": {
+        "seconds": 10,
+        "label": "这个整式方程的解是多少？",
+        "hint": "把含 x 的项移到一边，数字移到另一边",
+        "hintAfter": 3,
+        "answer": "\\(x=3\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "把右边展开，得到 x 加一等于二 x 减二。",
+          "show": "\\(x+1=2x-2\\)"
+        },
+        {
+          "say": "把含 x 的项移到左边、常数移到右边，二 x 减 x 等于 x，一加二等于三，所以 x 等于三。",
+          "show": "\\(x=3\\)"
+        },
+        {
+          "say": "注意，这只是整式方程的解，分式方程还没有做完，必须检验。",
+          "show": "解得 \\(x=3\\)，还要检验。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x+1=2x-2\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x=3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "分式方程必须检验，不能写完解就结束"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验",
+      "gap": {
+        "seconds": 10,
+        "label": "怎样说明 x=3 确实符合原方程？",
+        "hint": "代回原方程，先看分母，再看两边的值",
+        "hintAfter": 3,
+        "answer": "分母都不为零，且左边等于右边，等于二分之一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "把 x 等于三代回原方程，先看分母：三减一等于二，三加一等于四，都不为零，说明不是增根。",
+          "show": "当 \\(x=3\\) 时，\\(x-1=2\\ne 0\\)，\\(x+1=4\\ne 0\\)。"
+        },
+        {
+          "say": "再看两边的值，左边是二分之一，右边是四分之二，也等于二分之一，左右相等。",
+          "show": "左边 \\(=\\frac{1}{2}\\)，右边 \\(=\\frac{2}{4}=\\frac{1}{2}\\)，左边等于右边。"
+        },
+        {
+          "say": "所以 x 等于三就是原分式方程的解。",
+          "show": "所以原方程的解是 \\(x=3\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "检验：\\(x=3\\) 时，\\(x-1=2\\ne 0\\)，\\(x+1=4\\ne 0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "左边 \\(=\\frac{1}{2}\\)，右边 \\(=\\frac{2}{4}=\\frac{1}{2}\\)，左边等于右边"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "原方程的解为 \\(x=3\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "最后总结一下，解分式方程就两步：先去分母，把分式方程化成整式方程；再把解代回原方程检验。",
+          "show": "一去分母，二检验。"
+        },
+        {
+          "say": "如果检验时分母为零，那个解就是增根，必须舍去，这是分式方程最容易丢分的地方。",
+          "show": "分母为零的解叫增根，必须舍去。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "口诀：一去分母，二检验"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "分母为零的解是增根，必须舍去"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "去分母后的整式方程在 x=3 成立",
+      "expr": "(3+1)-2*(3-1)",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "x=3 代入原方程两边相等",
+      "expr": "1/(3-1)-2/(3+1)",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "x=3 时两分母之积非零",
+      "expr": "(3-1)*(3+1)",
+      "expect": "8"
+    }
+  ]
+}

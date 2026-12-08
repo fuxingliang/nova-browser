@@ -98,6 +98,19 @@
     caret-color: var(--title);
   }
   .search-wrap input::placeholder { color: var(--faint); }
+  .search-wrap select {
+    flex-shrink: 0; height: 32px;
+    background: var(--input-bg); border: 1px solid var(--add-border);
+    outline: none; font-size: 13px; color: var(--text);
+    cursor: pointer; margin-left: 8px; padding: 0 24px 0 10px;
+    border-radius: 16px; transition: background .15s, border-color .15s;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238A94A0' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center;
+  }
+  .search-wrap select:hover, .search-wrap select:focus {
+    color: var(--title); border-color: var(--focus-border);
+  }
 
   /* ---- 快捷卡片（Maxthon 式长方形，两种样式：背景色卡 / 网页截图） ---- */
   /* 固定 8 列网格（模仿 Maxthon：一行 8 个、卡片更大）：
@@ -293,6 +306,7 @@
 
 <form class="search-wrap" onsubmit="search(event)">
   <input type="text" id="q" placeholder="搜索网页，或输入网址" autofocus>
+  <select id="se-select"></select>
 </form>
 
 <div id="cards"></div>
@@ -362,15 +376,30 @@
     document.querySelector('.private-banner').style.display = 'flex';
 
   // ---- 搜索 ----
-  var SEARCH_ENGINES = {
-    bing: 'https://www.bing.com/search?q=',
-    google: 'https://www.google.com/search?q=',
-    baidu: 'https://www.baidu.com/s?wd=',
-    duckduckgo: 'https://duckduckgo.com/?q=',
-    sogou: 'https://www.sogou.com/web?query='
-  };
-  var se = params.get('se') || 'bing';
-  var searchBase = SEARCH_ENGINES[se] || SEARCH_ENGINES.bing;
+  var SEARCH_ENGINES = [
+    { id: 'bing',       name: 'Bing',       url: 'https://www.bing.com/search?q=' },
+    { id: 'google',     name: 'Google',     url: 'https://www.google.com/search?q=' },
+    { id: 'baidu',      name: '百度',       url: 'https://www.baidu.com/s?wd=' },
+    { id: 'duckduckgo', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
+    { id: 'sogou',      name: '搜狗',       url: 'https://www.sogou.com/web?query=' }
+  ];
+  var defaultSe = params.get('se') || 'bing';
+  var seSelect = document.getElementById('se-select');
+
+  // 填充下拉框
+  SEARCH_ENGINES.forEach(function(eng) {
+    var opt = document.createElement('option');
+    opt.value = eng.id;
+    opt.textContent = eng.name;
+    if (eng.id === defaultSe) opt.selected = true;
+    seSelect.appendChild(opt);
+  });
+
+  function getSearchBase() {
+    var sel = SEARCH_ENGINES.find(function(e){ return e.id === seSelect.value; });
+    return sel ? sel.url : SEARCH_ENGINES[0].url;
+  }
+
   function search(e) {
     e.preventDefault();
     var q = document.getElementById('q').value.trim();
@@ -378,7 +407,7 @@
     var url;
     if (/^https?:\/\//i.test(q) || /^about:/i.test(q) || /^file:/i.test(q)) url = q;
     else if (q.includes('.') && !q.includes(' ')) url = 'https://' + q;
-    else url = searchBase + encodeURIComponent(q);
+    else url = getSearchBase() + encodeURIComponent(q);
     window.location.href = url;
   }
 

@@ -20,6 +20,27 @@ public partial class BookmarkWindow : Window
         if (_folders.Count > 0) FolderList.SelectedIndex = 0;
     }
 
+    /// <summary>切换数据档案后，让所有已打开的书签窗口改用新档案的数据（避免把旧档案的数据写回新档案）。</summary>
+    public static void ReloadAll()
+    {
+        foreach (var w in Application.Current.Windows.OfType<BookmarkWindow>().ToList())
+            w.ReloadFromStore();
+    }
+
+    /// <summary>重新读取当前档案的书签。</summary>
+    private void ReloadFromStore()
+    {
+        var keep = FolderList.SelectedIndex;
+        _folders.Clear();
+        _folders.AddRange(Bookmarks.Clone());
+        CloseEdit();
+        RefreshFolders();
+        FolderList.SelectedIndex = _folders.Count > 0
+            ? System.Math.Clamp(keep < 0 ? 0 : keep, 0, _folders.Count - 1)
+            : -1;
+        ItemList.ItemsSource = CurrentFolder?.Items ?? new List<BookmarkItem>();
+    }
+
     private BookmarkFolder? CurrentFolder
         => FolderList.SelectedIndex >= 0 && FolderList.SelectedIndex < _folders.Count
             ? _folders[FolderList.SelectedIndex] : null;

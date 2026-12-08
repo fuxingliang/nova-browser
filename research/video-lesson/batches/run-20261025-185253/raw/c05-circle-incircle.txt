@@ -1,0 +1,453 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "rt-incircle-radius",
+  "title": "直角三角形内切圆半径",
+  "subtitle": "面积法：S = ½ L r",
+  "problem": {
+    "text": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)，\\(\\odot O\\) 是 \\(\\triangle ABC\\) 的内切圆，求 \\(\\odot O\\) 的半径。",
+    "condition": "∠C=90°，AC=3，BC=4，⊙O 是内切圆",
+    "note": "几何 · 内切圆半径",
+    "marks": [
+      {
+        "text": "\\(\\angle C=90^\\circ\\)",
+        "style": "mark",
+        "figure": ["right-C", "C"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\(AC=3\\)",
+        "style": "wave",
+        "figure": ["AC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.45}
+      },
+      {
+        "text": "\\(BC=4\\)",
+        "style": "wave",
+        "figure": ["BC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "\\(\\odot O\\) 是 \\(\\triangle ABC\\) 的内切圆",
+        "style": "mark",
+        "figure": ["incircle"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      },
+      {
+        "text": "求 \\(\\odot O\\) 的半径",
+        "style": "wave",
+        "figure": ["incircle"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.85}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 5, "yMin": -1, "yMax": 4},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "AB 的长是多少？",
+        "hint": "用勾股定理：三的平方加四的平方等于五的平方",
+        "hintAfter": 3,
+        "answer": "AB=5",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们先看题目。直角三角形 ABC 中，角 C 是九十度，AC 等于三，BC 等于四。",
+          "show": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)。"
+        },
+        {
+          "say": "题目要的是内切圆 O 的半径。先别急着套公式，我们把三角形画出来。",
+          "show": "求 \\(\\odot O\\) 的半径，先画图。"
+        },
+        {
+          "say": "看到直角边三和四，马上想到斜边。用勾股定理，斜边 AB 等于五。",
+          "show": "\\(AB=\\sqrt{3^2+4^2}=5\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 3, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["AB", "A", "B"],
+          "label": "先看斜边 AB"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "① 直角在 C",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(Rt\\triangle ABC\\)，\\(\\angle C=90^\\circ\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AC=3\\)，\\(BC=4\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AB=\\sqrt{3^2+4^2}=5\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "内切圆：圆心到三边距离相等"
+        }
+      ],
+      "figures": [
+        {"id": "A", "type": "point", "x": 0, "y": 3, "label": "A", "sentence": 1},
+        {"id": "B", "type": "point", "x": 4, "y": 0, "label": "B", "sentence": 1},
+        {"id": "C", "type": "point", "x": 0, "y": 0, "label": "C", "sentence": 1},
+        {"id": "AC", "type": "segment", "a": "A", "b": "C", "sentence": 1},
+        {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+        {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+        {"id": "right-C", "type": "rightAngle", "atPoint": "C", "from": "A", "to": "B", "sentence": 1}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.3},
+          "tone": "right",
+          "figure": ["right-C", "AC", "BC"]
+        }
+      ]
+    },
+    {
+      "id": "cond",
+      "label": "找半径",
+      "gap": {
+        "seconds": 8,
+        "label": "圆心到三边的距离有什么关系？",
+        "hint": "内切圆与三边都相切",
+        "hintAfter": 3,
+        "answer": "三条距离都等于半径 r",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "内切圆和三条边都相切。我们把三个切点分别记作 D、E、F。",
+          "show": "三个切点：\\(D\\in AC\\)，\\(E\\in AB\\)，\\(F\\in BC\\)。"
+        },
+        {
+          "say": "其中 D 在 AC 上，E 在 AB 上，F 在 BC 上。圆心 O 就在圆内。",
+          "show": "切点分别在三条边上，圆心为 \\(O\\)。"
+        },
+        {
+          "say": "内切圆的圆心到三条边的距离都相等，这个距离就是半径 r。",
+          "show": "圆心到三边距离相等，均为 \\(r\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["incircle", "O", "D", "E", "F"],
+          "label": "圆与三边相切"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "② 三个切点",
+          "tone": "key",
+          "at": {"section": "cond", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 找圆心与半径"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "设内切圆半径为 \\(r\\)，则 \\(O\\) 到三边距离都为 \\(r\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "切点：\\(D\\in AC\\)，\\(E\\in AB\\)，\\(F\\in BC\\)"
+        }
+      ],
+      "figures": [
+        {"id": "O", "type": "point", "x": 1, "y": 1, "label": "O", "sentence": 1},
+        {"id": "D", "type": "point", "x": 0, "y": 1, "label": "D", "sentence": 1},
+        {"id": "E", "type": "point", "x": 1.6, "y": 1.8, "label": "E", "sentence": 1},
+        {"id": "F", "type": "point", "x": 1, "y": 0, "label": "F", "sentence": 1},
+        {"id": "incircle", "type": "circle", "center": "O", "radius": 1, "label": "⊙O", "sentence": 1}
+      ],
+      "tones": []
+    },
+    {
+      "id": "method",
+      "label": "面积法",
+      "gap": {
+        "seconds": 10,
+        "label": "面积怎样用 r 表示？",
+        "hint": "把面积拆成三个小三角形",
+        "hintAfter": 3,
+        "answer": "S=1/2×周长×r",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们试着连一下圆心 O 和三个切点 D、E、F。这三条线段就是半径。",
+          "show": "连接 \\(OD\\)、\\(OE\\)、\\(OF\\)，它们都是半径 \\(r\\)。"
+        },
+        {
+          "say": "因为半径垂直于切线，所以 OD 垂直 AC，OE 垂直 AB，OF 垂直 BC。",
+          "show": "\\(OD\\perp AC\\)，\\(OE\\perp AB\\)，\\(OF\\perp BC\\)。"
+        },
+        {
+          "say": "这样三角形 ABC 就被分成三个小三角形，每个小三角形的底是一条边，高都是 r。",
+          "show": "三个小三角形的高都为 \\(r\\)。"
+        },
+        {
+          "say": "所以总面积等于二分之一乘周长再乘 r。这个式子先记下来。",
+          "show": "\\(S_{\\triangle ABC}=\\frac12(AB+BC+CA)r\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "method", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["OD", "OE", "OF"],
+          "label": "半径垂直于三条边"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "③ 半径都相等",
+          "tone": "key",
+          "at": {"section": "method", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "④ 半径垂直边",
+          "tone": "key",
+          "at": {"section": "method", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "③ 面积法"
+        },
+        {
+          "sentence": 3,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S_{\\triangle ABC}=\\frac12 AB\\cdot r+\\frac12 BC\\cdot r+\\frac12 CA\\cdot r\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S_{\\triangle ABC}=\\frac12(AB+BC+CA)r\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：\\(S=\\frac12 Lr\\)"
+        }
+      ],
+      "figures": [
+        {"id": "OD", "type": "segment", "a": "O", "b": "D", "aux": true, "sentence": 1},
+        {"id": "OE", "type": "segment", "a": "O", "b": "E", "aux": true, "sentence": 1},
+        {"id": "OF", "type": "segment", "a": "O", "b": "F", "aux": true, "sentence": 1},
+        {"id": "right-D", "type": "rightAngle", "atPoint": "D", "from": "O", "to": "A", "sentence": 2},
+        {"id": "right-E", "type": "rightAngle", "atPoint": "E", "from": "O", "to": "A", "sentence": 2},
+        {"id": "right-F", "type": "rightAngle", "atPoint": "F", "from": "O", "to": "C", "sentence": 2}
+      ],
+      "tones": [
+        {
+          "at": {"section": "method", "sentence": 2, "frac": 0.6},
+          "tone": "right",
+          "figure": ["right-D", "right-E", "right-F"]
+        }
+      ]
+    },
+    {
+      "id": "solve",
+      "label": "求解",
+      "gap": {
+        "seconds": 6,
+        "label": "r 等于多少？",
+        "hint": "六等于六乘 r",
+        "hintAfter": 2,
+        "answer": "r=1",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "回到直角三角形，面积是二分之一乘三再乘四，等于六。",
+          "show": "\\(S=\\frac12\\times3\\times4=6\\)。"
+        },
+        {
+          "say": "周长是三加四加五，等于十二。代入刚才的式子，六等于二分之一乘十二再乘 r。",
+          "show": "\\(6=\\frac12\\times12\\times r\\)。"
+        },
+        {
+          "say": "解这个方程，r 等于一。内切圆的半径就是一。",
+          "show": "\\(r=1\\)。"
+        },
+        {
+          "say": "记住这个模型：直角三角形的内切圆半径，也等于两条直角边的和减斜边，再除以二。",
+          "show": "直角三角形：\\(r=\\frac{a+b-c}{2}\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["incircle", "O"],
+          "label": "半径求出来了"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "⑤ 半径是 1",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "④ 代入求解"
+        },
+        {
+          "sentence": 1,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S=\\frac12\\times3\\times4=6\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(L=3+4+5=12\\)，\\(6=\\frac12\\times12\\times r\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "所以 \\(r=1\\)，即 \\(\\odot O\\) 的半径为 \\(1\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "直角三角形：\\(r=\\frac{a+b-c}{2}\\)"
+        }
+      ],
+      "figures": [],
+      "tones": []
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "perpendicular", "label": "CA ⊥ CB", "a": "C", "b": "A", "c": "C", "d": "B"},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]},
+    {"type": "geom", "op": "collinear", "label": "A、D、C 共线", "points": ["A", "D", "C"]},
+    {"type": "geom", "op": "collinear", "label": "A、E、B 共线", "points": ["A", "E", "B"]},
+    {"type": "geom", "op": "collinear", "label": "B、F、C 共线", "points": ["B", "F", "C"]},
+    {"type": "geom", "op": "equal_length", "label": "OD = OE", "a": "O", "b": "D", "c": "O", "d": "E"},
+    {"type": "geom", "op": "equal_length", "label": "OD = OF", "a": "O", "b": "D", "c": "O", "d": "F"},
+    {"type": "geom", "op": "perpendicular", "label": "OD ⊥ AC", "a": "O", "b": "D", "c": "A", "d": "C"},
+    {"type": "geom", "op": "perpendicular", "label": "OE ⊥ AB", "a": "O", "b": "E", "c": "A", "d": "B"},
+    {"type": "geom", "op": "perpendicular", "label": "OF ⊥ BC", "a": "O", "b": "F", "c": "B", "d": "C"},
+    {"type": "geom", "op": "angle", "label": "∠ODC=90°", "at": "D", "from": "O", "to": "C", "expect": 90}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=5\\)，\\(BC=12\\)，求内切圆半径。",
+      "hint": "先求斜边 13，再用 \\(r=\\frac{a+b-c}{2}\\)。",
+      "answer": "\\(r=2\\)；斜边为 13，\\((5+12-13)/2=2\\)。",
+      "seconds": 22,
+      "replay": "method",
+      "replayLabel": "回看面积法"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，内切圆半径 \\(r=1\\)，斜边 \\(AB=5\\)，一条直角边 \\(AC=3\\)，求另一条直角边 \\(BC\\)。",
+      "hint": "用 \\(r=\\frac{AC+BC-AB}{2}\\) 列方程。",
+      "answer": "\\(BC=4\\)；由 \\(1=\\frac{3+BC-5}{2}\\) 解得。",
+      "seconds": 25,
+      "replay": "solve",
+      "replayLabel": "回看结论式"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "一般地，直角三角形两直角边为 \\(a,b\\)，斜边为 \\(c\\)，内切圆半径为 \\(r\\)。说明 \\(r=\\frac{a+b-c}{2}\\)。",
+      "hint": "用面积 \\(S=\\frac12ab=\\frac12(a+b+c)r\\)，再结合勾股定理。",
+      "answer": "\\(r=\\frac{a+b-c}{2}\\)；由面积法展开并整理可得。",
+      "seconds": 30,
+      "replay": "method",
+      "replayLabel": "回看面积法"
+    }
+  ]
+}

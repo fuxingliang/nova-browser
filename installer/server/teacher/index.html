@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="referrer" content="no-referrer">
+<title>老师自助</title>
+<!-- nova-teacher-page v3 -->
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--fg:#18202f;--muted:#6b7280;--line:#e5e8ef;--pri:#1d4ed8;--pri2:#3b82f6;--ok:#0b7a45;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 34px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 2px 10px}
+.hd h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+.hd .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.card h2{font-size:14px;margin:0 0 10px;font-weight:650;color:#334155}
+.tabs{display:flex;gap:5px;background:#e9edf5;padding:4px;border-radius:12px;margin-bottom:4px}
+.tabs button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:9px;font-size:14px;color:var(--muted);font-weight:600;font-family:inherit}
+.tabs button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(16,24,40,.13)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fbfcfe;font-family:inherit}
+input:focus{outline:none;border-color:var(--pri2);background:#fff}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:11px;background:var(--pri);color:#fff;font-size:16px;font-weight:650;margin-top:16px;font-family:inherit}
+.btn:active{filter:brightness(.95)}
+.btn[disabled]{opacity:.55}
+.btn.ghost{background:#eef2f9;color:var(--pri);font-weight:600}
+.msg{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:10px;line-height:1.5}
+.msg.err{background:#fdecec;color:var(--bad)}
+.msg.ok{background:#e9f7ef;color:var(--ok)}
+.msg.info{background:#eef4ff;color:#1e40af}
+.pill{display:inline-block;font-size:12px;font-weight:650;padding:3px 9px;border-radius:999px}
+.pill.ok{background:#e9f7ef;color:var(--ok)}
+.pill.bad{background:#fdecec;color:var(--bad)}
+.pill.warn{background:#fef3e2;color:var(--warn)}
+.pill.info{background:#eef4ff;color:var(--pri)}
+.pill.muted{background:#eef1f6;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted);white-space:nowrap}
+.kv .v{text-align:right;font-weight:600;word-break:break-all}
+.big{font-size:26px;font-weight:750;color:var(--pri);font-variant-numeric:tabular-nums;line-height:1.15}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;background:#eef2f9;color:#334155;padding:4px 10px;border-radius:999px}
+.muted{color:var(--muted);font-size:13px}
+.foot{color:var(--muted);font-size:12px;text-align:center;padding:14px 6px 8px;line-height:1.8}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c7d2fe;border-top-color:var(--pri);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.linkbtn{border:0;background:transparent;color:var(--pri);font-size:13.5px;font-family:inherit;padding:4px 2px;font-weight:600}
+.hr{height:1px;background:var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+"use strict";
+var LS="nova_teacher_token", LS_DID="nova_teacher_did", LS_AC="nova_auto_confirm";
+var qs=new URLSearchParams(location.search);
+var QRKEY=(qs.get("k")||"").trim();      // 电脑扫码登录：二维码里带的一次性 key
+// 从手机端总入口点「登录这台电脑」进来时带 back=手机页地址，确认后原路返回
+var BACK=(qs.get("back")||"").trim();
+if(!/^https?:\/\//i.test(BACK)) BACK="";
+function lsGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+var S={
+  token: lsGet(LS),
+  did: lsGet(LS_DID),
+  info: null,
+  view: "auth",        // auth | home
+  mode: "login",       // login | reset
+  busy: false,
+  busyAt: 0,
+  draft: {phone:""},  // 登录失败重绘后保留手机号，不用重输
+  msg: "",
+  msgKind: "",
+  qrState: ""          // "" 可确认 | done 已确认 | dead 已失效
+};
+if(!S.did){ S.did="h5t-"+Math.random().toString(36).slice(2)+Date.now().toString(36); lsSet(LS_DID,S.did); }
+
+var ERR={
+  invalid_credentials:"手机号或密码错误",
+  invalid_code:"授权码无效或不可用",
+  phone_taken:"该手机号已注册，请直接用密码登录",
+  invalid_phone:"手机号格式不正确（11 位，1 开头）",
+  weak_password:"密码需 8-64 位，且同时包含字母和数字",
+  account_disabled:"该账号已被停用，请联系学校管理员",
+  login_locked:"尝试次数过多，请约 1 分钟后再试",
+  too_many_requests:"操作过于频繁，请稍后再试",
+  invalid_token:"登录已失效，请重新登录",
+  license_expired:"授权已到期，请使用续期码续期",
+  feature_denied:"该功能未对本单位开放",
+  missing_password:"请填写当前密码和新密码",
+  invalid_old_password:"当前密码不正确",
+  same_password:"新密码不能与当前密码相同",
+  code_expired:"重置码已过期，请让管理员重新生成",
+  too_many_attempts:"错误次数过多，请让管理员重新生成重置码",
+  missing_code:"请填写重置码",
+  missing_credentials:"请填写手机号和密码",
+  qr_expired:"二维码已过期，请在电脑上刷新后重新扫码",
+  qr_used:"这个二维码已经用过了，请在电脑上刷新",
+  not_teacher:"家长账号不能用于电脑登录",
+  network:"网络连接失败，请检查网络后重试",
+  server_error:"服务器出错了，请稍后再试",
+  bad_response:"服务器返回异常，请稍后再试"
+};
+function et(e){ return ERR[e] || ("操作失败（"+(e||"unknown")+"）"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(iso){
+  if(!iso) return "—";
+  var d=new Date(iso);
+  if(isNaN(d.getTime())) return String(iso).replace("T"," ").slice(0,16);
+  var p=function(n){ return (n<10?"0":"")+n; };
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function api(path,method,body){
+  var h={"Accept":"application/json"};
+  if(body) h["Content-Type"]="application/json";
+  if(S.token) h["Authorization"]="Bearer "+S.token;
+  return fetch("/api"+path,{method:method||"GET",headers:h,body:body?JSON.stringify(body):undefined})
+    .then(function(r){ return r.json().catch(function(){ return {ok:false,error:"bad_response"}; }); })
+    .catch(function(){ return {ok:false,error:"network"}; });
+}
+// 手机微信没有开发者工具：把关键事件上报到服务端，便于定位“点了没反应”。
+// 只上报事件名与长度，绝不上报手机号、密码。
+function diag(ev,extra){
+  try{
+    var b={event:ev, v:"v3", key:QRKEY?"1":"0", ua:(navigator.userAgent||"").slice(0,180), ts:Date.now()};
+    if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) b[k]=extra[k]; } }
+    fetch("/api/client/log",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+function showFatal(t){
+  try{
+    var d=document.getElementById("fatal");
+    if(!d){
+      d=document.createElement("div"); d.id="fatal";
+      d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99;background:#fee2e2;color:#991b1b;font:13px/1.5 sans-serif;padding:8px 12px";
+      document.body.appendChild(d);
+    }
+    d.textContent="页面脚本出错："+t+"（请截图发给管理员）";
+  }catch(e){}
+}
+window.addEventListener("error",function(e){
+  var m=String((e&&e.message)||"unknown").slice(0,160);
+  diag("js_error",{m:m, ln:(e&&e.lineno)||0});
+  showFatal(m.slice(0,80));
+});
+window.addEventListener("unhandledrejection",function(e){
+  var r=e&&e.reason;
+  diag("js_reject",{m:String((r&&r.message)||r||"").slice(0,160)});
+});
+var app=document.getElementById("app");
+function msgHtml(){
+  if(!S.msg) return "";
+  var pre=S.busy?'<span class="spin"></span>':"";
+  return '<div class="msg '+(S.msgKind||"err")+'">'+pre+esc(S.msg)+'</div>';
+}
+
+function authHtml(){
+  var isLogin = S.mode==="login";
+  var tabs='<div class="tabs">'+
+    '<button class="'+(isLogin?"on":"")+'" onclick="__nt.mode(\'login\')">登录</button>'+
+    '<button class="'+(!isLogin?"on":"")+'" onclick="__nt.mode(\'reset\')">忘记密码</button>'+
+    '</div>';
+  var form;
+  if(isLogin){
+    // 按钮用 type="button" + onclick：微信/XWeb 里表单 submit 事件偶尔不触发，
+    // 直接绑 click 最稳；表单 onsubmit 只用于键盘“前往/完成”键。
+    form='<form onsubmit="return __nt.login(event)">'+
+      '<label class="f">手机号</label>'+
+      '<input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel" enterkeyhint="next" value="'+esc(S.draft.phone)+'">'+
+      '<label class="f">密码</label>'+
+      '<input id="pw" type="password" placeholder="密码" autocomplete="current-password" enterkeyhint="go">'+
+      '<button class="btn" type="submit" id="loginBtn" onclick="return __nt.login(event)" '+(S.busy?"disabled":"")+'>'+(S.busy?"登录中…":"登录")+'</button>'+
+      '<div class="muted" style="text-align:center;margin-top:9px">若点了没反应，可按键盘右下角的「前往 / 完成」</div>'+
+      '</form>';
+  }else{
+    form='<form onsubmit="__nt.reset(event)">'+
+      '<label class="f">手机号</label>'+
+      '<input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">'+
+      '<label class="f">重置码（管理员给的）</label>'+
+      '<input id="rc" type="text" maxlength="32" placeholder="输入重置码">'+
+      '<label class="f">设置新密码</label>'+
+      '<input id="np" type="password" placeholder="8-64 位，含字母和数字" autocomplete="new-password">'+
+      '<button class="btn" type="submit" '+(S.busy?"disabled":"")+'>重置密码</button>'+
+      '</form>';
+  }
+  var qrBanner = QRKEY
+    ? '<div class="msg info" style="margin:0 0 11px">扫码登录电脑：已登录的手机会自动确认；未登录时输一次账号密码即可，之后会记住。</div>'
+    : "";
+  return '<div class="hd"><div><h1>老师自助</h1>'+
+    '<div class="sub">查看授权、续期、修改密码（手机即可，不用开电脑）</div></div></div>'+
+    qrBanner+
+    '<div class="card">'+tabs+form+msgHtml()+'</div>'+
+    '<div class="foot">本页只用于你自己的账号操作，请勿把密码告诉他人。<br>'+
+    '<a href="/m/" style="color:#1d4ed8;text-decoration:none">打开 Nova 手机端（添加到桌面） ›</a></div>';
+}
+
+function statusOf(lic){
+  var st=String((lic&&lic.status)||"").toUpperCase();
+  if(st==="ADMIN") return {pill:"info", text:"管理员账号"};
+  if(st==="ACTIVE") return {pill:"ok", text:"授权正常"};
+  if(st==="EXPIRED") return {pill:"bad", text:"已到期"};
+  if(st==="NONE"||!st) return {pill:"muted", text:"未开通"};
+  return {pill:"warn", text:st};
+}
+
+function homeHtml(){
+  var it=S.info||{};
+  var lic=it.license||{};
+  var st=statusOf(lic);
+  var isAdmin=String(lic.is_admin||"").toLowerCase()==="true"||st.text==="管理员账号";
+  var feats=it.features||[];
+  var exp=lic.expire_at||"";
+  var days=lic.days_left;
+
+  var licRows='';
+  licRows+='<div class="kv"><span class="k">状态</span><span class="v"><span class="pill '+st.pill+'">'+esc(st.text)+'</span></span></div>';
+  if(lic.org_name) licRows+='<div class="kv"><span class="k">单位</span><span class="v">'+esc(lic.org_name)+'</span></div>';
+  if(!isAdmin){
+    licRows+='<div class="kv"><span class="k">到期时间</span><span class="v">'+esc(fmt(exp))+'</span></div>';
+    licRows+='<div class="kv"><span class="k">剩余</span><span class="v">'+
+      (typeof days==="number"? (days>0? (days+" 天") : "已到期") : "—")+'</span></div>';
+  }else{
+    licRows+='<div class="kv"><span class="k">说明</span><span class="v">管理员账号不受单位授权限制</span></div>';
+  }
+
+  var featHtml = feats.length
+    ? '<div class="chips">'+feats.map(function(f){return '<span class="chip">'+esc(f.name||f.code)+'</span>';}).join("")+'</div>'
+    : '<div class="muted">暂无开放的功能位</div>';
+
+  var role=String(it.role||"user");
+  var accountCard='<div class="card"><h2>账号</h2>'+
+    '<div class="kv"><span class="k">手机号</span><span class="v">'+esc(it.phone||"—")+'</span></div>'+
+    (it.real_name?('<div class="kv"><span class="k">姓名</span><span class="v">'+esc(it.real_name)+'</span></div>'):"")+
+    '<div class="kv"><span class="k">角色</span><span class="v">'+
+      esc(role==="admin"?"管理员":(role==="superadmin"?"超级管理员":(role==="parent"?"家长":"老师")))+'</span></div>'+
+    '</div>';
+
+  var renewCard='<div class="card"><h2>续期</h2>'+
+    '<div class="muted" style="margin-bottom:2px">把管理员给你的续期授权码填进来，到期时间会自动延长。</div>'+
+    '<form onsubmit="__nt.renew(event)">'+
+    '<input id="rc" type="text" maxlength="32" placeholder="续期授权码" style="margin-top:10px">'+
+    '<button class="btn ghost" type="submit" '+(S.busy?"disabled":"")+'>提交续期</button></form>'+
+    '</div>';
+
+  var pwdCard='<div class="card"><h2>修改密码</h2>'+
+    '<form onsubmit="__nt.changePwd(event)">'+
+    '<label class="f">当前密码</label>'+
+    '<input id="op" type="password" placeholder="当前密码" autocomplete="current-password">'+
+    '<label class="f">新密码</label>'+
+    '<input id="np" type="password" placeholder="8-64 位，含字母和数字" autocomplete="new-password">'+
+    '<label class="f">确认新密码</label>'+
+    '<input id="np2" type="password" placeholder="再输一次新密码" autocomplete="new-password">'+
+    '<button class="btn ghost" type="submit" '+(S.busy?"disabled":"")+'>保存新密码</button></form>'+
+    '<div class="muted" style="margin-top:10px">改密后，其它设备上的登录会失效，需要重新登录。</div>'+
+    '</div>';
+
+  var who=it.real_name||it.phone||"";
+  var qrSet='<div class="card"><h2>扫码登录</h2>'+
+    '<label style="display:flex;align-items:flex-start;gap:9px;font-size:15px;line-height:1.5">'+
+    '<input type="checkbox" id="ac" '+(lsGet(LS_AC)==="0"?"":"checked")+' onchange="__nt.setAuto(this.checked)" style="width:18px;height:18px;margin-top:2px">'+
+    '<span>扫码后自动确认登录（关闭后，每次需要在手机上点「确认登录」）</span></label>'+
+    '<div class="muted" style="margin-top:8px">这台手机的登录状态会保留，下次扫码不用再输账号密码；活跃使用会自动续期。</div></div>';
+  var qrCard="";
+  if(QRKEY){
+    if(S.qrState==="done"){
+      var backHref=BACK||"/m/";
+      var backLabel=BACK?"返回手机端（继续输入 / 遥控）":"打开 Nova 手机端（可添加到桌面）";
+      qrCard='<div class="card"><h2>扫码登录电脑</h2>'+
+        '<div class="msg ok" style="margin-top:0">已确认登录'+(it.real_name?("："+esc(it.real_name)):"")+'。电脑会在几秒内进入已登录状态。</div>'+
+        '<a class="btn ghost" href="'+esc(backHref)+'" rel="noreferrer" style="display:block;text-align:center;text-decoration:none;padding:11px;border-radius:11px;background:#eef2f9;color:#1d4ed8;font-weight:600">'+backLabel+'</a></div>';
+    }else if(S.qrState==="dead"){
+      var retry=BACK?(BACK+(BACK.indexOf("?")>=0?"&":"?")+"login=1"):"";
+      qrCard='<div class="card"><h2>扫码登录电脑</h2>'+
+        '<div class="msg err" style="margin-top:0">这个登录码已失效（5 分钟内有效）。</div>'+
+        (retry?'<a class="btn ghost" href="'+esc(retry)+'" rel="noreferrer" style="display:block;text-align:center;text-decoration:none;padding:11px;border-radius:11px;background:#eef2f9;color:#1d4ed8;font-weight:600">重新获取登录码</a>'
+              :'<div class="muted">请在电脑上点「刷新二维码」后重新扫码。</div>')+'</div>';
+    }else{
+      qrCard='<div class="card"><h2>扫码登录电脑</h2>'+
+        '<div class="muted" style="margin-bottom:2px">确认后，这台电脑会切换为你的账号，电脑上原来的账号自动下线。若不是你本人的电脑，请不要确认。</div>'+
+        '<button class="btn" onclick="__nt.confirmQr()" '+(S.busy?"disabled":"")+'>确认登录</button></div>';
+    }
+  }
+  var appCard='<div class="card"><h2>Nova 手机端</h2>'+
+    '<div class="muted" style="margin-bottom:10px">从桌面图标进入，全屏无地址栏；登录状态长期保留。</div>'+
+    '<a class="btn ghost" href="/m/" style="display:block;text-align:center;text-decoration:none;padding:11px;border-radius:11px;background:#eef2f9;color:#1d4ed8;font-weight:600">打开手机端并添加到桌面</a></div>';
+  return '<div class="hd"><div><h1>老师自助</h1><div class="sub">'+(who?("你好，"+esc(who)):"")+'</div></div>'+
+    '<button class="linkbtn" onclick="__nt.logout()">退出</button></div>'+
+    qrCard+
+    (role==="parent"?'<div class="card"><div class="msg info">这个账号是家长账号，请使用老师给你的绑定码页面（/p/）。</div></div>':"")+
+    appCard+
+    accountCard+
+    qrSet+
+    '<div class="card"><h2>授权</h2>'+licRows+
+      '<div class="hr"></div><div class="muted" style="margin-bottom:8px">功能</div>'+featHtml+
+    '</div>'+
+    renewCard+
+    pwdCard+
+    msgHtml()+
+    '<div class="foot">授权与账号信息实时来自学校服务器，本页不保存任何密码。</div>';
+}
+
+function render(){
+  app.innerHTML = S.view==="auth" ? authHtml() : homeHtml();
+  window.scrollTo(0,0);
+}
+function busyOn(t){ S.busy=true; S.busyAt=Date.now(); S.msg=t; S.msgKind="info"; render(); }
+function busyOff(){ S.busy=false; S.busyAt=0; }
+function showErr(e){ busyOff(); S.msg=et(e); S.msgKind="err"; render(); }
+function showOk(m){ busyOff(); S.msg=m; S.msgKind="ok"; render(); }
+
+function autoConfirmQr(){
+  if(!QRKEY || S.qrState!=="") return;
+  if(lsGet(LS_AC)==="0") return;
+  var tries=0;
+  (function tick(){
+    if(!QRKEY || S.qrState!=="") return;
+    if(S.busy && tries<12){ tries++; setTimeout(tick, 400); return; }
+    window.__nt.confirmQr();
+  })();
+}
+window.__nt={
+  mode:function(m){ S.mode=m; S.msg=""; render(); },
+  login:function(ev){
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    var phEl=document.getElementById("ph"), pwEl=document.getElementById("pw");
+    var phone=((phEl&&phEl.value)||"").replace(/\s+/g,"");
+    var pwd=(pwEl&&pwEl.value)||"";
+    diag("tap_login",{busy:S.busy?1:0, p:phone.length, w:pwd.length});
+    // 只有上一次请求确实还在进行中（12 秒内）才忽略；避免 busy 卡住后永远点不动。
+    if(S.busy && (Date.now()-(S.busyAt||0))<12000) return false;
+    S.busy=false;
+    if(!phone||!pwd){ showErr("missing_credentials"); return false; }
+    S.draft.phone=phone;
+    busyOn("正在登录…");
+    api("/auth/login","POST",{phone:phone,password:pwd,device_id:S.did}).then(function(r){
+      diag("login_result",{ok:(r&&r.ok)?1:0, e:String((r&&r.error)||"").slice(0,40)});
+      if(r&&r.ok&&r.token){
+        S.token=r.token; lsSet(LS,r.token);
+        S.info=r; S.msg=""; S.msgKind=""; S.busy=false; S.view="home"; render(); boot(); autoConfirmQr();
+      }else{ S.mode="login"; showErr((r&&r.error)||"server_error"); }
+    });
+    return false;
+  },
+  reset:function(ev){
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    if(S.busy) return false;
+    var phone=(document.getElementById("ph").value||"").trim();
+    var code=(document.getElementById("rc").value||"").trim();
+    var np=document.getElementById("np").value||"";
+    if(!phone||!code||!np){ S.msg="请把手机号、重置码、新密码都填上"; S.msgKind="err"; render(); return false; }
+    busyOn("正在重置…");
+    api("/auth/reset_by_code","POST",{phone:phone,code:code,new_password:np}).then(function(r){
+      if(r&&r.ok){ S.mode="login"; showOk("密码已重置，请用新密码登录。"); }
+      else{ S.mode="reset"; showErr((r&&r.error)||"server_error"); }
+    });
+    return false;
+  },
+  renew:function(ev){
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    if(S.busy) return false;
+    var code=(document.getElementById("rc").value||"").trim();
+    if(!code){ S.msg="请输入续期授权码"; S.msgKind="err"; render(); return false; }
+    busyOn("正在续期…");
+    api("/license/renew","POST",{code:code}).then(function(r){
+      if(r&&r.ok){
+        S.info=Object.assign({},S.info,{license:r.license,features:r.features});
+        showOk("续期成功，到期时间已更新。");
+      }else{ S.view="home"; showErr((r&&r.error)||"server_error"); }
+    });
+    return false;
+  },
+  changePwd:function(ev){
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    if(S.busy) return false;
+    var op=document.getElementById("op").value||"";
+    var np=document.getElementById("np").value||"";
+    var np2=document.getElementById("np2").value||"";
+    if(!op||!np){ showErr("missing_password"); return false; }
+    if(np!==np2){ S.msg="两次输入的新密码不一致"; S.msgKind="err"; render(); return false; }
+    busyOn("正在保存…");
+    api("/auth/change_password","POST",{old_password:op,new_password:np}).then(function(r){
+      if(r&&r.ok){ showOk("密码已修改，其它设备需要重新登录。"); }
+      else{ S.view="home"; showErr((r&&r.error)||"server_error"); }
+    });
+    return false;
+  },
+  confirmQr:function(){
+    if(S.busy||!QRKEY) return;
+    busyOn("正在确认…");
+    api("/auth/qr/confirm","POST",{key:QRKEY}).then(function(r){
+      diag("qr_confirm_result",{ok:(r&&r.ok)?1:0, e:String((r&&r.error)||"").slice(0,40)});
+      if(r&&r.ok){
+        S.qrState="done"; busyOff(); S.msg=""; S.msgKind=""; render();
+        // 从手机端总入口过来的：确认后自动回到手机页，继续输入/遥控
+        if(BACK) setTimeout(function(){ location.href=BACK; }, 1200);
+        return;
+      }
+      var e=(r&&r.error)||"server_error";
+      if(e==="qr_used"||e==="qr_expired"||e==="not_teacher") S.qrState="dead";
+      busyOff(); S.msg=et(e); S.msgKind="err"; render();
+    });
+  },
+  setAuto:function(v){
+    lsSet(LS_AC, v?"1":"0");
+    S.msg = v ? "已开启自动确认：扫码登录后无需再点按钮" : "已关闭自动确认：以后扫码后要在手机上点「确认登录」";
+    S.msgKind="ok"; render();
+  },
+  logout:function(){
+    var tk=S.token;
+    S.token=""; lsDel(LS); S.info=null; S.view="auth"; S.mode="login"; S.msg=""; S.msgKind=""; render();
+    if(tk){ fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tk},body:"{}"}).catch(function(){}); }
+  }
+};
+
+function boot(){
+  if(!S.token){ S.view="auth"; render(); return; }
+  S.view="home"; render();
+  api("/auth/info","GET").then(function(r){
+    if(r&&r.ok){ S.info=r; render(); autoConfirmQr(); }
+    else{
+      lsDel(LS); S.token=""; S.info=null; S.view="auth"; S.mode="login";
+      S.msg=et((r&&r.error)||"invalid_token"); S.msgKind="err"; render();
+    }
+  });
+}
+diag("page_load",{tk:S.token?1:0});
+render();
+boot();
+})();
+</script>
+    <footer style="padding:10px 12px 16px;text-align:center;font-size:12px;color:#8a93a3;opacity:.9"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" style="color:inherit;text-decoration:none">湘ICP备2026048738号-1</a> · <a href="https://beian.mps.gov.cn/#/query/webSearch?code=43012102001467" target="_blank" rel="noreferrer" style="color:inherit;text-decoration:none"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAiMElEQVR42u2beZRdR33nP1V1t3ff2v16U6ullmQtlmTLMhbewLGEjTG2gQCWwGASGMJ+EgIMYTNpdSDJOAwh6xBsQkISkrFkwhaDIcTyEm/YxguWbEvW1mp1q/d++7tLVc0f3TImYLANTHLmTJ3Tp1/f9/requ/71W/5/r4F/xeHtVZYu0tZa8XTr+3ZM+QMDQ1J/p8c1opdu3Ypa3epp1/e9fV/Xf4PN944+B8Akrt27VLwQ4B+2cP5Jd1X7Nq1S27fDkIIvQM0wIZ378l98Nxjv37mKi5f2bH/V9qthtx71/X3PLB//pbbvl//uhDikaeDATsRYtgC9pcFwC8SaTE0NCS2bt0qt23blp68uPIlv9/7mQ+dev6m5VxeonWJao4tmx4b5e7vHSY2Lhe8sI+BNauoGFmvJ9mvfvO22jc/+b9nbpm89w8nAIQAY3Yp2G6EEPa/HABDQ0Ny69at8qKXbEvNU9Mb8v76Hze98gVrvZf1FZovLZqpwfrkUb5//zi33D1pHjletJXIk9q6dPpNe/aahr3oxVm1+YzlZHsGOTrhj/zguLzzsZGpv/rI+z5yF5Ce9BcLoPzigPi5ABAC7FNTWe1//I93bnnVi/MXru2qvEalzbMaJ0Z48olJ9txxwjwwEpqxaqAc1xVGeDhSIwFtJFFq8URk1yxJzQWnt8WZ6zLy1NNXEXk99sh84eH9x6tf+IsvHrn59ps+dWABiCEpxLD5r2AB4tOf+8ppL1ynX92Vrb6my2mdHs+NypHDE9x+z6j5/sG8HZ/PSqtc0YwVUthFxAzaLjxcCLAIhFBYC4GTkPPadv2y2Gw9y1dbTitSGljKnOqd/8EBe2fDXfMbO67YdmJoyMrhYWH+UwAYGhqSw8PD9uZ/+s3z1i/v+W7Ra2eefGKKW+84zsNHPH1oOiuUcmWsXaLUkMsolvc7rBhwWdot6e0JyWZBKI/pyRZTczFHjzU4MmY4Pm1IYoHrCKRts7wwbbZswJ65oaDO2jKICApPTEe5u151znvfuQ/i/xQA7K5dSu7YoW/4mw/97uUbkuFr/3J/9M0Hi670QikQBJ6gFWlyecu2F+Z5yRmCVasDChlDy4akiSbrTuFkAmbqZbKeJJNpMz0f8eijbb52a8z9j8Q4SqEcaEWGvJfYFfnj5spLO9WmLR1c/7XaSz7xmX+81doh8fNsh+cVBncDlrPczadEl49PtOx9h7tdJ/Bl4GgEllozZfP6kDe/OmTz6pR2nBAnFSqJRPkGm1RwMhEqbZOxMUkjIGpYAuly4RbD1rPhu3c4XH+jZmwW8qHEaF88PLlcZR7OJBe8JFQ9+fl3gdjz827j5wzA5z73dnfHjh3J3173O69e2umdfeMtY2a2kZWZwGAtVFuWV11S5p3bDTnfYbpi8EsZMn6JeGqK6SePMT82j2NihLVolSW3oofewU4yuQ6q1RgdJ7z0fJ91awKuvb7OQ/si8jlJJuNw8EjDmZp0ueC8Zedk6emBnVNDQ8jh4ednBeK5pLEPPHCds2XLO5KLfvX9a6+/Zsm3MtMPrXjnH7TFiXa3UCKh1Ta86dVlrr7UwQAKgRtqJo7McfC2USYePkFruoHfhKAY4nkOzckK7Zwi259j9fnLOOXcJYgctHVAEPpUZtr8yRcb3PmgppCXNNpw1UXWvOt1Bfl3d7hfesf7rr16ISoAPHcQxLNZuJLCnozx11x77ZpfPTd/86n+3lUf+/Soue/YEilFAtLh1y53uXJbk7n5LMW8iyuq3HvzKE/8636CGUE+8PBdBfUGK1+/jeZshYlvPYhbCEmSlHqckvYoNl++itXn99CwWaznk7Rjrv2bhPv3pji+ROrIfvKtrtlw1lrxUGvr2156wblfkAL080iYnqUFbFdXfeR1ay5edejNV5yV7PAbYyv/6K+O6T1P9CjXFdQamisvzfLRtxlOjKa0jaY7J7nz7x7j6HdH6QpDPClQFjKrevC7XU65+kqqR44y9p27iKcS0uk6WmuSJKalLate1sPa165jfq5JoatEmsT89z+J2H/URSqXTqdiP/FbJTuweoW88fbqje/+w7kPMfnZQ09bl/25ALBDQ1IMD5uPfOSaK9/8itIHOvx0VcbUe+6840G++m/WPD5RlqnKIKzB8Vz++L2GFX2ayEAYwh2ff5TJO6ZYfupSfOlTOTiOwNJ0LMGWZWzccRGzR/ey96bHcUciCqnBRDGljatoVmrUnhxj1faVrL68QL2iKfUVueVBl9/9C0EuFGityDnzfOCNwr5wc5c41uyaPjBmvmTD4p9deeX7Dz1bC3jGEvTWrQvvreqav6g7eejc73z55q73fPTh9I+/0mnuH++X2vVRylJrWy7cYlh/qqDVgkJPiR98c5yxW6YpdOdZ9qpz6HjpGkzexUpwam1WrDmbR+86wMiDe+lzM6hKC2ssojtHzyvOoOfiU3HKWUb//QTj+zS5rjz1muTCMxLOOd1Qb4KjUqppiaEv+OIP/vKYHn90b9fL10y/d40/88Bll73lnJP5yvMGAG4FYGnHfKNQjs03HxnQD04OOK0kkKEnMFagLWQ8wWXntojbFfxyB8ceHOOJrzxBR8YjYx2OHhzh4J0P0GpGpBr8QoHjhx5n9Ka7mburhdGGwHcwxmAVTE5OcGzfY4AhmdU8/g8HSeIQFQp8k3LZ+QlKAEbgihSpPG7d36c++PnQ/uUXDyRFHiuddXqpH2Djxn3ieQOwdfF3PpdIJbUEROhopABtLUJAO7KcssxhxbIszaSIbc0xsucIQewSOAKlU6Zve4zmQ1UCLZHGkrYjWnfuY1kTehKIDswipIDUkIlg/OuPULlvCjS4vsJMG0ZuPUxqE5qpYsMKlyXdhiQVgEAIS85LEcIVab5PDW7M2y1r/eTnzwPy68SePVudsHZQWhOTJAs+xbJAV0ggNYLVyxJIDVpmcKQirngEwqKEJG0mFITEKoFQAhV45JYvodWoER2dxWDJZAO8rjytmQbtepusNmQcF4xY+HYstA/GGJshilv0ZidZs7SDsYkMjgvWGLRemE+zEWEdKU5bnxPP1sE/owU4Z1+XbNs2nLbidttqibYOYLGAZKEMlMJwSn+Mm8xh0zppnCGeqaKkwFoQQi4UPEhsnLL0si30veEcGrKJcRTKVfhrljL4zq34Zy0lFSAchQSktWDBKEFrrk3YqEFzDp20WdkXobFgDYhF/khImhEILKF0jBTY7u7J574FhoaGpAAue+37Vt/97T+8Oud1vEynCUIaaRCctANhQQlY2i1xcwW8bJa5oxM0ZloIJbHW/vDHGGQh5NhMje/tuonqtMZI0K5irtZi37fvZm6iAkphzdNzGQsOVEcbtMZauBkHJ1umoxxgbApCLixBSKywSGWFbVluuy8KjN2ltm69TT9nAHYCls+5v/NG+alz+4/8/WlLk83NlsZzpTy5eAtoIVAOSMcHJ4OIarTH5yAxC3v6R3gDSdKKmb71IcT+KkEzQVmLiAzO/uO07xmlue8EIk1AiKeAA1BSkLY11WkHx3dwXA/HsSDBiKfFcguFTCBE2rKnrXziczd+/p67zzvvHf1CwBDPHA3kj337w8PmU8OHN2/qr1yezD+hq7UZ4wiD76YYCwKBtAKMxXHAdzxoJwgisiUHZcVTN13MTxdep4ZCKglaCl+DSAzCGBAKtwYlq3DsT56nQuIUHKqJxCQpgdSLkeAkXWgQVpLLKqzRYllhqvza80deeP0nsm+3FnbaZ44GP/LEnTsXPnj2pvTSQkfkNkSeqfFEKteQzxiEWfwHsfBY31E4fhsjI3LdPTiBg+suvinEU9ZiFl93ntpDblmJsDvE6w7xukLccobcik7y67rQ6qTFCMQieNZalAtB0cENMjTbLZZ0awIlMHYBAIEEqynkUlpzmsmjidGNqolqc2/dtOlTWSl3n+Rfnl0UWLkscwqexVqNm/FRtCkXFryNxaKxSEdQrRv2jxk2rsmQJIKwK0OY90mrCY6z4AilEGhtEK7LwGs2kF8/gK1rLAKrDNIo3Lxi5rERHvmfdyCtRcoFH4IQmDiluLKHsNvBxlWCbJ7HjqTEKQSOBasQViCkpbdLIaVAup6w2hP9XUJec82LzI4di4YinmUU6PDqCdqDcJA4dtCxS1fZLiwIEHbB28YaHtkXkERgdYzf45FdnsUmGotZ3MsGaQwDV7yIzOkvALcDSj2Izl5EsRfR0UXqdBKeupnOrRtIhYGTPkBYiFNyKzsRvgfKJzYh9z5WACsXaDQgtQbHU3QXW0TtBBwXY5VNTdD5tX/ZdcGCdQ89ewuwaShB4JgavufheJqlvfFTMUAiQFsCx7J/NKZeE5RyTVSmwPJXbKTy+N1I5WLdBdgTYUhMEzc+RtpsYqTEGIOSEmtSbKpRuQBtY1qxxAk8AJI4IRzoZsXL+0itJWk5TDU0R8YFrrc4G2HQVpAJEjJehlpVEGTzQmfy2pfd/vqVamAhK9z4bADYjhC7SSHWDYVIaljbYL5hGOzV+N6i31n0vb4vGBmLueW+Fm+4sE2zaiiv6WbJJcvpOzNPNmyhU41JHbz+PF6ujPZDfGcOqzXoGOtm0W4POkk47eIy7U0ubiaDCjxqo23m9s+Q6awyX11gke99xGNyShEGFmMEUkKSWMpdho7sPGkdfKWZm7aonEe5ZNNnmwkK2GutheNT9Gf7FKko4odQn55nSclSLqRMVx1cZ2E7WAsKh2/ek+NlF5TxTRubRnRfWCDfoSj0DoCTQ9sAq1uk7UlIq8iMg3RSjE7QQmNTgdItutYVkZt7FzIbo3G6JnF6i+h6Dc/JUY1zfPt7FimfXvMKLIZ1SyNC1WQ2dcmaOnHskGQkk9W4ZS1i9+6fAcBJcvGOm37/k8v666+sVStG5vpVKCSVkRG6+jOsXt5m9MEcrgekFmMg8CVPHoGb7hJcfUUHc8dmyahZRh7LccenD1LIduP4Pj4xrhJoFWNtltQYfNdHk+J5k6Q6RQkXKzySdotU1Fl/Xp6epQYjHXJhjq/8i+DAUU0+52A1GCwC0FqxdgWoFERQROYCRJLFYY6lBfc8Idht7XbzjABYEEIMm9e96f1rBzvrv1mUx2m6WkS1BlJX6ejrRiRVzj6twZ4HHATBYoADAziu5UvfSLj4ggzJ3gnmTsSsfFWeM+b72b/rMeLRGmnGwwpBFCVkl+bwloa0oojmWERrPMLNupBodDsiM1hmzZXn0NVjmPreFD39gtFCzA3/6pINJMJYzKJjlwYyHmxaa5mbbeLlMjTrGiGEKgYV+6rzlv62/tOPf0MIsWf79u1q9+7d+sctYGhIMDxsP/Bry4sZeThotGM8VwtHCmoVjbGaqO5y5qmSfFaSaLvY0FiYgOPA9Lzhs/9Y4fLaPNN3zeMWiqw7P8/qjS9i/I5RjtxyGFMTrNu2jv7zwO8FISXtE4onvjxN5cAU2f4ifeeUGLh0BY5jGb93nif+7jD1i8t8ab6D+Yomm1PoxZAmsaTaYdMGl4HSMWbGXYIY0nqFJYMOuG5a8K1bzra3AXsuvrhD7t7NjwOwc/GP6//5GO99lVWD5RBjY6Rtki84xC3L7Jymf2XCaadYvrcXMpmFWsRaizCCfCj4zt2WLivZEFoO3HCA5vgA61+zgo2vKxGsO5v63oi+TW2yA5DpWY+IG4TZEVZfmWf07hwrLxig89QajQnDY18+zti9R/Gl5vZ/19yNRzarsUYsJGLWIpUkahsueEGMqwyV2YhsGNHV7YFJSdO8sPg2UEkTYO3aJfYnboHh4WELcP1Xa4c/enXfPkPm9Iap2cCVwjRGyXd10Zg3uCJh65kt7nvEQS4Ew6eSC2shUJYwXsjMpANje0aojbRYtq2LYH033Vf1YqceoTnZxbFbjmJtmyWbAgpLBGvfuBxdVxy/q8bRbz/JzMEphCcxCKQx+K7GWrFQXVqwQpAmlnLZ5+y188yOtOkshhTLIHSNKM0TtSHIGnFithn+rChglRTo8eumx6Y/Ot23tkhjJrEqrQkrSjhpi2whZno84vxNAeWOkEpL4jgLjlCKhT0ZmJi8TEmMINIaP1BUD0zxgwNTZDpHCHvzpFpSmTiIqxukBp74mkdpaR4/UyOebdAar5LYlHbGRWuLKyTdtoVrUmLho6wBIZAC6pHlok2Wgc4ZDh6L6B0MIWlAdintdh/WCWTq5HQzrX0fYGpqo33GTDDVNyhAHBlvPSAcg5B5W6spMAHIPLm+fgh6WdLZ5uXnR0RtwVO1jgVjFTlryaZN0BAohyjWBGf0kHvZMlTWksYNSustG9/aw5Zr1nLOxzew/jeW4/Yb5udm0aJFcHYv6fIiIjaUpEIJS95GZBZ9/slHCmvJ5nwuvyCiOdeisOQMpFU4bkg1ytFoahsWS/LETKNx+JC8D2Dv3r32xwutp8YGcdttt9kXnnn27NIu+dZsRkjr5FEyFcrL4sgIz1RpN+osXyq45b4sUaKQ0ixQU0BbOtSspsfWyUrQUcySi9ay+W2vQC0tYAKfZrtK/xkdlAdXkOvrI25XGD8yT8emFSy9bAvLL9+MNzdNY+8sni+YQnGrWsG4LC0+xSKkoJ1Itr4ox2vPm2R6pEXfKd2InEMqu6jPp/jFPlPsKIofHGne9psfPnSdtdvFtm0/3jh5Kg8YHh42i333By674MOf78+E7xCe1F5rv1LtcaxxQKRMnEjo7Yt5+flN/v47IfmsResFx2SQPOwOMqq62aLHOSuYYM/dNb505FFOO/AgpanjpMJh7P4Z8j0H0FLRPBZhTjRIMnNMd41w/+oXsHSyyaCrOUCe73prGaNISLIYesUCweI6vPKCeVozJxCuwBHHMYnGpD65jkFMEIjZaiLuuG/ua7Bb796xXf2svoBY5CK476sf/tiavvgTlRNHCNQR4RcLWCMw/goazSx6+mGcUge/8ft5qs0A5YgF81ysOVMrcGzMKuaY0VmO6wwrVB3PNTg2IpdoJkwWRySsFDXm3CwFGzGfwA9MFwMqYp2d4BG3jzlVxLGLCwekgmrDcNlLQq65apSDe+cZXN2P8ttgmui2IW4rEyzZLG9/1Hz/sjf+j7OkBGN+crNE/XBLDYnPfnZZePs/X/mn61d3foi0aZtTEzJNHKJGRKPtke/tp9DhMT1So6OjQTHvc8eDAb4nF7Kpk2YlAeVwQhRoKZfQFdRUhjlC5mWecVWkrjLU3BxH3Q6mRZ4RUWLaLRF4DhUnw0Gnh1QEONiFdFcsUHBpbCj3BPzeO1NqR49gwn46B08hrtZoTI3TmEtotSzaKLxMNj3jBZe0v3Hz5COCKf2TCmK5yAQJIYaN6hRrA8+8QyRzNtZSlNeeSmnFRtzCGmwsqBzdS2X8MD2r84wfslxxfp1zN0eLjQqQcoEHiVNLlGp8NA4WDSgMvkhxrSaUbUqZFoGMUGkLkcb4IsWxKcZYPGsJpUZJgxY/FM0JLIlweNdVGXrkYSo1wZJ+ydyB+6iMj9NsFXC6NhL0nyFE12kMLutY/iub7Gf/6BNXLbOL63ymPMBICWOPtfdOTczdM9iZOS9NjNWJFkGYJbckQ76vi+bUceK5SWQpT1jMM3Fknne/2mHfQWi2fdIUHE/Q1e1hUst8tYGUHo4QGAPGQJzCm69I2bLeUGvEHJ9oc+OtRSYqWTxlEBa0sbRaBiklmUBisSgB1Zrl4guzXLJ+lEcfqLB04zpqs7O0Zlr4Xeso9HYhpIdwsjSbVWptaV1XVJVqPCMl9pRjMDdsV8O7d6drT7+wcNamnkvTVl0bI2VqElAKTAM/DPHDPHG1iZGC8QnN8s6E7l7Bg4dDzt7kIWjzwasFr39Jg7he5aGDIWlqka4kCCwZ37JjW4styyt05NucNqhZ1WO5a29IFAvixDA44HHeZp+sbzg+mWCMIk1TBpYFfPwtFaYPHcLzSjhYIh1SWrYBv1BAmBhtskQ6ATyTDz1x4OjsA1e968ifWbvXbNu27ZmrQbFj92IU2PfnZw02L71gS/lllWqcpKl1lbZYJSCO8EREqb9I3DRkAsORvbNcsMGlvzzPkmKdVqtJNsjQmXG45MVlRiqScslhabnNhhUOgajRnTvB0SNtssUA61j6CoacXyLwFa04ZdUSzQde02K2bfjzL5cYH4+Zrnl8+M2KMBphbMqw8tQOlBPgFPPEcZ048vCzebCGVAtc22JqJhL3H8pcB7tj2CkXa7dn7g5ba4WUwr77fe9f+55X5r41WA5WzdTa2pFthTSEnoNKJpHpNIELrUbM/IRmZi5hcE2GVtugZZFY58moGvVmC6c4QGhnSWvTuD0biecPI6M5cAoEvka3mtSSkGPtAcpZjW1WaFdqdHSkhP3LiGoN2rU6SbiCPGOMPTnL8lM7CAtlbGqpNyOyvacQI2jHDiI2WGPTYne3c8PX9/3Te6657g2L4f0nKk7FMyjAzJ+//6K1r3jtC79ZLnWeMjszr10/UM3qLJ6tUe4LEPVRdFRBSI8Tx1Pq9YQV67rR7nKmJ2bwZQPlZbCOwrSrhPkyOo6J69MIN4PjeaTaQdgYIS3ZwEELn7ge44gE7QSkSRurDZ1Le4jmxnjioTH6B7IU+guYpE0aZZBdpzFfizFJjPBKZDL5tBAmzjf+7eDuN31g6dV210Ytduwwz6QX+InOYdeu7WrHjt16792fXWNnH7p5oK9vVTUOUylworkRkAmlkkNGVEhqkxidcmJEkyBYtb6LartIHIO0ERDh5XpBa3T1BI5McIsdtOM2rZbEiCxSpDhJHZnWsH4HSgnaM+NolaV71SnEjUkO3H+YpX0hubIgihVe9zqs083YyHGMFeQ7usmVyqmIq84D+2ZuvOId97zB2gdSxFMs/k93gj+iAtu9z+7atV1tu/SPpgdecMXNTvPE5SuW+GUjfe2EHTKJHeanK2gg11WGqEkuTGlVWlTnG5QHPJTSJAQLHL+uE9fmQLoIYkRaR7pZnDCAaJ5QxeAHpFoi0wjdmEXmB+jecBrN2cMcuucwvX0B5R6ByndA4TRmaiGV6QphvkTHwEochbbtGedbd0/ufv1vf+5qa8fTnQKx7WcoRdQzSuEWQXjn2/7X9INT5948WJg6fWVftAq3wxojhRtkiSJBba6Cn+9E+lm8oo/j9jJ5aJRil8TxPFrzDaS1KNdDuyFBqROhJFECcSXGlxqZK2PiGrY5j3IdVK6f0rI8lbEnOPRIlb6BAoUuS9C1nobp48ToLI5nKPcP4mRC61ITM1PH5Zdvq9/wWzvveZO1k8nOncNi+DZ+pmhK/bQ3N2zYLm699T3y3W/9nekbvvXQFy950cqgnKm9SHh564V5kS2UEEGJ2bEaadKiOLCWQk+WJJWMH5rFl4Zify/zVUmcOCStNiJqk7SaRHELz5F4HctJ5sZJqlMEYZFMeQW5kmTiyccZO5Bw6rmr6RrsRYs+JiZTmvU6ua4ygVcktVidxvbJRx+fuf2hiTd96NobP+E601ob6wwP/+zG6E/XCFkrTqqtXvzit3Rf9uL0nHIoz/yV0ysf61txqj/X7kDqJko6GOtRnTiKGx8iCFpki72kOsfRfUcp9UF3VwZrMqTaQetFAV0QIExKa3oE26ih8l10rDoF26pw6MEnicixfssSMC0qM3XmqkUKPb2UlqymUatgEouOZs3hex+UX7uvtWfMrP7rXDJ6+99+Z2YC9sW7tm9XO/4D//esAbB2oTDa9aU/O7vLn/5wR6nj4r7CTL6j6BE1F5Rcbmk5ydwjWLdMFMX4fpakNkdlchRdqxL4ijT0mTg8RTEULFtTQoXdNGZqxNV5rEnRzQpOWCToW4af1cwcO87ogRrFnm4yOYXVEaYVkYoSpRWr8bMZkkRidA3b1njFXmYPP4KX76dZG6cli40nToR79+2vf/hTn/3CnpMR7TkBcFKKfu3vffCKN71i1Q3lTCWcn58DGVpLXbtO0UE62LSCMBrlGISSgAdSI/BIm/NIR9OMUszMJNHsLHOzbfySz5LlnURNQdKM8LI5sl1F4mieI3tHsRi6+nsJsp1EKbiOh+tqkAEWF5NGGJtghIeX6yVqJigngxTaxo1ZExQ7lEzrzMVe87bvzb3u7R/6i5sW2P5n9gU/1hq79VYkYBydnp0z0+H48ahtHOF7gRKO1+kkaYw1DpISNmqD0tCOsckc1kYIx8fzJNYkZLwIVXRxOnsIx6cZGY2YnqhR7vUprdxIXK1SPX6UEydaYBWrN/WiTQaUxBeQpvFi8xO0cEniGBmWMTKg1Ta4Tog1Ka3mrHAzHSpupzYxIu1262HZi3bC7m+xE8Pwc3CCX/zirVYwTJrbenTj8tqvL+0j105Ck8SJlCx0h9MoQQY+kbYkWuPmcvi5DhyZgaS9IF6I2phWhdREJO0U5VlKBYHQlvp8lZnjY8weP0G26OM7mu6eAuCjowhjEoxJAQcjPYQb4OU7IejE2AxpYrHKIUljjFloxJqohdaR9U2LdhLKh4/a373plg8+sHHfdrV73z77HERSwpoFocShl6676vWFfO+Xe7ty2UoV3Y6t8GwklLSiPnWcWjMmF2aJaxWSVJDJhLjZMsrECL+Ak+9Dtqs4SQshq+gWSLdGHpgaN3Qv8QjyPtUUvFIenDJKygV7dcvYVJLalBSXdktQmR7F0W1UkMcKHykWCFKbYP0gq3PlnFOvx/L2O/b+wbs+dsNfL/iyn+4InzEKnOyivOfX37H13A2Vz5z9gsHNhWyOdmWWdqOicUAJRyKswBFE7QShDSaNiZoRUjio0EMoB2FSHGVx3JBCroXXHkHIDLgKk8ZUzCBtmce262A12oButjFptNBOs+A4LlIFyCCL4/sW6dm0WbUKKHSVlfQ9Hrp//7F7D4cf+vinPvdPUjy9kfs8tcI/DCWHg09e8+kdK9WT7+4tZ07feM6W0LYmadfmMRLjKmMTnQqTSOEIKVQgcE1EFCnarTrSTXEIaFUdvGCOjkKKjQzKVTRbhokZh3w5hzBVHGeBuPGCIkpmMdIl0coaJawSrk1ji5+RygtDJCFT46PsfXxm6rhc9jef/nLyJyMPXDf+XM4U/UwZ2fbt29WNN+7WC5qlIee/vbN2+umdxy5Zka+cke8sXNpdoKMQLuh4As+jHddxfIc4ccl29qbGyRF2dpI2NKlxENX7iU4cROEhXInwFC3RgxsuJd9bJGm1oDGGjiJhW01lEHgZH+mHxEbQbmomp5vJ5Ez70Hg1uONYpXT/V26Z/PbDD3/tyNPrmF/0eQGxa9d2+brXnQRiYfRkT+t9y45VL+vuSM5a0ZvZJE000Lu6azDr5U2hWHCCYl7ZRpva5AEcLIEfo3QNlTRxlIP0XDCGZkvSpIARhmJHH6mTRTkwP9eMG7Nz4vhEraYy4eP7j7UOtoS857Y7qrd9+853HYAd8Q+P8WxX7NhtxHM8ZCmez4GpjRv3ie3bd1shfiS+Snh771kX6GVnrJhPTi2MB/tO5F85UEidHjlJUujDlZrAMRQKLl7gII1D3GoTGUnsZslUJyFq2EfrK+TczOzRJb323+86ssy560DPXPXgZw6D0CfXJwCza7vaDezYsdv8Mk+XPvNhigXLULt2Lcj+fpkHfhfVp3Jo6MKTB61/IY/7Rc9Z/Cjzeqvc+jxvNLWxx+7du8EC7BzeaRe6Dv9//MLH/wEB9Odu1xA0gwAAAABJRU5ErkJggg==" alt="公安备案" width="20" height="20" style="vertical-align:-4px;margin-right:4px">湘公网安备43012102001467号</a></footer>
+</body>
+</html>

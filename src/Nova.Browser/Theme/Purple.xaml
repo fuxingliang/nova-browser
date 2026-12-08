@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 潮流紫：深紫底 + 电光紫点缀 -->
     <SolidColorBrush x:Key="Theme.Bg" Color="#FF12101A"/>
@@ -21,6 +21,7 @@
     <SolidColorBrush x:Key="Theme.Link" Color="#FFA78BFA"/>
     <SolidColorBrush x:Key="Theme.CloseHover" Color="#FFC42B1C"/>
     <SolidColorBrush x:Key="Theme.ClosePressed" Color="#FFA51F12"/>
+    <SolidColorBrush x:Key="Theme.Danger" Color="#FFFF5C7A"/>
 <SolidColorBrush x:Key="Theme.HoverOverlay" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="Theme.PressedOverlay" Color="#3DFFFFFF"/>
 </ResourceDictionary>

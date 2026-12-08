@@ -1,0 +1,340 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "linear-function-quadrants",
+  "title": "一次函数图象经过一、二、四象限",
+  "subtitle": "看斜率定升降，看截距定上下",
+  "problem": {
+    "text": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象经过第一、二、四象限，求 \\(m\\) 的取值范围。",
+    "condition": "图象经过第一、二、四象限",
+    "note": "一次函数 · 参数取值范围",
+    "marks": [
+      {
+        "text": "第一、二、四象限",
+        "style": "wave",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.5
+        }
+      },
+      {
+        "text": "2m-3",
+        "style": "mark",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 2,
+          "frac": 0.3
+        }
+      },
+      {
+        "text": "m-1",
+        "style": "mark",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 2,
+          "frac": 0.7
+        }
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -5,
+    "yMax": 5
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "single",
+    "regions": [
+      {
+        "id": "main",
+        "title": "主板书 · 规范过程",
+        "width": 1
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "一次函数里，哪一部分决定升降，哪一部分决定与 y 轴的交点？",
+        "hint": "看 x 的系数和常数项",
+        "hintAfter": 3,
+        "answer": "2m-3 是斜率，m-1 是截距",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先读题。一次函数的表达式是 y 等于 2m 减 3 倍的 x，再加上 m 减 1，它的图象经过第一、二、四象限。",
+          "show": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象经过第一、二、四象限。"
+        },
+        {
+          "say": "这里 2m 减 3 是斜率，决定直线是上升还是下降；m 减 1 是截距，决定直线与 y 轴交在哪里。",
+          "show": "\\(2m-3\\) 是斜率，\\(m-1\\) 是截距。"
+        },
+        {
+          "say": "我们先把这两个关键部分圈出来，再分别看它们要满足什么条件。",
+          "show": "先看斜率，再看截距。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(k=2m-3\\)，\\(b=m-1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "\\(k\\) 管升降，\\(b\\) 管与 \\(y\\) 轴的交点"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "经过一、二、四象限，\\(k\\) 和 \\(b\\) 各要什么符号？"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "slope",
+      "label": "看斜率",
+      "gap": {
+        "seconds": 8,
+        "label": "斜率要小于零，能解出 m 的什么范围？",
+        "hint": "令 2m-3 小于零",
+        "hintAfter": 3,
+        "answer": "m 小于二分之三",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看斜率。图象要经过第二、四象限，直线得从左上往右下倾斜，也就是 y 随 x 增大而减小。",
+          "show": "经过第二、四象限 \\(\\Rightarrow\\) 图象下降 \\(\\Rightarrow k<0\\)。"
+        },
+        {
+          "say": "所以斜率 2m 减 3 必须小于零，解这个不等式，得到 m 小于二分之三。",
+          "show": "\\(2m-3<0\\Rightarrow m<\\frac{3}{2}\\)。"
+        },
+        {
+          "say": "先记住这个上界，斜率只决定了 m 不能太大。",
+          "show": "斜率条件：\\(m<\\frac{3}{2}\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "图象从左往右下降 \\(\\Rightarrow k<0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(2m-3<0\\Rightarrow m<\\frac{3}{2}\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "斜率只决定 m 的上界"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "intercept",
+      "label": "看截距",
+      "gap": {
+        "seconds": 8,
+        "label": "截距要大于零，m 应该大于几？",
+        "hint": "令 m-1 大于零",
+        "hintAfter": 3,
+        "answer": "m 大于一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "再看截距。直线与 y 轴交于零逗号 m 减 1，这个点要在 y 轴正半轴，图象才能经过第一象限而不碰第三象限。",
+          "show": "与 \\(y\\) 轴交于 \\((0,m-1)\\)，需在正半轴。"
+        },
+        {
+          "say": "于是 m 减 1 大于零，解得 m 大于一。",
+          "show": "\\(m-1>0\\Rightarrow m>1\\)。"
+        },
+        {
+          "say": "注意这里不能取等号。m 等于一的时候截距为零，直线过原点，就不经过第一象限了。",
+          "show": "\\(m=1\\) 时过原点，舍去。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "与 \\(y\\) 轴交于 \\((0,m-1)\\)，需在正半轴"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(m-1>0\\Rightarrow m>1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "warn",
+          "role": "warn",
+          "level": 2,
+          "region": "main",
+          "text": "\\(m=1\\) 时过原点，舍去"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "combine",
+      "label": "合并",
+      "gap": {
+        "seconds": 8,
+        "label": "两个范围取交集，最后 m 在什么范围？",
+        "hint": "大于 1 且小于 3/2",
+        "hintAfter": 3,
+        "answer": "1<m<3/2",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "两个条件要同时满足，把 m 大于一和 m 小于二分之三合起来。",
+          "show": "同时满足：\\(m>1\\) 且 \\(m<\\frac{3}{2}\\)。"
+        },
+        {
+          "say": "在数轴上就是一小段，位于一和二分之三之间，两端都取不到。",
+          "show": "取交集：\\(1<m<\\frac{3}{2}\\)。"
+        },
+        {
+          "say": "所以 m 的取值范围是大于一且小于二分之三。",
+          "show": "\\(1<m<\\frac{3}{2}\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "同时满足：\\(m>1\\) 且 \\(m<\\frac{3}{2}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "数轴上取中间公共部分"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(1<m<\\frac{3}{2}\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "m=3/2 时斜率零点",
+      "expr": "2*(3/2)-3",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=1 时截距零点",
+      "expr": "1-1",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=6/5 时斜率",
+      "expr": "2*(6/5)-3",
+      "expect": "-3/5"
+    },
+    {
+      "type": "value_at",
+      "label": "m=6/5 时截距",
+      "expr": "6/5-1",
+      "expect": "1/5"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "一次函数 \\(y=(2m-5)x+m-1\\) 的图象经过第一、二、四象限，求 \\(m\\) 的取值范围。",
+      "hint": "仍然看斜率小于零、截距大于零。",
+      "answer": "\\(1<m<\\frac{5}{2}\\)。由 \\(2m-5<0\\) 得 \\(m<\\frac{5}{2}\\)，由 \\(m-1>0\\) 得 \\(m>1\\)。",
+      "seconds": 22,
+      "replay": "combine",
+      "replayLabel": "回看两条件合并"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象不经过第三象限，求 \\(m\\) 的取值范围。",
+      "hint": "别忘了截距为零、直线过原点的情形。",
+      "answer": "\\(1\\le m\\le\\frac{3}{2}\\)。\\(m=1\\) 时过原点，\\(m=\\frac{3}{2}\\) 时是水平线，都不经过第三象限。",
+      "seconds": 22,
+      "replay": "combine",
+      "replayLabel": "回看边界取舍"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "若一次函数 \\(y=(2m-3)x+m-1\\) 的图象与 \\(y\\) 轴交于点 \\(A\\)，与 \\(x\\) 轴交于点 \\(B\\)，且 \\(OA=OB\\)（\\(O\\) 为原点），求 \\(m\\) 的值。",
+      "hint": "先写出 A、B 的坐标，再让两条直角边相等；注意 m=1 时 A、B 会退化成同一点。",
+      "answer": "\\(m=2\\)。\\(A(0,m-1)\\)，\\(B\\) 的横坐标为 \\(-\\frac{m-1}{2m-3}\\)，由 \\(|m-1|=|\\frac{m-1}{2m-3}|\\) 得 \\(|2m-3|=1\\)，结合 \\(m\\ne1\\)，得 \\(m=2\\)。",
+      "seconds": 22,
+      "replay": "intercept",
+      "replayLabel": "回看截距与交点"
+    }
+  ]
+}

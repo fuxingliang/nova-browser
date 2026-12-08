@@ -7,7 +7,8 @@ namespace Nova.Browser;
 /// 把 Nova 注册为系统浏览器候选（当前用户级，免管理员权限）：
 /// - StartMenuInternet\Nova：让 Windows「设置 → 默认应用」能列出 Nova
 /// - HKCU\Software\Classes\http|https\shell\open\command：外部链接（http/https）调用 Nova 打开
-/// 新版 Windows 不允许程序强制抢默认，注册后仍需用户在系统设置里手动把 http/https 指向 Nova。
+/// - HKCU\Software\Classes\.html|.htm → NovaHTML：本地 HTML 文件双击用 Nova 打开
+/// 新版 Windows 不允许程序强制抢默认，注册后仍需用户在系统设置里手动把 http/https/.html 指向 Nova。
 /// </summary>
 public static class DefaultBrowser
 {
@@ -29,7 +30,7 @@ public static class DefaultBrowser
         }
     }
 
-    /// <summary>注册 Nova 为浏览器候选并关联 http/https 协议（当前用户，免管理员）。</summary>
+    /// <summary>注册 Nova 为浏览器候选并关联 http/https 协议 + .html/.htm 文件类型（当前用户，免管理员）。</summary>
     public static void Register(string exePath)
     {
         // 1) 应用身份：Windows「设置 → 默认应用」据此列出 Nova（带图标、名字、打开命令）。
@@ -54,6 +55,8 @@ public static class DefaultBrowser
                 {
                     url.SetValue("http", "NovaHTML");
                     url.SetValue("https", "NovaHTML");
+                    url.SetValue(".html", "NovaHTML");
+                    url.SetValue(".htm", "NovaHTML");
                 }
             }
         }
@@ -82,6 +85,13 @@ public static class DefaultBrowser
             p.SetValue("", "NovaHTML");
             using var cmd = p.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{exePath}\" \"%1\"");
+        }
+
+        // 5) .html / .htm 文件扩展名关联（本地 HTML 文件双击用 Nova 打开）
+        foreach (var ext in new[] { ".html", ".htm" })
+        {
+            using var f = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ext}");
+            f.SetValue("", "NovaHTML");
         }
     }
 }

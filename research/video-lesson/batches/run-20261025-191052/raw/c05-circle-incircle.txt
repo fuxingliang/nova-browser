@@ -1,0 +1,560 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "rt-incircle-radius",
+  "title": "直角三角形内切圆半径",
+  "subtitle": "切线长法：设半径，列方程",
+  "problem": {
+    "text": "在 \\(\\mathrm{Rt}\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)，\\(\\odot O\\) 是 \\(\\triangle ABC\\) 的内切圆，求 \\(\\odot O\\) 的半径。",
+    "condition": "Rt△ABC，∠C=90°，⊙O 是内切圆",
+    "note": "几何综合 · 内切圆半径",
+    "marks": [
+      {
+        "text": "\\(\\angle C=90^\\circ\\)",
+        "style": "mark",
+        "figure": ["C", "AC", "BC"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.45}
+      },
+      {
+        "text": "\\(AC=3\\)，\\(BC=4\\)",
+        "style": "wave",
+        "figure": ["AC", "BC"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.8}
+      },
+      {
+        "text": "\\(\\odot O\\) 是 \\(\\triangle ABC\\) 的内切圆",
+        "style": "wave",
+        "figure": ["incircle", "O"],
+        "at": {"section": "read", "sentence": 3, "frac": 0.45}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 5, "yMin": -1, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这个三角形能先求出哪条边？",
+        "hint": "用勾股定理",
+        "hintAfter": 3,
+        "answer": "斜边 AB=5",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先读题。直角三角形 ABC 中，角 C 等于九十度，两条直角边分别是三和四。",
+          "show": "在 \\(\\mathrm{Rt}\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)。"
+        },
+        {
+          "say": "由勾股定理，斜边 AB 等于根号下三的平方加四的平方，也就是五。",
+          "show": "由勾股定理，\\(AB=\\sqrt{3^2+4^2}=5\\)。"
+        },
+        {
+          "say": "题目还说圆 O 是三角形的内切圆，要求的是这个内切圆的半径。",
+          "show": "\\(\\odot O\\) 是 \\(\\triangle ABC\\) 的内切圆，求半径 \\(r\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "read", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["C", "AC", "BC"],
+          "label": "先看直角和两条直角边"
+        },
+        {
+          "at": {"section": "read", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["incircle", "O"],
+          "label": "这就是内切圆"
+        }
+      ],
+      "figureNotes": [
+        {"text": "直角", "tone": "key", "at": {"section": "read", "sentence": 1, "frac": 0.5}},
+        {"text": "内切圆", "tone": "key", "at": {"section": "read", "sentence": 3, "frac": 0.5}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(\\mathrm{Rt}\\triangle ABC\\)，\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AB=\\sqrt{3^2+4^2}=5\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "内切圆半径记为 \\(r\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先定斜边，再找半径"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "C", "type": "point", "x": 0, "y": 0, "label": "C"},
+            {"id": "A", "type": "point", "x": 3, "y": 0, "label": "A"},
+            {"id": "B", "type": "point", "x": 0, "y": 4, "label": "B"},
+            {"id": "O", "type": "point", "x": 1, "y": 1, "label": "O"},
+            {"id": "E", "type": "point", "x": 1, "y": 0, "label": "E"},
+            {"id": "F", "type": "point", "x": 0, "y": 1, "label": "F"},
+            {"id": "D", "type": "point", "x": 1.8, "y": 1.6, "label": "D"},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "incircle", "type": "circle", "center": "O", "through": "E", "label": "⊙O"},
+            {"type": "rightAngle", "atPoint": "C", "from": "A", "to": "B"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incircle",
+      "label": "识圆",
+      "gap": {
+        "seconds": 10,
+        "label": "圆心 O 到三边的距离有什么关系？",
+        "hint": "内切圆与三边相切",
+        "hintAfter": 3,
+        "answer": "都等于半径 r",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "内切圆与三角形的三条边都相切，切点分别记作 E、F、D。",
+          "show": "\\(\\odot O\\) 与 \\(AC\\)、\\(BC\\)、\\(AB\\) 分别相切于 \\(E\\)、\\(F\\)、\\(D\\)。"
+        },
+        {
+          "say": "我们连一下圆心和三个切点，得到三条半径 OE、OF、OD，它们都等于 r。",
+          "show": "连接 \\(OE\\)、\\(OF\\)、\\(OD\\)，则 \\(OE=OF=OD=r\\)。"
+        },
+        {
+          "say": "所以求半径，就是求圆心到边的距离。",
+          "show": "求 \\(r\\)，即求圆心到三边的距离。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "incircle", "sentence": 1, "frac": 0.55},
+          "seconds": 6,
+          "figure": ["incircle", "E", "F", "D"],
+          "label": "看三个切点"
+        },
+        {
+          "at": {"section": "incircle", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["OE", "OF", "OD", "O"],
+          "label": "三条半径都等于 r"
+        }
+      ],
+      "figureNotes": [
+        {"text": "三边相切", "tone": "key", "at": {"section": "incircle", "sentence": 1, "frac": 0.6}},
+        {"text": "半径相等", "tone": "key", "at": {"section": "incircle", "sentence": 2, "frac": 0.5}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 内切圆与三边相切，切点为 \\(E\\)、\\(F\\)、\\(D\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "半径 \\(OE=OF=OD=r\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "半径 = 点到边的距离"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "只需求圆心到边的距离"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "OE", "type": "segment", "a": "O", "b": "E", "aux": true, "sentence": 2},
+            {"id": "OF", "type": "segment", "a": "O", "b": "F", "aux": true, "sentence": 2},
+            {"id": "OD", "type": "segment", "a": "O", "b": "D", "aux": true, "sentence": 2},
+            {"type": "rightAngle", "atPoint": "E", "from": "O", "to": "C", "sentence": 2},
+            {"type": "rightAngle", "atPoint": "F", "from": "O", "to": "C", "sentence": 2},
+            {"type": "rightAngle", "atPoint": "D", "from": "O", "to": "A", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tangent",
+      "label": "切线长",
+      "gap": {
+        "seconds": 10,
+        "label": "从同一个顶点引出的两条切线长有什么关系？",
+        "hint": "圆外一点引圆的两条切线",
+        "hintAfter": 3,
+        "answer": "切线长相等",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "从圆外一点引圆的两条切线，切线长相等。",
+          "show": "切线长定理：从圆外一点引圆的两条切线，切线长相等。"
+        },
+        {
+          "say": "所以 CE 等于 CF，都等于半径 r。",
+          "show": "\\(CE=CF=r\\)。"
+        },
+        {
+          "say": "再看点 A，AE 等于 AD；点 B，BF 等于 BD。",
+          "show": "\\(AE=AD\\)，\\(BF=BD\\)。"
+        },
+        {
+          "say": "而 AC 等于三，BC 等于四，于是 AE 等于三减 r，BF 等于四减 r。",
+          "show": "\\(AE=3-r\\)，\\(BF=4-r\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "tangent", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["CE", "CF", "C"],
+          "label": "看 C 点引出的两条切线"
+        },
+        {
+          "at": {"section": "tangent", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AE", "AD", "BF", "BD"],
+          "label": "再看 A、B 两点引出的切线"
+        }
+      ],
+      "figureNotes": [
+        {"text": "切线长相等", "tone": "key", "at": {"section": "tangent", "sentence": 1, "frac": 0.6}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "切线长定理：圆外一点引圆的两条切线长相等"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(CE=CF=r\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AE=AD\\)，\\(BF=BD\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AE=3-r\\)，\\(BF=4-r\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "同一点出发，切线长相等"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "tangent", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["CE", "CF"]
+        },
+        {
+          "at": {"section": "tangent", "sentence": 3, "frac": 0.2},
+          "tone": "equal-alt",
+          "figure": ["AE", "AD"]
+        },
+        {
+          "at": {"section": "tangent", "sentence": 4, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["BF", "BD"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "CE", "type": "segment", "a": "C", "b": "E"},
+            {"id": "CF", "type": "segment", "a": "C", "b": "F"},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E"},
+            {"id": "AD", "type": "segment", "a": "A", "b": "D"},
+            {"id": "BF", "type": "segment", "a": "B", "b": "F"},
+            {"id": "BD", "type": "segment", "a": "B", "b": "D"},
+            {"type": "ticks", "from": "C", "to": "E", "count": 1, "sentence": 2},
+            {"type": "ticks", "from": "C", "to": "F", "count": 1, "sentence": 2},
+            {"type": "ticks", "from": "A", "to": "E", "count": 2, "sentence": 3},
+            {"type": "ticks", "from": "A", "to": "D", "count": 2, "sentence": 3},
+            {"type": "ticks", "from": "B", "to": "F", "count": 3, "sentence": 4},
+            {"type": "ticks", "from": "B", "to": "D", "count": 3, "sentence": 4}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solve",
+      "label": "列式求解",
+      "gap": {
+        "seconds": 10,
+        "label": "AD 和 BD 合起来是哪一条线段？",
+        "hint": "D 在 AB 上",
+        "hintAfter": 3,
+        "answer": "AD+BD=AB=5",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "D 在 AB 上，所以 AD 加 BD 就是 AB，等于五。",
+          "show": "\\(AD+BD=AB=5\\)。"
+        },
+        {
+          "say": "把 AD 等于三减 r，BD 等于四减 r 代入。",
+          "show": "\\((3-r)+(4-r)=5\\)。"
+        },
+        {
+          "say": "解得 7 减 2r 等于 5，所以 2r 等于 2，r 等于 1。",
+          "show": "\\(7-2r=5\\)，\\(r=1\\)。"
+        },
+        {
+          "say": "所以内切圆半径是 1。",
+          "show": "\\(\\odot O\\) 的半径 \\(r=1\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AD", "BD", "AB"],
+          "label": "看斜边被切点 D 分成两段"
+        },
+        {
+          "at": {"section": "solve", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AD", "BD", "AE", "BF"],
+          "label": "用 r 表示这两段"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(AD+BD=AB=5\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\((3-r)+(4-r)=5\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(7-2r=5\\)，\\(r=1\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\odot O\\) 的半径 \\(r=1\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "设半径，列方程"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "还有更快的公式吗？",
+        "hint": "把三边相加再减斜边",
+        "hintAfter": 3,
+        "answer": "r=(a+b−c)/2",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "回顾一下：内切圆半径可以看成圆心到三边的距离。",
+          "show": "内切圆半径 \\(r\\) 是圆心到三边的距离。"
+        },
+        {
+          "say": "本题用切线长把斜边分成三减 r 和四减 r，列方程最直观。",
+          "show": "切线长法：\\((3-r)+(4-r)=5\\)。"
+        },
+        {
+          "say": "直角三角形还可以记公式：r 等于两条直角边之和减斜边，再除以二，本题也得一。",
+          "show": "直角三角形：\\(r=\\frac{a+b-c}{2}\\)。"
+        },
+        {
+          "say": "课后可以用面积法再验证一遍。",
+          "show": "面积法：\\(S=\\frac12(3+4+5)r=6r=6\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["incircle", "O"],
+          "label": "再看内切圆和半径"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "内切圆半径 = 圆心到三边的距离"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "切线长法列方程"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "直角三角形：\\(r=\\frac{a+b-c}{2}=1\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "面积法可验算"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "在 Rt△ABC 中，∠C=90°，AC=5，BC=12，⊙O 是 △ABC 的内切圆，求 ⊙O 的半径。",
+      "hint": "先求斜边，再用 r=(a+b−c)/2。",
+      "answer": "r=2。斜边为 13，r=(5+12−13)/2=2。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回看列式求解"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "在 Rt△ABC 中，∠C=90°，AC=3，斜边 AB=5，⊙O 是 △ABC 的内切圆，半径 r=1，求 BC。",
+      "hint": "用 a+b−c=2r。",
+      "answer": "BC=4。由 3+BC−5=2，得 BC=4。",
+      "seconds": 22,
+      "replay": "tangent",
+      "replayLabel": "回看切线长"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在原题中，D 是内切圆与斜边 AB 的切点，求 AD 和 BD。",
+      "hint": "AD=AC−r，BD=BC−r。",
+      "answer": "AD=2，BD=3。因为 AD=3−1，BD=4−1。",
+      "seconds": 22,
+      "replay": "tangent",
+      "replayLabel": "回看切点分段"
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]},
+    {"type": "geom", "op": "perpendicular", "label": "AC ⊥ BC", "a": "A", "b": "C", "c": "B", "d": "C"},
+    {"type": "geom", "op": "collinear", "label": "A、D、B 共线", "points": ["A", "D", "B"]},
+    {"type": "geom", "op": "perpendicular", "label": "OD ⊥ AB", "a": "O", "b": "D", "c": "A", "d": "B"},
+    {"type": "geom", "op": "equal_length", "label": "CE = CF", "a": "C", "b": "E", "c": "C", "d": "F"},
+    {"type": "geom", "op": "equal_length", "label": "AE = AD", "a": "A", "b": "E", "c": "A", "d": "D"},
+    {"type": "geom", "op": "equal_length", "label": "BF = BD", "a": "B", "b": "F", "c": "B", "d": "D"},
+    {"type": "geom", "op": "equal_length", "label": "OE = OF", "a": "O", "b": "E", "c": "O", "d": "F"},
+    {"type": "geom", "op": "equal_length", "label": "OE = OD", "a": "O", "b": "E", "c": "O", "d": "D"},
+    {"type": "geom", "op": "collinear", "label": "C、E、A 共线", "points": ["C", "E", "A"]},
+    {"type": "geom", "op": "collinear", "label": "C、F、B 共线", "points": ["C", "F", "B"]}
+  ]
+}

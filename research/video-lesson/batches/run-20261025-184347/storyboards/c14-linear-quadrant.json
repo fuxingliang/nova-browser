@@ -1,0 +1,542 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184820-c68bb3",
+ "title": "一次函数图象过第一、二、四象限，求 m 的范围",
+ "subtitle": "看走向定 k，看交点定 b",
+ "problem": {
+  "text": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象经过第一、二、四象限，求 \\(m\\) 的取值范围。",
+  "condition": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象经过第一、二、四象限",
+  "note": "一次函数图象与系数的关系 · 求参数范围",
+  "marks": [
+   {
+    "text": "\\(y=(2m-3)x+m-1\\)",
+    "style": "wave",
+    "figure": [
+     "L1"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "经过第一、二、四象限",
+    "style": "wave",
+    "figure": [
+     "L1"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 4,
+  "yMin": -3,
+  "yMax": 4
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 6,
+    "label": "这个一次函数的 k 和 b 分别是多少？",
+    "hint": "把 x 前面的系数和后面的常数项拆开看",
+    "hintAfter": 3,
+    "answer": "k 等于 2m 减 3，b 等于 m 减 1",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先把题目读一遍。这是一个一次函数，解析式是 y 等于 2m 减 3 的差乘以 x，再加上 m 减 1。",
+     "show": "一次函数 \\(y=(2m-3)x+m-1\\)"
+    },
+    {
+     "say": "对照 y 等于 kx 加 b 的样子，可以看出 k 等于 2m 减 3，b 等于 m 减 1，两个数都带着字母 m。",
+     "show": "\\(k=2m-3\\)，\\(b=m-1\\)"
+    },
+    {
+     "say": "题目又说它的图象要经过第一、二、四象限，最后问的是 m 的取值范围。",
+     "show": "图象经过第一、二、四象限，求 \\(m\\) 的取值范围"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 4,
+     "figure": [
+      "L1"
+     ],
+     "label": "这是这一类函数图象的样子"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 一次函数",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    },
+    {
+     "text": "② 过一二四",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(y=(2m-3)x+m-1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "\\(k=2m-3\\)，\\(b=m-1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "一次函数只看两个数：k 和 b"
+    }
+   ],
+   "figures": [
+    {
+     "type": "line",
+     "id": "L1",
+     "base": "none",
+     "k": -1,
+     "m": 2
+    },
+    {
+     "type": "points",
+     "id": "pt-y",
+     "points": [
+      {
+       "x": 0,
+       "y": 2,
+       "label": "(0,2)",
+       "dx": -22,
+       "dy": -14
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "pt-x",
+     "points": [
+      {
+       "x": 2,
+       "y": 0,
+       "label": "(2,0)",
+       "dx": 6,
+       "dy": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "figure",
+   "label": "看图",
+   "gap": {
+    "seconds": 8,
+    "label": "图象经过第一、二、四象限，说明 k 和 b 各是什么符号？",
+    "hint": "先看直线往哪个方向走，再看它和 y 轴的交点落在哪里",
+    "hintAfter": 3,
+    "answer": "k 小于零，b 大于零",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "请看图形。这条直线从左上一直走到右下，是下降的走势。",
+     "show": "直线的走向：从左上到右下，下降"
+    },
+    {
+     "say": "下降就说明 k 小于零，也就是 2m 减 3 小于零。",
+     "show": "\\(k<0\\)，即 \\(2m-3<0\\)"
+    },
+    {
+     "say": "再看它和 y 轴的交点，落在 y 轴的正半轴上，所以 b 大于零，也就是 m 减 1 大于零。",
+     "show": "\\(b>0\\)，即 \\(m-1>0\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "figure",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "L1"
+     ],
+     "label": "这条直线从左上走到右下"
+    },
+    {
+     "at": {
+      "section": "figure",
+      "sentence": 3,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "pt-y"
+     ],
+     "label": "它和 y 轴交在正半轴"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "figure",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "tone": "angle",
+     "figure": [
+      "L1"
+     ]
+    },
+    {
+     "at": {
+      "section": "figure",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "tone": "right",
+     "figure": [
+      "pt-y"
+     ]
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 直线下降",
+     "tone": "key",
+     "at": {
+      "section": "figure",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    },
+    {
+     "text": "④ 交正半轴",
+     "tone": "key",
+     "at": {
+      "section": "figure",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "过一、二、四象限 \\(\\Rightarrow\\) 图象下降，且与 \\(y\\) 轴交于正半轴"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(2m-3<0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(m-1>0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "走向看 k，截距看 b"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "求解",
+   "gap": {
+    "seconds": 10,
+    "label": "这两个不等式解出来，m 的范围是什么？",
+    "hint": "先分别解两个不等式，再取它们都成立的部分",
+    "hintAfter": 4,
+    "answer": "m 大于一，小于二分之三",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先解第一个不等式，2m 减 3 小于零，移项得 2m 小于 3，两边除以 2，所以 m 小于二分之三。",
+     "show": "\\(2m-3<0 \\Rightarrow m<\\frac{3}{2}\\)"
+    },
+    {
+     "say": "再解第二个，m 减 1 大于零，移项就得到 m 大于 1。",
+     "show": "\\(m-1>0 \\Rightarrow m>1\\)"
+    },
+    {
+     "say": "两个条件要同时满足，取它们的公共部分，就得到 m 大于 1 且小于二分之三。这时 k 是负的，b 是正的，正好符合题意。",
+     "show": "\\(1<m<\\frac{3}{2}\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "solve",
+      "sentence": 3,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "L1",
+      "pt-y",
+      "pt-x"
+     ],
+     "label": "m 落在这个范围里，直线就长这样"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 取交集",
+     "tone": "key",
+     "at": {
+      "section": "solve",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(2m-3<0 \\Rightarrow m<\\frac{3}{2}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(m-1>0 \\Rightarrow m>1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(1<m<\\frac{3}{2}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "两个条件必须同时满足，取交集不取并集"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "check",
+   "label": "检验小结",
+   "sentences": [
+    {
+     "say": "我们取 m 等于五分之六试一试：k 等于 2 乘五分之六再减 3，是负五分之三，小于零；b 等于五分之一，大于零，完全符合。",
+     "show": "\\(m=\\frac{6}{5}\\)：\\(k=-\\frac{3}{5}<0\\)，\\(b=\\frac{1}{5}>0\\)"
+    },
+    {
+     "say": "如果取 m 等于 2，k 就等于 1，直线往上走，会穿过第三象限，就不合题意了。",
+     "show": "\\(m=2\\)：\\(k=1>0\\)，图象上升，不合题意"
+    },
+    {
+     "say": "所以 m 的取值范围是大于 1 且小于二分之三。做题时先盯住 k 的符号，再盯住 b 的符号，两个都满足才行。",
+     "show": "\\(1<m<\\frac{3}{2}\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "check",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "L1"
+     ],
+     "label": "k 变成正的，直线方向就反了"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑥ 代值检验",
+     "tone": "key",
+     "at": {
+      "section": "check",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "side",
+     "text": "\\(m=\\frac{6}{5}\\)：\\(k=-\\frac{3}{5}\\)，\\(b=\\frac{1}{5}\\)，符合"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "\\(m=2\\)：\\(k=1>0\\)，图象上升，不合"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(1<m<\\frac{3}{2}\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "m=6/5 时 k=2m-3",
+   "expr": "2*(6/5)-3",
+   "expect": "-3/5"
+  },
+  {
+   "type": "value_at",
+   "label": "m=6/5 时 b=m-1",
+   "expr": "6/5-1",
+   "expect": "1/5"
+  },
+  {
+   "type": "value_at",
+   "label": "m=2 时 k=2m-3",
+   "expr": "2*2-3",
+   "expect": "1"
+  },
+  {
+   "type": "value_at",
+   "label": "端点 m=3/2 时 k",
+   "expr": "2*(3/2)-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "端点 m=1 时 b",
+   "expr": "1-1",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "一次函数 \\(y=(2m-5)x+m-2\\) 的图象经过第一、二、四象限，求 \\(m\\) 的取值范围。",
+   "hint": "还是老办法：k 小于零，b 大于零",
+   "answer": "2<m<5/2。由 2m−5<0 得 m<5/2，由 m−2>0 得 m>2，取交集。",
+   "seconds": 22,
+   "replay": "figure",
+   "replayLabel": "再看图象走向和交点"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象不经过第三象限，求 \\(m\\) 的取值范围。",
+   "hint": "不经过第三象限，说明直线下降，而且与 y 轴的交点不能在 x 轴下方",
+   "answer": "1≤m<3/2。由 2m−3<0 得 m<3/2，由 m−1≥0 得 m≥1。",
+   "seconds": 25,
+   "replay": "figure",
+   "replayLabel": "回看象限与 k、b 的关系"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "一次函数 \\(y=(2m-3)x+m-1\\) 的图象经过第一、二、四象限，且与 \\(x\\) 轴交于点 \\((2,0)\\)，求 \\(m\\) 的值。",
+   "hint": "把点 \\((2,0)\\) 代进解析式，让 x 等于 2 时 y 等于 0",
+   "answer": "m=7/5。代入得 4m−6+m−1=0，解得 m=7/5，此时 k<0、b>0，合题意。",
+   "seconds": 28,
+   "replay": "solve",
+   "replayLabel": "回到列式求解"
+  }
+ ],
+ "output": "g5-g5-20261025-184820-c68bb3.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

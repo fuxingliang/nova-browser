@@ -1,0 +1,32 @@
+meta: {title: 线宽点径与标注同色, grade: 七年级, subject: 数学, minutes: 6}
+slides:
+  - title: 三等分点拆段加粗
+    type: demo
+    cycle: 探究
+    do: 看目标段与参照段层次
+    minutes: 4
+    core: true
+    stem: 目标段加粗、参照段保持细，标注与边同色
+    geo:
+      caption: 目标段红粗 / 参照段蓝细
+      objects:
+        - {id: A, type: point, x: 10, y: 50}
+        - {id: M, type: point, x: 40, y: 50}
+        - {id: B, type: point, x: 90, y: 50}
+        - {id: O, type: point, x: 50, y: 15}
+      shapes:
+        - {type: segment, names: [A, M], color: '#d9480f', width: 7, step: 1}
+        - {type: segment, names: [M, B], color: '#2563eb', width: 3, step: 1}
+        - {type: point, names: [O], color: '#d9480f', dot: 9, step: 1}
+        - {type: ray, names: [O, A], color: '#d9480f', step: 1}
+        - {type: ray, names: [O, B], color: '#d9480f', step: 1}
+      marks:
+        - {type: tick, from: A, to: M, step: 2}
+        - {type: angle, at: O, from: A, to: B, label: '1', radius: 20, step: 2}
+    reveals:
+      - "AM 为目标段（红粗），MB 为参照段（蓝细）"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 线宽点径可选，标注继承边色
+    minutes: 2

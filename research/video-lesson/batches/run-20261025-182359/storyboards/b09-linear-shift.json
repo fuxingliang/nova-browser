@@ -1,0 +1,341 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-182619-653300",
+ "title": "一次函数图象的平移",
+ "subtitle": "上加下减，只变 b 不变 k",
+ "problem": {
+  "text": "将一次函数 \\(y=2x+1\\) 的图象向上平移 3 个单位，求平移后图象的函数表达式，并求它与 \\(x\\) 轴的交点。",
+  "condition": "一次函数 \\(y=2x+1\\)，图象向上平移 3 个单位",
+  "note": "一次函数图象平移 · 求解析式与 x 轴交点",
+  "marks": [
+   {
+    "text": "向上平移 3 个单位",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.45
+    }
+   },
+   {
+    "text": "求平移后图象的函数表达式",
+    "style": "mark",
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "并求它与 \\(x\\) 轴的交点",
+    "style": "mark",
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.75
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 9,
+    "label": "向上平移 3 个单位，直线的什么变了、什么没变？",
+    "hint": "想一想 k 和 b 各管什么",
+    "hintAfter": 3,
+    "answer": "倾斜程度不变，k 不变；位置整体上移，常数项 b 加 3",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先读题。已知一次函数 y 等于 2x 加 1，把它的图象向上平移三个单位。",
+     "show": "已知一次函数 \\(y=2x+1\\)，图象向上平移 3 个单位。"
+    },
+    {
+     "say": "题目要我们做两件事：第一，写出平移后图象的函数表达式；第二，求新图象与 x 轴的交点。",
+     "show": "求平移后的函数表达式，并求它与 \\(x\\) 轴的交点。"
+    },
+    {
+     "say": "关键就在“向上平移三个单位”这句话上。先想一想，平移改变的是什么？",
+     "show": "关键条件：向上平移 3 个单位。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "已知：\\(y=2x+1\\)，图象上移 3 个单位"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "method",
+   "label": "平移规律",
+   "gap": {
+    "seconds": 8,
+    "label": "为什么平移后 k 不变？",
+    "hint": "k 决定直线的倾斜程度",
+    "hintAfter": 3,
+    "answer": "平移不改变倾斜程度，所以 k 不变，只有 b 变了",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "一次函数 y 等于 kx 加 b 的图象是一条直线。向上平移 m 个单位，就是直线上每个点的纵坐标都加上 m。",
+     "show": "\\(y=kx+b\\) 上移 \\(m\\) 个单位：每个点的纵坐标加 \\(m\\)。"
+    },
+    {
+     "say": "所以解析式变成 y 等于 kx 加 b 再加 m。也就是说，只有常数项 b 变了，k 保持不变。",
+     "show": "\\(y=kx+b+m\\)：\\(k\\) 不变，\\(b\\) 变为 \\(b+m\\)。"
+    },
+    {
+     "say": "本题 k 等于 2，b 等于 1，向上平移三个单位，就是 y 等于 2x 加 1 加 3。",
+     "show": "\\(y=2x+1+3\\)"
+    },
+    {
+     "say": "算出来，平移后的表达式是 y 等于 2x 加 4。",
+     "show": "\\(y=2x+4\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "平移规律：上加下减，只改变 \\(b\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=2x+1+3\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "平移后：\\(y=2x+4\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "intersect",
+   "label": "求交点",
+   "gap": {
+    "seconds": 8,
+    "label": "求与 x 轴的交点，应该令谁等于 0？",
+    "hint": "x 轴上的点，纵坐标是多少？",
+    "hintAfter": 2,
+    "answer": "令 \\(y=0\\)，解方程 \\(2x+4=0\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "接着求新直线与 x 轴的交点。x 轴上的点，纵坐标都等于 0。",
+     "show": "\\(x\\) 轴上的点：纵坐标 \\(y=0\\)。"
+    },
+    {
+     "say": "所以令 y 等于 0，把 y 等于 2x 加 4 写成 2x 加 4 等于 0。",
+     "show": "令 \\(y=0\\)，得 \\(2x+4=0\\)。"
+    },
+    {
+     "say": "移项得 2x 等于负四，解得 x 等于负二。",
+     "show": "\\(2x=-4\\)，\\(x=-2\\)。"
+    },
+    {
+     "say": "因此交点是负二逗号零。代回去检查，2 乘负二加 4 正好等于 0。",
+     "show": "交点 \\((-2,0)\\)，检验：\\(2\\times(-2)+4=0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "令 \\(y=0\\)，则 \\(2x+4=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "解得 \\(x=-2\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "与 \\(x\\) 轴交点：\\((-2,0)\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "如果是向下平移 3 个单位，表达式会变成什么？",
+    "hint": "上加下减，向下就是减",
+    "hintAfter": 3,
+    "answer": "\\(y=2x+1-3=2x-2\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后小结一下：直线上下平移，k 不变，b 上加下减。",
+     "show": "上下平移：\\(k\\) 不变，\\(b\\) 上加下减。"
+    },
+    {
+     "say": "求与 x 轴的交点，就令 y 等于 0，解一元一次方程。",
+     "show": "与 \\(x\\) 轴交点：令 \\(y=0\\) 解方程。"
+    },
+    {
+     "say": "如果改成向下平移，记住是 b 减去平移的单位数，别把方向弄反。",
+     "show": "易错：向下平移要减 \\(b\\)，方向别反。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "口诀：上加下减，\\(k\\) 不变"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "向下平移要减 \\(b\\)，方向别反"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=0 时新直线 y=4",
+   "expr": "2*0+4",
+   "expect": "4"
+  },
+  {
+   "type": "value_at",
+   "label": "交点横坐标 x=-2",
+   "expr": "(0-4)/2",
+   "expect": "-2"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-2 时 y=0",
+   "expr": "2*(-2)+4",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "平移后斜率仍为 2",
+   "expr": "(2*5+4-(2*3+4))/(5-3)",
+   "expect": "2"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "将一次函数 \\(y=2x+1\\) 的图象向下平移 4 个单位，求平移后的函数表达式，并求它与 \\(x\\) 轴的交点。",
+   "hint": "向下平移是 b 减 4，k 不变。",
+   "answer": "\\(y=2x-3\\)；令 \\(2x-3=0\\) 得 \\(x=\\frac{3}{2}\\)，交点为 \\(\\left(\\frac{3}{2},0\\right)\\)。",
+   "seconds": 22,
+   "replay": "method",
+   "replayLabel": "回看平移规律"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知一次函数 \\(y=2x+4\\) 的图象是由 \\(y=2x+1\\) 的图象平移得到的，请说出平移的方向和距离。",
+   "hint": "比较两个解析式的常数项 b。",
+   "answer": "向上平移 3 个单位：b 由 1 变成 4，增加了 3，k 不变。",
+   "seconds": 22,
+   "replay": "method",
+   "replayLabel": "回看平移规律"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "直线 \\(y=2x+4\\) 与 \\(y\\) 轴交于点 A，与 \\(x\\) 轴交于点 B，O 为坐标原点，求三角形 AOB 的面积。",
+   "hint": "先分别求 A、B 两点的坐标，再找直角边。",
+   "answer": "A(0,4)，B(-2,0)，OA=4，OB=2，面积 \\(=\\frac{1}{2}\\times 2\\times 4=4\\)。",
+   "seconds": 26,
+   "replay": "intersect",
+   "replayLabel": "回看求交点"
+  }
+ ],
+ "output": "g5-g5-20261025-182619-653300.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

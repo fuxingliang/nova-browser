@@ -35,9 +35,7 @@ public sealed class HistoryItem
 /// </summary>
 public static class HistoryStore
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Nova", "history.json");
+    private static readonly string FilePath = Path.Combine(App.DataRoot, "history.json");
 
     private const int MaxEntries = 2000;
 
@@ -93,15 +91,22 @@ public static class HistoryStore
 
     private static List<HistoryItem> Load()
     {
+        // 主文件读不到 / 损坏 → 回退上一版备份；两者都坏才按空历史（不影响启动）。
+        // 平时每次保存都会刷新 .bak，所以正常情况最多只丢最近一次写入。
+        return TryRead(FilePath) ?? TryRead(FilePath + ".bak") ?? new List<HistoryItem>();
+    }
+
+    private static List<HistoryItem>? TryRead(string path)
+    {
         try
         {
-            if (!File.Exists(FilePath)) return new List<HistoryItem>();
-            var list = JsonSerializer.Deserialize<List<HistoryItem>>(File.ReadAllText(FilePath))
-                       ?? new List<HistoryItem>();
+            if (!File.Exists(path)) return null;
+            var list = JsonSerializer.Deserialize<List<HistoryItem>>(File.ReadAllText(path));
+            if (list == null) return null;
             return list.Where(i => !string.IsNullOrWhiteSpace(i.Url))
                        .OrderByDescending(i => i.Time).ToList();
         }
-        catch { return new List<HistoryItem>(); } // 文件损坏按空历史处理
+        catch { return null; } // 文件损坏 → 交给下一级回退处理
     }
 
     private static void Save()
@@ -112,8 +117,13 @@ public static class HistoryStore
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             lock (Sync)
             {
-                File.WriteAllText(FilePath,
-                    JsonSerializer.Serialize(_items, new JsonSerializerOptions { WriteIndented = true }));
+                var json = JsonSerializer.Serialize(_items, new JsonSerializerOptions { WriteIndented = true });
+                // 先备份当前完好版本，再写临时文件原子替换主文件：
+                // 崩溃瞬间要么旧主文件完整、要么新主文件完整；即便主文件被外部损坏/误删，
+                // Load 还能从 .bak 找回上一版——绝不"整份历史静默清零"。
+                if (File.Exists(FilePath)) File.Copy(FilePath, FilePath + ".bak", overwrite: true);
+                File.WriteAllText(FilePath + ".tmp", json);
+                File.Move(FilePath + ".tmp", FilePath, overwrite: true); // 原子替换
             }
         }
         catch { /* 写历史失败不影响浏览 */ }

@@ -1,0 +1,335 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-axis-triangle-area",
+  "title": "抛物线与坐标轴围成的三角形面积",
+  "subtitle": "先求交点，再算底与高",
+  "problem": {
+    "text": "已知抛物线 \\(y=x^2-4x+3\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点（\\(A\\) 在 \\(B\\) 左侧），与 \\(y\\) 轴交于点 \\(C\\)。求三角形 \\(ABC\\) 的面积。",
+    "condition": "抛物线与两条坐标轴的三个交点 \\(A\\)、\\(B\\)、\\(C\\)",
+    "note": "二次函数与坐标轴交点 · 三角形面积",
+    "marks": [
+      {
+        "text": "与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点",
+        "style": "wave",
+        "figure": ["ptA", "ptB"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+      },
+      {
+        "text": "（\\(A\\) 在 \\(B\\) 左侧）",
+        "style": "mark",
+        "at": {"section": "intro", "sentence": 2, "frac": 0.75}
+      },
+      {
+        "text": "与 \\(y\\) 轴交于点 \\(C\\)",
+        "style": "wave",
+        "figure": ["ptC"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.3}
+      },
+      {
+        "text": "求三角形 \\(ABC\\) 的面积",
+        "style": "mark",
+        "at": {"section": "intro", "sentence": 4, "frac": 0.3}
+      }
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 6, "yMin": -2.5, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "要求 A、B 的坐标，应该令哪个变量等于零？",
+        "hint": "这两个点都落在 x 轴上",
+        "hintAfter": 3,
+        "answer": "令 y 等于零",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们来看这道题：抛物线 y 等于 x 平方减 4x 加 3，它与两条坐标轴都有交点，要求由这些交点围成的三角形的面积。",
+          "show": "抛物线 \\(y=x^2-4x+3\\) 与两条坐标轴都有交点，求由交点围成的三角形面积。"
+        },
+        {
+          "say": "第一个条件，抛物线与 x 轴交于 A、B 两点，并且 A 在 B 的左侧。",
+          "show": "① 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点（\\(A\\) 在 \\(B\\) 左侧）"
+        },
+        {
+          "say": "第二个条件，抛物线与 y 轴交于点 C。",
+          "show": "② 与 \\(y\\) 轴交于点 \\(C\\)"
+        },
+        {
+          "say": "所以，我们先把这三个交点的坐标都求出来，再去算三角形的面积。",
+          "show": "目标：先求 \\(A\\)、\\(B\\)、\\(C\\) 的坐标，再算 \\(S_{\\triangle ABC}\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "看图，这条抛物线与 x 轴有两个交点"
+        }
+      ],
+      "figureNotes": [
+        {"text": "开口向上", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.6}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：抛物线与两坐标轴的交点"},
+        {"sentence": 4, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "先求交点，再算面积"}
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3, "sentence": 1}
+      ]
+    },
+    {
+      "id": "roots",
+      "label": "求 A、B",
+      "gap": {
+        "seconds": 9,
+        "label": "x 平方减 4x 加 3 等于零，怎样解最快？",
+        "hint": "想一想十字相乘",
+        "hintAfter": 3,
+        "answer": "因式分解成 x 减 1 乘以 x 减 3",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "x 轴上的点，纵坐标都是零。所以令 y 等于零，就得到抛物线与 x 轴交点的横坐标。",
+          "show": "\\(x\\) 轴上的点：纵坐标为 \\(0\\)"
+        },
+        {
+          "say": "把 y 等于零代进解析式，得到方程 x 平方减 4x 加 3 等于零。",
+          "show": "\\(x^2-4x+3=0\\)"
+        },
+        {
+          "say": "这个方程用十字相乘，左边可以分解成 x 减 1 乘以 x 减 3，所以两个根是 1 和 3。",
+          "show": "\\(x^2-4x+3=(x-1)(x-3)=0\\)，得 \\(x_1=1\\)，\\(x_2=3\\)"
+        },
+        {
+          "say": "因为 A 在 B 的左侧，所以 A 是一逗号零，B 是三逗号零。",
+          "show": "\\(A(1,0)\\)，\\(B(3,0)\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "roots", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["curve"],
+          "label": "交点就落在 x 轴上，纵坐标是 0"
+        },
+        {
+          "at": {"section": "roots", "sentence": 4, "frac": 0.3},
+          "seconds": 6,
+          "figure": ["ptA", "ptB"],
+          "label": "左边这个是 A，右边这个是 B"
+        }
+      ],
+      "figureNotes": [
+        {"text": "两个交点", "tone": "key", "at": {"section": "roots", "sentence": 3, "frac": 0.6}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 2, "region": "main", "text": "令 \\(y=0\\)，求与 \\(x\\) 轴的交点"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-4x+3=0\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\((x-1)(x-3)=0\\Rightarrow x_1=1,\\ x_2=3\\)"},
+        {"sentence": 4, "kind": "key", "role": "claim", "level": 1, "region": "main", "text": "\\(A(1,0)\\)，\\(B(3,0)\\)"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "roots", "sentence": 4, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["ptA", "ptB"],
+          "label": "两个交点"
+        }
+      ],
+      "figures": [
+        {"type": "points", "id": "ptA", "sentence": 4, "points": [{"x": 1, "y": 0, "label": "A(1,0)"}]},
+        {"type": "points", "id": "ptB", "sentence": 4, "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dy": 26}]}
+      ]
+    },
+    {
+      "id": "intercept",
+      "label": "求 C",
+      "gap": {
+        "seconds": 8,
+        "label": "抛物线跟 y 轴的交点，横坐标是多少？",
+        "hint": "y 轴上的点横坐标都是 0",
+        "hintAfter": 3,
+        "answer": "横坐标是 0，代进去得 y 等于 3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "接下来求点 C。抛物线跟 y 轴相交，这些点的横坐标都是零。",
+          "show": "令 \\(x=0\\)"
+        },
+        {
+          "say": "把 x 等于零代进解析式，y 就等于 0 减 0 加 3，等于 3。",
+          "show": "\\(y=0^2-4\\times0+3=3\\)"
+        },
+        {
+          "say": "所以 C 是零逗号三，它在 y 轴的正半轴上，到 x 轴的距离就是 3。",
+          "show": "\\(C(0,3)\\)，\\(C\\) 到 \\(x\\) 轴的距离为 \\(3\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intercept", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["curve"],
+          "label": "这里抛物线穿过 y 轴"
+        }
+      ],
+      "figureNotes": [
+        {"text": "纵截距", "tone": "key", "at": {"section": "intercept", "sentence": 3, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 2, "region": "main", "text": "令 \\(x=0\\)，求与 \\(y\\) 轴的交点"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(y=0^2-4\\times0+3=3\\)"},
+        {"sentence": 3, "kind": "key", "role": "claim", "level": 1, "region": "main", "text": "\\(C(0,3)\\)"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intercept", "sentence": 3, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["ptC"],
+          "label": "与 y 轴的交点"
+        }
+      ],
+      "figures": [
+        {"type": "points", "id": "ptC", "sentence": 3, "points": [{"x": 0, "y": 3, "label": "C(0,3)", "dx": -26, "dy": -10}]}
+      ]
+    },
+    {
+      "id": "area",
+      "label": "算面积",
+      "gap": {
+        "seconds": 9,
+        "label": "AB 边上的高是多少？",
+        "hint": "高就是点 C 到 x 轴的距离",
+        "hintAfter": 3,
+        "answer": "高是 3，面积等于 3",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "三个点齐了。底边 AB 落在 x 轴上，所以我们把 AB 当作底。",
+          "show": "底边 \\(AB\\) 在 \\(x\\) 轴上"
+        },
+        {
+          "say": "AB 的长度，就是 B 的横坐标减去 A 的横坐标，3 减 1 等于 2。",
+          "show": "\\(AB=|3-1|=2\\)"
+        },
+        {
+          "say": "AB 边上的高，就是 C 点到 x 轴的距离，也就是 C 的纵坐标 3。",
+          "show": "\\(h=|y_C|=3\\)"
+        },
+        {
+          "say": "所以三角形 ABC 的面积，等于二分之一乘以 2 再乘以 3，结果是 3。",
+          "show": "\\(S_{\\triangle ABC}=\\frac12\\times AB\\times h=\\frac12\\times2\\times3=3\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "area", "sentence": 1, "frac": 0.5},
+          "seconds": 7,
+          "figure": ["ptA", "ptB", "ptC"],
+          "label": "三个顶点都在图上，AB 当底，高由 C 决定"
+        }
+      ],
+      "figureNotes": [
+        {"text": "底在横轴", "tone": "key", "at": {"section": "area", "sentence": 1, "frac": 0.6}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 2, "region": "main", "text": "底边 \\(AB\\) 在 \\(x\\) 轴上"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(AB=|3-1|=2\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "高 \\(h=|y_C|=3\\)"},
+        {"sentence": 4, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(S=\\frac12\\times2\\times3=3\\)"},
+        {"sentence": 4, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(S_{\\triangle ABC}=3\\)"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "area", "sentence": 1, "frac": 0.3},
+          "tone": "equal",
+          "figure": ["ptA", "ptB", "ptC"],
+          "label": "三个顶点"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "回顾一下：这类题的关键，是先把抛物线与坐标轴的交点坐标求出来。",
+          "show": "关键：先求交点，再算底和高"
+        },
+        {
+          "say": "底边在 x 轴上，长度就是两根之差；高就是与 y 轴交点的纵坐标。",
+          "show": "\\(AB=|x_B-x_A|\\)，\\(h=|y_C|\\)"
+        },
+        {
+          "say": "换成别的抛物线，方法完全一样，只要注意 A、B 的左右顺序别弄反。",
+          "show": "换抛物线方法不变，注意左右顺序"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "② 方法小结"},
+        {"sentence": 2, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "底 = 两根之差；高 = 与 \\(y\\) 轴交点的纵坐标"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "\\(A\\) 在左、\\(B\\) 在右，别弄反"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "A 的横坐标满足方程", "expr": "1**2-4*1+3", "expect": "0"},
+    {"type": "value_at", "label": "B 的横坐标满足方程", "expr": "3**2-4*3+3", "expect": "0"},
+    {"type": "value_at", "label": "与 y 轴交点的纵坐标", "expr": "0**2-4*0+3", "expect": "3"},
+    {"type": "value_at", "label": "△ABC 的面积", "expr": "Rational(1,2)*(3-1)*3", "expect": "3"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "card": "parabola-roots",
+      "params": {"m": 2, "n": 5},
+      "stem": "抛物线 \\(y=x^2-7x+10\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，求 \\(A\\)、\\(B\\) 的坐标。",
+      "hint": "令 \\(y=0\\)，把右边因式分解。",
+      "answer": "\\((2,0)\\) 和 \\((5,0)\\)：令 \\(y=0\\) 得 \\(x^2-7x+10=(x-2)(x-5)=0\\)。",
+      "seconds": 25,
+      "replay": "roots",
+      "replayLabel": "回到求交点"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线与 \\(x\\) 轴交于 \\(A(-1,0)\\)、\\(B(4,0)\\)，且二次项系数为 \\(1\\)，求这条抛物线的解析式。",
+      "hint": "两根是 \\(-1\\) 和 \\(4\\)，可以先写成 \\(y=(x+1)(x-4)\\)。",
+      "answer": "\\(y=x^2-3x-4\\)：由两根写成 \\(y=(x+1)(x-4)\\)，再展开合并。",
+      "seconds": 30,
+      "replay": "roots",
+      "replayLabel": "回到求交点"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在抛物线 \\(y=x^2-4x+3\\) 上再取顶点 \\(D\\)，其中 \\(A\\)、\\(B\\) 仍是它与 \\(x\\) 轴的两个交点，求 \\(\\triangle ABD\\) 的面积。",
+      "hint": "先把解析式配方成顶点式，求出 \\(D\\) 的坐标。",
+      "answer": "\\(D(2,-1)\\)，\\(AB=2\\)，高为 \\(1\\)，面积 \\(=\\frac12\\times2\\times1=1\\)。",
+      "seconds": 35,
+      "replay": "area",
+      "replayLabel": "回到算面积"
+    }
+  ]
+}

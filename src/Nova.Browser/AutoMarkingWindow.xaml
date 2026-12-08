@@ -1,0 +1,293 @@
+<Window x:Class="Nova.Browser.AutoMarkingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="自动阅卷"
+        Width="1120" Height="640" MinWidth="980" MinHeight="440"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- 表头：默认是系统浅色样式，深色主题下会是一条白杠，这里改成主题色 -->
+        <Style x:Key="MarkHeader" TargetType="GridViewColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource Theme.Panel}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridViewColumnHeader">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 行：显式给主题前景色（默认继承系统黑字，深色底上看不见），并自绘选中/悬停底色 -->
+        <Style x:Key="MarkRow" TargetType="ListViewItem">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="3">
+                            <GridViewRowPresenter VerticalAlignment="Center"
+                                                  Columns="{TemplateBinding GridView.ColumnCollection}"
+                                                  Content="{TemplateBinding Content}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.AccentSoft}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 自绘标题栏（点最小化后整个窗口收缩为一行状态信息） -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <!-- 账号颜色点：同一账号始终同色，多账号并行阅卷时一眼区分 -->
+                <Ellipse x:Name="AccountDot" Width="9" Height="9" Margin="14,0,0,0"
+                         HorizontalAlignment="Left" VerticalAlignment="Center"
+                         Fill="{DynamicResource Theme.TextMuted}"/>
+                <TextBlock x:Name="TitleText" Text="自动阅卷" Margin="30,0,96,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <TextBlock x:Name="CompactText" Visibility="Collapsed" Margin="30,0,96,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="12.5"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Stretch">
+                    <Button x:Name="CompactButton" Width="46" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                            Background="Transparent" BorderThickness="0" ToolTip="最小化为一行"
+                            Foreground="{DynamicResource Theme.TextMuted}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CompactButton_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bg" Background="Transparent">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Button Width="46" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{DynamicResource Theme.TextMuted}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bg" Background="Transparent">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="ContentRoot" Grid.Row="1" Margin="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 评分标准：多套可切换；内容可在此直接编辑（点「开始」时解析并保存回所选标准） -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                <TextBlock DockPanel.Dock="Left" Text="评分标准" VerticalAlignment="Center" Margin="2,0,10,0"
+                           Foreground="{DynamicResource Theme.TextMuted}" FontSize="12"/>
+                <Button DockPanel.Dock="Right" x:Name="ManageRubricsButton" Content="管理标准…"
+                        Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="ManageRubricsButton_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="TourButton" Content="❓ 上手引导"
+                        Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="TourButton_Click"
+                        ToolTip="按顺序带你走一遍：登录智学网 → 配判分模型 → 选评分标准 → 开始 → 导出对账"/>
+                <ComboBox x:Name="RubricPicker" Height="30" DisplayMemberPath="Name"
+                          SelectionChanged="RubricPicker_SelectionChanged"/>
+            </DockPanel>
+            <TextBox Grid.Row="1" x:Name="RubricBox" Height="118" AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" FontSize="12.5" Padding="8,6"
+                     Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                     BorderBrush="{DynamicResource Theme.Border}"/>
+
+            <!-- 控制条 -->
+            <DockPanel Grid.Row="2" Margin="0,10,0,8">
+                <Button DockPanel.Dock="Right" x:Name="StartButton" Content="开始" Style="{StaticResource PrimaryBtn}"
+                        Margin="8,0,0,0" Click="StartButton_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="StopButton" Content="停止" Style="{StaticResource ActBtn}"
+                        Margin="8,0,0,0" IsEnabled="False" Click="StopButton_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="ContinueButton" Content="提交并继续" Style="{StaticResource ActBtn}"
+                        Margin="8,0,0,0" IsEnabled="False" Click="ContinueButton_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="ExportButton" Content="导出CSV" Style="{StaticResource ActBtn}"
+                        Margin="8,0,0,0" Click="ExportButton_Click"/>
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox x:Name="AutoSubmitCheck" Content="自动提交（关闭=逐份确认）" VerticalAlignment="Center"
+                              Foreground="{DynamicResource Theme.TextSecondary}" FontSize="12.5"/>
+                    <TextBlock Text="最多份数" VerticalAlignment="Center" Margin="18,0,6,0"
+                               Foreground="{DynamicResource Theme.TextMuted}" FontSize="12"/>
+                    <TextBox x:Name="MaxBox" Width="52" Text="0" VerticalAlignment="Center" Padding="6,3"
+                             Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                             BorderBrush="{DynamicResource Theme.Border}"/>
+                    <TextBlock Text="间隔(秒)" VerticalAlignment="Center" Margin="14,0,6,0"
+                               Foreground="{DynamicResource Theme.TextMuted}" FontSize="12"/>
+                    <TextBox x:Name="DelayBox" Width="46" Text="1.5" VerticalAlignment="Center" Padding="6,3"
+                             Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                             BorderBrush="{DynamicResource Theme.Border}"/>
+                    <TextBlock Text="送图长边" VerticalAlignment="Center" Margin="14,0,6,0"
+                               Foreground="{DynamicResource Theme.TextMuted}" FontSize="12"/>
+                    <ComboBox x:Name="ImageSizeBox" Width="118" Height="26" VerticalAlignment="Center"
+                              DisplayMemberPath="Display" SelectionChanged="ImageSizeBox_SelectionChanged"
+                              ToolTip="答题卡图片按长边缩放到该像素数再送给模型（0 = 原图）。视觉 token 数随像素数增长，缩小可成倍缩短判分耗时并降低显存占用；太小会看不清手写公式的分数线与上下标。"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 判分模型：默认用 Nova 设置里的模型；也可在「管理模型…」里添加云端端点独立选用（与网页翻译互不影响） -->
+            <DockPanel Grid.Row="3" Margin="0,0,0,8">
+                <TextBlock Text="判分模型" VerticalAlignment="Center" Margin="0,0,8,0"
+                           Foreground="{DynamicResource Theme.TextMuted}" FontSize="12"/>
+                <Button DockPanel.Dock="Right" x:Name="ManageModelsButton" Content="管理模型…"
+                        Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="ManageModelsButton_Click"/>
+                <ComboBox x:Name="ModelBox" Height="30" DisplayMemberPath="Display"
+                          SelectionChanged="ModelBox_SelectionChanged"/>
+            </DockPanel>
+
+            <!-- 状态 + 结果列表 -->
+            <Grid Grid.Row="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="{DynamicResource Theme.PanelAlt}" CornerRadius="5" Padding="10,7" Margin="0,0,0,8">
+                    <TextBlock x:Name="StatusText" Text="就绪。请先打开智学网阅卷页，再点「开始」。" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Theme.TextSecondary}" FontSize="12.5"/>
+                </Border>
+                <Border Grid.Row="1" Background="{DynamicResource Theme.PanelAlt}" CornerRadius="5"
+                        Padding="0,2,0,2">
+                    <ListView x:Name="RecordList" Background="Transparent" BorderThickness="0"
+                                  Foreground="{DynamicResource Theme.TextSecondary}"
+                                  ItemContainerStyle="{StaticResource MarkRow}"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.View>
+                                <GridView>
+                                    <GridView.ColumnHeaderContainerStyle>
+                                        <StaticResource ResourceKey="MarkHeader"/>
+                                    </GridView.ColumnHeaderContainerStyle>
+                                    <GridViewColumn Header="#" Width="40" DisplayMemberBinding="{Binding Index}"/>
+                                    <GridViewColumn Header="已阅量" Width="78" DisplayMemberBinding="{Binding PaperNo}"/>
+                                    <GridViewColumn Header="分数" Width="52" DisplayMemberBinding="{Binding Score}"/>
+                                    <GridViewColumn Header="已提交" Width="60" DisplayMemberBinding="{Binding SubmitText}"/>
+                                    <GridViewColumn Header="时间" Width="68" DisplayMemberBinding="{Binding TimeText}"/>
+                                    <GridViewColumn Header="耗时" Width="58" DisplayMemberBinding="{Binding ElapsedText}"/>
+                                    <GridViewColumn Header="得分点" Width="240">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding ItemsText}" TextWrapping="Wrap"
+                                                           Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=Foreground}"
+                                                           Margin="2,3,4,3"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="判分依据" Width="460">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DetailText}" TextWrapping="Wrap"
+                                                           Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=Foreground}"
+                                                           Margin="2,3,4,3"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

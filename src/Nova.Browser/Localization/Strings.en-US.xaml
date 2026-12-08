@@ -37,10 +37,23 @@
     <sys:String x:Key="Str.Bookmarks">Bookmarks</sys:String>
     <sys:String x:Key="Str.Capture">Screenshot: left = region, right = full page</sys:String>
     <sys:String x:Key="Str.Sniffer">Resource Sniffer: one-click media/image download</sys:String>
+    <sys:String x:Key="Str.AutoMark">Auto-marking: grade the current marking page with the local LLM</sys:String>
+    <sys:String x:Key="Str.SmallExam">Small exam: phone photo → align &amp; crop → per-question grading</sys:String>
     <sys:String x:Key="Str.Reader">Reader Mode: extract clean content (F9)</sys:String>
     <sys:String x:Key="Str.Tv">Live TV: CCTV / satellite / international</sys:String>
     <sys:String x:Key="Str.Split">Split view: browse two panes at once (F10)</sys:String>
     <sys:String x:Key="Str.Zoom">Zoom — click to reset 100% (Ctrl+wheel / Ctrl++ / Ctrl+-)</sys:String>
+    <sys:String x:Key="Str.ZoomIn">Zoom in (Ctrl++)</sys:String>
+    <sys:String x:Key="Str.ZoomOut">Zoom out (Ctrl+-)</sys:String>
+    <sys:String x:Key="Str.Teaching">Tools</sys:String>
+    <sys:String x:Key="Str.TeachingTip">Teaching tools: auto-marking / small exam / resource sniffer</sys:String>
+    <sys:String x:Key="Str.AutoMarkMenu">Auto-marking (current marking page)</sys:String>
+    <sys:String x:Key="Str.SmallExamMenu">Small exam (phone photo of paper)</sys:String>
+    <sys:String x:Key="Str.SnifferMenu">Resource sniffer (media / images)</sys:String>
+    <sys:String x:Key="Str.NotLoggedIn">Not signed in</sys:String>
+    <sys:String x:Key="Str.AdminRole">Admin</sys:String>
+    <sys:String x:Key="Str.AccountTooltip">Campus account: {0}&#10;Green = signed in · Orange = admin · Gray = signed out&#10;Click for sign in / renew / change password / sign out</sys:String>
+    <sys:String x:Key="Str.RecordStatus">Recording {0} — click to stop and save</sys:String>
     <sys:String x:Key="Str.AddressPlaceholder">Search or enter a URL</sys:String>
     <sys:String x:Key="Str.FocusLeftPane">Click to focus the left pane</sys:String>
     <sys:String x:Key="Str.FocusRightPane">Click to focus the right pane</sys:String>
@@ -70,6 +83,50 @@
     <sys:String x:Key="Str.OcrEmpty">No text recognized (the image may have no text or it is too small).</sys:String>
     <sys:String x:Key="Str.OcrDone">Recognized {0} lines, {1} characters; enhanced report (layout+color+coordinates) copied to clipboard — paste it to any AI.</sys:String>
 
+    <!-- Recording (F2) -->
+    <sys:String x:Key="Str.Record">Record (F2): select a screen region and start recording as MP4</sys:String>
+    <sys:String x:Key="Str.RecordStart">Start</sys:String>
+    <sys:String x:Key="Str.RecordStartTip">Start recording the selected region</sys:String>
+    <sys:String x:Key="Str.RecordCancelShort">Cancel</sys:String>
+    <sys:String x:Key="Str.RecordCancelTip">Cancel this recording (Esc)</sys:String>
+    <sys:String x:Key="Str.RecordSelectHint">Drag to select the recording region · Right-click to reselect · Enter to start · Esc to cancel</sys:String>
+    <sys:String x:Key="Str.RecordRecording">Recording</sys:String>
+    <sys:String x:Key="Str.RecordPaused">Paused</sys:String>
+    <sys:String x:Key="Str.RecordPause">Pause</sys:String>
+    <sys:String x:Key="Str.RecordResume">Resume</sys:String>
+    <sys:String x:Key="Str.RecordPauseTip">Pause / resume recording (no frames while paused)</sys:String>
+    <sys:String x:Key="Str.RecordStop">Stop</sys:String>
+    <sys:String x:Key="Str.RecordStopTip">Stop and save the recording (F2)</sys:String>
+    <sys:String x:Key="Str.RecordDiscard">Discard</sys:String>
+    <sys:String x:Key="Str.RecordDiscardTip">Discard this recording (not saved)</sys:String>
+    <sys:String x:Key="Str.RecordSaving">Saving…</sys:String>
+    <sys:String x:Key="Str.RecordHotkeyHint">F2 to stop</sys:String>
+    <sys:String x:Key="Str.RecordDragTip">Drag the empty area to move this bar</sys:String>
+    <sys:String x:Key="Str.RecordSaveTitle">Save Recording</sys:String>
+    <sys:String x:Key="Str.Mp4Filter">MP4 video (*.mp4)|*.mp4</sys:String>
+    <sys:String x:Key="Str.RecordFilePrefix">Nova-record-</sys:String>
+    <sys:String x:Key="Str.RecordSaved">Recording saved</sys:String>
+    <sys:String x:Key="Str.RecordSavedAuto">Recording auto-saved to the default folder</sys:String>
+    <sys:String x:Key="Str.RecordDetailFormat">Length {0} · {1} · {2} · {3}</sys:String>
+    <sys:String x:Key="Str.RecordAudioSystem">with system audio</sys:String>
+    <sys:String x:Key="Str.RecordAudioMic">with microphone</sys:String>
+    <sys:String x:Key="Str.RecordAudioBoth">with system audio + mic</sys:String>
+    <sys:String x:Key="Str.RecordAudioNone">no audio track</sys:String>
+    <sys:String x:Key="Str.RecordSavedTo">Location: {0}</sys:String>
+    <sys:String x:Key="Str.RecordOpenVideo">Open video</sys:String>
+    <sys:String x:Key="Str.RecordOpenFolder">Open folder</sys:String>
+    <sys:String x:Key="Str.RecordDiscarded">Recording discarded</sys:String>
+    <sys:String x:Key="Str.RecordDiscardedDetail">Nothing was saved; the temporary file was removed.</sys:String>
+    <sys:String x:Key="Str.RecordFailed">Recording failed</sys:String>
+    <sys:String x:Key="Str.RecordFailedDetail">Error: {0}</sys:String>
+    <sys:String x:Key="Str.RecordTempFailed">Could not create the temporary recording file. Check that the system temp folder is writable.</sys:String>
+    <sys:String x:Key="Str.RecordNotSaved">Recording not saved</sys:String>
+    <sys:String x:Key="Str.RecordNotSavedDetail">No location chosen; the recording remains in: {0}</sys:String>
+
+    <!-- Circle gesture quick logout -->
+    <sys:String x:Key="Str.QuickLogoutDone">Signed out</sys:String>
+    <sys:String x:Key="Str.QuickLogoutNone">Not signed in</sys:String>
+
     <!-- Tab context menu -->
     <sys:String x:Key="Str.MenuNewTab">New Tab (Ctrl+T)</sys:String>
     <sys:String x:Key="Str.MenuReopenClosed">Reopen Closed Tab (Ctrl+Shift+T)</sys:String>
@@ -78,6 +135,7 @@
     <sys:String x:Key="Str.MenuDuplicate">Duplicate Tab</sys:String>
     <sys:String x:Key="Str.MenuPrint">Print… (Ctrl+P)</sys:String>
     <sys:String x:Key="Str.MenuDevTools">Developer Tools (F12)</sys:String>
+    <sys:String x:Key="Str.MenuTextbookDownload">Download Textbook PDF</sys:String>
     <sys:String x:Key="Str.MenuMoveToNewWindow">Move to New Window</sys:String>
     <sys:String x:Key="Str.MenuCloseTab">Close Tab (Ctrl+W)</sys:String>
     <sys:String x:Key="Str.MenuCloseOthers">Close Other Tabs</sys:String>
@@ -107,6 +165,35 @@
     <sys:String x:Key="Str.Split2">Split</sys:String>
     <sys:String x:Key="Str.ShortcutNote">Set to disable; applies after saving (responds even when a page has focus)</sys:String>
     <sys:String x:Key="Str.CaptureGlobalNote">Screenshot hotkey works globally: with Nova minimized/in background, press it in any app to capture (Snipaste-like; occupies that key)</sys:String>
+    <sys:String x:Key="Str.Record2">Record</sys:String>
+    <sys:String x:Key="Str.RecordGlobalNote">The recording hotkey also works globally: press it in any app to select a region and record; press again while recording to stop &amp; save (the control bar has buttons too)</sys:String>
+    <sys:String x:Key="Str.RecordFolder">Recording folder</sys:String>
+    <sys:String x:Key="Str.BrowseRecordFolder">Browse…</sys:String>
+    <sys:String x:Key="Str.RecordFolderTip">Default folder for recordings</sys:String>
+    <sys:String x:Key="Str.RecordFolderNote">Empty = ask where to save each time (the first choice is remembered, later recordings save silently with a detail toast)</sys:String>
+    <sys:String x:Key="Str.RecordFps">Recording frame rate</sys:String>
+    <sys:String x:Key="Str.RecordFpsNote">15 fps is enough for screen activity, at about half the size and CPU of 30 fps; raise it for fast motion</sys:String>
+    <sys:String x:Key="Str.RecordAudio">Record system audio</sys:String>
+    <sys:String x:Key="Str.RecordAudioNote">Records what your computer is playing (web video, music, games) — exactly what you hear from your speakers or headphones, following system volume and mute. With microphone also off, the video is silent</sys:String>
+    <sys:String x:Key="Str.RecordMic">Record microphone</sys:String>
+    <sys:String x:Key="Str.RecordMicNote">Adds your voice to the same audio track as system sound; if no microphone is available, only system audio is recorded</sys:String>
+    <sys:String x:Key="Str.RecordMicMissing">Microphone was not recorded this time</sys:String>
+    <sys:String x:Key="Str.RecordMicNoise">Microphone noise reduction</sys:String>
+    <sys:String x:Key="Str.RecordMicNoiseNote">Cuts low-frequency rumble (air conditioning, hum, desk vibration) and lowers the noise floor between sentences; the test playback matches the recording. Turn it off when recording music or instruments</sys:String>
+    <sys:String x:Key="Str.RecordMicDevice">Microphone</sys:String>
+    <sys:String x:Key="Str.RecordMicDefault">System default</sys:String>
+    <sys:String x:Key="Str.RecordMicDefaultName">System default ({0})</sys:String>
+    <sys:String x:Key="Str.RecordMicTest">Test microphone</sys:String>
+    <sys:String x:Key="Str.RecordMicPlayTest">Play test</sys:String>
+    <sys:String x:Key="Str.RecordMicTesting">Testing — please speak into the microphone…</sys:String>
+    <sys:String x:Key="Str.RecordMicTestOk">Sound detected, peak {0}%</sys:String>
+    <sys:String x:Key="Str.RecordMicTestSilent">No sound received: check that the microphone is plugged in and not muted, or try another device</sys:String>
+    <sys:String x:Key="Str.RecordMicTestFail">Could not open the microphone: {0}</sys:String>
+    <sys:String x:Key="Str.RecordMicMissingDevice">The previously selected microphone is unavailable; switched to system default</sys:String>
+    <sys:String x:Key="Str.RecordMicNoDevice">No microphone detected: recordings will only include system audio. Plug one in and press "Test microphone" to recheck</sys:String>
+    <sys:String x:Key="Str.RecordMicBlocked">Windows has turned off "Let desktop apps access your microphone", so no desktop app can record sound. Use the button below and turn on both microphone access and desktop app access</sys:String>
+    <sys:String x:Key="Str.RecordMicOpenPrivacy">Open microphone settings</sys:String>
+    <sys:String x:Key="Str.RecordFormatNote">Output format: MP4 (H.264, plays everywhere and uploads to any video site)</sys:String>
     <sys:String x:Key="Str.History">History</sys:String>
     <sys:String x:Key="Str.OpenHistory">Open History… (Ctrl+H)</sys:String>
     <sys:String x:Key="Str.HistoryNote">Visits grouped by date; double-click to open</sys:String>
@@ -132,10 +219,24 @@
     <!-- Settings · Local AI -->
     <sys:String x:Key="Str.LocalModelService">Local model service</sys:String>
     <sys:String x:Key="Str.LocalModelServiceNote">Web translation is powered by a local LLM (OpenAI-compatible, e.g. llama.cpp / vLLM / sglang)</sys:String>
+    <sys:String x:Key="Str.LlmPreset">Choose service (local / free cloud)</sys:String>
+    <sys:String x:Key="Str.LlmCustom">Custom (enter URL below)</sys:String>
+    <sys:String x:Key="Str.LlmPresetNote">Cloud presets auto-fill the URL and model name; register for free at the provider site and enter an API Key. Page content is sent to the chosen cloud — use a local model for sensitive pages</sys:String>
     <sys:String x:Key="Str.LlmServiceAddr">Service URL</sys:String>
     <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI-compatible base URL, e.g. http://localhost:8000/v1</sys:String>
-    <sys:String x:Key="Str.LlmModelName">Model name (blank = server default)</sys:String>
+    <sys:String x:Key="Str.LlmModelName">Model (pick from list or type below)</sys:String>
     <sys:String x:Key="Str.LlmModelNameTip">e.g. Hy-MT2-1.8B; blank uses the server default model</sys:String>
+    <sys:String x:Key="Str.LlmModelManualNote">Active model name: picking from the list above fills it in; you can also type a name not in the list (this box wins on save)</sys:String>
+    <sys:String x:Key="Str.LlmApiKey">API key (optional)</sys:String>
+    <sys:String x:Key="Str.LlmApiKeyTip">Fill in only if the service requires auth; sent as Bearer. Stored per service URL (switching vendors never mixes keys), DPAPI-encrypted on this PC</sys:String>
+    <sys:String x:Key="Str.LlmTestConn">Test connection</sys:String>
+    <sys:String x:Key="Str.LlmTesting">Probing service…</sys:String>
+    <sys:String x:Key="Str.LlmRefreshModels">Fetch models</sys:String>
+    <sys:String x:Key="Str.LlmRefreshingModels">Fetching model list…</sys:String>
+    <sys:String x:Key="Str.LlmRefreshNeedUrl">Enter the service URL first, then click "Fetch models"</sys:String>
+    <sys:String x:Key="Str.LlmRefreshEmpty">No models listed by this service (you can type a name manually)</sys:String>
+    <sys:String x:Key="Str.LlmRefreshOk">{0} model(s) available — pick one from the dropdown</sys:String>
+    <sys:String x:Key="Str.LlmRefreshFail">Failed to fetch models (wrong URL/key or service down); you can type a name manually</sys:String>
     <sys:String x:Key="Str.WebTranslate">Web translation</sys:String>
     <sys:String x:Key="Str.WebTranslateNote">When enabled, a "translate" floating panel appears on the right: full bilingual / Chinese-only / restore English (refresh the page to apply)</sys:String>
     <sys:String x:Key="Str.TranslateCacheNote">Translation cache is stored locally; the same text is translated only once</sys:String>
@@ -154,12 +255,21 @@
     <sys:String x:Key="Str.MinFontSize">Minimum font size</sys:String>
     <sys:String x:Key="Str.MinFontSizeNote">Prevents page text from being too small (affects icon elements that rely on tiny sizes)</sys:String>
     <sys:String x:Key="Str.PageFont">Page font</sys:String>
+    <sys:String x:Key="Str.PageBgTint">Page background tint</sys:String>
+    <sys:String x:Key="Str.PageBgTintNote">Softens harsh pure-white pages (tints the canvas only; site-designed colors are untouched)</sys:String>
+
+    <!-- Settings · Reader mode (title reuses Str.ReaderMode from the shortcuts section) -->
+    <sys:String x:Key="Str.ReaderModeNote">Press F9 to enter; customize novels / long articles independently (quick buttons also on the reader page bar)</sys:String>
+    <sys:String x:Key="Str.ReaderTheme">Reader color scheme</sys:String>
+    <sys:String x:Key="Str.ReaderThemeNote">Eye-friendly green / aged paper suit long novel reading; "Follow" matches the browser theme</sys:String>
+    <sys:String x:Key="Str.ReaderWidth">Reader column width</sys:String>
+    <sys:String x:Key="Str.ReaderFontSize">Font scaling</sys:String>
 
     <!-- Settings · Downloads -->
     <sys:String x:Key="Str.DownloadDir">Default download folder</sys:String>
     <sys:String x:Key="Str.Browse">Browse…</sys:String>
     <sys:String x:Key="Str.WslBrowse">Browse WSL…</sys:String>
-    <sys:String x:Key="Str.WslBrowseTip">Pick a download dir inside WSL (\\wsl.localhost\&lt;distro&gt;\...); model files are directly readable by llama.cpp in Ubuntu</sys:String>
+    <sys:String x:Key="Str.WslBrowseTip">Open the Windows folder picker to a WSL download dir (\\wsl.localhost\&lt;distro&gt;\...); you can browse/create folders directly; model files are readable by llama.cpp in Ubuntu</sys:String>
     <sys:String x:Key="Str.NewSubDir">New subfolder</sys:String>
     <sys:String x:Key="Str.NewSubDirTip">Create a subfolder under the current path (Windows / WSL paths both work)</sys:String>
     <sys:String x:Key="Str.DownloadDirNote">Downloads are saved here by default; blank uses the system Downloads folder (auto-created if missing)</sys:String>
@@ -200,6 +310,6 @@
 
     <!-- Settings · About -->
     <sys:String x:Key="Str.AboutName">Nova Browser</sys:String>
-    <sys:String x:Key="Str.AboutTagline">Custom shell (WPF + WebView2) — inspired by, and beyond, Maxthon</sys:String>
+    <sys:String x:Key="Str.AboutTagline">Custom shell (WPF + WebView2)</sys:String>
     <sys:String x:Key="Str.DataFolder">Data folder</sys:String>
 </ResourceDictionary>

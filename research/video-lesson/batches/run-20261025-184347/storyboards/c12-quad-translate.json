@@ -1,0 +1,663 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184827-6d1d18",
+ "title": "抛物线的平移",
+ "subtitle": "左加右减，上加下减",
+ "problem": {
+  "text": "把抛物线 \\(y=x^2\\) 先向右平移 2 个单位，再向上平移 3 个单位，求平移后抛物线的表达式，以及它与 \\(y\\) 轴交点的坐标。",
+  "condition": "先向右 2 个单位，再向上 3 个单位",
+  "note": "二次函数图象平移",
+  "marks": [
+   {
+    "text": "\\(y=x^2\\)",
+    "style": "wave",
+    "figure": [
+     "orig"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "向右平移 2 个单位",
+    "style": "wave",
+    "figure": [
+     "final"
+    ],
+    "at": {
+     "section": "right",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "向上平移 3 个单位",
+    "style": "wave",
+    "figure": [
+     "final"
+    ],
+    "at": {
+     "section": "up",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "与 \\(y\\) 轴交点",
+    "style": "wave",
+    "figure": [
+     "yAxisPoint"
+    ],
+    "at": {
+     "section": "yint",
+     "sentence": 1,
+     "frac": 0.45
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 4.5,
+  "yMin": -1,
+  "yMax": 8.5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "原抛物线的顶点在哪里？",
+    "hint": "看 \\(y=x^2\\) 的最低点",
+    "hintAfter": 3,
+    "answer": "原点 \\((0,0)\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先把题目读一遍：把抛物线 y 等于 x 的平方，先向右平移二个单位，再向上平移三个单位。",
+     "show": "把抛物线 \\(y=x^2\\) 先向右平移 \\(2\\) 个单位，再向上平移 \\(3\\) 个单位。"
+    },
+    {
+     "say": "这里有两步平移：先水平，再竖直，我们要按顺序来。",
+     "show": "先水平 \\(2\\) 个单位，再竖直 \\(3\\) 个单位。"
+    },
+    {
+     "say": "先看原来的抛物线，它的顶点在原点，开口向上。",
+     "show": "原抛物线 \\(y=x^2\\)，顶点 \\((0,0)\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "orig"
+     ],
+     "label": "先看原抛物线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 原曲线",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：抛物线平移"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "两步：先右移，再上移"
+    },
+    {
+     "sentence": 3,
+     "kind": "claim",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "原抛物线：\\(y=x^2\\)，顶点 \\((0,0)\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "orig",
+     "base": "none",
+     "a": 1,
+     "b": 0,
+     "c": 0
+    },
+    {
+     "type": "parabola",
+     "id": "final",
+     "base": "none",
+     "a": 1,
+     "b": -4,
+     "c": 4,
+     "slide": [
+      {
+       "at": {
+        "section": "up",
+        "sentence": 1,
+        "frac": 0.6
+       },
+       "until": {
+        "section": "up",
+        "sentence": 2
+       },
+       "param": "c",
+       "from": 4,
+       "to": 7
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "origVertex",
+     "points": [
+      {
+       "x": 0,
+       "y": 0,
+       "label": "原顶点(0,0)",
+       "dx": -20,
+       "dy": 30
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "rightVertex",
+     "points": [
+      {
+       "x": 2,
+       "y": 0,
+       "label": "右移后(2,0)",
+       "dx": 10,
+       "dy": -18
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "orig"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "right",
+   "label": "右移",
+   "gap": {
+    "seconds": 8,
+    "label": "向右平移时，括号里为什么是 x 减 2？",
+    "hint": "左加右减，右移用减",
+    "hintAfter": 3,
+    "answer": "向右移，x 要减 2",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先处理向右平移二个单位。看原来的顶点，从横坐标零移到横坐标二。",
+     "show": "向右平移 \\(2\\) 个单位：横坐标由 \\(0\\) 变为 \\(2\\)。"
+    },
+    {
+     "say": "根据左加右减，把 x 换成 x 减二，所以这一步得到 y 等于 x 减二的平方。",
+     "show": "左加右减：\\(y=x^2 \\to y=(x-2)^2\\)。"
+    },
+    {
+     "say": "你可以在图上看到，曲线整体移到了右边，顶点到了二逗号零。",
+     "show": "右移后：\\(y=(x-2)^2\\)，顶点 \\((2,0)\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "right",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "final",
+      "orig"
+     ],
+     "label": "看曲线整体右移"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 右移2",
+     "tone": "key",
+     "at": {
+      "section": "right",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "第一步：向右平移 \\(2\\) 个单位"
+    },
+    {
+     "sentence": 2,
+     "kind": "reason",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "左加右减：\\(x \\to x-2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=(x-2)^2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "warn",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "右移不是 \\(x+2\\)"
+    }
+   ],
+   "figures": [],
+   "tones": [
+    {
+     "at": {
+      "section": "right",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "tone": "right",
+     "figure": [
+      "rightVertex"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "up",
+   "label": "上移",
+   "gap": {
+    "seconds": 8,
+    "label": "向上平移 3 个单位，应该把整个式子怎样？",
+    "hint": "上加下减",
+    "hintAfter": 3,
+    "answer": "整个式子加 3",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "接着再向上平移三个单位。这时括号里的 x 减二不变，整体加上三。",
+     "show": "再向上平移 \\(3\\) 个单位：整体加 \\(3\\)。"
+    },
+    {
+     "say": "根据上加下减，得到 y 等于 x 减二的平方再加三，顶点也跟着升到二逗号三。",
+     "show": "上加下减：\\(y=(x-2)^2+3\\)，顶点 \\((2,3)\\)。"
+    },
+    {
+     "say": "所以平移后的表达式就是 y 等于 x 减二的平方加三。",
+     "show": "平移后：\\(y=(x-2)^2+3\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "up",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "final"
+     ],
+     "label": "看曲线整体上移"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 上移3",
+     "tone": "key",
+     "at": {
+      "section": "up",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "④ 顶点",
+     "tone": "key",
+     "at": {
+      "section": "up",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "第二步：向上平移 \\(3\\) 个单位"
+    },
+    {
+     "sentence": 2,
+     "kind": "reason",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "上加下减：整体加 \\(3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=(x-2)^2+3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "claim",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "顶点：\\((2,3)\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "平移后表达式：\\(y=(x-2)^2+3\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先动 x，再动整体"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 2,
+       "y": 3,
+       "label": "顶点(2,3)",
+       "dx": 10,
+       "dy": -18
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "up",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yint",
+   "label": "交点",
+   "gap": {
+    "seconds": 8,
+    "label": "怎样求与 y 轴交点？",
+    "hint": "y 轴上的点横坐标是 0",
+    "hintAfter": 3,
+    "answer": "令 x=0，得 y=7",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "题目还要求它与 y 轴交点的坐标。y 轴上的点横坐标都是零。",
+     "show": "求与 \\(y\\) 轴交点：令 \\(x=0\\)。"
+    },
+    {
+     "say": "把 x 等于零代入 y 等于 x 减二的平方加三，得到 y 等于四加三，也就是七。",
+     "show": "代入：\\(y=(0-2)^2+3=4+3=7\\)。"
+    },
+    {
+     "say": "所以交点是零逗号七。也可以把表达式展开成 y 等于 x 平方减四 x 加七，常数项就是七。",
+     "show": "交点 \\((0,7)\\)；展开式 \\(y=x^2-4x+7\\)，常数项为 \\(7\\)。"
+    },
+    {
+     "say": "检查一下：先右移再上移，口诀是左加右减、上加下减，别把方向弄反。",
+     "show": "口诀：左加右减，上加下减。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "yint",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "yAxisPoint",
+      "final"
+     ],
+     "label": "看这个交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ y轴交点",
+     "tone": "key",
+     "at": {
+      "section": "yint",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "step",
+     "level": 3,
+     "region": "main",
+     "text": "第三步：求与 \\(y\\) 轴交点"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "令 \\(x=0\\)：\\(y=(0-2)^2+3=7\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "交点：\\((0,7)\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "展开式：\\(y=x^2-4x+7\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "左加右减，上加下减"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "yAxisPoint",
+     "points": [
+      {
+       "x": 0,
+       "y": 7,
+       "label": "y轴交点(0,7)",
+       "dx": 10,
+       "dy": -10
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "yint",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "tone": "equal",
+     "figure": [
+      "yAxisPoint"
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=0 时函数值",
+   "expr": "(0-2)**2+3",
+   "expect": "7"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标",
+   "expr": "(2-2)**2+3",
+   "expect": "3"
+  },
+  {
+   "type": "value_at",
+   "label": "展开式在 x=1 的值",
+   "expr": "1**2-4*1+7",
+   "expect": "4"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "把抛物线 \\(y=x^2\\) 先向右平移 3 个单位，再向上平移 1 个单位，求平移后抛物线的表达式和它与 \\(y\\) 轴交点的坐标。",
+   "hint": "先右移：\\(x\\) 变 \\(x-3\\)；再上移：整体加 1。",
+   "answer": "表达式 \\(y=(x-3)^2+1\\)，与 \\(y\\) 轴交于 \\((0,10)\\)；令 \\(x=0\\) 得 \\(y=9+1=10\\)。",
+   "seconds": 22,
+   "replay": "up",
+   "replayLabel": "看平移顺序"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "把抛物线 \\(y=x^2\\) 经过平移得到 \\(y=(x+1)^2-2\\)，请说出平移的方向和距离。",
+   "hint": "先把括号写成 \\(x-(-1)\\)，再看常数项。",
+   "answer": "向左平移 1 个单位，再向下平移 2 个单位；因为 \\(x+1=x-(-1)\\)，常数项为 \\(-2\\)。",
+   "seconds": 20,
+   "replay": "right",
+   "replayLabel": "回顾左加右减"
+  },
+  {
+   "kind": "extend",
+   "operator": "representation",
+   "stem": "把抛物线 \\(y=x^2\\) 先向右平移 2 个单位，再向下平移 4 个单位，求它与 \\(x\\) 轴交点的坐标。",
+   "hint": "先写表达式 \\(y=(x-2)^2-4\\)，再令 \\(y=0\\)。",
+   "answer": "交点为 \\((0,0)\\) 和 \\((4,0)\\)；令 \\((x-2)^2-4=0\\)，得 \\(x=0\\) 或 \\(x=4\\)。",
+   "seconds": 25,
+   "replay": "yint",
+   "replayLabel": "看交点求法",
+   "card": "parabola-roots",
+   "params": {
+    "m": 0,
+    "n": 4
+   }
+  }
+ ],
+ "output": "g5-g5-20261025-184827-6d1d18.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

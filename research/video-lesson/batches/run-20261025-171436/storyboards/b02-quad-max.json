@@ -1,0 +1,578 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-171545-9fa616",
+ "title": "二次函数的最大值",
+ "subtitle": "配方找顶点 · 开口向下取最高点",
+ "problem": {
+  "text": "已知二次函数 \\(y=-x^2+4x+5\\)。求它的最大值，并说明此时 \\(x\\) 的值。",
+  "condition": "二次项系数 \\(a=-1<0\\)，图象开口向下",
+  "note": "二次函数最值",
+  "marks": [
+   {
+    "text": "\\(y=-x^2+4x+5\\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "最大值",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "此时 \\(x\\) 的值",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 3,
+     "frac": 0.3
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -3,
+  "xMax": 7,
+  "yMin": -2,
+  "yMax": 11
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个函数有最大值还是最小值？",
+    "hint": "先看二次项系数的正负",
+    "hintAfter": 3,
+    "answer": "开口向下，所以有最大值",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "题目要求二次函数 y 等于负 x 方加四 x 加五 的最大值，并说明此时 x 的值。",
+     "show": "已知二次函数 \\(y=-x^2+4x+5\\)，求最大值及此时 \\(x\\) 的值。"
+    },
+    {
+     "say": "先看二次项系数，它是负一，说明抛物线开口向下。",
+     "show": "二次项系数 \\(a=-1<0\\)，图象开口向下。"
+    },
+    {
+     "say": "开口向下的抛物线有最高点，最高点的纵坐标就是函数的最大值。",
+     "show": "开口向下 \\(\\Rightarrow\\) 有最高点，最高点的纵坐标是最大值。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "先看抛物线的开口方向"
+    },
+    {
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "最高点在哪里？"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 开口向下",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(a=-1<0\\)，开口向下，有最大值"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先判开口方向"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "最大值 = 顶点纵坐标"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": -1,
+     "b": 4,
+     "c": 5
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.1
+     },
+     "tone": "angle",
+     "figure": [
+      "curve"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vertex",
+   "label": "配方",
+   "gap": {
+    "seconds": 10,
+    "label": "配方后，顶点的横坐标是多少？",
+    "hint": "看完全平方 x 减二的平方",
+    "hintAfter": 3,
+    "answer": "x 等于二",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "要求最大值，关键是找到抛物线的顶点。",
+     "show": "目标：求顶点坐标。"
+    },
+    {
+     "say": "我们把负 x 方加四 x 加五 进行配方。",
+     "show": "\\(y=-x^2+4x+5\\)"
+    },
+    {
+     "say": "先提出负号，写成负的 x 方减四 x，再加五。",
+     "show": "\\(=-(x^2-4x)+5\\)"
+    },
+    {
+     "say": "括号里配成 x 减二的平方，要注意后面减去四，所以结果是负的 x 减二的平方加九。",
+     "show": "\\(=-(x-2)^2+9\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "curve"
+     ],
+     "label": "配方后找最高点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 配方找顶点",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.2
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "配方法：提负号、配平方"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-x^2+4x+5\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(=-(x^2-4x)+5\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(=-(x-2)^2+9\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "顶点式：\\(y=-(x-2)^2+9\\)"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "conclude",
+   "label": "得结论",
+   "gap": {
+    "seconds": 8,
+    "label": "为什么最大值是九？",
+    "hint": "完全平方最小为零",
+    "hintAfter": 3,
+    "answer": "\\(-(x-2)^2\\le 0\\)，所以 \\(y\\le 9\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "由顶点式可以看出，当 x 等于二时，负的 x 减二的平方等于零，函数值最大。",
+     "show": "当 \\(x=2\\) 时，\\(-(x-2)^2=0\\)，函数值最大。"
+    },
+    {
+     "say": "最大值就是九。",
+     "show": "最大值 \\(y=9\\)。"
+    },
+    {
+     "say": "所以，这个二次函数的最大值是九，此时 x 等于二。",
+     "show": "答：最大值是 \\(9\\)，此时 \\(x=2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "conclude",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "vertex"
+     ],
+     "label": "这个点的纵坐标就是最大值"
+    },
+    {
+     "at": {
+      "section": "conclude",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 4,
+     "figure": [
+      "vertex",
+      "max-line"
+     ],
+     "label": "看水平线的高度"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 最高点",
+     "tone": "key",
+     "at": {
+      "section": "conclude",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "④ 最大值 9",
+     "tone": "key",
+     "at": {
+      "section": "conclude",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "reason",
+     "role": "reason",
+     "level": 3,
+     "region": "main",
+     "text": "当 \\(x=2\\) 时，\\(-(x-2)^2=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "当 \\(x=2\\) 时，\\(y=9\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答：最大值是 \\(9\\)，此时 \\(x=2\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "line",
+     "id": "max-line",
+     "base": "none",
+     "k": 0,
+     "m": 9,
+     "dashed": true
+    },
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 2,
+       "y": 9,
+       "label": "顶点",
+       "dx": 8,
+       "dy": -16
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "conclude",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "check",
+   "label": "公式验证",
+   "sentences": [
+    {
+     "say": "除了配方，还可以用顶点公式检查：横坐标 x 等于负二 a 分之 b。",
+     "show": "顶点公式：\\(x=-\\frac{b}{2a}\\)。"
+    },
+    {
+     "say": "这里 a 是负一，b 是四，所以 x 等于二。",
+     "show": "\\(x=-\\frac{4}{2\\times(-1)}=2\\)。"
+    },
+    {
+     "say": "把 x 等于二代入原式，y 等于负四加八加五，等于九。",
+     "show": "\\(y=-(2)^2+4\\times2+5=9\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "check",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "vertex"
+     ],
+     "label": "公式算出的横坐标是二"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "顶点公式：\\(x=-\\frac{b}{2a}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "side",
+     "text": "\\(x=-\\frac{4}{2\\times(-1)}=2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "side",
+     "text": "\\(y=-(2)^2+4\\times2+5=9\\)"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "sentences": [
+    {
+     "say": "这道题的关键，是先判断开口方向，再找顶点。",
+     "show": "先判开口，再找顶点。"
+    },
+    {
+     "say": "配方得到顶点式，或者用顶点公式，都能得到同一个顶点。",
+     "show": "配方法 / 顶点公式 \\(\\rightarrow\\) 同一个顶点。"
+    },
+    {
+     "say": "记住：开口向下时，顶点纵坐标就是最大值。",
+     "show": "开口向下时，顶点纵坐标就是最大值。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 4,
+     "figure": [
+      "curve",
+      "vertex"
+     ],
+     "label": "先看开口，再找顶点"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "先判开口，再找顶点"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "配方 / 公式 都可求顶点"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "开口向下 \\(\\Rightarrow\\) 顶点纵坐标是最大值"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "顶点横坐标",
+   "expr": "-4/(2*(-1))",
+   "expect": "2"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标",
+   "expr": "-2**2+4*2+5",
+   "expect": "9"
+  },
+  {
+   "type": "value_at",
+   "label": "最大值与顶点纵坐标一致",
+   "expr": "5 - 4**2/(4*(-1))",
+   "expect": "9"
+  }
+ ],
+ "output": "g5-g5-20261025-171545-9fa616.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ },
+ "quiz": []
+}

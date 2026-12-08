@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Nova · 把 AI 落到桌面上的三件工具</title>
+<meta name="description" content="Nova 把 AI 放进每天都会打开的三个入口：浏览器负责上网与工作，输入法负责表达，Studio 让本地显卡直接跑起大模型。浏览器里的整页翻译与文本生成可以指向自己机器上的模型。本地优先，数据不出机器，全部开源（MIT）。">
+<meta property="og:title" content="Nova · 把 AI 落到桌面上的三件工具">
+<meta property="og:description" content="浏览器、输入法、本地大模型工作台：一条留在自己机器上的 AI 链路。全部开源（MIT）。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M18 46V18h6l16 19V18h6v28h-6L24 27v19z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --fg:#101828; --muted:#5b6577; --line:#e4e8f0;
+  --pri:#1d4ed8; --pri2:#3b82f6; --ink:#0b1220;
+  --radius:18px; --shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -16px rgba(16,24,40,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--pri);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--pri);color:#fff;font-weight:800;font-size:19px;letter-spacing:-.5px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.2) blur(10px);background:rgba(245,247,251,.82);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;height:62px}
+.nav .brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px;color:var(--fg)}
+.nav .links{display:flex;gap:18px;margin-left:auto;font-size:14.5px}
+.nav .links a{color:#3c4657}
+.nav .cta{border:0;background:var(--pri);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:650;font-family:inherit;cursor:pointer}
+.nav .cta:hover{filter:brightness(1.05);text-decoration:none}
+@media (max-width:720px){.nav .links{display:none}}
+
+.hero{background:radial-gradient(1200px 520px at 12% -10%,#1e3a8a 0%,#0b1220 55%,#070c15 100%);color:#e8edf7;padding:74px 0 86px}
+.hero h1{margin:0 0 18px;font-size:clamp(31px,4.8vw,48px);line-height:1.16;letter-spacing:-.6px}
+.hero h1 span{color:#93c5fd}
+.hero p{margin:0 0 26px;max-width:700px;color:#b7c2d6;font-size:clamp(15px,1.6vw,17.5px)}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:650;font-size:15.5px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn.pri{background:#fff;color:#0b1220}
+.btn.pri:hover{text-decoration:none;transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.06);color:#dbe4f5;border-color:rgba(255,255,255,.18)}
+.btn.ghost:hover{text-decoration:none;background:rgba(255,255,255,.12)}
+.meta{margin-top:16px;font-size:13px;color:#8ea0bd;min-height:20px}
+.facts{display:flex;flex-wrap:wrap;gap:26px;margin-top:36px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)}
+.fact b{display:block;font-size:20px;color:#fff;letter-spacing:-.3px}
+.fact span{font-size:12.5px;color:#8ea0bd}
+
+section.block{padding:58px 0}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.sec-head h2{margin:0;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.3px}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-size:14.5px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card .top{display:flex;align-items:center;gap:9px;margin:14px 2px 8px;min-width:0}
+.card .ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;flex:none}
+.card .ico.b{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+.card .ico.i{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.card .ico.s{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.card h3{margin:0;font-size:17.5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card .ver{font-size:11.5px;font-weight:700;color:#3c4657;background:#eef2f9;border-radius:999px;padding:3px 9px;margin-left:auto;flex:none}
+.card .lead{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card ul{margin:0 0 16px;padding-left:18px;color:#39445a;font-size:13.8px}
+.card ul li{margin:4px 0}
+.card .spacer{flex:1}
+.card .links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card .links .dl{background:var(--pri);color:#fff;padding:9px 15px;border-radius:10px;font-size:14px;font-weight:650}
+.card .links .dl:hover{text-decoration:none;filter:brightness(1.06)}
+.card .links .gh{color:#3c4657;border:1px solid var(--line);padding:9px 15px;border-radius:10px;font-size:14px;background:#fbfcfe}
+.card .links .gh:hover{text-decoration:none;border-color:#c9d3e5}
+.card .note{font-size:12px;color:#8a93a3;margin-top:10px}
+
+/* 产品示意图：只做简单再现，不追求截图级还原 */
+.shot{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#0b1220;border:1px solid #1b2434;display:flex;align-items:center;justify-content:center}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.ntp{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0b111b}
+.ntp .ring{width:38px;height:38px;border-radius:50%;border:2px solid #22d3ee;color:#22d3ee;display:flex;align-items:center;justify-content:center;font:italic 600 21px/1 Georgia,"Times New Roman",serif;margin-bottom:2px}
+.ntp .word{color:#7dd3fc;font-size:22px;letter-spacing:1px;font-weight:400}
+.ntp .pill{width:88%;height:30px;border-radius:999px;background:#101a2b;border:1px solid #22314a;display:flex;align-items:center;padding:0 6px 0 12px;margin-top:6px;gap:8px}
+.ntp .pill span{flex:1;color:#5b6b82;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ntp .pill i{font-style:normal;font-size:10.5px;color:#b9c6d8;border:1px solid #2a3a55;border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+.cand{width:100%;height:100%;background:#0b111b;display:flex;flex-direction:column;justify-content:center;padding:0 10px;gap:6px}
+.cand .py{color:#8fa3bd;font-size:11.5px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand .row{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+.cand .it{color:#cbd5e1;font-size:11.5px;flex:none}
+.cand .it b{color:#5b6b82;font-weight:600;margin-right:2px;font-size:10px}
+.cand .it.on{background:#1e3a8a;color:#dbeafe;border-radius:4px;padding:2px 5px}
+.cand .it.on b{color:#93c5fd}
+.cand .mode{margin-left:auto;color:#64748b;font-size:10.5px;flex:none;padding-left:6px}
+
+.band{background:#0b1220;color:#dbe4f5;border-radius:22px;padding:30px 28px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
+.band h2{margin:0 0 6px;font-size:clamp(19px,2.2vw,23px);color:#fff}
+.band p{margin:0;color:#9fb0cc;font-size:14.5px;max-width:640px}
+.band .btn.pri{background:#fff;color:#0b1220}
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;color:#cbd5e1;font-size:13.5px}
+@media (max-width:820px){.chain{grid-template-columns:1fr}}
+.chain .step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px}
+.chain .step b{display:block;color:#fff;font-size:15px;margin-bottom:4px}
+.chain .step span{color:#93a4c0}
+
+footer{border-top:1px solid var(--line);padding:30px 0 34px;color:var(--muted);font-size:13px}
+/* 更新日志：默认只展开最近几条，其余点按钮展开（完整数据来自 /api/nova/changelog） */
+.upd{border-top:1px solid var(--line);padding:15px 0 0}
+.upd:first-child{border-top:0;padding-top:0}
+.upd .hd{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.upd .ttl{font-weight:700;font-size:14.5px;color:var(--fg)}
+.upd .dt{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.upd .txt{margin:7px 0 0;color:var(--muted);font-size:13.5px;line-height:1.8;white-space:pre-wrap}
+footer .row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between}
+footer a{color:#3c4657}
+.beian{margin-top:10px;font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/"><span class="mark">N</span>Nova</a>
+    <nav class="links">
+      <a href="#browser">浏览器</a>
+      <a href="#ime">输入法</a>
+      <a href="#studio">Studio</a>
+      <a href="#how">怎么配合</a>
+      <a href="/updates/">更新日志</a>
+      <a href="/m/">手机端</a>
+    </nav>
+    <a class="cta" href="#download">下载</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>AI 不该只停在<br><span>对话框里</span></h1>
+      <p>Nova 把 AI 放进每天都会打开的三个入口：浏览器负责上网与工作，输入法负责表达，Studio 让本地显卡直接跑起大模型。浏览器里的整页翻译和文本生成可以直接指向你自己机器上的模型——不联网、不排队、不把内容交给别人。</p>
+      <div class="actions">
+        <a class="btn pri" id="heroDl" href="#download">下载 Nova 浏览器</a>
+        <a class="btn ghost" href="#studio">看看本地大模型</a>
+      </div>
+      <div class="meta" id="heroMeta">正在读取最新版本…</div>
+      <div class="facts">
+        <div class="fact"><b>3</b><span>桌面工具</span></div>
+        <div class="fact"><b>MIT</b><span>全部开源</span></div>
+        <div class="fact"><b>本地</b><span>数据不出机器</span></div>
+        <div class="fact"><b>Windows</b><span>10 / 11</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="products">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>三件工具，一条留在本机的链路</h2>
+          <p>不追求一次做完所有事：先把输入、上网、跑模型这三件高频动作做扎实，AI 才有地方落地。</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card" id="browser">
+          <div class="shot" aria-label="Nova 浏览器新标签页示意">
+            <div class="ntp">
+              <div class="ring">N</div>
+              <div class="word">Nova</div>
+              <div class="pill"><span>搜索网页，或输入网址</span><i>百度</i></div>
+            </div>
+          </div>
+          <div class="top"><div class="ico b">N</div><h3>Nova 浏览器</h3><span class="ver" id="browserVer">Windows</span></div>
+          <p class="lead">上网、工作与课堂的入口：浏览器自带 AI 能力，也可以把请求交给你本机的大模型。</p>
+          <ul>
+            <li>整页翻译、文本生成走 OpenAI 兼容接口，可指向本机 Studio</li>
+            <li>WebView2 内核：鼠标手势、超级拖拽、投掷标签、分屏</li>
+            <li>小考线：手机拍照上传、自动切题判分、家长扫码查分</li>
+            <li>隐私隔离模式、广告猎手、整页 / 区域截图</li>
+          </ul>
+          <div class="spacer"></div>
+          <div class="links">
+            <a class="dl" id="browserDl" href="#download">下载安装包</a>
+            <a class="gh" href="https://github.com/fuxingliang/nova-browser" target="_blank" rel="noreferrer">源码</a>
+          </div>
+          <div class="note" id="browserNote">Windows 10 / 11 · 安装包约 120MB · 首次启动自动加载 WebView2 运行时</div>
+        </article>
+
+        <article class="card" id="ime">
+          <div class="shot" aria-label="Nova 输入法候选窗示意">
+            <div class="cand">
+              <div class="py">zhonghuarenmingongheguo</div>
+              <div class="row">
+                <span class="it on"><b>1</b>中华人民共和国</span>
+                <span class="it"><b>2</b>中华人民共和国主席</span>
+                <span class="it"><b>3</b>中华人民共和国证券法</span>
+                <span class="it"><b>4</b>中华人民共和国国务院</span>
+                <span class="mode">简 半</span>
+              </div>
+            </div>
+          </div>
+          <div class="top"><div class="ico i">拼</div><h3>Nova 输入法</h3><span class="ver">v2.0.1</span></div>
+          <p class="lead">打字这件事不必离开本地：词库、习惯、学习记录都在你自己的机器上。</p>
+          <ul>
+            <li>自研 TSF：壳 DLL + C++ 引擎 + WPF 候选窗，三进程沙箱</li>
+            <li>宿主零重启升级，换版本不用关掉正在用的软件</li>
+            <li>rime-ice 三源合并词库 88 万条，可开大字库</li>
+            <li>多屏 / 混合 DPI 候选窗定位，QQ、Electron 自动兼容</li>
+          </ul>
+          <div class="spacer"></div>
+          <div class="links">
+            <a class="dl" href="https://github.com/fuxingliang/nova-ime/releases" target="_blank" rel="noreferrer">前往下载</a>
+            <a class="gh" href="https://github.com/fuxingliang/nova-ime" target="_blank" rel="noreferrer">源码</a>
+          </div>
+          <div class="note">安装版 / 便携版 · MIT</div>
+        </article>
+
+        <article class="card" id="studio">
+          <div class="shot" aria-label="Nova Studio 界面截图">
+            <img src="/img/studio.jpg" alt="Nova Studio 实例与参数面板" loading="lazy">
+          </div>
+          <div class="top"><div class="ico s">S</div><h3>Nova Studio</h3><span class="ver">v0.2.0</span></div>
+          <p class="lead">把显卡变成随手可用的 AI 服务：在 WSL2 里管模型，对外只暴露一个稳定地址。</p>
+          <ul>
+            <li>vLLM / SGLang / llama.cpp 实例：启动、停止、看日志与显存</li>
+            <li>本地 OpenAI 与 Anthropic 兼容网关，换模型不用改 IDE</li>
+            <li>一键把浏览器、编码工具接到本机模型</li>
+            <li>磁盘模型发现、预设导入导出</li>
+          </ul>
+          <div class="spacer"></div>
+          <div class="links">
+            <a class="dl" href="https://github.com/fuxingliang/nova-studio/releases" target="_blank" rel="noreferrer">前往下载</a>
+            <a class="gh" href="https://github.com/fuxingliang/nova-studio" target="_blank" rel="noreferrer">源码</a>
+          </div>
+          <div class="note">便携版约 32MB · 需要 WSL2 · MIT</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>一条完整的本地链路</h2>
+          <p>浏览器调用 Studio 暴露的接口，Studio 驱动显卡上的模型；输入法让这套东西在打字时也不打断你。这条链路不需要账号，内容不上传服务器。</p>
+          <div class="chain">
+            <div class="step"><b>1. 装上 Studio</b><span>WSL2 里起 vLLM / SGLang / llama.cpp，拿到本地地址</span></div>
+            <div class="step"><b>2. 浏览器指过去</b><span>整页翻译、文本生成改走本机模型，速度与隐私都留在桌面</span></div>
+            <div class="step"><b>3. 日常照常打字</b><span>输入法本地词库 + 本地学习，不依赖网络</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn pri" href="#download">下载浏览器</a>
+          <a class="btn ghost" href="https://github.com/fuxingliang/nova-studio" target="_blank" rel="noreferrer" style="background:transparent;color:#dbe4f5">Studio 源码</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="edu" style="padding-top:0">
+    <div class="wrap">
+      <div class="band" style="background:#fff;color:#101828;border:1px solid var(--line)">
+        <div>
+          <h2 style="color:#101828">Nova 也进课堂</h2>
+          <p style="color:#5b6577">浏览器里直接跑「小考线」：手机扫一扫上传答卷，电脑自动切题、判分、出分；家长扫码查成绩，老师用网页改密码、续授权。设备与数据都在学校自己手里。</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn pri" href="#download" style="background:var(--pri);color:#fff">下载浏览器</a>
+          <a class="btn ghost" href="/t/" style="background:#fbfcfe;color:#1d4ed8;border-color:var(--line)">老师入口</a>
+          <a class="btn ghost" href="/p/" style="background:#fbfcfe;color:#1d4ed8;border-color:var(--line)">家长入口</a>
+          <a class="btn ghost" href="/m/" style="background:#fbfcfe;color:#1d4ed8;border-color:var(--line)">手机端 App</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="download" style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>下载</h2>
+          <p>安装包与更新都走本站，装好后可在「设置 → 关于」里检查更新。</p>
+        </div>
+      </div>
+      <div class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:18px">
+        <div class="ico b" style="width:46px;height:46px;margin:0">N</div>
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:700;font-size:17px">Nova 浏览器 <span id="dlVer" style="color:#5b6577;font-weight:600;font-size:14px"></span></div>
+          <div style="color:#5b6577;font-size:13.5px" id="dlInfo">Windows 10 / 11 · 免费 · 开源</div>
+        </div>
+        <a class="btn pri" id="dlBtn" href="#" style="background:var(--pri);color:#fff">下载安装包</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="updates" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>更新日志</h2>
+          <p>最近 3 个版本。<a href="/updates/">查看全部版本的更新说明 →</a></p>
+        </div>
+      </div>
+      <div class="card">
+        <div id="updList" style="display:flex;flex-direction:column;gap:15px"></div>
+        <div id="updEmpty" style="color:var(--muted);font-size:13.5px">正在读取更新日志…</div>
+        <a class="btn ghost" id="updAll" href="/updates/" style="display:none;margin-top:16px;align-self:flex-start;background:#fbfcfe;border:1px solid var(--line)">查看全部更新</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>Nova · 桌面工具与校园服务</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <a href="https://github.com/fuxingliang/nova-browser" target="_blank" rel="noreferrer">nova-browser</a>
+        <a href="https://github.com/fuxingliang/nova-ime" target="_blank" rel="noreferrer">nova-ime</a>
+        <a href="https://github.com/fuxingliang/nova-studio" target="_blank" rel="noreferrer">nova-studio</a>
+        <a href="/t/">老师入口</a>
+        <a href="/p/">家长入口</a>
+      </div>
+    </div>
+    <div class="beian">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">湘ICP备2026048738号-1</a>
+      <span style="margin:0 8px;opacity:.45">·</span>
+      <a href="https://beian.mps.gov.cn/#/query/webSearch?code=43012102001467" target="_blank" rel="noreferrer"><img src="data:image/png;base64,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" alt="公安备案" width="20" height="20" style="vertical-align:-4px;margin-right:5px">湘公网安备43012102001467号</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var meta = document.getElementById("heroMeta"),
+      heroDl = document.getElementById("heroDl"),
+      dlBtn = document.getElementById("dlBtn"),
+      dlVer = document.getElementById("dlVer"),
+      browserVer = document.getElementById("browserVer"),
+      dlInfo = document.getElementById("dlInfo"),
+      note = document.getElementById("browserNote");
+  function mb(n){ return (Math.round(n/1024/1024*10)/10) + "MB"; }
+  fetch("/api/nova/update?current=0.0.0", {cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j || !j.ok || !j.version) throw new Error("no release");
+      var url = j.download_url || j.url || ("/api/update/file/NovaSetup-" + j.version + ".exe");
+      dlBtn.href = url; heroDl.href = url;
+      dlVer.textContent = "v" + j.version;
+      browserVer.textContent = "v" + j.version;
+      dlInfo.textContent = "Windows 10 / 11 · " + (j.size ? mb(j.size) + " · " : "") + "免费 · 开源";
+      meta.textContent = "最新版本 v" + j.version + (j.published_at ? " · " + String(j.published_at).slice(0,10).replace(/-/g,"/") + " 发布" : "");
+      if(j.size) note.textContent = "Windows 10 / 11 · 安装包 " + mb(j.size) + " · 首次启动自动加载 WebView2 运行时";
+    })
+    .catch(function(){
+      meta.textContent = "也可直接到 GitHub 获取最新版本";
+      heroDl.href = "https://github.com/fuxingliang/nova-browser";
+      dlBtn.href = "https://github.com/fuxingliang/nova-browser";
+    });
+})();
+</script>
+
+<script>
+/* 首页只展示最近 3 个版本；完整历史在独立页 /updates/（与桌面端「关于」同一份 changelog.json） */
+(function(){
+  var list = document.getElementById("updList"),
+      empty = document.getElementById("updEmpty"),
+      allLink = document.getElementById("updAll");
+  var shown = 3;
+
+  function row(it){
+    var d = document.createElement("div"); d.className = "upd";
+    var hd = document.createElement("div"); hd.className = "hd";
+    var t = document.createElement("div"); t.className = "ttl"; t.textContent = it.title || "";
+    var dt = document.createElement("div"); dt.className = "dt";
+    dt.textContent = String(it.date || "").replace(/-/g, "/");
+    hd.appendChild(t); hd.appendChild(dt); d.appendChild(hd);
+    if(it.detail){
+      var p = document.createElement("p"); p.className = "txt"; p.textContent = it.detail;
+      d.appendChild(p);
+    }
+    return d;
+  }
+
+  fetch("/api/nova/changelog", {cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var items = (j && j.items) || [];
+      if(!items.length){ empty.textContent = "暂时没有更新日志。"; return; }
+      empty.style.display = "none";
+      items.slice(0, shown).forEach(function(it){ list.appendChild(row(it)); });
+      if(items.length > shown){
+        allLink.style.display = "inline-flex";
+        allLink.textContent = "查看全部更新（共 " + items.length + " 个版本）";
+      }
+    })
+    .catch(function(){ empty.textContent = "更新日志读取失败，请稍后刷新。"; });
+})();
+</script>
+</body>
+</html>

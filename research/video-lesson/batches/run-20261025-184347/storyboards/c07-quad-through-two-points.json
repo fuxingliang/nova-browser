@@ -1,0 +1,549 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184619-d12619",
+ "title": "抛物线过两定点求系数与顶点",
+ "subtitle": "代点列方程，配方法求顶点",
+ "problem": {
+  "text": "抛物线 \\(y=x^2+bx+c\\) 经过点 \\(A(1,0)\\)、\\(B(3,0)\\)，求 \\(b\\)、\\(c\\) 的值及顶点坐标。",
+  "condition": "抛物线经过 A(1,0)、B(3,0)",
+  "note": "二次函数 · 求系数与顶点",
+  "marks": [
+   {
+    "text": "抛物线 \\(y=x^2+bx+c\\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.2
+    }
+   },
+   {
+    "text": "\\(A(1,0)\\)、\\(B(3,0)\\)",
+    "style": "wave",
+    "figure": [
+     "ptA",
+     "ptB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "求 \\(b\\)、\\(c\\) 的值及顶点坐标",
+    "style": "wave",
+    "figure": [
+     "vertex"
+    ],
+    "at": {
+     "section": "vertex",
+     "sentence": 3,
+     "frac": 0.2
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 5,
+  "yMin": -3,
+  "yMax": 8
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "A、B 两点都在 x 轴上，说明它们的函数值是多少？",
+    "hint": "x 轴上的点纵坐标为 0",
+    "hintAfter": 3,
+    "answer": "函数值都是 0，可以把坐标代入解析式",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先读题。抛物线 y 等于 x 方加 b x 加 c，经过点 A 一逗号零和点 B 三逗号零。",
+     "show": "抛物线 \\(y=x^2+bx+c\\) 经过点 \\(A(1,0)\\)、\\(B(3,0)\\)。"
+    },
+    {
+     "say": "这两个点都在 x 轴上，说明它们的函数值都是零。",
+     "show": "A、B 都在 \\(x\\) 轴上，所以函数值都为 0。"
+    },
+    {
+     "say": "题目还要我们求 b、c 的值和顶点坐标。点在图象上，坐标就满足解析式。",
+     "show": "求 \\(b\\)、\\(c\\) 的值及顶点坐标；点在图象上，坐标满足解析式。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "请看这两个交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "两根一三",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.35
+     },
+     "tone": "equal",
+     "figure": [
+      "ptA",
+      "ptB"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：点在图象上"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "坐标代入解析式"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": 1,
+     "b": -4,
+     "c": 3,
+     "sentence": 1
+    },
+    {
+     "type": "points",
+     "id": "ptA",
+     "points": [
+      {
+       "x": 1,
+       "y": 0,
+       "label": "A(1,0)",
+       "dx": -18,
+       "dy": 30
+      }
+     ],
+     "sentence": 1
+    },
+    {
+     "type": "points",
+     "id": "ptB",
+     "points": [
+      {
+       "x": 3,
+       "y": 0,
+       "label": "B(3,0)",
+       "dx": 12,
+       "dy": 30
+      }
+     ],
+     "sentence": 1
+    }
+   ]
+  },
+  {
+   "id": "substitute",
+   "label": "代入",
+   "gap": {
+    "seconds": 8,
+    "label": "两个方程怎样快速消去 c？",
+    "hint": "两式相减",
+    "hintAfter": 3,
+    "answer": "相减得 2b+8=0，b=-4，再代回求 c=3",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "把 A 一逗号零代入，x 取一，y 取零，得到一加 b 加 c 等于零。",
+     "show": "把 \\(A(1,0)\\) 代入：\\(1+b+c=0\\)。"
+    },
+    {
+     "say": "再把 B 三逗号零代入，得到九加三 b 加 c 等于零。",
+     "show": "把 \\(B(3,0)\\) 代入：\\(9+3b+c=0\\)。"
+    },
+    {
+     "say": "两个方程相减，c 就消掉了，得到二 b 加八等于零，所以 b 等于负四。",
+     "show": "两式相减：\\(2b+8=0\\)，所以 \\(b=-4\\)。"
+    },
+    {
+     "say": "把 b 等于负四代回第一个方程，得到 c 等于三。",
+     "show": "代回得 \\(c=3\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "substitute",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "ptA",
+      "ptB",
+      "curve"
+     ],
+     "label": "再看图象与 x 轴的交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "代入两点",
+     "tone": "key",
+     "at": {
+      "section": "substitute",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(A(1,0)\\) 代入：\\(1+b+c=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(B(3,0)\\) 代入：\\(9+3b+c=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "相减：\\(2b+8=0\\)，\\(b=-4\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "代回：\\(c=3\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "点在图象上 → 坐标满足解析式"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "vertex",
+   "label": "顶点",
+   "gap": {
+    "seconds": 9,
+    "label": "怎样把一般式化成顶点式？",
+    "hint": "配方：x^2-4x=(x-2)^2-4",
+    "hintAfter": 4,
+    "answer": "y=(x-2)^2-1，顶点 (2,-1)",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "现在解析式是 y 等于 x 方减四 x 加三。要求顶点，我们把它配方。",
+     "show": "\\(y=x^2-4x+3\\)，配方求顶点。"
+    },
+    {
+     "say": "x 方减四 x 可以写成 x 减二的平方再减四，所以 y 等于 x 减二的平方减一。",
+     "show": "\\(y=x^2-4x+3=(x-2)^2-1\\)。"
+    },
+    {
+     "say": "因此顶点坐标是二逗号负一。",
+     "show": "顶点为 \\((2,-1)\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "curve",
+      "vertex"
+     ],
+     "label": "顶点就在曲线最低处"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "顶点最低",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.1
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=x^2-4x+3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(=(x-2)^2-1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "顶点 \\((2,-1)\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "配方：一半平方"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 2,
+       "y": -1,
+       "label": "顶点(2,-1)",
+       "dx": 10,
+       "dy": 30
+      }
+     ],
+     "sentence": 2
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "你还有别的求顶点方法吗？",
+    "hint": "顶点横坐标 = -b/(2a)",
+    "hintAfter": 3,
+    "answer": "x=2，代入得 y=-1",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "最后把答案写完整：b 等于负四，c 等于三，顶点坐标是二逗号负一。",
+     "show": "\\(b=-4\\)，\\(c=3\\)，顶点 \\((2,-1)\\)。"
+    },
+    {
+     "say": "我们还可以用顶点横坐标负二 a 分之 b 来检查，算得横坐标是二，再代回得纵坐标负一。",
+     "show": "检查：\\(x=-\\frac{b}{2a}=2\\)，代回得 \\(y=-1\\)。"
+    },
+    {
+     "say": "所以这类题的关键，就是把交点坐标代入，列方程求系数，再配方或套公式求顶点。",
+     "show": "关键：代点列方程 → 求系数 → 配方/公式求顶点。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [
+    {
+     "text": "答案核对",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.2
+     }
+    }
+   ],
+   "tones": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(b=-4\\)，\\(c=3\\)，顶点 \\((2,-1)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "检验：\\(x=-\\frac{b}{2a}=2\\)，\\(y=-1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "代点 → 列方程 → 配方"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "A 点在抛物线上",
+   "expr": "1**2-4*1+3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "B 点在抛物线上",
+   "expr": "3**2-4*3+3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点横坐标",
+   "expr": "-(-4)/(2*1)",
+   "expect": "2"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标",
+   "expr": "2**2-4*2+3",
+   "expect": "-1"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "card": "parabola-vertex",
+   "params": {
+    "m": 2,
+    "n": 4
+   },
+   "stem": "抛物线 \\(y=x^2+bx+c\\) 经过点 \\(A(2,0)\\)、\\(B(4,0)\\)，求 \\(b\\)、\\(c\\) 的值及顶点坐标。",
+   "hint": "先写出两根和、两根积，再用 b=-(m+n)，c=mn。",
+   "answer": "\\(b=-6\\)，\\(c=8\\)，顶点 \\((3,-1)\\)；两根和 6，两根积 8。",
+   "seconds": 22,
+   "replay": "substitute",
+   "replayLabel": "回看代入列方程"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知抛物线 \\(y=x^2+bx+c\\) 的顶点为 \\((2,-1)\\)，且经过点 \\(A(1,0)\\)，求 \\(b\\)、\\(c\\) 的值。",
+   "hint": "先写顶点式，再展开比较系数。",
+   "answer": "\\(b=-4\\)，\\(c=3\\)；顶点式 \\(y=(x-2)^2-1\\) 展开即得。",
+   "seconds": 22,
+   "replay": "vertex",
+   "replayLabel": "回看顶点式"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "在抛物线 \\(y=x^2-4x+3\\) 上取点 \\(C(4,3)\\)，求 \\(\\triangle ABC\\) 的面积。",
+   "hint": "以 AB 为底，高就是 C 的纵坐标。",
+   "answer": "3；AB=2，C 到 AB 的距离为 3，面积=\\(\\frac12\\times2\\times3=3\\)。",
+   "seconds": 22,
+   "replay": "vertex",
+   "replayLabel": "回看顶点与交点"
+  }
+ ],
+ "output": "g5-g5-20261025-184619-d12619.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

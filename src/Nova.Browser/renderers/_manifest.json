@@ -1,0 +1,53 @@
+{
+  "protocol": "renderers/v2",
+  "generated": "2026-11-28",
+  "plugins": [
+    {
+      "type": "journey",
+      "file": "journey.js",
+      "editor": "journey.editor.json",
+      "samples": "journey.samples.json",
+      "version": "2.1.1",
+      "status": "experimental",
+      "since": "2026-11-28",
+      "note": "线段图/行程图。第 1 个实验品，v2 按 Trae 交版契约 25 条重写。v2.0.1 补 .jv-eq 的 data-bi；v2.0.2 补 indexBase=1，删 [data-bi] 误命中条目。v2.0.3 加 bands[].level 色带错层。v2.1.0 加 times[] / timesBeat 时间标注。v2.1.1 加 normalize 逐字段降级 + beats 拍号入口。"
+    }
+  ],
+  "aliases": {
+    "segment": "journey"
+  },
+  "aliasNote": "v1 字段名 segment 与 geo.shapes[].type 撞名，v2 起改名 journey。旧课件 yaml 里的 segment 由 Nova 加载器映射到 journey，保留兼容一个版本（见规范 §七.24）。",
+  "reserved": [
+    "geo.shapes[].type"
+  ],
+  "contract": {
+    "members": [
+      "name",
+      "version",
+      "protocol",
+      "css",
+      "render",
+      "beats",
+      "text",
+      "estimateHeight",
+      "animate",
+      "defaults"
+    ],
+    "required": [
+      "version",
+      "protocol",
+      "css",
+      "render",
+      "beats",
+      "text",
+      "estimateHeight",
+      "defaults",
+      "name"
+    ],
+    "render": "render(data, ctx) -> string   // 纯函数；ctx.uid 必填",
+    "beats": "beats(data) -> int            // 总拍数 = max(beat)，空拍不生产",
+    "text": "text(data) -> string           // 纯文本，降级/搜索/无障碍",
+    "estimateHeight": "estimateHeight(data, width) -> int   // 版面预算",
+    "animate": "animate?(root, data, ctx) -> stop()         // 可选，rAF + reduced-motion"
+  }
+}

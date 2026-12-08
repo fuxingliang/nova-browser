@@ -1,0 +1,300 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-line-intersection",
+  "title": "抛物线与直线的交点及线段长",
+  "subtitle": "联立求交点 · 距离公式求长度",
+  "problem": {
+    "text": "已知抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 \\(A\\)、\\(B\\) 两点。求 \\(A\\)、\\(B\\) 两点的坐标及线段 \\(AB\\) 的长度。",
+    "condition": "抛物线与直线有两个公共点",
+    "note": "二次函数与一次函数综合 · 求交点与线段长",
+    "marks": [
+      {
+        "text": "\\(y=x^2-2x-3\\)",
+        "style": "wave",
+        "figure": ["parabola"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\(y=x+1\\)",
+        "style": "wave",
+        "figure": ["line"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.72}
+      },
+      {
+        "text": "线段 \\(AB\\) 的长度",
+        "style": "mark",
+        "figure": ["A", "B"],
+        "at": {"section": "read", "sentence": 3, "frac": 0.5}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 6, "yMin": -6, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "交点的横坐标要满足什么等式？",
+        "hint": "交点同时落在两条图象上",
+        "hintAfter": 3,
+        "answer": "两个函数值相等，即 x 平方减二 x 减三等于 x 加一",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目给了我们一条抛物线，y 等于 x 平方减二 x 减三，还给了它和直线 y 等于 x 加一的两个交点。",
+          "show": "抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 \\(A\\)、\\(B\\) 两点。"
+        },
+        {
+          "say": "请看图形，抛物线开口向上，直线从左下往右上斜着上去，它们确实交于两个点。",
+          "show": "开口向上的抛物线与上升的直线交于两点"
+        },
+        {
+          "say": "题目要我们求的，是这两个点的坐标，还有线段 A B 的长度。",
+          "show": "求 \\(A\\)、\\(B\\) 的坐标与线段 \\(AB\\) 的长度"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "read", "sentence": 2, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["parabola", "line"],
+          "label": "这就是题目里的两条图象"
+        }
+      ],
+      "figureNotes": [
+        {"text": "① 抛物线", "tone": "key", "at": {"section": "read", "sentence": 1, "frac": 0.4}},
+        {"text": "② 直线", "tone": "key", "at": {"section": "read", "sentence": 1, "frac": 0.75}},
+        {"text": "③ 两个交点", "tone": "key", "at": {"section": "read", "sentence": 2, "frac": 0.7}},
+        {"text": "④ 求线段长", "tone": "key", "at": {"section": "read", "sentence": 3, "frac": 0.6}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题 · 抛物线 y=x²−2x−3 与直线 y=x+1 相交于 A、B"},
+        {"sentence": 3, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "想求交点，先把两条式子联立"}
+      ],
+      "figures": [
+        {"type": "parabola", "id": "parabola", "base": "none", "a": 1, "b": -2, "c": -3},
+        {"type": "line", "id": "line", "base": "none", "k": 1, "m": 1},
+        {"type": "points", "id": "A", "points": [{"x": -1, "y": 0, "label": "A(-1,0)", "dx": -18, "dy": 34}]},
+        {"type": "points", "id": "B", "points": [{"x": 4, "y": 5, "label": "B(4,5)", "dx": 14, "dy": -24}]}
+      ]
+    },
+    {
+      "id": "combine",
+      "label": "联立",
+      "gap": {
+        "seconds": 8,
+        "label": "x 平方减三 x 减四，可以分解成哪两个因式相乘？",
+        "hint": "找两个数，积是负四，和是负三",
+        "hintAfter": 3,
+        "answer": "x 减四，乘 x 加一",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "交点在两条图象上，说明同一个横坐标算出来的两个函数值相等。",
+          "show": "交点满足：两个函数值相等"
+        },
+        {
+          "say": "于是把两个表达式连起来，x 平方减二 x 减三，等于 x 加一。",
+          "show": "\\(x^2-2x-3=x+1\\)"
+        },
+        {
+          "say": "把右边的 x 和一都移到左边，整理得 x 平方减三 x 减四等于零。",
+          "show": "\\(x^2-3x-4=0\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "combine", "sentence": 1, "frac": 0.4},
+          "seconds": 4,
+          "figure": ["A", "B"],
+          "label": "这两个点同时落在抛物线 和直线上"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑤ 函数值相等", "tone": "key", "at": {"section": "combine", "sentence": 1, "frac": 0.6}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "claim", "role": "reason", "level": 2, "region": "main", "text": "两图象的交点，就是函数值相等的点"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-2x-3=x+1\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-3x-4=0\\)"},
+        {"sentence": 3, "kind": "small", "role": "warn", "level": 3, "region": "side", "text": "移项要变号，别漏了常数项"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "求解",
+      "sentences": [
+        {
+          "say": "左边可以因式分解成 x 减四，乘 x 加一。",
+          "show": "\\((x-4)(x+1)=0\\)"
+        },
+        {
+          "say": "所以 x 等于四，或者 x 等于负一。",
+          "show": "\\(x_1=4,\\ x_2=-1\\)"
+        },
+        {
+          "say": "把横坐标代回直线最省事，x 等于四时 y 等于五，x 等于负一时 y 等于零。",
+          "show": "\\(x=4\\Rightarrow y=5\\)，\\(x=-1\\Rightarrow y=0\\)"
+        },
+        {
+          "say": "所以 A 点坐标是负一逗号零，B 点坐标是四逗号五。",
+          "show": "\\(A(-1,0)\\)，\\(B(4,5)\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 4, "frac": 0.3},
+          "seconds": 4,
+          "figure": ["A", "B"],
+          "label": "两个交点就落在这里"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑥ 代回直线", "tone": "key", "at": {"section": "solve", "sentence": 3, "frac": 0.4}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "solve", "sentence": 4, "frac": 0.3},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\((x-4)(x+1)=0\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x_1=4,\\ x_2=-1\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x=4\\Rightarrow y=5,\\ x=-1\\Rightarrow y=0\\)"},
+        {"sentence": 4, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(A(-1,0)\\)，\\(B(4,5)\\)", "figure": ["A", "B"]},
+        {"sentence": 4, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "求出的横坐标代回直线最快"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "length",
+      "label": "求长",
+      "gap": {
+        "seconds": 10,
+        "label": "两点的横、纵坐标各相差多少？AB 有多长？",
+        "hint": "横坐标差的平方加纵坐标差的平方，再开方",
+        "hintAfter": 4,
+        "answer": "横向相差五，纵向相差五，AB 等于五倍根号二",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "坐标有了，线段长度就用两点间距离公式。",
+          "show": "\\(AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}\\)"
+        },
+        {
+          "say": "横坐标从负一到四，相差五；纵坐标从零到五，也相差五。",
+          "show": "\\(\\Delta x=4-(-1)=5\\)，\\(\\Delta y=5-0=5\\)"
+        },
+        {
+          "say": "所以 A B 等于根号下五的平方加五的平方，也就是根号五十，等于五倍根号二。",
+          "show": "\\(AB=\\sqrt{5^2+5^2}=\\sqrt{50}=5\\sqrt{2}\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "length", "sentence": 1, "frac": 0.4},
+          "seconds": 4,
+          "figure": ["A", "B"],
+          "label": "就是这两点之间的距离"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑦ 横纵各差五", "tone": "key", "at": {"section": "length", "sentence": 2, "frac": 0.5}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "length", "sentence": 1, "frac": 0.4},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "claim", "role": "reason", "level": 2, "region": "main", "text": "两点间距离公式：\\(AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(\\Delta x=5,\\ \\Delta y=5\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(AB=\\sqrt{5^2+5^2}=5\\sqrt{2}\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "回头看这道题：交点的本质，就是让两个函数值相等。",
+          "show": "交点 ⇔ 函数值相等"
+        },
+        {
+          "say": "解出横坐标以后，代回哪一条式子都行，代回直线更简单。",
+          "show": "横坐标代回解析式，得纵坐标"
+        },
+        {
+          "say": "有了两点坐标，再用距离公式，长度就出来了。",
+          "show": "坐标 → 距离公式 → 线段长"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [
+        {"text": "⑧ 两步走", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "claim", "role": "claim", "level": 1, "region": "main", "text": "交点问题：联立 → 解一元二次方程 → 代回求纵坐标"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "代回直线，算得最快"},
+        {"sentence": 3, "kind": "key", "role": "claim", "level": 1, "region": "main", "text": "看清所求：坐标 + 线段长度"}
+      ],
+      "figures": []
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\(y=x^2-4x+1\\) 与直线 \\(y=x-3\\) 相交于 \\(A\\)、\\(B\\) 两点，求 \\(A\\)、\\(B\\) 两点的坐标。",
+      "hint": "还是让两个函数值相等，移项后再因式分解",
+      "answer": "\\(A(1,-2)\\)、\\(B(4,1)\\)；联立得 \\(x^2-5x+4=0\\)，解得 \\(x=1\\) 或 \\(x=4\\)，再代回直线求纵坐标",
+      "seconds": 25,
+      "replay": "combine",
+      "replayLabel": "回头看联立"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若直线 \\(y=x+c\\) 与抛物线 \\(y=x^2-2x-3\\) 只有一个公共点，求 \\(c\\) 的值。",
+      "hint": "联立后让一元二次方程的判别式等于零",
+      "answer": "\\(c=-\\frac{21}{4}\\)；联立得 \\(x^2-3x-(3+c)=0\\)，由 \\(\\Delta=21+4c=0\\) 解出",
+      "seconds": 30,
+      "replay": "combine",
+      "replayLabel": "回头看联立"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "抛物线 \\(y=x^2-2x-3\\) 与 \\(y\\) 轴交于点 \\(C\\)，又知 \\(A(-1,0)\\)、\\(B(4,5)\\)，求三角形 \\(ABC\\) 的面积。",
+      "hint": "先写出点 \\(C\\) 的坐标，再用坐标表示三角形面积",
+      "answer": "面积是 10；\\(C(0,-3)\\)，用坐标面积公式算得 \\(S=10\\)",
+      "seconds": 35,
+      "replay": "length",
+      "replayLabel": "回头看求长"
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "x=4 时抛物线纵坐标", "expr": "4**2-2*4-3", "expect": "5"},
+    {"type": "value_at", "label": "x=-1 时直线纵坐标", "expr": "-1+1", "expect": "0"},
+    {"type": "value_at", "label": "AB 长度的平方", "expr": "(4-(-1))**2+(5-0)**2", "expect": "50"},
+    {"type": "value_at", "label": "联立方程的判别式", "expr": "(-3)**2-4*1*(-4)", "expect": "25"}
+  ]
+}

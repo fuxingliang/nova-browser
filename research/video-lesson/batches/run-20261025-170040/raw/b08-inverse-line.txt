@@ -1,0 +1,510 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "inverse-line-intersection",
+  "title": "反比例函数与一次函数的交点",
+  "subtitle": "联立方程 · 求交点坐标",
+  "problem": {
+    "text": "已知反比例函数 \\(y=\\frac{6}{x}\\) 与一次函数 \\(y=x+1\\) 的图象交于 \\(A\\)、\\(B\\) 两点。求 \\(A\\)、\\(B\\) 的坐标。",
+    "condition": "联立两解析式，先求横坐标，再代回求纵坐标",
+    "note": "函数图象交点问题",
+    "marks": [
+      {
+        "text": "反比例函数 \\(y=\\frac{6}{x}\\)",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.25}
+      },
+      {
+        "text": "一次函数 \\(y=x+1\\)",
+        "style": "wave",
+        "figure": ["line"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.6}
+      },
+      {
+        "text": "\\(A\\)、\\(B\\) 两点",
+        "style": "wave",
+        "figure": ["ptA", "ptB"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+      }
+    ]
+  },
+  "figure": {"xMin": -6, "xMax": 6, "yMin": -6, "yMax": 7},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "交点坐标要同时满足什么？",
+        "hint": "两个解析式都要满足",
+        "hintAfter": 3,
+        "answer": "同时满足两个函数解析式",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "同学们，先读题。反比例函数 y 等于 x 分之六，和一次函数 y 等于 x 加一，它们的图象交于 A、B 两点。",
+          "show": "已知反比例函数 \\(y=\\frac{6}{x}\\) 与一次函数 \\(y=x+1\\) 的图象交于 \\(A\\)、\\(B\\) 两点。"
+        },
+        {
+          "say": "题目要求的是 A、B 的坐标。交点同时在两条图象上，所以它的横纵坐标要同时满足两个解析式。",
+          "show": "求 \\(A\\)、\\(B\\) 的坐标；交点坐标同时满足两个解析式。"
+        },
+        {
+          "say": "我们先在图上找到双曲线和直线的交点，再看怎样用方程把它们算出来。",
+          "show": "先看图找交点，再联立方程求解。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.7},
+          "seconds": 5,
+          "figure": ["curve", "line"],
+          "label": "先看双曲线和直线"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 4,
+          "figure": ["ptA", "ptB"],
+          "label": "两个交点同时满足两解析式"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "双曲线",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "两个交点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：求两图象交点坐标"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "side",
+          "text": "交点同时满足两个解析式"
+        }
+      ],
+      "figures": [
+        {
+          "type": "hyperbola",
+          "id": "curve",
+          "base": "none",
+          "k": 6,
+          "sentence": 1
+        },
+        {
+          "type": "line",
+          "id": "line",
+          "base": "none",
+          "k": 1,
+          "m": 1,
+          "sentence": 1
+        },
+        {
+          "type": "points",
+          "id": "ptA",
+          "points": [
+            {"x": -3, "y": -2, "label": "A", "dx": -12, "dy": -18}
+          ],
+          "sentence": 2
+        },
+        {
+          "type": "points",
+          "id": "ptB",
+          "points": [
+            {"x": 2, "y": 3, "label": "B", "dx": 10, "dy": -16}
+          ],
+          "sentence": 2
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "label": "联立",
+      "gap": {
+        "seconds": 10,
+        "label": "把两个 y 相等后，方程是什么？",
+        "hint": "注意 x 不能为零",
+        "hintAfter": 3,
+        "answer": "x 分之六等于 x 加一，整理得 x 的平方加 x 减六等于零",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "因为交点在双曲线上，所以纵坐标等于 x 分之六；又因为在直线上，所以纵坐标也等于 x 加一。",
+          "show": "交点 \\((x,y)\\) 满足 \\(y=\\frac{6}{x}\\) 且 \\(y=x+1\\)。"
+        },
+        {
+          "say": "把两个 y 相等，就得到 x 分之六等于 x 加一。注意这里 x 不能等于零。",
+          "show": "令 \\(\\frac{6}{x}=x+1\\)（\\(x\\ne0\\)）。"
+        },
+        {
+          "say": "两边同时乘 x，整理成一元二次方程：x 的平方加 x 减六等于零。",
+          "show": "整理得 \\(x^2+x-6=0\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "combine", "sentence": 1, "frac": 0.7},
+          "seconds": 5,
+          "figure": ["ptA", "ptB"],
+          "label": "交点处两个函数值相等"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "先联立",
+          "tone": "key",
+          "at": {"section": "combine", "sentence": 1, "frac": 0.6}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 3,
+          "region": "main",
+          "text": "设交点 \\((x,y)\\)，则 \\(y=\\frac{6}{x}\\)，\\(y=x+1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "令 \\(\\frac{6}{x}=x+1\\ (x\\ne0)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "整理：\\(x^2+x-6=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "warn",
+          "level": 1,
+          "region": "side",
+          "text": "x 不能为 0"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解方程",
+      "gap": {
+        "seconds": 10,
+        "label": "方程的两个根分别是多少？",
+        "hint": "因式分解成 x 加三乘 x 减二",
+        "hintAfter": 3,
+        "answer": "x 等于负三或二",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "这个二次方程可以用因式分解。六可以拆成三乘负二，交叉相乘正好得到 x 的一次项系数一。",
+          "show": "\\(x^2+x-6=(x+3)(x-2)=0\\)。"
+        },
+        {
+          "say": "所以 x 加三等于零，或者 x 减二等于零，得到 x 等于负三，或者 x 等于二。",
+          "show": "\\(x_1=-3,\\ x_2=2\\)。"
+        },
+        {
+          "say": "这两个横坐标，就是两个交点的横坐标。接下来分别代回直线，求纵坐标。",
+          "show": "两个交点的横坐标分别为 \\(-3\\) 和 \\(2\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 2, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["ptA", "ptB"],
+          "label": "两个横坐标对应两个交点"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "因式分解：\\(x^2+x-6=(x+3)(x-2)=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x_1=-3,\\ x_2=2\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "tip",
+          "level": 1,
+          "region": "side",
+          "text": "横坐标有了，纵坐标怎么求？"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "substitute",
+      "label": "求纵坐标",
+      "gap": {
+        "seconds": 10,
+        "label": "怎样由横坐标得到纵坐标？",
+        "hint": "代回一次函数最简单",
+        "hintAfter": 3,
+        "answer": "点 A 是负三、负二；点 B 是二、三",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看横坐标是负三的点。把它代入 y 等于 x 加一，纵坐标就是负三加一，等于负二。",
+          "show": "当 \\(x=-3\\) 时，\\(y=-3+1=-2\\)，得 \\(A(-3,-2)\\)。"
+        },
+        {
+          "say": "再看横坐标是二的点。代入直线，纵坐标就是二加一，等于三。",
+          "show": "当 \\(x=2\\) 时，\\(y=2+1=3\\)，得 \\(B(2,3)\\)。"
+        },
+        {
+          "say": "所以点 A 的横坐标是负三，纵坐标是负二；点 B 的横坐标是二，纵坐标是三。",
+          "show": "\\(A(-3,-2)\\)，\\(B(2,3)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "substitute", "sentence": 1, "frac": 0.6},
+          "seconds": 4,
+          "figure": ["ptA"],
+          "label": "先求点 A 的纵坐标"
+        },
+        {
+          "at": {"section": "substitute", "sentence": 2, "frac": 0.6},
+          "seconds": 4,
+          "figure": ["ptB"],
+          "label": "再求点 B 的纵坐标"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "代回求纵",
+          "tone": "key",
+          "at": {"section": "substitute", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "当 \\(x=-3\\) 时，\\(y=-2\\)，得 \\(A(-3,-2)\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "当 \\(x=2\\) 时，\\(y=3\\)，得 \\(B(2,3)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(A(-3,-2)\\)，\\(B(2,3)\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "small",
+          "role": "tip",
+          "level": 1,
+          "region": "side",
+          "text": "代回一次函数更快"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "substitute", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["ptA", "ptB"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验",
+      "gap": {
+        "seconds": 8,
+        "label": "怎样快速检验点在双曲线上？",
+        "hint": "看横纵坐标的乘积",
+        "hintAfter": 3,
+        "answer": "乘积等于六就在双曲线上",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后检验一下。点 A 的横纵坐标乘积是负三乘负二，等于六；点 B 是二乘三，也等于六。",
+          "show": "检验：\\((-3)\\times(-2)=6\\)，\\(2\\times3=6\\)。"
+        },
+        {
+          "say": "所以这两个点都在双曲线上，而且都满足直线解析式。交点坐标就求完了。",
+          "show": "两点均在 \\(y=\\frac{6}{x}\\) 和 \\(y=x+1\\) 上。"
+        },
+        {
+          "say": "解这类题的关键是：交点联立，先求横坐标，再代回求纵坐标，最后检验。",
+          "show": "口诀：联立求 x，代回求 y，最后检验。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "check", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["ptA", "ptB"],
+          "label": "把坐标代回双曲线检验"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "乘积为六",
+          "tone": "key",
+          "at": {"section": "check", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "检验：\\((-3)\\times(-2)=6\\)，\\(2\\times3=6\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "故 \\(A(-3,-2)\\)，\\(B(2,3)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 1,
+          "region": "side",
+          "text": "联立求 x，代回求 y，最后检验"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "已知反比例函数 \\(y=\\frac{8}{x}\\) 与一次函数 \\(y=x+2\\) 的图象交于 \\(A\\)、\\(B\\) 两点，求 \\(A\\)、\\(B\\) 的坐标。",
+      "hint": "联立后整理成 x 的平方加二 x 减八等于零。",
+      "answer": "\\(A(-4,-2)\\)，\\(B(2,4)\\)。由 \\(\\frac{8}{x}=x+2\\) 得 \\((x+4)(x-2)=0\\)。",
+      "seconds": 24,
+      "replay": "combine",
+      "replayLabel": "联立方程"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知一次函数 \\(y=x+1\\) 与反比例函数 \\(y=\\frac{k}{x}\\) 的图象交于点 \\(A(-3,-2)\\)，求 \\(k\\) 的值。",
+      "hint": "把点 A 的坐标代入反比例函数。",
+      "answer": "\\(k=6\\)。因为 \\((-3)\\times(-2)=6\\)，所以 \\(y=\\frac{6}{x}\\)。",
+      "seconds": 20,
+      "replay": "substitute",
+      "replayLabel": "代点求 k"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在 \\(A(-3,-2)\\)、\\(B(2,3)\\) 的基础上，再取双曲线 \\(y=\\frac{6}{x}\\) 上的点 \\(C(1,6)\\)，求三角形 \\(ABC\\) 的面积。",
+      "hint": "用坐标差求底和高，或行列式。",
+      "answer": "10。向量 \\(\\overrightarrow{AB}=(5,5)\\)，\\(\\overrightarrow{AC}=(4,8)\\)，面积 \\(=\\frac12|5\\times8-5\\times4|=10\\)。",
+      "seconds": 30,
+      "replay": "check",
+      "replayLabel": "回看交点"
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "x=2 是方程根",
+      "expr": "2**2+2-6",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "x=-3 是方程根",
+      "expr": "(-3)**2+(-3)-6",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "B 点纵坐标",
+      "expr": "2+1",
+      "expect": "3"
+    },
+    {
+      "type": "value_at",
+      "label": "A 点纵坐标",
+      "expr": "-3+1",
+      "expect": "-2"
+    },
+    {
+      "type": "value_at",
+      "label": "B 点在双曲线上",
+      "expr": "6/2",
+      "expect": "3"
+    },
+    {
+      "type": "value_at",
+      "label": "A 点在双曲线上",
+      "expr": "6/(-3)",
+      "expect": "-2"
+    }
+  ]
+}

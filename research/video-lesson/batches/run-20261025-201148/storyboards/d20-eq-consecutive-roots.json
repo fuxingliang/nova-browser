@@ -1,0 +1,379 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-201948-c259d1",
+ "title": "连续整数根的证明",
+ "subtitle": "先算判别式，再求根看差",
+ "problem": {
+  "text": "已知关于 \\(x\\) 的方程 \\(x^2-(2k+1)x+k^2+k=0\\)。求证：它的两个实数根是连续整数。",
+  "condition": "二次项系数为 1，\\(k\\) 为整数参数",
+  "note": "含参一元二次方程 · 证明题",
+  "marks": [
+   {
+    "text": "\\(x^2-(2k+1)x+k^2+k=0\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "它的两个实数根是连续整数",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.2
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "要证两根是连续整数，先看什么？",
+    "hint": "先看判别式",
+    "hintAfter": 3,
+    "answer": "判别式等于 1，两根好求",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们先读题。关于 x 的方程，x 平方减 2k 加 1 的和乘 x，再加 k 平方加 k，等于 0。题目要我们证明它的两个实数根是连续整数。",
+     "show": "关于 \\(x\\) 的方程 \\(x^2-(2k+1)x+k^2+k=0\\)，求证：它的两个实数根是连续整数。"
+    },
+    {
+     "say": "这里 k 是整数参数。要证明两根是连续整数，最直接的办法是把两根求出来，看它们相差多少。",
+     "show": "设 \\(k\\) 为整数，先求根，再看两根之差。"
+    },
+    {
+     "say": "这是一个一元二次方程，二次项系数是 1，一次项系数是负的 2k 加 1，常数项是 k 平方加 k。我们先算判别式。",
+     "show": "\\(a=1,\\ b=-(2k+1),\\ c=k^2+k\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：含参一元二次方程"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "目标：求出两根，比较差"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(a=1,\\ b=-(2k+1),\\ c=k^2+k\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先求根，再看差"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "discriminant",
+   "label": "算判别式",
+   "gap": {
+    "seconds": 10,
+    "label": "判别式 Δ 等于多少？",
+    "hint": "展开后一次项和常数项会抵消",
+    "hintAfter": 4,
+    "answer": "Δ 等于 1",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "判别式 Δ 等于 b 平方减 4ac。代入就是 2k 加 1 的平方，减去 4 倍的 k 平方加 k。",
+     "show": "\\(\\Delta=(2k+1)^2-4(k^2+k)\\)"
+    },
+    {
+     "say": "把 2k 加 1 的平方展开，得到 4k 平方加 4k 加 1；后面减 4k 平方减 4k。四项正好抵消，只剩 1。",
+     "show": "\\(\\Delta=4k^2+4k+1-4k^2-4k=1\\)"
+    },
+    {
+     "say": "判别式等于 1，大于 0，所以方程一定有两个不相等的实数根。而且 1 是完全平方数，开方很方便。",
+     "show": "\\(\\Delta=1>0\\)，方程有两个不相等的实数根。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=(2k+1)^2-4(k^2+k)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=4k^2+4k+1-4k^2-4k=1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\Delta=1>0\\)，方程有两个不相等的实数根"
+    },
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "求根公式：\\(x=\\frac{-b\\pm\\sqrt{\\Delta}}{2a}\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "roots",
+   "label": "求根",
+   "gap": {
+    "seconds": 12,
+    "label": "两个根分别等于多少？",
+    "hint": "把 Δ 等于 1 代入求根公式，分子是 2k 加 1 加减 1",
+    "hintAfter": 4,
+    "answer": "一个根是 k，另一个根是 k 加 1",
+    "answerAfter": 8
+   },
+   "sentences": [
+    {
+     "say": "用求根公式，x 等于 2a 分之负 b 加减根号 Δ。这里 a 等于 1，负 b 就是 2k 加 1，根号 Δ 就是 1。",
+     "show": "\\(x=\\frac{2k+1\\pm\\sqrt{1}}{2}\\)"
+    },
+    {
+     "say": "所以 x 等于 2 分之 2k 加 1 加减 1。取加号得 k 加 1，取减号得 k。",
+     "show": "\\(x=\\frac{2k+1\\pm1}{2}\\)，得 \\(x_1=k,\\ x_2=k+1\\)。"
+    },
+    {
+     "say": "两个根一个 k，一个 k 加 1，它们相差 1。因为 k 是整数，所以 k 和 k 加 1 就是两个连续的整数。",
+     "show": "\\(x_2-x_1=(k+1)-k=1\\)，故两根是连续整数。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=\\frac{2k+1\\pm\\sqrt{1}}{2}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=\\frac{2k+1\\pm1}{2}\\)，得 \\(x_1=k,\\ x_2=k+1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(x_2-x_1=(k+1)-k=1\\)，两根是连续整数"
+    },
+    {
+     "sentence": 3,
+     "kind": "warn",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "说明 \\(k\\) 为整数，才能说“连续整数”"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "如果判别式不是完全平方数，还能直接说根是整数吗？",
+    "hint": "不一定，要看根号能否开尽",
+    "hintAfter": 3,
+    "answer": "不一定，需要具体判断",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "回顾一下，这道题的关键是判别式算出来等于 1，是一个完全平方数，所以根号可以开尽。",
+     "show": "关键：\\(\\Delta=1\\) 是完全平方数。"
+    },
+    {
+     "say": "求根公式化简后得到 k 和 k 加 1，两根相差 1，结论自然成立。",
+     "show": "两根为 \\(k\\) 与 \\(k+1\\)，相差 1。"
+    },
+    {
+     "say": "以后遇到含参数的二次方程，先算判别式，再看能不能因式分解或开方，往往能直接看出根的结构。",
+     "show": "先算 \\(\\Delta\\)，再求根；能分解先分解。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "main",
+     "text": "关键：\\(\\Delta=1\\) 是完全平方数"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "两根为 \\(k\\) 与 \\(k+1\\)，相差 1"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "main",
+     "text": "含参方程：先算 \\(\\Delta\\)，再求根"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "能分解先分解，不能分解再公式"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "k=3 时判别式为 1",
+   "expr": "(2*3+1)**2-4*(3**2+3)",
+   "expect": "1"
+  },
+  {
+   "type": "value_at",
+   "label": "k=3 时较大根为 4",
+   "expr": "(2*3+1+1)/2",
+   "expect": "4"
+  },
+  {
+   "type": "value_at",
+   "label": "k=3 时较小根为 3",
+   "expr": "(2*3+1-1)/2",
+   "expect": "3"
+  },
+  {
+   "type": "value_at",
+   "label": "k=-2 时两根之差为 1",
+   "expr": "(-3+1)/2-(-3-1)/2",
+   "expect": "1"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "解方程：\\(x^2-7x+10=0\\)。",
+   "hint": "找两个数，和是 7，积是 10。",
+   "answer": "\\(x=2\\) 或 \\(x=5\\)。因式分解得 \\((x-2)(x-5)=0\\)。",
+   "seconds": 22,
+   "replay": "roots",
+   "replayLabel": "回看求根",
+   "card": "quadratic-roots",
+   "params": {
+    "m": 2,
+    "n": 5
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知关于 \\(x\\) 的方程 \\(x^2-(2k+1)x+k^2+k=0\\) 的一个根是 5，求 \\(k\\) 的值和另一个根。",
+   "hint": "把 \\(x=5\\) 代入方程，先求 \\(k\\)。",
+   "answer": "代入得 \\(k^2-9k+20=0\\)，所以 \\(k=4\\) 或 \\(k=5\\)。当 \\(k=4\\) 时另一根为 4；当 \\(k=5\\) 时另一根为 6。",
+   "seconds": 25,
+   "replay": "roots",
+   "replayLabel": "回看求根"
+  },
+  {
+   "kind": "extend",
+   "operator": "representation",
+   "stem": "不求出根，利用两根之和与两根之积，写出方程 \\(x^2-(2k+1)x+k^2+k=0\\) 的两根之和、两根之积，并说明两根相差多少。",
+   "hint": "韦达定理：和等于负一次项系数，积等于常数项。",
+   "answer": "两根之和为 \\(2k+1\\)，两根之积为 \\(k^2+k\\)。由 \\((x_1-x_2)^2=(x_1+x_2)^2-4x_1x_2=(2k+1)^2-4(k^2+k)=1\\)，得两根相差 1。",
+   "seconds": 30,
+   "replay": "discriminant",
+   "replayLabel": "回看判别式"
+  }
+ ],
+ "output": "g5-g5-20261025-201948-c259d1.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

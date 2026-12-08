@@ -1,0 +1,1095 @@
+  :root{
+    --paper:#fbfaf6;--card:#fff;--card2:#f3efe4;--bar:#fffdf8;
+    --ink:#171a1f;--ink2:#3d444d;--muted:#7b838d;--line:#e2ded2;
+    --accent:#1f4e79;--accent-soft:#eaf0f6;--warm:#a2472c;--ok:#2f7d5c;
+    --warm-bg:#fdf7f3;--warm-line:#f0dfd4;--warm-ink:#7a3a22;
+    --ok-bg:#eef8f2;--ok-line:#cfe9db;--ok-ink:#1d5c41;
+    --kw:#7a3f9d;--hot:#b4392c;--box-bg:#fdf8e8;--box-line:#e6d9a8;--box-ink:#7a5a12;
+    --tbl-frame:#B9C6D6;--tbl-line:#D6DEE8;--tbl-head:#EAF1FA;--tbl-hl:#FFF6DC;
+    --tbl-cap:#5B6B7F;--tbl-note:#7A8798;
+    --edge-bg:rgba(255,255,255,.86);
+    --board:#1c2a2a;--chalk:#eef3ee;--dock:84px;--console:64px;--scale:1;
+  }
+  /* 暗色：一体机晚上 / 教室拉窗帘时用，和亮色同一套结构，只换色板 */
+  body.theme-dark{
+    --paper:#12161a;--card:#1b2127;--card2:#232b33;--bar:#161b20;
+    --ink:#e9eef3;--ink2:#c3ccd6;--muted:#8a97a3;--line:#2b343d;
+    --accent:#7db3e0;--accent-soft:#1c2b3a;
+    --warm-bg:#2a201c;--warm-line:#4a332a;--warm-ink:#e6b49a;
+    --ok-bg:#16241d;--ok-line:#2b4738;--ok-ink:#9fd8b8;--ok:#9fd8b8;
+    --kw:#c9a6e6;--hot:#ff9a86;--box-bg:#282416;--box-line:#4a411f;--box-ink:#e5cf94;
+    --tbl-frame:#3a4650;--tbl-line:#2b343d;--tbl-head:#1c2b3a;--tbl-hl:#3a3320;
+    --tbl-cap:#9fb0c2;--tbl-note:#8a97a3;
+    --edge-bg:rgba(28,36,43,.86);
+    --board:#0b1114;--chalk:#e9f1ea;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overscroll-behavior:none}
+  body{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;
+       font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+  header{flex:none;display:flex;align-items:center;gap:18px;padding:11px 22px;background:var(--bar);
+         border-bottom:1px solid var(--line)}
+  .brand{font-size:12px;letter-spacing:1.2px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .lesson{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+  .lesson span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:8px}
+  .clock{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);
+         border-radius:999px;background:var(--card);font-size:13.5px;color:var(--ink2);white-space:nowrap}
+  .clock b{font-family:Consolas,monospace;font-size:16px;color:var(--accent)}
+  .clock.warn b{color:var(--warm)}
+  .dot{width:6px;height:6px;border-radius:50%;background:#3f9c6b}
+
+  .shell{flex:1;min-height:0;position:relative;display:flex}
+
+  /* 底部一条控制栏：照讲题课件的播放条，深色渐变、单行、不刺眼 */
+  .console{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;
+           padding:9px 12px 10px;
+           background:linear-gradient(to top, rgba(8,12,18,.96), rgba(8,12,18,.84) 65%, rgba(8,12,18,0));
+           font-family:inherit}
+  body.has-dock .console{position:static;left:auto;right:auto;bottom:auto;z-index:auto;
+                         flex:1;min-width:0;padding:0;background:none;gap:6px}
+  /* 并进播放器控制条后整体收紧，保证「本页控件 + 播放器控件」只占一行 */
+  body.has-dock .console .tool{min-height:30px;padding:0 8px;font-size:12.5px;border-radius:8px}
+  body.has-dock .console .tool.nav{min-width:30px;font-size:15px}
+  body.has-dock .console .pageno{min-width:64px;font-size:11.5px}
+  body.has-dock .console .chip{min-height:28px;padding:2px 9px;font-size:12px}
+  body.has-dock .console .chip em{font-size:10.5px}
+  body.has-dock .console .tool.dupe{display:none}
+  /* 页面工具（版式 / 聚焦 / 跳读 / 等一等…）收进播放器的「工具」面板后，沿用同一套样式 */
+  body.has-dock #nova-dock-tools .tool{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:8px}
+  body.has-dock #nova-dock-tools .tool.dupe{display:none}
+  #nova-dock-tools .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  #nova-dock-tools .tools .chip{min-height:28px;padding:2px 9px;font-size:12px}
+  .console .pageno{flex:none;min-width:82px;text-align:center;font-family:Consolas,monospace;
+                   font-size:14px;color:rgba(255,255,255,.72)}
+  .console .flow{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px 4px;scrollbar-width:none}
+  .console .flow::-webkit-scrollbar{height:0}
+  .console .tools{flex:none;display:flex;align-items:center;gap:6px}
+  .tool{min-height:40px;padding:0 15px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
+        background:rgba(255,255,255,.10);color:#e9eff5;font-family:inherit;font-size:14.5px;cursor:pointer;
+        white-space:nowrap;touch-action:manipulation;transition:background .15s}
+  .tool:hover{background:rgba(255,255,255,.20)}
+  .tool.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b;font-weight:700}
+  .tool[hidden]{display:none}
+  .tool.nav{min-width:46px;padding:0 10px;font-size:20px;line-height:1}
+  .chip{flex:none;min-height:40px;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+        background:rgba(255,255,255,.08);color:#dfe7ee;font-family:inherit;font-size:14.5px;display:flex;
+        align-items:center;gap:8px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+  .chip em{font-style:normal;opacity:.5;font-size:12.5px}
+  .chip.done{color:rgba(255,255,255,.5)}
+  .chip.now{background:#ffd279;border-color:#ffd279;color:#1b1b1b;font-weight:700}
+  .chip:not(.now):hover{background:rgba(255,255,255,.18)}
+
+  /* 内容逐条登场：未登场的节拍收起，版面重新排，不留空档；登场时轻微上浮 */
+  .rv{display:none}
+  .rv.in{display:revert;animation:rvIn .24s ease both}
+  /* 量字号时临时把整页内容摊开（不显示给用户，只在同一帧里量高度） */
+  .pagewrap.measure-all .rv{display:revert !important}
+  .pagewrap.measure-all .bullets{display:flex !important}
+  /* 量「终态高度」时，揭示框即使还没到步也要参与排版（applyStep 收起了它也行） */
+  .pagewrap.measure-all .revbox{display:flex !important}
+  @keyframes rvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* 主区：左侧留一条窄版心（约 2% 宽）让文字不贴边，右侧只留极小安全边——课件内容尽量往两边铺开。
+     左右不对称是刻意的：老师讲课时视线在左侧起行，右边缘不需要与左侧等宽。 */
+  main{flex:1;min-width:0;display:flex;gap:18px;overflow:hidden;
+       padding:16px clamp(8px,1vw,20px) calc(var(--console) + 12px) clamp(20px,2.2vw,60px)}
+  body.has-dock main{padding-bottom:calc(var(--dock) + 10px)}
+  .stage{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;
+         overscroll-behavior:contain;touch-action:pan-y}
+  /* 正文栏占满左侧可用宽度（题目少分行），整列撑满舞台：内容按「终态高度」光学居中（vCenter 定顶边），
+     逐条登场时顶边固定、只往下长，批注不会漂。
+     touch-action:pan-y：一体机上手掌压到题干时只会竖着滚，不会把题目左右拖走（写字时题目乱跑就是这个原因）。 */
+  .pagewrap{position:relative;zoom:1;width:100%;min-height:100%;margin:0;touch-action:pan-y;
+            display:flex;flex-direction:column}
+  /* 批注层：盖在左侧题干上，开启后可以用鼠标 / 手指直接在知识点上写字、划记号 */
+  #annot{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;touch-action:none}
+  body.annot-on #annot{pointer-events:auto;cursor:crosshair}
+  body.annot-on #pagewrap > *:not(#annot){pointer-events:none}
+  /* 批注默认开启，但拖拽卡 / 音视频要能点：把它们抬到批注层之上、交还指针事件。
+     这些区域让给点击（不在上面叠墨迹），其余区域照常写字——写字和点卡片互不打架。 */
+  body.annot-on #pagewrap .widget.wdrag,
+  body.annot-on #pagewrap .widget.wdrag *,
+  body.annot-on #pagewrap video,
+  body.annot-on #pagewrap audio{pointer-events:auto}
+  body.annot-on #pagewrap .widget.wdrag,
+  body.annot-on #pagewrap video,
+  body.annot-on #pagewrap audio{position:relative;z-index:30}
+  /* 参考层：讲解 / 归纳 / 提醒默认收起，主区只留题，给老师留出批注空间；按「参考」或 H 才显示 */
+  #body .refblk{display:none}
+  body.showrefs #body .refblk{display:block}
+  /* 参考层也编入步骤：开了「参考」后，仍要走到它那一步才出现（.rv 未 .in 时隐藏） */
+  body.showrefs #body .refblk.rv:not(.in){display:none}
+  /* 聚焦：只留题干 + 图 + 公式 + 表格，整屏留白（F 键或底部「聚焦」）；整页没有这些东西时不强行聚焦，避免空屏。
+     分栏页不隐藏：左讲右图本来就是「一页一件事」，藏掉文字等于把定义抹了 */
+  body.focus-on.focusable #body:not(.pg-split):not(.pg-hero) > *:not(.problem):not(.figbox):not(.img):not(.formula):not(table.tbl):not(.cap),
+  body.focus-on.focusable #body > .refblk,
+  body.focus-on.focusable .goal2,
+  body.focus-on.focusable .kick{display:none !important}
+  body.focus-on.focusable .problem .hint2,
+  body.focus-on.focusable .problem .wait{display:none !important}
+  /* 等你：给学生的思考时间（老师点一下开始，屏幕右下角走计时，到点轻声提示） */
+  .waitring{display:none;position:fixed;right:58px;bottom:96px;z-index:70;
+            padding:8px 20px;border-radius:999px;background:rgba(27,32,26,.86);
+            color:#ffd279;font-size:30px;font-weight:800;letter-spacing:1px;
+            font-family:"Microsoft YaHei UI",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  body.wait-on .waitring{display:block}
+  .waitring.warn{color:#ff9b8a}
+  /* 答错兜底（P1）：当前题下方拉出一层，错例 / 追问 / 同类变式；只给老师看 */
+  .fb{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--dock) + 6px);z-index:75;
+      flex-direction:column;max-height:54vh;padding:0;border-radius:14px;
+      background:rgba(8,13,18,.97);border:1px solid rgba(238,243,238,.18);
+      box-shadow:0 -12px 36px rgba(0,0,0,.5);font-family:"Microsoft YaHei UI",sans-serif}
+  body.fb-on .fb{display:flex}
+  .fb-head{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px;
+           border-bottom:1px dashed rgba(238,243,238,.18)}
+  .fb-title{font-size:12px;letter-spacing:2px;color:#7f938a;white-space:nowrap}
+  .fb-tabs{display:flex;gap:6px}
+  .fb-tabs button{min-height:32px;padding:0 14px;border-radius:8px;border:1px solid rgba(238,243,238,.22);
+                  background:rgba(238,243,238,.07);color:#dfe9e2;font-family:inherit;font-size:13.5px;
+                  font-weight:700;cursor:pointer;touch-action:manipulation}
+  .fb-tabs button:hover{background:rgba(238,243,238,.16)}
+  .fb-tabs button.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b}
+  .fb-act{margin-left:auto;display:flex;gap:8px}
+  .fb-act button{min-height:32px;padding:0 12px;border-radius:8px;border:1px solid rgba(238,243,238,.22);
+                 background:rgba(238,243,238,.07);color:#dfe9e2;font-family:inherit;font-size:13.5px;
+                 font-weight:700;cursor:pointer;touch-action:manipulation}
+  .fb-act button:hover{background:rgba(238,243,238,.16)}
+  body.fb-empty-gen #fbGen{opacity:.5}
+  .fb-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+  .fb-q{font-size:13.5px;letter-spacing:.6px;color:#9fb3a9}
+  .fb-card{position:relative;border:1px solid rgba(238,243,238,.16);border-radius:10px;padding:10px 38px 10px 12px;
+           background:rgba(238,243,238,.05);color:#e6efea;font-size:15.5px;line-height:1.6}
+  .fb-card b{display:inline-block;margin-right:8px;color:#ffd279;font-size:13.5px;letter-spacing:1px}
+  .fb-card div{margin-top:3px;color:#cfdbd4}
+  /* 某一条错例 / 追问 / 变式不想要了：右上角小叉，删掉后连课件存档一起更新 */
+  .fbx{position:absolute;right:3px;top:3px;width:32px;height:32px;padding:0;border:0;border-radius:8px;
+       background:transparent;color:#7d8f86;font-size:18px;line-height:1;cursor:pointer;touch-action:manipulation}
+  .fbx:hover{background:rgba(255,140,120,.18);color:#ff9b8a}
+  .fb-empty{color:#8b9a92;font-size:15px;line-height:1.7}
+  .fb-empty b{color:#ffd279}
+  /* P2 暗线薄带：屏幕最下沿 26px，只给老师；默认 20% 透明，长按 / 轻点展开，3 秒后淡回 */
+  #thin{display:none;position:fixed;left:0;right:0;bottom:0;height:26px;z-index:35;align-items:center;
+        justify-content:space-between;padding:0 14px;gap:12px;opacity:.2;transition:opacity .25s ease;
+        font:12px "Microsoft YaHei UI",system-ui,sans-serif;color:#dfe9e2;user-select:none;
+        touch-action:manipulation;pointer-events:none;
+        background:linear-gradient(to top,rgba(8,12,16,.55),rgba(8,12,16,0))}
+  /* 只有左边时间与右边三项能点：中间那一段让给板书手写，不挡笔 */
+  #thin .thin-left, #thin .thin-dots, #thin.open .thin-panel{pointer-events:auto}
+  #thin .thin-left, #thin .thin-dots{padding:6px 8px;border-radius:8px;cursor:pointer}
+  body.nova-player #thin{display:flex}
+  #thin.open{opacity:1}
+  #thin .thin-dots{display:flex;gap:12px;color:#9fb3a9;font-size:11.5px;letter-spacing:.5px;white-space:nowrap}
+  #thin .thin-panel{display:none;position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:4px;
+                    padding:8px 10px 10px;border-radius:12px;background:rgba(10,14,20,.97);
+                    border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  #thin.open .thin-panel{display:block}
+  #thin.open .thin-dots{visibility:hidden}
+  /* 控制栏收起后，右下角那两颗「控制 / 退出」会压住薄带右端：把三项提示往左让开 */
+  body.nova-dock-folded .thin-dots{margin-right:152px}
+  #thin .thin-btns{display:flex;gap:8px;flex-wrap:wrap}
+  #thin .thin-btns button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);
+                          background:rgba(255,255,255,.06);color:#e6efea;font-size:12.5px;cursor:pointer;
+                          touch-action:manipulation}
+  #thin .thin-btns button.on{background:rgba(255,210,121,.18);border-color:rgba(255,210,121,.5);color:#ffd279}
+  #thin .thin-out{margin-top:7px;font-size:13.5px;line-height:1.55;color:#cfdbd4;max-height:70px;overflow:auto}
+  #thin .thin-out:empty{display:none}
+  #thin .thin-out b{display:inline-block;margin-right:6px;color:#ffd279;font-size:12.5px;letter-spacing:1px}
+  #thin .thin-tip{color:#8b9a92}
+  body.cast-mode #thin, body.wb-geo #thin{display:none !important}
+  /* 板书顶部的题目区：默认收起，进全屏（或点「题目」）才露出来；字号按后排看得清给足。
+     题号「全部 / 1 / 2 / 3」放在工具条那一行最左侧，不额外占一行 */
+  .qbar{display:none;position:sticky;top:0;z-index:2;flex:none;margin:0 0 6px;padding:2px 0 10px;
+        border-bottom:1px dashed rgba(238,243,238,.3);background:var(--board)}
+  body.showq .qbar{display:block}
+  body.board-full.showq .qbar{display:flex;flex-direction:column;flex:1;min-height:0;position:relative;
+                              border-bottom:0;padding:2px 0 0;margin:0}
+  .qlist{display:grid;grid-template-columns:repeat(var(--qcols,1),minmax(0,1fr));
+         grid-template-rows:repeat(var(--qrows,1),minmax(0,1fr));gap:10px;min-height:0}
+  body.board-full.showq .qlist{flex:1;min-height:0}
+  /* 一道题一块：题干在上，下面整块留白给学生板书 */
+  .qblk{display:flex;flex-direction:column;gap:6px;min-height:0;padding:10px 14px 12px;
+        border-radius:10px;border:2.5px dashed rgba(238,243,238,.34)}
+  body.board-full.showq .qblk{flex:1}
+  .qhd{display:flex;align-items:baseline;gap:9px;font-family:"Microsoft YaHei UI",sans-serif}
+  .qhd b{font-size:13px;letter-spacing:1px;color:#1b1b1b;background:#ffd279;border-radius:999px;
+         padding:2px 9px;font-weight:700}
+  .qhd span{font-size:13px;letter-spacing:2px;color:#ffd279;font-weight:700}
+  .qhd .qwho{margin-left:auto;font-size:18px;letter-spacing:.5px;color:#ffd279;font-weight:700;
+             padding:3px 12px;border-radius:999px;background:rgba(255,210,121,.14);
+             border:1px solid rgba(255,210,121,.42);cursor:pointer;white-space:nowrap}
+  .qhd .qwho:hover{background:rgba(255,210,121,.3)}
+  .qtext{font-size:calc(clamp(34px,4.4vmin,66px) * var(--scale));line-height:1.5;color:#eef3ee;
+         white-space:pre-wrap}
+  body.qmulti .qtext{font-size:calc(clamp(28px,3.6vmin,54px) * var(--scale))}
+  /* 兜底卡（错例 / 追问 / 同型变式）：字号和题干一致（后排看得清），内容多时卡内滚动 */
+  .qblk.qfb .qtext{overflow:auto;min-height:0}
+  /* 多题一起显示时，板书稿让位给学生手写 */
+  body.qmulti #board{display:none}
+  /* 课堂小结（P3）：整节课每题一卡 —— 题干 + 学生真实手写 + 本页结论；可投屏、可存图带走 */
+  .sum{display:none;position:fixed;inset:0;z-index:85;flex-direction:column;gap:8px;
+       padding:10px 14px 14px;background:var(--board);color:var(--chalk)}
+  /* 底部控制栏盖不到小结的页脚：给它让出一条 */
+  body.has-dock .sum{padding-bottom:calc(var(--dock, 0px) + 10px)}
+  body.sum-on .sum{display:flex}
+  .sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sum-head span{font-size:15px;letter-spacing:1.5px;color:#ffd279;font-weight:700;
+                 font-family:"Microsoft YaHei UI",sans-serif}
+  .sum-head .r{display:flex;gap:8px}
+  .sum-grid{flex:1;min-height:0;overflow:auto;display:grid;gap:12px;align-content:start;
+            grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .sum-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;
+            border:1px solid rgba(238,243,238,.22);background:rgba(238,243,238,.04)}
+  .sum-hd{display:flex;align-items:baseline;gap:8px;font-family:"Microsoft YaHei UI",sans-serif}
+  .sum-hd b{font-size:11.5px;letter-spacing:.5px;color:#1b1b1b;background:#ffd279;border-radius:999px;
+            padding:1px 8px;font-weight:700;white-space:nowrap}
+  .sum-hd span{font-size:12px;color:#9fb3a9;white-space:nowrap}
+  .sum-hd em{margin-left:auto;font-style:normal;font-size:13px;color:#ffd279;font-weight:700;
+             white-space:nowrap}
+  .sum-q{font-size:13px;line-height:1.5;color:#e6efea;max-height:3em;overflow:hidden}
+  .sum-ink{position:relative;height:150px;border-radius:8px;overflow:hidden;
+           border:1px dashed rgba(238,243,238,.2);background:rgba(0,0,0,.18)}
+  .sum-ink canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  .sum-ink .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+                 color:#6f8078;font-size:12.5px}
+  .sum-key{font-size:13.5px;line-height:1.5;color:#ffd279}
+  .sum-key b{font-size:11.5px;letter-spacing:1px;margin-right:5px;color:#9fb3a9}
+  .sum-foot{flex:none;max-height:5.5em;overflow:auto;padding-top:7px;font-size:13.5px;line-height:1.6;
+            color:#cfdbd4;border-top:1px dashed rgba(238,243,238,.24)}
+  .sum-foot b{color:#ffd279;margin-right:6px;font-size:12px;letter-spacing:1px}
+  .sum-foot em{color:#8b9a92;font-style:normal}
+  .sum-empty{color:#8b9a92;font-size:14px;text-align:center;padding:40px 0}
+  /* 存图排版：只留小结这一层并整张铺开（不受滚动裁剪、不夹带播放器控件），截出来就是一张干净的结构图 */
+  body.sum-shot{height:auto !important;min-height:0 !important;overflow:visible !important}
+  body.sum-shot > *:not(#sum):not(script):not(style){display:none !important}
+  body.sum-shot #sum{position:relative;inset:auto;height:auto;z-index:auto;padding:16px 20px 20px}
+  body.sum-shot .sum-head .r{display:none}
+  body.sum-shot .sum-grid{overflow:visible;flex:none}
+  body.sum-shot .sum-foot{max-height:none}
+  /* 同屏对比：解1～解4 各自写好的板书并排（只读镜像，点一格回到那块继续写） */
+  .cmp{display:none;position:fixed;inset:0;z-index:80;flex-direction:column;gap:8px;
+       padding:10px 14px 14px;background:var(--board);color:var(--chalk)}
+  body.cmp-on .cmp{display:flex}
+  .cmp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cmp-head span{font-size:15px;letter-spacing:1.5px;color:#ffd279;font-weight:700;
+                 font-family:"Microsoft YaHei UI",sans-serif}
+  .cmp-head .r{display:flex;gap:8px}
+  .cmp-head .cmp-page{font-size:14px;letter-spacing:.5px;color:var(--chalk);font-weight:600;
+                      min-width:96px;text-align:center;padding:0 4px;font-family:"Microsoft YaHei UI",sans-serif}
+  .cmp-grid{flex:1;min-height:0;display:grid;gap:12px}
+  .cmp-grid[data-l="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cmp-grid[data-l="2"]{grid-template-columns:repeat(2,minmax(0,1fr));
+                        grid-template-rows:repeat(2,minmax(0,1fr))}
+  /* 答题区边界加粗：一体机上远远就能看出四块的分界 */
+  .cmp-panel{position:relative;min-height:0;border-radius:10px;overflow:hidden;cursor:pointer;
+             border:2.5px dashed rgba(238,243,238,.42)}
+  .cmp-panel:hover{border-color:rgba(255,210,121,.85)}
+  .cmp-panel canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+  .cmp-lbl{position:absolute;left:9px;top:6px;z-index:2;font-size:16px;letter-spacing:.5px;color:#ffd279;
+           font-family:"Microsoft YaHei UI",sans-serif;font-weight:700;cursor:pointer;
+           padding:2px 10px;border-radius:999px;background:rgba(32,38,31,.72);
+           border:1px solid rgba(255,210,121,.42);white-space:nowrap}
+  .cmp-lbl:hover{background:rgba(255,210,121,.3);color:#1b1b1b}
+  /* 名字上弹出的小菜单：表扬 / 待改进 / 违纪 / 请假 / 换人（一体机上大拇指也点得到） */
+  .stu-menu{display:none;position:fixed;z-index:120;min-width:158px;padding:6px;border-radius:12px;
+            background:#20261f;border:1px solid rgba(238,243,238,.22);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  .stu-menu.on{display:block}
+  .stu-menu button{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 14px;
+                   border:0;border-radius:9px;background:transparent;color:#eef3ee;font-size:17px;
+                   font-weight:600;font-family:"Microsoft YaHei UI",sans-serif;cursor:pointer;text-align:left}
+  .stu-menu button:hover{background:rgba(238,243,238,.14)}
+  .stu-menu button.danger{color:#ffb4a8}
+  .qtabs{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 auto 0 0}
+  body.showq .qtabs{display:flex}
+  .qtabs .qlbl{font-size:12px;letter-spacing:2px;color:#9fb3a9;font-family:"Microsoft YaHei UI",sans-serif}
+  .qtabs button{width:44px;height:36px;border-radius:8px;border:1px solid rgba(238,243,238,.24);
+                background:rgba(238,243,238,.07);color:#dfe9e2;font-size:15px;font-weight:700;
+                font-family:"Microsoft YaHei UI",sans-serif;cursor:pointer;touch-action:manipulation}
+  .qtabs button:hover{background:rgba(238,243,238,.16)}
+  .qtabs button.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b}
+  .qtabs button.qnav{width:36px;font-size:17px;line-height:1}
+  .qtabs button.qsol{width:52px;font-size:13.5px}
+  /* 兜底卡的中文题号：错例 / 追问 / 变式 */
+  .qtabs button.fbq{width:auto;min-width:56px;padding:0 10px;font-size:13px;letter-spacing:1px}
+  .qtabs .qcnt{min-width:52px;text-align:center;font-size:12.5px;letter-spacing:1px;color:#9fb3a9;
+               font-family:"Microsoft YaHei UI",sans-serif}
+  .kick{display:flex;align-items:center;gap:9px;color:var(--accent);font-size:14.5px;font-weight:700;letter-spacing:1.2px}
+  .kick .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+            background:var(--accent-soft);font-size:13px;letter-spacing:0}
+  .kick .min{color:var(--muted);font-weight:400;letter-spacing:0}
+  h1{font-size:calc(clamp(34px,4.3vmin,54px) * var(--scale));line-height:1.22;margin:10px 0 6px;font-weight:800;letter-spacing:.3px}
+  /* 页标题：播放时只留左侧环节小标，页标题缩小成一条淡色引导，不再是大字占位 */
+  body:not(.ed-on) h1#title{font-size:calc(clamp(17px,1.8vmin,22px) * var(--scale));line-height:1.3;
+         margin:2px 0 8px;font-weight:600;color:var(--muted);letter-spacing:.2px;
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 封面：大标题居中 + 目标卡 + 教材定位，别再留 2/3 空白 */
+  body.is-cover #body{justify-content:center;gap:24px;padding:8vh 0 4vh}
+  body.is-cover #title{font-size:calc(clamp(34px,5.2vmin,66px) * var(--scale));line-height:1.22;
+         font-weight:800;color:var(--ink);letter-spacing:.5px;margin:0}
+  .covermeta{color:var(--muted);font-size:calc(clamp(16px,1.7vmin,21px) * var(--scale));letter-spacing:.4px}
+  .covergoals{display:flex;flex-direction:column;gap:12px;padding:18px 22px;border-radius:14px;
+         border:1px solid var(--line);background:var(--card2);
+         font-size:calc(clamp(22px,2.3vmin,30px) * var(--scale));line-height:1.5}
+  .covergoals .cg{padding-left:1.1em;text-indent:-1.1em}
+  .covergoals .cg::before{content:"· ";color:var(--accent);font-weight:800}
+  body.proj.is-cover #body .task{display:none!important}
+  /* ── 封面（灵犀《封面规范》）：新式封面整屏独立排版，不复用内容页骨架 ──
+     meta 里有 brand / lesson_no / lesson_name / period 时启用（body.cover-on），老课件继续走上面那套 is-cover */
+  body.cover-on #kick,body.cover-on #title,body.cover-on #annot{display:none!important}
+  body.cover-on #body{padding:0!important;height:100%;display:block;overflow:visible}
+  body.cover-on #pagewrap{position:relative;padding:0!important;height:100%;display:block}
+  #stage .cover{position:absolute;inset:0}
+  #stage .cover-a{padding:0 92px 0 112px;display:flex;flex-direction:column;justify-content:center;
+                  background:var(--paper)}
+  #stage .cover-a::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;
+                  background:linear-gradient(180deg,#245a8c 0%,#16395a 100%)}
+  #stage .cover-top{position:absolute;top:54px;left:112px;right:92px;
+                  display:flex;justify-content:space-between;align-items:baseline}
+  #stage .cover-brand{font-size:25px;font-weight:900;color:var(--accent);letter-spacing:.16em}
+  #stage .cover-brand em{font-style:normal;font-size:16px;font-weight:500;color:var(--muted);
+                  letter-spacing:.14em;margin-left:8px}
+  #stage .cover-edition{font-size:15px;color:var(--muted);letter-spacing:.16em}
+  #stage .cover-chapter{font-size:22px;color:var(--muted);letter-spacing:.1em;font-weight:500}
+  #stage .cover-no{font-size:38px;font-weight:900;color:var(--accent);margin-top:34px;
+                  letter-spacing:.03em;line-height:1}
+  #stage .cover-lesson{font-size:94px;font-weight:900;color:var(--ink);letter-spacing:.05em;
+                  line-height:1.1;margin-top:2px}
+  #stage .cover-period{display:inline-block;align-self:flex-start;margin-top:34px;font-size:20px;
+                  font-weight:800;color:#fff;background:var(--hot);padding:10px 26px;
+                  border-radius:999px;letter-spacing:.08em}
+  #stage .cover-rule{width:72px;height:4px;background:var(--hot);border-radius:2px;
+                  margin:38px 0 16px;opacity:.85}
+  #stage .cover-org{font-size:17px;color:var(--ink2);letter-spacing:.06em;font-weight:500}
+  #stage .cover-wm{position:absolute;right:28px;bottom:26px;font-size:132px;font-weight:900;
+                  font-style:italic;color:var(--accent);opacity:.032;white-space:nowrap;
+                  letter-spacing:-.02em;pointer-events:none}
+  /* 变体 B：居中对称（长课题用） */
+  #stage .cover-b{display:flex;flex-direction:column;align-items:center;justify-content:center;
+                  text-align:center;background:var(--paper)}
+  #stage .cover-b .cover-top{position:absolute;top:52px;left:0;right:0;
+                  display:flex;justify-content:center;align-items:baseline;gap:16px}
+  #stage .cover-b .cover-brand{font-size:20px;font-weight:900;color:var(--accent);letter-spacing:.18em}
+  #stage .cover-b .cover-sep{width:1px;height:16px;background:var(--line);display:inline-block}
+  #stage .cover-b .cover-edition{font-size:15px;color:var(--muted);letter-spacing:.16em}
+  #stage .cover-b .cover-chapter{font-size:23px;color:var(--muted);letter-spacing:.12em;font-weight:500}
+  #stage .cover-b .cover-no{font-size:30px;font-weight:800;color:var(--accent);letter-spacing:.14em;margin-top:26px}
+  #stage .cover-b .cover-lesson{font-size:100px;font-weight:900;color:var(--ink);
+                  letter-spacing:.06em;line-height:1.08;margin-top:8px}
+  #stage .cover-b .cover-period{margin-top:36px;font-size:20px;font-weight:800;color:var(--accent);
+                  border:2px solid var(--accent);padding:10px 32px;border-radius:999px;
+                  letter-spacing:.12em;background:var(--card)}
+  #stage .cover-b .cover-rule{width:150px;height:1px;background:var(--line);margin:40px 0 20px}
+  #stage .cover-b .cover-org{font-size:17px;color:var(--ink2);letter-spacing:.12em;font-weight:500}
+  #stage .cover-b .cover-wm{position:absolute;left:0;right:0;bottom:14px;text-align:center;
+                  font-size:68px;font-weight:900;font-style:italic;color:var(--accent);
+                  opacity:.028;white-space:nowrap;letter-spacing:.02em}
+  /* 暗色：A 版式的胶囊是浅红底，必须换深字（白字只有 1.9:1）
+     只收 A 版式——B 版式是「深底 + accent 描边」，套这条会变成深红字压深底，整块看不见 */
+  body.theme-dark #stage .cover-a .cover-period{color:#1a1113}
+  /* B 版式整列居中，胶囊也跟着居中（否则「总第 n 课时」独独挂在左边，和上下两行不齐） */
+  #stage .cover-b .cover-period{align-self:center}
+  body.theme-dark #stage .cover-a::before{background:linear-gradient(180deg,#2a5f8f 0%,#16395a 100%)}
+  body.theme-dark #stage .cover-wm{opacity:.045}
+  body.theme-dark #stage .cover-rule{opacity:1}
+  /* 长课题自动降字号（> 10 字），并允许换行 */
+  #stage .cover-long .cover-lesson{font-size:clamp(56px,9vw,94px);word-break:break-word}
+
+  /* 正文纵向节奏统一：块与块之间等距（16px），块内自己的 margin 不再叠加。
+     flex:1 1 auto 撑满标题下的剩余空间，顶边由 vCenter() 按「终态高度」算（光学居中，上:下 ≈ 1:1.3）；
+     line-break:strict 是中文避头尾（标点不落行首、前括号不落行末）。
+     --content-pad 是正文左基线（灵犀《版式与视觉规范》§3.2 / §4.3）：题干、揭示、items、流程条、
+     段落都从这同一条竖线起行；卡片自带 1px 边框，所以卡片内侧留白取 15px，文字仍落在同一条线上。 */
+  /* 字号阶梯（灵犀《版式与视觉规范》§4.1，按 75 寸 @9m 校准）：T1 页标题 48 / T2 题干 36 /
+     T3 揭示·组件正文 34 / T4 结果 38 / T5 说明·依据 24 / T6 标签·横幅 22。
+     全部再乘 --scale（老师在「A−A＋」里调的整体字号），所以改一档只改这里。
+     间距 4 级标尺（§3.3）：--sp-1 8（条目之间）/ --sp-2 16（题干与揭示组）/ --sp-3 24（组件块之间）/ --sp-4 40（标题区与正文）。 */
+  #body{--content-pad:16px;--t2:36px;--t3:34px;--t4:38px;--t5:24px;--t6:22px;
+        --sp-1:8px;--sp-2:16px;--sp-3:24px;--sp-4:40px;
+        display:flex;flex-direction:column;gap:var(--sp-2);flex:1 1 auto;min-height:0;line-break:strict}
+  #body > *{margin-top:0;margin-bottom:0}
+  /* 纯文字段落也站在同一条左基线上（卡片里的文字由卡片 15px 内边距 + 1px 边框落到 16px） */
+  #body > .para,#body > .lead,#body > .hint2{padding-left:var(--content-pad)}
+  /* 老师加的缩进 / 连续空格要留得住：文本容器按原样保留空白（换行已由 rich() 转成 <br>） */
+  #body .para,#body .lead,#body .bullets > li,#body .boxu > li,#body .boxt,
+  #body .rev-body,#body .task > span,#body > .hint2,#body .problem .q{white-space:pre-wrap}
+
+  /* 舞台版式：一页分区，图不再是文字的附件（左讲右图 / 图为主） */
+  #body.pg-split,#body.pg-hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+                               align-items:start;gap:18px 26px}
+  #body.pg-hero{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+  #body.pg-split > .pgL,#body.pg-hero > .pgL{display:flex;flex-direction:column;gap:16px;min-width:0}
+  #body.pg-split > .pgR,#body.pg-hero > .pgR{display:flex;flex-direction:column;gap:12px;min-width:0;
+                                             position:sticky;top:0}
+  #body.pg-split > .pgL > *,#body.pg-hero > .pgL > *,
+  #body.pg-split > .pgR > *,#body.pg-hero > .pgR > *{margin-top:0;margin-bottom:0}
+  #body.pg-split .figbox,#body.pg-hero .figbox{margin:0;padding:10px}
+  #body.pg-split .figbox > canvas,#body.pg-hero .figbox > canvas{max-height:66vh}
+  @media (max-width:900px){
+    #body.pg-split,#body.pg-hero{grid-template-columns:minmax(0,1fr)}
+    #body.pg-split > .pgR,#body.pg-hero > .pgR{position:static}
+  }
+
+  /* 行内强调：**关键词** 紫加粗，==重点== 红下划线（和课本、希沃同一套记号习惯） */
+  .kw{color:var(--kw);font-weight:800}
+  .hot{color:var(--hot);font-weight:700;text-decoration:underline;text-underline-offset:4px;
+       text-decoration-thickness:2px}
+  /* 局部强调色（==ok:文字== 等）：只换颜色，不加下划线（老师只想要颜色，不要像链接） */
+  .hot.c-hot,.kw.c-hot{color:var(--hot);text-decoration:none}
+  .hot.c-ok,.kw.c-ok{color:var(--ok);text-decoration:none}
+  .hot.c-accent,.kw.c-accent{color:var(--accent);text-decoration:none}
+  .hot.c-kw,.kw.c-kw{color:var(--kw);text-decoration:none}
+  .hot.c-box,.kw.c-box{color:var(--box-ink);text-decoration:none}
+  .hot.c-ink,.kw.c-ink{color:var(--ink);text-decoration:none}
+
+  /* 重点框：判定 / 性质 / 结论，浅底描边，一框多条 */
+  .box{background:var(--box-bg);border:1.5px solid var(--box-line);border-radius:14px;
+       padding:12px 16px 13px;color:var(--box-ink)}
+  .box .boxt{font-size:calc(var(--t3) * var(--scale));font-weight:800;
+             margin:0 0 6px;letter-spacing:.5px}
+  .box .boxu{margin:0;padding-left:1.35em;display:flex;flex-direction:column;gap:.55vh}
+  .box .boxu li{font-size:calc(var(--t3) * var(--scale));line-height:1.6}
+  .box .boxu li::marker{color:var(--box-ink)}
+
+  .bullets{margin:0 0 12px;padding-left:1.25em;display:flex;flex-direction:column;gap:1vh}
+  .bullets li{font-size:calc(var(--t2) * var(--scale));line-height:1.58}
+  .bullets li::marker{color:var(--accent)}
+  .para{margin:0 0 12px;font-size:calc(var(--t2) * var(--scale));line-height:1.66;color:var(--ink2)}
+  .lead{font-size:calc(var(--t2) * var(--scale));line-height:1.55;color:var(--ink2);margin:0 0 14px}
+
+  .formula{margin:10px 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:11px;background:var(--card);
+           text-align:center;color:var(--ink);overflow-x:auto}
+  .formula .fx{font-size:calc(clamp(28px,3.4vmin,46px) * var(--scale))}
+  .formula .lbl{margin-top:6px;font-size:15px;color:var(--muted);letter-spacing:.5px}
+
+  .problem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:8px 0 14px}
+  .problem .badge{display:inline-block;font-size:14px;letter-spacing:1px;color:var(--accent);
+                  background:var(--accent-soft);border-radius:999px;padding:3px 10px;margin-bottom:8px;font-weight:700}
+  .problem .q{font-size:calc(var(--t2) * var(--scale));line-height:1.62;white-space:pre-wrap}
+
+  /* ── 页级插图（figures）：与题干并排（左右）或上下；图注居中，object-fit 不拉伸 ── */
+  .q-grid{display:grid;gap:24px;align-items:start}
+  .fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .fig img{width:100%;max-height:320px;object-fit:contain;border-radius:8px}
+  .fig figcaption{font-size:calc(clamp(18px,1.8vmin,22px) * var(--scale));color:var(--muted);text-align:center}
+  body.proj .fig img{max-height:56vh}
+  /* ── 并列条目（items）：题组 / 多问 / 分层题。grid 两列 = 悬挂缩进（折行与正文左边缘对齐） ── */
+  #body .ilist{margin:6px 0 14px;padding:0 0 0 var(--content-pad);list-style:none;display:flex;flex-direction:column;gap:var(--sp-1)}
+  #body .li-item{display:grid;grid-template-columns:3.2em 1fr;align-items:start;
+                 font-size:calc(var(--t3) * var(--scale));line-height:1.5}
+  #body .li-badge{justify-self:start;font-weight:800;line-height:1.9;padding:0 .5em;border-radius:8px;
+                  white-space:nowrap;font-size:calc(var(--t6) * var(--scale));
+                  background:var(--accent-soft);color:var(--accent)}
+  #body .li-item[data-layer="C"] .li-badge{background:var(--ok-bg);color:var(--ok)}
+  #body .li-item[data-layer="D"] .li-badge{background:var(--warm-bg);color:var(--hot)}
+  #body .li-text{padding-left:.2em;white-space:pre-wrap;color:var(--ink)}
+  #body .li-text .kw{color:inherit}
+  /* ── 对比卡（compare）：两张卡 + 中间 VS。align-items:stretch 让两卡自动等高；
+        .cmp-f 的 min-height + margin-top:auto 保证左右公式条在同一水平线（灵犀实测差 0–1px） ── */
+  #body .cmp2{display:grid;grid-template-columns:1fr 76px 1fr;align-items:stretch;margin-top:14px}
+  #body .cmp-card{border-radius:18px;padding:12px 18px 13px;display:flex;flex-direction:column;gap:6px}
+  #body .cmp-h{font-size:calc(clamp(21px,2.15vmin,27px) * var(--scale));font-weight:900;letter-spacing:1px;
+               display:flex;align-items:center;gap:10px}
+  #body .cmp-h i{font-style:normal;font-size:calc(clamp(15px,1.5vmin,19px) * var(--scale));
+                 width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                 color:var(--paper);flex:0 0 auto}
+  #body .cmp-tag{align-self:flex-start;font-size:calc(clamp(16px,1.6vmin,20px) * var(--scale));
+                 font-weight:800;letter-spacing:2px;padding:2px 15px;border-radius:99px;color:var(--paper)}
+  #body .cmp-body{font-size:calc(clamp(20px,2.05vmin,25px) * var(--scale));line-height:1.55;color:var(--ink)}
+  #body .cmp-row{font-size:calc(clamp(17px,1.75vmin,21px) * var(--scale));line-height:1.35;
+                 color:var(--ink2);padding-left:42px}   /* 与标题文字左对齐（28 徽章 + 10 gap + 4） */
+  #body .cmp-res{margin-top:auto;font-size:calc(clamp(19px,1.95vmin,23px) * var(--scale));font-weight:900;
+                 text-align:center;padding:6px 0;border-top:2px dashed var(--line)}
+  #body .cmp-verdict{align-self:center;font-size:calc(clamp(16px,1.6vmin,20px) * var(--scale));font-weight:800;
+                     color:var(--paper);padding:4px 20px;border-radius:99px;letter-spacing:2px;margin-top:4px}
+  #body .cmp-f{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;
+               padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+               font-size:calc(clamp(21px,2.15vmin,27px) * var(--scale));text-align:center;color:var(--ink)}
+  #body .cmp-mid{display:flex;align-items:center;justify-content:center;
+                 font-size:calc(clamp(17px,1.75vmin,21px) * var(--scale));font-weight:900;color:var(--ink2);letter-spacing:1px}
+  #body .cmp-foot{margin-top:14px;padding:12px 18px;border-left:6px solid var(--hot);background:var(--warm-bg);
+                  border-radius:0 12px 12px 0;font-size:calc(clamp(21px,2.2vmin,27px) * var(--scale));
+                  font-weight:800;color:var(--warm-ink);letter-spacing:.5px}
+  /* 四种配色：只在亮暗两套色板上取变量，跟主题一起换。
+     .cmp-verdict 的基础规则是 color:var(--paper)，所以每个色调都必须给结论胶囊配底色，否则亮色近白 / 暗色近黑
+     会直接压在浅色卡面上（灵犀验收：蓝卡 1.10:1、黄卡 1.02:1、暗色蓝卡 1.26:1，完全看不见）。
+     绿卡文字统一用 --ok-ink（绿底上的文字色），暗色下 --ok 也不再是深绿 —— 标题 / 标签 / 结论 6 处全部达 AAA。 */
+  #body .cmp-a{background:var(--accent-soft);border:2.5px solid var(--accent)}
+  #body .cmp-a .cmp-h,#body .cmp-a .cmp-res{color:var(--accent)}
+  #body .cmp-a .cmp-h i,#body .cmp-a .cmp-tag,#body .cmp-a .cmp-verdict{background:var(--accent)}
+  #body .cmp-b,#body .cmp-good{background:var(--ok-bg);border:2.5px solid var(--ok)}
+  #body .cmp-b .cmp-h,#body .cmp-b .cmp-res,
+  #body .cmp-good .cmp-h,#body .cmp-good .cmp-res{color:var(--ok-ink)}
+  #body .cmp-b .cmp-h i,#body .cmp-b .cmp-tag,
+  #body .cmp-good .cmp-h i,#body .cmp-good .cmp-tag,
+  #body .cmp-good .cmp-verdict{background:var(--ok-ink)}
+  #body .cmp-bad{background:var(--warm-bg);border:2.5px solid var(--hot)}
+  #body .cmp-bad .cmp-h,#body .cmp-bad .cmp-res{color:var(--hot)}
+  #body .cmp-bad .cmp-h i,#body .cmp-bad .cmp-tag,#body .cmp-bad .cmp-verdict{background:var(--hot)}
+  #body .cmp-warn{background:var(--box-bg);border:2.5px solid var(--box-ink)}
+  #body .cmp-warn .cmp-h,#body .cmp-warn .cmp-res{color:var(--box-ink)}
+  #body .cmp-warn .cmp-h i,#body .cmp-warn .cmp-tag,#body .cmp-warn .cmp-verdict{background:var(--box-ink)}
+  /* ── 卡片网格（cardGrid，灵犀《Nova-卡片网格cardGrid规范》）：卡片是原语，布局由容器管。
+        1 卡居中 / 2 卡横排（vs:true 中间加 VS）/ 3 卡三栏 / 4 卡两行两列 / 5–6 卡三列 / 7–8 卡四列；
+        卡多字小（--cgk），最挤的一档（0.78 × 34px ≈ 27px）仍在 24px 以上 ── */
+  #body .cg{display:grid;grid-template-columns:1fr;gap:clamp(10px,1.3vmin,16px);margin-top:14px;
+            align-items:stretch;--cgk:1}
+  #body .cg[data-cards="1"]{max-width:680px;margin-left:auto;margin-right:auto}
+  #body .cg[data-cards="2"]{grid-template-columns:1fr 1fr}
+  #body .cg[data-cards="3"]{grid-template-columns:repeat(3,1fr);--cgk:.95}
+  #body .cg[data-cards="4"]{grid-template-columns:repeat(2,1fr);--cgk:.92}
+  #body .cg[data-cards="5"]{grid-template-columns:repeat(3,1fr);--cgk:.86}
+  #body .cg[data-cards="6"]{grid-template-columns:repeat(3,1fr);--cgk:.84}
+  #body .cg[data-cards="7"]{grid-template-columns:repeat(4,1fr);--cgk:.80}
+  #body .cg[data-cards="8"]{grid-template-columns:repeat(4,1fr);--cgk:.78}
+  #body .cg[data-vs="1"]{grid-template-columns:1fr 76px 1fr}
+  #body .cg .cmp-card{padding:calc(12px * var(--cgk)) calc(18px * var(--cgk)) 13px}
+  #body .cg .cmp-h{gap:calc(10px * var(--cgk));font-size:calc(var(--t2) * var(--scale) * var(--cgk))}
+  #body .cg .cmp-h i{width:calc(28px * var(--cgk));height:calc(28px * var(--cgk));
+                     font-size:calc(var(--t6) * var(--scale) * var(--cgk))}
+  #body .cg .cmp-tag{font-size:calc(var(--t6) * var(--scale) * var(--cgk));padding:2px calc(15px * var(--cgk))}
+  #body .cg .cmp-body{font-size:calc(var(--t3) * var(--scale) * var(--cgk))}
+  #body .cg .cmp-row{font-size:calc(var(--t5) * var(--scale) * var(--cgk));padding-left:calc(38px * var(--cgk))}
+  #body .cg .cmp-res{font-size:calc(var(--t4) * var(--scale) * var(--cgk))}
+  #body .cg .cmp-verdict{font-size:calc(var(--t6) * var(--scale) * var(--cgk));padding:4px calc(20px * var(--cgk))}
+  #body .cg .cmp-f{min-height:calc(56px * var(--cgk));font-size:calc(var(--t3) * var(--scale) * var(--cgk))}
+  /* ── 表格（table，灵犀《Nova-table 表格元素规范》）：border-collapse:separate 才能保留圆角；
+        空格子用 &nbsp; 兜底不塌；数字等宽；高亮浅黄（暗色暖褐），红只留给易错 ── */
+  #body .tbl-wrap{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+  #body .tbl-cap{font-size:calc(22px * var(--scale));color:var(--tbl-cap);font-weight:700;
+                 margin-bottom:12px;text-align:center;line-height:1.4}
+  #body .tbl{border-collapse:separate;border-spacing:0;border:2px solid var(--tbl-frame);
+             border-radius:10px;overflow:hidden;width:max-content;max-width:100%;margin:0;
+             background:var(--card);font-variant-numeric:tabular-nums}
+  #body .tbl th,#body .tbl td{padding:10px 22px;font-size:calc(30px * var(--scale));line-height:1.35;
+             border-right:1px solid var(--tbl-line);border-bottom:1px solid var(--tbl-line);white-space:nowrap}
+  #body .tbl tr > :last-child{border-right:none}
+  #body .tbl tbody tr:last-child > *{border-bottom:none}
+  #body .tbl thead th{background:var(--tbl-head);font-weight:800;color:var(--ink)}
+  #body .tbl td{color:var(--ink2);font-weight:600}
+  #body .tbl .al-l{text-align:left}
+  #body .tbl .al-c{text-align:center}
+  #body .tbl .al-r{text-align:right}
+  #body .tbl .hl{background:var(--tbl-hl)}
+  #body .tbl .mid{vertical-align:middle}
+  #body .tbl-note{font-size:calc(20px * var(--scale));color:var(--tbl-note);margin-top:12px;
+                  align-self:flex-start;padding-left:2px;line-height:1.5}
+  /* ── 渲染器插件（renderers/）：外壳（data-edx / .rv / data-bstep / zoom）由 Nova 包，插件只产片段。
+        逐拍元素（data-pbeat）始终占位、只切可见性——vCenter 量到的终态高度不随拍变化，翻页不跳。 ── */
+  #body .plug{display:block}
+  #body .plug [data-pbeat]{visibility:hidden;opacity:0;transition:opacity .22s ease}
+  #body .plug [data-pbeat].p-in{visibility:visible;opacity:1}
+  #body .plug-fallback,#body .plug .plug-fallback{padding:14px 18px;border:1px dashed var(--hot);
+        border-radius:10px;background:var(--warm-bg);color:var(--hot);
+        font-size:calc(20px * var(--scale));font-weight:700;line-height:1.5}
+  /* ── 易错对比卡（errorPair，灵犀《Nova-易错对比卡规范》）：复用 .cmp2/.cmp-good/.cmp-bad/.cmp-foot，
+        正确在左绿 ✓、错误在右红 ✗；只高亮「变的那一处符号」，各配一句错因，底部一句铁律 ── */
+  #body .errp{margin-top:16px}
+  #body .errp-q{font-size:calc(var(--t5) * var(--scale));font-weight:700;color:var(--ink2);
+                margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  #body .errp-q::before{content:"?";flex:0 0 auto;width:1.5em;height:1.5em;border-radius:50%;
+                        display:flex;align-items:center;justify-content:center;font-weight:900;
+                        background:var(--accent-soft);color:var(--accent);
+                        font-size:calc(var(--t6) * var(--scale))}
+  #body .errp .cmp-body{font-size:calc(var(--t3) * var(--scale));line-height:1.5}
+  #body .errp .cmp2{margin-top:0}
+  #body .cmp-why{font-size:calc(var(--t6) * var(--scale));font-weight:700;line-height:1.4;
+                 margin-top:auto;color:var(--muted)}
+  #body .cmp-good .cmp-why{color:var(--ok-ink)}
+  #body .cmp-bad .cmp-why{color:var(--warm-ink)}
+  #body .cmp-hl-ok{color:var(--ok-ink);font-weight:900;background:rgba(47,125,92,.14);
+                   border-radius:5px;padding:0 4px}
+  #body .cmp-hl-bad{color:var(--hot);font-weight:900;background:rgba(180,57,44,.12);
+                    border-radius:5px;padding:0 4px}
+  /* ── 移项搬家图（moveVisual，灵犀《Nova-移项搬家图规范》）：上下两行 + 交叉箭头 + 定义黄框 + 依据绿条 ── */
+  #body .mv-wrap{position:relative;padding:8px 0 6px;margin:2px 0 2px}
+  #body .mv-row{font-family:"Cambria Math","Times New Roman",Georgia,serif;
+                font-size:calc(clamp(34px,4.4vmin,54px) * var(--scale));color:var(--ink);
+                text-align:center;line-height:1.08;white-space:nowrap;letter-spacing:.01em}
+  #body .mv-before{margin-bottom:clamp(120px,14vh,150px)}
+  #body .mv-hl{border-radius:10px;padding:4px 12px;display:inline-block;font-weight:700}
+  #body .mv-hl.mv-hot{color:var(--hot);background:rgba(180,57,44,.15);box-shadow:0 0 0 2px rgba(180,57,44,.22)}
+  #body .mv-hl.mv-accent{color:var(--accent);background:rgba(31,78,121,.15);box-shadow:0 0 0 2px rgba(31,78,121,.22)}
+  #body .mv-arrows{position:absolute;inset:0;overflow:visible;pointer-events:none}
+  #body .mv-arrows path{fill:none;stroke-width:3.5}
+  #body .mv-arrows path.mv-a-hot{stroke:var(--hot)}
+  #body .mv-arrows path.mv-a-accent{stroke:var(--accent)}
+  #body .mv-arrows .mv-mk-hot{fill:var(--hot);stroke:none}
+  #body .mv-arrows .mv-mk-accent{fill:var(--accent);stroke:none}
+  #body .mv-def{margin-top:16px;background:var(--box-bg);border-left:6px solid var(--box-ink);
+                border-radius:0 12px 12px 0;padding:14px 22px}
+  #body .mv-def .mv-def-l{font-size:calc(var(--t6) * var(--scale));font-weight:900;letter-spacing:3px;
+                          color:var(--box-ink);margin-bottom:5px}
+  #body .mv-def .mv-def-t{font-size:calc(var(--t3) * var(--scale));line-height:1.55;
+                          color:var(--box-ink);font-weight:600}
+  #body .mv-def .mv-def-t b{color:var(--hot);font-weight:900}
+  #body .mv-basis{margin-top:12px;padding:12px 20px;background:var(--ok-bg);border-left:5px solid var(--ok);
+                  border-radius:0 10px 10px 0;font-size:calc(var(--t5) * var(--scale));
+                  color:var(--ok-ink);font-weight:700}
+  /* ── 流程条（steps，灵犀《steps 流水线实现规格》）：2–3 步横向卡片 + →；
+        4–8 步纵向四列行（编号 / 动作 / 式子 / 依据），最后一行变绿 = 到解了 ── */
+  #body .stp2{margin-top:14px;display:grid;grid-template-columns:1fr 76px 1fr;align-items:stretch}
+  #body .stp-card{border-radius:16px;padding:12px 20px 14px;display:flex;flex-direction:column;
+                  background:var(--accent-soft);border:2.5px solid var(--accent)}
+  #body .stp-card:last-child{background:var(--ok-bg);border-color:var(--ok)}
+  #body .stp-label{align-self:flex-start;font-size:calc(clamp(14px,1.45vmin,18px) * var(--scale));
+                   font-weight:800;letter-spacing:2px;color:var(--paper);background:var(--accent);
+                   padding:2px 12px;border-radius:99px}
+  #body .stp-card:last-child .stp-label{background:var(--ok)}
+  #body .stp-title{font-size:calc(clamp(21px,2.15vmin,27px) * var(--scale));font-weight:900;
+                   color:var(--accent);margin-top:8px}
+  #body .stp-card:last-child .stp-title{color:var(--ok)}
+  #body .stp-formula{font-size:calc(clamp(20px,2.0vmin,25px) * var(--scale));color:var(--ink2);margin-top:10px}
+  #body .stp-arrow{text-align:center;font-size:calc(clamp(17px,1.7vmin,21px) * var(--scale));
+                   color:var(--muted);line-height:1;margin:4px 0}
+  #body .stp-result{font-size:calc(clamp(22px,2.25vmin,28px) * var(--scale));font-weight:800;color:var(--ink);
+                    text-align:center;background:var(--card);border-radius:10px;padding:6px 0;margin-top:2px}
+  #body .stp-note{font-size:calc(clamp(15px,1.55vmin,19px) * var(--scale));color:var(--muted);
+                  margin-top:8px;text-align:center}
+  #body .stp-mid{display:flex;align-items:center;justify-content:center;
+                 font-size:calc(clamp(23px,2.4vmin,31px) * var(--scale));font-weight:900;color:var(--hot)}
+  /* v4 纵向流水线（灵犀《Nova-steps纵向流水线v4》）：v3.1 把 formula 与 result 并成两列，
+     但 formula_i = result_{i-1} —— 整列重复；现在改成一条式子从上往下连续推，
+     动作（红）缩进挂在式子下方，说明（灰）在动作右侧。字号由 --fs 按步数自适应。 */
+  #body .flw{--fs:34px;--flw-lw:max-content;display:flex;flex-direction:column}
+  /* 等号竖直对齐（灵犀《版式与视觉规范》§10.1）：每行式子切成「左项 / = / 右项」三格，
+     第一列宽由 flowEqAlign() 钉成本页最宽左项的像素宽 —— 所有 = 落在同一条竖线上。 */
+  #body .flw-eq{display:grid;grid-template-columns:var(--flw-lw) max-content max-content;
+                align-items:baseline;column-gap:.16em;
+                font-size:var(--fs);font-weight:700;color:var(--ink);line-height:1.42;
+                padding-left:var(--content-pad);letter-spacing:.005em;white-space:nowrap;
+                font-family:var(--ff,"Cambria Math","Times New Roman",Georgia,serif)}
+  #body .flw-l{justify-self:end;text-align:right}
+  #body .flw-r{justify-self:start}
+  #body .flw-all{grid-column:1 / -1}
+  /* 就地改字时整行退成一格文本，别让三格栅格把文字挤到左边（要压过下面的 `> .flw-eq{display:grid}`） */
+  #body .flw > .flw-eq[contenteditable]{display:block}
+  /* 收尾式：绿色高亮改画在文字上（.flw-pill），这样它既贴在文字上、等号又和上面一列对齐 */
+  #body .flw-eq.final{color:var(--ok-ink);font-weight:900;column-gap:0}
+  #body .flw-eq.final .flw-pill{background:var(--ok-bg);padding:2px 0}
+  #body .flw-eq.final .flw-l .flw-pill{border-radius:10px 0 0 10px;padding-left:22px;padding-right:10px}
+  #body .flw-eq.final .flw-eqs .flw-pill{padding:2px 10px 2px 6px}
+  #body .flw-eq.final .flw-r .flw-pill{border-radius:0 10px 10px 0;padding-left:10px;padding-right:22px}
+  #body .flw-op{display:flex;align-items:center;gap:22px;padding:0 0 0 calc(var(--content-pad) + 28px);
+                font-size:calc(var(--t5) * var(--scale));line-height:1.28}
+  #body .flw-arw{color:var(--hot);font-weight:900;font-size:calc(var(--t5) * var(--scale) * 1.05);flex-shrink:0}
+  #body .flw-act{color:var(--hot);font-weight:800;white-space:nowrap;flex-shrink:0;
+                 font-size:calc(var(--t5) * var(--scale) * 1.08)}
+  #body .flw-note{color:var(--muted);font-size:calc(var(--t5) * var(--scale));font-weight:400;white-space:nowrap;
+                  border-left:2px solid rgba(127,140,155,.26);padding-left:15px}
+  #body .flw-op.end .flw-act{color:var(--ok-ink)}
+  /* 流水线逐行登场（灵犀：整块一次铺出来没有「一行行往下推」的节奏）：
+     未到步的行保留占位（visibility:hidden），不能用 display:none —— 否则 .flw 的
+     justify-content:center 会让整块重新居中，每加一行画面上下跳。
+     .flw-op 原本是 display:flex，也不能用 display:revert（会退成 block，箭头/动作/说明挤成一坨）。 */
+  #body .flw > .flw-eq{display:grid}
+  #body .flw > .flw-op{display:flex}
+  #body .flw > .rv{visibility:hidden;opacity:0;transform:translateY(6px);
+                   transition:opacity .22s ease,transform .22s ease}
+  #body .flw > .rv.in{visibility:visible;opacity:1;transform:none;animation:none}
+  /* ── 分配律展开（distribute，灵犀《distribute 字段规范》）：6( x −2000 ) 一整行 + ↓ + 结果，
+        三行共用一个 grid、逐列严格对齐；首项居中、其余项左对齐（负号才能一刀齐平） ── */
+  #body .dst{display:grid;align-items:center;justify-items:center;column-gap:0;row-gap:3px;
+             margin:8px auto 2px;width:fit-content}
+  #body .dst-src{display:flex;align-items:center;font-size:34px;font-weight:900;
+                 color:var(--hot);line-height:1}
+  #body .dst-paren{font-size:42px;color:var(--muted);font-weight:300;line-height:1;margin:0 1px}
+  #body .dst-term{font-size:28px;color:var(--ink);line-height:1.25;white-space:nowrap;padding:0 3px;
+                  transition:color .3s,filter .3s}
+  #body .dst-arrow{font-size:19px;color:var(--muted);line-height:1}
+  #body .dst-arrow.chg{color:var(--hot);font-weight:900}
+  #body .dst-res{font-size:29px;font-weight:800;color:var(--accent);line-height:1.25;
+                 white-space:nowrap;padding:0 3px;transition:color .3s,filter .3s}
+  #body .dst-res.chg{color:var(--hot)}
+  #body .dst-note{text-align:center;font-size:19px;color:var(--muted);margin-top:2px}
+  /* 动画 B（灵犀《distribute 动画规范》）：行 1 是参照物（只换颜色，不动），行 3 的结果逐个落位 */
+  #body .dst-anim{row-gap:30px;margin-top:20px}
+  #body .dst-fac{font-size:34px;font-weight:900;color:var(--hot);line-height:1;padding:0 2px;
+                 transition:filter .3s,color .3s}
+  #body .dst-fac.lit,#body .dst-term.lit{color:var(--hot);
+                 filter:drop-shadow(0 0 18px rgba(180,57,44,.55))}
+  #body .dst-fac.ref,#body .dst-term.ref{color:var(--muted);filter:none}
+  #body .dst-anim .dst-res{opacity:0;transform:translateY(-10px) scale(.55)}
+  #body .dst-anim .dst-res.on{opacity:1;transform:none;
+                 transition:opacity .16s ease-out,transform .46s cubic-bezier(.34,1.56,.64,1)}
+  #body .dst-res.hot{color:var(--hot)}
+  #body .dst-anim .dst-note{opacity:0;transition:opacity .4s}
+  #body .dst-anim .dst-note.on{opacity:1}
+  #body .pulse{animation:dstpulse .32s ease-in-out 5}
+  @keyframes dstpulse{0%{transform:scale(1)}33%{transform:scale(1.34)}
+                      66%{transform:scale(.94)}100%{transform:scale(1)}}
+  #body .flash{animation:dstflash .5s ease-out}
+  @keyframes dstflash{0%{filter:brightness(1)}
+                      30%{filter:brightness(1.9) drop-shadow(0 0 26px rgba(180,57,44,.85))}
+                      100%{filter:brightness(1)}}
+  #body .dst-replay{display:block;margin:6px auto 0;font-size:13px;padding:2px 12px;border-radius:99px;
+                    border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+  #body .dst-replay:hover{color:var(--accent);border-color:var(--accent)}
+  @media (prefers-reduced-motion: reduce){
+    #body .dst-anim .dst-res{opacity:1;transform:none}
+    #body .dst-anim .dst-note{opacity:1}
+    #body .pulse{animation:none}
+  }
+  /* 额外元素也走步骤时间线：.rv 未到步时整块收起（#body 前缀的 display 规则优先，
+     所以不能只靠 .rv{display:none}，否则 grid/flex 会把 display:none 盖掉）。
+     选择器由 DeckExtras 注册表在编译时生成（新增元素只改注册表，不用再回来补这一行） */
+  __EXTRAHIDE__{display:none}
+  /* 提示默认折叠：先让学生独立想，老师点「提示」再展开（避免提前泄题、干扰思考） */
+  .problem details.hint2{margin-top:0}
+  .problem details.hint2 summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;
+                  padding:4px 12px;border-radius:999px;border:1px solid var(--warm-line);background:var(--warm-bg);
+                  color:var(--warm-ink);font-size:calc(clamp(15px,1.5vmin,18px) * var(--scale));font-weight:700}
+  .problem details.hint2 summary::-webkit-details-marker{display:none}
+  .problem details.hint2 summary::before{content:"＋";font-weight:400;opacity:.7}
+  .problem details.hint2[open] summary::before{content:"－"}
+  .problem details.hint2 .hintbody{margin-top:7px;font-size:calc(clamp(20px,2.05vmin,27px) * var(--scale));
+                  color:var(--warm-ink);background:var(--warm-bg);border:1px solid var(--warm-line);border-radius:8px;padding:7px 10px}
+  #body > .hint2{font-size:calc(var(--t5) * var(--scale));color:var(--warm-ink);
+                  background:var(--warm-bg);border:1px solid var(--warm-line);border-radius:8px;padding:7px 10px}
+  /* 例题：题干在上、解答在下；解答区用一条虚线分区，按步骤逐条出现 */
+  .problem ol.steps2{margin:12px 0 0;padding:11px 0 2px 1.4em;border-top:1px dashed var(--line);
+                     display:flex;flex-direction:column;gap:.7vh}
+  .problem ol.steps2 li{font-size:calc(clamp(24px,2.55vmin,34px) * var(--scale));line-height:1.55;color:var(--ink2)}
+  .problem .ans{margin-top:10px;padding:8px 11px;border-radius:8px;background:var(--ok-bg);border:1px solid var(--ok-line);
+                color:var(--ok-ink);font-size:calc(clamp(24px,2.55vmin,34px) * var(--scale))}
+  .problem .wait{font-size:18px;color:var(--muted);margin-top:9px}
+
+  /* ── 页级课堂动作（deck v3）：学生做 / 揭示闸门 / 错答分支 ── */
+  /* 做减法（1.9.130）：学生做条只是提示老师怎么组织，字号收一档、留白收一档，不再比题干还抢眼 */
+  .task{display:flex;gap:8px;align-items:baseline;margin:0 0 10px;padding:6px 12px;border-radius:10px;
+        background:var(--card2);border:1px solid var(--line);color:var(--ink2);
+        font-size:calc(var(--t6) * var(--scale));line-height:1.4}
+  .task > b{flex:none;color:var(--muted);font-weight:700;letter-spacing:.06em;
+            font-size:calc(var(--t6) * var(--scale) * .82)}
+  .revbox{margin:14px 0 6px;display:flex;flex-direction:column;gap:var(--sp-1)}
+  .reveal-chip{position:fixed;right:18px;bottom:156px;z-index:64;min-height:44px;padding:0 18px;border-radius:12px;
+               border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink);font-weight:800;cursor:pointer;
+               font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+  .reveal-chip:active{transform:translateY(1px)}
+  /* 做减法：揭示 = 规范解答，行与行紧密排列，去掉「揭示 1/2」标签 */
+  .revbox.sol .rev-item{padding:8px 15px;border-radius:8px;background:var(--ok-bg);border:1px solid var(--ok-line);
+            box-shadow:0 3px 10px rgba(0,0,0,.05);animation:rvIn .28s ease both}
+  .revbox.sol .rev-body{color:var(--ok-ink);font-weight:600;line-height:1.35;
+            font-size:calc(var(--t3) * var(--scale))}
+  /* 非时间线旧页保留原来的揭示卡样式（带标签、大间距） */
+  .rev-item{padding:14px 17px;border-radius:12px;background:var(--ok-bg);border:1px solid var(--ok-line);
+            box-shadow:0 6px 18px rgba(0,0,0,.06);animation:rvIn .28s ease both}
+  .rev-tag{margin:0 0 6px;color:var(--ok-ink);letter-spacing:.06em;
+           font-size:calc(var(--t6) * var(--scale))}
+  .rev-body{color:var(--ok-ink);font-weight:600;line-height:1.5;
+            font-size:calc(var(--t3) * var(--scale))}
+  /* 做减法：错答分支按钮、右侧板书面板暂时隐藏 */
+  .errbar{display:none !important}
+  aside.board{display:none}
+  .errshake{animation:errShake .4s ease both}
+  @keyframes errShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}
+                      60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  .errred{border-color:#d9534f !important;background:#3a1a18 !important;color:#ffd9d5 !important;
+          animation:errShake .5s ease both}
+  .errok{animation:errOk 1.6s ease both}
+  @keyframes errOk{0%,100%{box-shadow:0 0 0 0 rgba(56,180,110,0)}15%,75%{box-shadow:0 0 0 4px rgba(56,180,110,.8)}}
+
+  /* ── 页级交互件（P1）：拖拽分类 / 滑块探究 / 翻牌判断；最小字号 24px，间距走 8 的倍数 ── */
+  .widget{margin:16px 0 20px}
+  .wdrag .wtray{display:flex;flex-wrap:wrap;gap:12px;min-height:72px;padding:12px 16px;
+                border:1px dashed var(--line);border-radius:12px;background:var(--card2)}
+  .wdrag .wtray.gone{display:none}
+  .witem{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 20px;
+         border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+         font-size:calc(clamp(24px,2.5vmin,32px) * var(--scale));line-height:1.2;cursor:grab;
+         user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .witem.sel{border-color:#ffd279;box-shadow:0 0 0 3px rgba(255,210,121,.45)}
+  .witem.drag{position:fixed;z-index:80;pointer-events:none;opacity:.94;cursor:grabbing;
+              transform:translate(-50%,-50%) scale(1.04)}
+  .witem.done{cursor:grab;border-style:solid}
+  .witem.bad{border-color:#e2685f;background:rgba(226,104,95,.10);box-shadow:0 0 0 3px rgba(226,104,95,.35)}
+  .wcheck{margin-top:14px;padding:10px 26px;border-radius:12px;border:1px solid var(--line);
+          background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;
+          font-size:calc(clamp(22px,2.2vmin,28px) * var(--scale));font-family:inherit}
+  .wcheck:not([disabled]):hover{background:var(--card2);border-color:#ffd279}
+  .wcheck[disabled]{opacity:.45;cursor:default}
+  .wmsg{margin-top:10px;font-weight:800;color:var(--ink2);
+        font-size:calc(clamp(20px,2vmin,26px) * var(--scale))}
+  .wmsg.ok{color:var(--ok-ink)}
+  .wbins{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+  .wbin{min-height:152px;padding:10px 12px 14px;border:2px dashed var(--line);border-radius:14px;background:var(--card)}
+  .wbin.hot{border-color:#ffd279;background:var(--card2)}
+  .wbin .wbint{margin:0 0 8px;color:var(--ink2);font-weight:800;
+               font-size:calc(clamp(22px,2.2vmin,28px) * var(--scale))}
+  .wbin .wbinbody{display:flex;flex-wrap:wrap;gap:10px;min-height:48px}
+  .wdesc{margin:10px 0 0;color:var(--muted);font-size:calc(clamp(18px,1.7vmin,22px) * var(--scale))}
+  /* 滑块探究件：常驻交互件，最小字号 24、间距 8 的倍数 */
+  .wslide{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+  /* 滑块+几何同屏：卡片垂直留白收一档，把高度让给画布与揭示（900p 投影不溢出） */
+  #body:has(.figbox) .wslide{padding:8px 20px}
+  #body:has(.figbox) .wslide .wshead{margin-bottom:4px}
+  #body:has(.figbox) .wslide .wsrange{height:28px;margin:4px 0}
+  #body:has(.figbox) .wslide .wros{margin-top:4px}
+  #body:has(.figbox):has(.wslide){gap:12px}
+  .wslide .wshead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .wslide .wslabel{font-size:calc(clamp(24px,2.4vmin,30px) * var(--scale));font-weight:700}
+  .wslide .wsval{font-size:calc(clamp(28px,2.8vmin,36px) * var(--scale));font-weight:800;color:var(--hot);
+    font-variant-numeric:tabular-nums}
+  .wslide .wsrange{width:100%;height:32px;margin:8px 0;accent-color:var(--hot);cursor:pointer}
+  .wslide .wros{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:8px}
+  .wslide .wro{display:flex;align-items:baseline;gap:8px}
+  .wslide .wrol{color:var(--muted);font-size:calc(clamp(24px,2.2vmin,28px) * var(--scale))}
+  .wslide .wrov{font-size:calc(clamp(26px,2.5vmin,32px) * var(--scale));font-weight:800;color:var(--accent);
+    font-variant-numeric:tabular-nums}
+  body.annot-on #pagewrap .widget.wslide,
+  body.annot-on #pagewrap .widget.wslide *{pointer-events:auto}
+  body.annot-on #pagewrap .widget.wslide{position:relative;z-index:30}
+
+  /* 几何图（静图 / 动图）：画布按内容等比缩放，投影放大不糊 */
+  .figbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+          padding:8px 10px 6px;margin:8px 0 12px;text-align:center}
+  .figbox > canvas{max-width:100%;display:block;margin:0 auto}
+  .figbox .cap{font-size:16px;color:var(--muted);text-align:center;padding:2px 0 1px}
+  .figbox .fstep{font-size:14.5px;color:var(--muted);text-align:center;letter-spacing:1.5px;padding-top:2px}
+  .figbox .fstep:empty{display:none}
+
+
+  table.tbl{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:calc(clamp(20px,2.3vmin,30px) * var(--scale))}
+  table.tbl th,table.tbl td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+  table.tbl th{background:var(--card2);font-weight:700}
+  .tblcap{font-size:calc(clamp(18px,1.7vmin,22px) * var(--scale));color:var(--muted);text-align:center;margin:2px 0 6px}
+
+  figure.img{margin:8px 0 14px;text-align:center;position:relative}
+  figure.img img{max-width:100%;max-height:46vh;border-radius:10px;border:1px solid var(--line)}
+  figure.img figcaption{font-size:16px;color:var(--muted);margin-top:6px}
+  /* 图片全屏查看：右上角常驻小按钮（不挡内容，批注开启时也能点） */
+  figure.img .imgzoom{position:absolute;right:8px;top:8px;z-index:32;width:40px;height:40px;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:zoom-in;
+    border:1px solid rgba(255,255,255,.45);border-radius:10px;background:rgba(15,20,28,.6);color:#fff;
+    font-size:19px;line-height:1;opacity:.55;transition:opacity .15s;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  figure.img:hover .imgzoom,figure.img .imgzoom:focus{opacity:1}
+  body.nova-touch figure.img .imgzoom{opacity:.85;width:46px;height:46px;font-size:21px}
+  body.annot-on #pagewrap figure.img .imgzoom{pointer-events:auto}
+  body.ed-on figure.img .imgzoom{display:none}
+  /* 全屏图片层：铺满整屏、深底留白，点任意处 / ✕ / Esc 关闭；同时收起底部控制栏 */
+  .imgfull{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;
+    background:rgba(6,9,14,.95);cursor:zoom-out}
+  .imgfull.open{display:flex}
+  .imgfull img{max-width:96vw;max-height:94vh;object-fit:contain;border-radius:10px;background:#fff;
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .imgfull-x{position:fixed;right:18px;top:16px;width:48px;height:48px;padding:0;border-radius:12px;
+    border:1px solid rgba(255,255,255,.4);background:rgba(20,26,34,.8);color:#fff;font-size:20px;cursor:pointer}
+  body.imgfull-on #nova-dock,body.imgfull-on #nova-fold-bar,body.imgfull-on #nova-more-panel,
+  body.imgfull-on .edge,body.imgfull-on .console,body.imgfull-on #thin{display:none!important}
+  figure.media{margin:8px 0 14px;text-align:center}
+  figure.media video{max-width:100%;max-height:56vh;border-radius:10px;background:#000}
+  figure.media audio{width:min(680px,100%)}
+  figure.media figcaption{font-size:16px;color:var(--muted);margin-top:6px}
+
+  .figbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 10px 6px;margin:8px 0 12px;text-align:center}
+  /* 只约束图形本身的 svg：图注里的公式（MathJax SVG）不能被拉成满宽 */
+  .figbox > svg{width:100%;max-width:620px;height:auto;max-height:44vh;display:block;margin:0 auto}
+  .figbox > canvas{width:auto;max-width:100%;max-height:44vh;display:block;margin:0 auto}
+  .figbox .cap{font-size:16px;color:var(--muted);text-align:center;padding:2px 0 1px}
+  .figbox .fstep{font-size:14.5px;color:var(--muted);text-align:center;letter-spacing:1.5px;padding-top:2px}
+  .figbox .fstep:empty{display:none}
+
+  /* 板书区：默认更宽，三档版式可切；「展开」时整屏当黑板，写长题也够用 */
+  aside.board{flex:none;width:var(--board-w,clamp(320px,31vw,500px));min-width:240px;display:flex;flex-direction:column}
+  body.layout-2 aside.board{display:none}
+  body.layout-board .stage{flex:.55}
+  body.layout-board aside.board{width:auto;flex:1.2}
+  body.board-full aside.board{display:flex;position:fixed;inset:0;z-index:60;width:auto;min-width:0;
+                              padding:10px 12px;background:var(--board)}
+  body.board-full .board-card{border-radius:10px;padding:16px 20px}
+  /* 投影模式（P）：收起教师层——板书、底栏、两侧按钮、学生做、时钟、环节分钟，只留课件本体 */
+  body.proj #boardBox,body.proj .console,body.proj .edge,body.proj .task,
+  body.proj #clockBox,body.proj #kick .min,body.proj #revealChip,body.proj #overChip{display:none!important}
+  #overChip{position:fixed;left:16px;bottom:16px;z-index:66;max-width:60vw;padding:6px 12px;border-radius:9px;
+            background:rgba(192,57,43,.92);color:#fff;font-size:14px;font-weight:700;
+            box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:none}
+  body.proj main{max-width:none}
+  body.proj .figbox > canvas{max-height:56vh}
+  #projExit{position:fixed;top:8px;right:10px;z-index:90;display:none;padding:5px 12px;border-radius:999px;
+            border:1px solid rgba(0,0,0,.16);background:rgba(255,255,255,.85);color:#333;
+            font-family:"Microsoft YaHei UI",sans-serif;font-size:12.5px;cursor:pointer;opacity:.5}
+  #projExit:hover{opacity:1}
+  body.proj #projExit{display:block}
+  .board-card{flex:1;min-height:0;position:relative;background:var(--board);border-radius:12px;padding:14px 16px;
+              color:var(--chalk);display:flex;flex-direction:column;gap:9px;overflow:auto;
+              font-family:KaiTi,"Kaiti SC",STKaiti,"Microsoft YaHei",serif}
+  body.theme-dark .board-card{border:1px solid var(--line)}
+  .board-card h3{margin:0;font-size:11.5px;letter-spacing:2.4px;color:#9fb3a9;
+                 font-family:"Microsoft YaHei UI",sans-serif;font-weight:700}
+  /* 板书标题行：左边标题，右边板书控制 —— 省下一整行给黑板；压在墨迹层之上，写着字也能点 */
+  .bhead{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .bscript{display:flex;flex-wrap:wrap;gap:6px}
+  .bsbtn{width:72px;min-height:26px;padding:0;border-radius:7px;border:1px solid rgba(238,243,238,.18);
+         background:rgba(238,243,238,.06);color:#cfe0d5;font-family:"Microsoft YaHei UI",sans-serif;
+         font-size:12.5px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+  .bsbtn:hover{background:rgba(238,243,238,.14)}
+  .bsbtn:disabled{opacity:.35;cursor:default}
+  .bsbtn.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b;font-weight:700}
+  /* 板书工具条：按钮固定宽度、靠右排；展开/变宽时不跟着拉长，老师按肌肉记忆点 */
+  .btools{position:relative;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0 0 2px}
+  .btools > .btool{flex:0 0 64px;width:64px;padding:0;font-size:13.5px}
+  .btool{min-height:38px;padding:0 8px;border-radius:8px;border:1px solid rgba(238,243,238,.24);
+         background:rgba(238,243,238,.07);color:#dfe9e2;font-family:"Microsoft YaHei UI",sans-serif;
+         font-size:14px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+  .btool:hover{background:rgba(238,243,238,.16)}
+  .btool.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b;font-weight:700}
+  .btool.act{border-color:#ffd279;color:#ffd279;font-weight:700}
+  .btool.on.act{color:#1b1b1b}   /* 面板展开 + 工具生效时，文字别和黄色底撞色 */
+  /* 折叠面板：宽度 = 上面六个工具的宽度（右对齐），不铺满整块黑板 */
+  .bpanel{position:absolute;right:0;left:auto;top:calc(100% + 6px);z-index:9;display:none;
+          width:calc(64px * 6 + 6px * 5);max-width:100%;
+          padding:10px 12px 8px;border-radius:12px;border:1px solid rgba(238,243,238,.18);
+          background:rgba(10,16,20,.97);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .bpanel.open{display:block}
+  #panPen{min-width:0}
+  #panGeo{min-width:0}
+  .brow3{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin:0 0 7px}
+  .brow3:last-child{margin-bottom:0}
+  /* 画图面板：左边竖排主分组（文字竖排），右边横排具体工具 —— 主次分明 */
+  .geois{display:flex;justify-content:flex-end;gap:9px;align-items:flex-start}
+  .gtabs{display:flex;flex-direction:column;gap:5px;flex:none}
+  .gtabs .btool{writing-mode:vertical-rl;letter-spacing:2px;min-height:0;
+                padding:8px 7px;font-size:13px;line-height:1.1}
+  .gbody{flex:1;min-width:0}
+  /* 竖排目录两种状态：.on = 当前打开的这页（黄底），.act = 这页里有正在用的工具（描边高亮） */
+  .gtabs .btool.act{background:rgba(255,210,121,.18);border-color:rgba(255,210,121,.72);color:#ffd279}
+  .gtabs .btool.on.act{background:#ffd279;color:#1b1b1b;border-color:#ffd279}
+  .blbl{flex:none;width:34px;font-size:12px;color:#9fb3a9;font-family:"Microsoft YaHei UI",sans-serif}
+  .brow3 .btool{flex:0 0 auto;min-width:64px;height:38px;padding:0 8px;font-size:13.5px}
+  /* 函数解析式输入框 */
+  .binput{flex:1;min-width:0;height:36px;padding:0 10px;border-radius:8px;
+          border:1px solid rgba(238,243,238,.22);background:rgba(255,255,255,.06);color:#eef3ee;
+          font-family:Consolas,monospace;font-size:13.5px;outline:none}
+  .binput:focus{border-color:#ffd279}
+  .sw{flex:none;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;
+      border:1px solid rgba(255,255,255,.35);cursor:pointer;touch-action:manipulation}
+  .sw.on{outline:2px solid #ffd279;outline-offset:2px}
+  /* 取色器：调系统（Windows）颜色面板，支持任意颜色 */
+  .cpick{flex:none;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;
+         border:1px solid rgba(255,255,255,.35);background:transparent;cursor:pointer;
+         appearance:none;-webkit-appearance:none;overflow:hidden;touch-action:manipulation}
+  .cpick::-webkit-color-swatch-wrapper{padding:0}
+  .cpick::-webkit-color-swatch{border:none;border-radius:50%}
+  .cpick.on{outline:2px solid #ffd279;outline-offset:2px}
+  /* 网格底纹：写坐标 / 列表格时对齐用 */
+  body.board-grid .board-card{background-image:
+      linear-gradient(rgba(238,243,238,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(238,243,238,.08) 1px, transparent 1px);
+    background-size:32px 32px}
+  /* 圈选模式的提示条：贴在板书区底部，不挡手写 */
+  .inkhint{position:absolute;left:12px;bottom:10px;z-index:6;display:none;padding:5px 12px;border-radius:999px;
+           background:rgba(255,210,121,.92);color:#1b1b1b;font-size:13px;font-family:"Microsoft YaHei UI",sans-serif;
+           pointer-events:none;white-space:nowrap}
+  body.ink-select .inkhint{display:block}
+  /* 橡皮图章 + 操作回执：竖长圆角矩形（44×76），一行手写竖着抹一下就干净；
+     尺寸要和墨水层里的 ERASE_HW / ERASE_HH 保持一致 */
+  .eraser-dot{position:fixed;left:0;top:0;width:44px;height:76px;margin:-38px 0 0 -22px;z-index:900;
+              border-radius:16px;border:1.8px dashed rgba(255,255,255,.9);background:rgba(255,154,213,.18);
+              pointer-events:none;display:none}
+  .eraser-dot.show{display:block}
+  .inktoast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:900;padding:8px 18px;
+            border-radius:999px;background:rgba(12,18,24,.92);color:#f2f7f4;font-size:14px;
+            font-family:"Microsoft YaHei UI",sans-serif;opacity:0;transition:opacity .18s;pointer-events:none}
+  .inktoast.show{opacity:1}
+  /* 字母选择器 */
+  .lblpick{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:940;display:none;
+           width:430px;padding:14px 16px 12px;border-radius:14px;background:rgba(10,16,20,.98);
+           border:1px solid rgba(238,243,238,.18);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .lblpick.open{display:block}
+  .lph{font-size:13px;color:#9fb3a9;font-family:"Microsoft YaHei UI",sans-serif;margin:0 0 10px}
+  .lpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:0 0 12px}
+  .lpgrid button{min-height:42px;border-radius:8px;border:1px solid rgba(238,243,238,.22);
+                 background:rgba(238,243,238,.07);color:#eef3ee;font-size:17px;font-weight:600;
+                 font-family:"Microsoft YaHei UI",sans-serif;cursor:pointer;touch-action:manipulation}
+  .lpgrid button.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b}
+  .lprow{display:flex;gap:7px;flex-wrap:wrap}
+  .lprow .btool{flex:1;min-height:38px}
+  /* 墨迹层：默认不拦事件，开了「手写」才接管鼠标 / 手指 */
+  #ink{position:absolute;inset:0;width:100%;height:100%;z-index:3;border-radius:12px;
+       pointer-events:none;touch-action:none}
+  body.ink-on #ink{pointer-events:auto;cursor:crosshair}
+  body.ink-erase #ink, body.ink-erase #annot{cursor:none}   /* 橡皮模式下用画布上的图章代替十字光标 */
+  body.ink-on .board-card > div:not(.btools):not(.bhead){pointer-events:none}
+  .brow{font-size:calc(clamp(22px,2.05vmin,30px) * var(--scale));line-height:1.55;
+        border-left:2px solid rgba(238,243,238,.22);padding-left:9px}
+  .brow b{color:#ffd79a;font-weight:400}
+  .brow.l1{font-size:calc(clamp(24px,2.35vmin,34px) * var(--scale));border-left-color:#ffd79a}
+  .brow.l3{color:#a9bdb1}
+  .brow.role-warn{border-left-color:#e8a08a}
+  .brow.role-tip{border-left-color:#8ec7e8}
+  /* 整节课一块黑板：按环节分区累积，当前环节那条亮起来，越写越厚 */
+  .bsec{display:flex;align-items:center;gap:7px;margin:14px 0 7px;padding-top:9px;
+        border-top:1px dashed rgba(238,243,238,.16);font-size:11.5px;letter-spacing:1.6px;color:#7f938a;
+        font-family:"Microsoft YaHei UI",sans-serif}
+  .bsec:first-child{margin-top:0;padding-top:0;border-top:0}
+  .bsec.now{color:#ffd279}
+  .bsec.now::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffd279;flex:none}
+  .empty{color:#7f928a;font-size:16px;line-height:1.6}
+
+  /* 左右两侧翻页：常亮、窄条（只占箭头宽度），一体机上指哪儿点哪儿；批注时自动让位。
+     按钮成组排布（除了上一步 / 下一页之间的大空档），以后加按钮也不会被摊开 */
+  .edge{position:fixed;top:0;bottom:0;transform:none;z-index:40;display:flex;flex-direction:column;
+        justify-content:center;gap:8px;padding:18px 0 calc(var(--dock) + 12px);
+        opacity:.8;transition:opacity .18s ease}
+  .edge:hover{opacity:1}
+  .edge.l{left:2px}
+  .edge.r{right:2px}
+  .edge button{width:38px;height:62px;border-radius:8px;border:1px solid rgba(255,255,255,.10);
+               background:rgba(18,22,26,.34);color:var(--ink2);font-size:26px;line-height:1;cursor:pointer;
+               padding:0;font-family:inherit;opacity:1;transition:opacity .15s,background .15s;
+               touch-action:manipulation}
+  .edge button:hover,.edge button:active{opacity:1;background:rgba(18,22,26,.62)}
+  .edge button:disabled{opacity:.15;cursor:default}
+  /* 两侧最上方的「点名」：竖排金字（金榜题名的好彩头），和翻页箭头隔开一段，防止误触 */
+  .edge .epick{width:26px;height:46px;border-radius:7px;border:1px solid rgba(255,210,63,.55);
+               background:rgba(18,22,26,.5);color:#ffd23f;font-family:inherit;font-size:12.5px;font-weight:700;
+               writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+               padding:0;margin-bottom:14px;cursor:pointer;touch-action:manipulation}
+  .edge .epick:hover,.edge .epick:active{background:rgba(255,210,63,.22)}
+  /* 两侧最上方的「拍照」：竖排青绿；和点名、翻页各留一段间距，防止误触 */
+  .edge .ecam{width:26px;height:46px;border-radius:7px;border:1px solid rgba(127,227,192,.5);
+              background:rgba(18,22,26,.5);color:#7fe3c0;font-family:inherit;font-size:12.5px;font-weight:700;
+              writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+              padding:0;margin-bottom:16px;cursor:pointer;touch-action:manipulation}
+  .edge .ecam:hover,.edge .ecam:active{background:rgba(127,227,192,.2)}
+  /* 拍照上方竖排「兜底」：答错兜底（错例 / 追问 / 同类变式），紫蓝表示"老师的第二套预案" */
+  .edge .efb{width:26px;height:46px;border-radius:7px;border:1px solid rgba(150,170,255,.55);
+             background:rgba(18,22,26,.5);color:#a9bcff;font-family:inherit;font-size:12.5px;font-weight:700;
+             writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+             padding:0;margin-bottom:12px;cursor:pointer;touch-action:manipulation}
+  .edge .efb:hover,.edge .efb:active{background:rgba(150,170,255,.22)}
+  .edge .efb.on{background:#a9bcff;border-color:#a9bcff;color:#1b1b1b}
+  /* 翻页下面竖排「清屏」：擦掉本页手写 + 批注，同样留一段间距防止误触 */
+  .edge .eclr{width:30px;height:58px;border-radius:8px;border:1px solid rgba(232,160,138,.55);
+              background:rgba(18,22,26,.5);color:#f0b6a2;font-family:inherit;font-size:13px;font-weight:700;
+              writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+              padding:0;margin-top:16px;cursor:pointer;touch-action:manipulation}
+  .edge .eclr:hover,.edge .eclr:active{background:rgba(232,160,138,.22)}
+  /* 清屏下面竖排「等你」：给学生留思考时间（点一下 30 秒，再点 60 / 90 / 关） */
+  .edge .ewait{width:30px;height:58px;border-radius:8px;border:1px solid rgba(255,210,63,.55);
+               background:rgba(18,22,26,.5);color:#ffd23f;font-family:inherit;font-size:13px;font-weight:700;
+               writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+               padding:0;margin-top:10px;cursor:pointer;touch-action:manipulation}
+  .edge .ewait:hover,.edge .ewait:active{background:rgba(255,210,63,.22)}
+  .edge .ewait.on{background:#ffd279;border-color:#ffd279;color:#1b1b1b}
+  /* 等你下面竖排「板书」：切到「教学 ▾ → 板书」那块黑板写批注；写完从板书点「回课件」回到这一页 */
+  .edge .eboard{width:30px;height:58px;border-radius:8px;border:1px solid rgba(122,180,255,.6);
+                background:rgba(18,22,26,.5);color:#9ecbff;font-family:inherit;font-size:13px;font-weight:700;
+                writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+                padding:0;margin-top:10px;cursor:pointer;touch-action:manipulation}
+  .edge .eboard:hover,.edge .eboard:active{background:rgba(122,180,255,.22)}
+  /* 一体机屏幕两侧正中有一颗硬件小按钮（高度约等于两个翻页键之高），
+     在「上一步 / 下一页」之间留出同样的空档，两颗箭头都避开它 */
+  .edge .navgap{display:block;width:1px;height:230px;flex:none}
+
+  @media (max-width:1100px){
+    main{padding:14px 22px calc(var(--console) + 10px)}
+    .lesson{max-width:42vw}
+    .console .pageno{display:none}
+  }
+  @media (max-width:760px){
+    header{gap:10px;padding:9px 12px}
+    .brand{display:none}
+    main{padding:12px 18px calc(var(--console) + 8px)}
+    aside.board{display:none}
+  }
+

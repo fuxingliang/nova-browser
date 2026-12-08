@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -76,6 +77,9 @@ public partial class BrowserTab : UserControl, INotifyPropertyChanged, IDisposab
 
     /// <summary>WebView2 控件实例（WinForms 版，HWND 托管于 XAML 的 WindowsFormsHost）。</summary>
     private WinFormsWebView2 WebView { get; } = new();
+
+    /// <summary>独立板书页是否已挂上「课堂工具本轮名单」事件（避免重复订阅）。</summary>
+    private bool _boardRoundHooked;
 
     // 自维护的浏览历史（SDK 未开放 CoreWebView2.History，按 SourceChanged 自己记录）
     private readonly List<(string Url, string Title)> _history = [];
@@ -537,7 +541,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
 
     // ===== 阅读模式 =====
     private string? _readerOriginalUrl;    // 进入阅读模式前的原网址
-    private string? _pendingReaderPayload; // 待注入 reader 页的文章 JSON
+    private string? _pendingReaderPayload; // 待注入 reader 页的文章 JSON（注入后清空）
+    private string? _readerLastPayload;    // 本次阅读的正文快照——设置改动后重导航可再次注入，退出才清空
     private bool _autoReaderAfterLoad;     // 阅读模式翻章：新章节加载完成后自动再次进入阅读模式
     private DateTime _suspendRetryAt;      // 后台节流：挂起失败（音频等）后 30s 内不再重试
     public bool IsReaderMode => TryCore() is { } c && IsReaderUrl(c.Source);
@@ -563,14 +568,23 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         // 避开 NVIDIA 覆盖层“未知 exe + D3D 设备 = 游戏”的误判提醒（WPF 版控件走 D3DImage 会中招）
         WebView.Dock = System.Windows.Forms.DockStyle.Fill;
         WebViewHost.Child = WebView;
-        // 加载瞬间先显示当前主题底色，避免白屏闪烁；换主题时同步
-        WebView.DefaultBackgroundColor = ThemeManager.DrawingColor("Bg");
-        ThemeManager.Changed += OnThemeChanged;
+        // 加载瞬间先显示底色，避免网页内容（黑字）在深色背景上不可读；
+        // 底色跟随"页面背景色调"设置（未选染色时为纯白），NTP/阅读页有自身 CSS 不受影响。
+        WebView.DefaultBackgroundColor = ParseHexColor(AppSettings.PageBgTint.ColorHex) ?? System.Drawing.Color.White;
     }
 
-    private void OnThemeChanged()
+    private bool _initStarted; // 防重复启动初始化（NewTab 直启 / EnsureInitialized 懒启 共用）
+
+    /// <summary>
+    /// 懒标签专用：真正被选中/显示时才创建内核并加载待导航地址。
+    /// 会话恢复时 N 个后台标签若同时跑本方法 = N 份 CoreWebView2 并发初始化（启动卡顿主因），故推迟到点击。
+    /// </summary>
+    public void EnsureInitialized(string userDataFolder)
     {
-        WebView.DefaultBackgroundColor = ThemeManager.DrawingColor("Bg");
+        if (_initStarted || TryCore() != null) return;
+        var url = PendingUrl ?? ""; // 带待导航地址：初始化完成即直接导航，无需再走末尾 NavigatePending
+        _initStarted = true;
+        _ = InitializeAsync(url, userDataFolder);
     }
 
     /// <summary>
@@ -578,6 +592,13 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
     /// </summary>
     public async Task InitializeAsync(string url, string userDataFolder)
     {
+        _initStarted = true;
+        // 可选调试端口：仅当环境变量 NOVA_CDP_PORT 显式指定端口号时才开放（默认关闭）。
+        // 供外部调试/自动化接入；Chromium 默认只监听 127.0.0.1，且不放开跨源访问。
+        var cdpArg = "";
+        if (int.TryParse(Environment.GetEnvironmentVariable("NOVA_CDP_PORT"), out var cdpPort)
+            && cdpPort is > 0 and <= 65535)
+            cdpArg = $" --remote-debugging-port={cdpPort}";
         // --no-first-run 等参数：全新 UserDataFolder 冷启动时禁止显示 Edge 首次运行页
         WebView.CreationProperties = new Microsoft.Web.WebView2.WinForms.CoreWebView2CreationProperties
         {
@@ -589,7 +610,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 "--disable-features=msEdgeFirstRunExperience,CalculateNativeWinOcclusion " +
                 "--enable-gpu-rasterization " +
                 // 自动播放策略：不要求用户手势——视频站（抖音等）进入即带声自动播放（用户要求默认不静音）
-                "--autoplay-policy=no-user-gesture-required"
+                "--autoplay-policy=no-user-gesture-required" +
+                cdpArg
         };
         await WebView.EnsureCoreWebView2Async();
 
@@ -621,8 +643,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         // 勾选"始终保存此类文件"后该扩展名不再询问，直接保存到默认目录。
         WebView.CoreWebView2.DownloadStarting += (_, e) =>
         {
-            e.Handled = true;
-            e.Cancel = true; // 内核不下载，转交自研引擎
+            e.Handled = true;   // 不显示内核默认下载 UI
+            e.Cancel = true;    // 默认取消；http(s) 转交自研引擎，blob:/data: 再放开
             var op = e.DownloadOperation;
             try
             {
@@ -654,7 +676,20 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                     path = System.IO.Path.Combine(AppSettings.GetDownloadFolder(), name);
                 }
                 if (string.IsNullOrWhiteSpace(path)) return;
-                StartEngineDownloadAsync(op.Uri, path);
+
+                var uri = op.Uri ?? "";
+                if (uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                    || uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    StartEngineDownloadAsync(uri, path);
+                }
+                else
+                {
+                    // blob:/data: 无法用 HttpClient 取：让内核照常下载，
+                    // 完成后由 DownloadManager 移动到老师选定的路径。
+                    e.Cancel = false;
+                    DownloadManager.AttachNative(op, path);
+                }
             }
             catch { /* 目录不可用：静默丢弃，不弹系统对话框 */ }
         };
@@ -662,6 +697,12 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         // 彻底关闭 WebView2 原生右键菜单（浏览器进程级别，JS 拦不住它）。
         // 菜单交给外壳手势系统接管：识别成手势 → 吞掉；普通点击 → 网页自定义菜单照常。
         WebView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+
+        // 永远隐藏内核内置状态栏（页面左下角自绘的链接悬停 URL 条）：
+        // 外壳有自己的状态栏（由下方 StatusBarTextChanged 事件驱动），原生条不关会在底部
+        // 叠出两条 URL。IsStatusBarEnabled 只隐藏原生 UI，不影响事件触发；
+        // 该属性必须在内核初始化之后设置才生效（XAML 里设置无效）。
+        WebView.CoreWebView2.Settings.IsStatusBarEnabled = false;
 
         // 密码管理：Nova 自建密码管理器接管（登录检测 + 自动填充），
         // 内核自动保存固定关闭，避免与自建"保存密码"弹窗重复
@@ -743,7 +784,12 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         try
         {
             WebView.CoreWebView2.StatusBarTextChanged += (_, _) =>
+            {
+                // #region debug-point A:engine-status-text
+                DebugReport.Post("A:engine-status-text", "PT1 内核 StatusBarTextChanged", $"text=[{WebView.CoreWebView2.StatusBarText}]", $"tabUrl=[{Url}]");
+                // #endregion
                 StatusChanged?.Invoke(this, WebView.CoreWebView2.StatusBarText);
+            };
         }
         catch { /* 状态栏文本不可用则忽略 */ }
 
@@ -788,6 +834,12 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 _autoReaderAfterLoad = false;
                 var ok = await EnterReaderModeAsync();
                 if (!ok) HideReaderTransition(); // 提取失败：放行原网页
+            }
+            // 独立板书：把课堂工具里已经抽好的本轮名单补推给页面（重新打开 / 刷新后姓名还在）
+            if (IsBoardPage(WebView.CoreWebView2.Source))
+            {
+                HookBoardRound();
+                _ = PushBoardRoundAsync(ClassroomToolsWindow.CurrentRound);
             }
             // 视频站（抖音等）免点击换视频：可见标签导航完成即给页面/视频键盘焦点
             if (IsVisible) FocusPageForKeys();
@@ -859,6 +911,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                         ExitReaderMode(); // 阅读页"返回原文"
                     else if (kind == "reader-chapter" && doc.RootElement.TryGetProperty("url", out var chEl))
                         AutoReaderChapter(chEl.GetString()!); // 阅读页左右键/按钮翻章
+                    else if (kind == "reader-pref")
+                        HandleReaderPref(doc.RootElement); // 阅读页顶栏快捷按钮：配色/栏宽/字号变更 → 持久化
                     else if (kind == "nova-audio" && doc.RootElement.TryGetProperty("playing", out var playingEl))
                     {
                         // 页面视频/音频播放状态变化 → 外壳更新标签喇叭图标
@@ -940,6 +994,105 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 return;
             }
 
+            if (msg == "nova-input-focus")
+            {
+                PhoneInputService.NoteWebInputFocused(this); // 手机输入：记住网页里最近点过的输入框
+                return;
+            }
+
+            if (msg == "nova-board-paste")
+            {
+                _ = PasteImageToBoardAsync();
+                return;
+            }
+
+            if (msg == "nova-board-photo")
+            {
+                // 独立板书：手机扫码拍照 → 直接贴到黑板（只收图，不做识别）
+                if (IsBoardPage(WebView.CoreWebView2.Source)) BoardPhoneWindow.ShowFor(this);
+                return;
+            }
+
+            if (msg == "nova-board-cloud")
+            {
+                // 独立板书「云图」：从云端最近的拍照 / 截图里多选，铺到当前黑板
+                if (IsBoardPage(WebView.CoreWebView2.Source)) BoardCloudImagesWindow.ShowFor(this);
+                return;
+            }
+
+            if (msg == "nova-board-questions")
+            {
+                // 板书「＋题目」→「云端习题」：取回最近 30 道，多选追加到题目组
+                if (IsBoardPage(WebView.CoreWebView2.Source)) BoardCloudQuestionsWindow.ShowFor(this);
+                return;
+            }
+
+            if (msg == "nova-board-q-image-paste")
+            {
+                // 题目编辑器里点「识别图片」：外壳读剪贴板，识别成带 LaTeX 的题目文字回填
+                if (IsBoardPage(WebView.CoreWebView2.Source)) _ = RecognizeBoardQuestionFromClipboardAsync();
+                return;
+            }
+
+            if (msg.StartsWith("nova-board-q-image:", StringComparison.Ordinal))
+            {
+                // 题目编辑器里 Ctrl+V 的截图（页面自己压过图）
+                if (IsBoardPage(WebView.CoreWebView2.Source))
+                    _ = RecognizeBoardQuestionAsync(msg["nova-board-q-image:".Length..]);
+                return;
+            }
+
+            if (msg.StartsWith("nova-board-qs:", StringComparison.Ordinal))
+            {
+                // 题目保存后把「这次新加的」同步到云端习题（已有的不重复传）
+                if (IsBoardPage(WebView.CoreWebView2.Source))
+                    _ = UploadBoardQuestionsAsync(msg["nova-board-qs:".Length..]);
+                return;
+            }
+
+            if (msg.StartsWith("nova-board-img:", StringComparison.Ordinal))
+            {
+                // 板书页自己加了一张本机图（＋图片 / 拖进来 / 页内 Ctrl+V）：顺手存一份到云端。
+                // 外壳贴进来的图（拍照 / 粘贴 / 云图）不走这条，避免重复上传。
+                if (IsBoardPage(WebView.CoreWebView2.Source))
+                    _ = BoardCloudImages.UploadAsync(msg["nova-board-img:".Length..], "shot");
+                return;
+            }
+
+            if (msg == "nova-board-pick")
+            {
+                // 独立板书「点名」：打开课堂工具抽人，抽到的名单会回推到黑板上（解1～解4）
+                if (IsBoardPage(WebView.CoreWebView2.Source)) OpenBoardPick();
+                return;
+            }
+
+            if (msg.StartsWith("stu:", StringComparison.Ordinal))
+            {
+                // 板书上点了同学的名字：表扬 / 待改进 / 违纪 / 请假 / 换人，转给课堂工具处理
+                if (IsBoardPage(WebView.CoreWebView2.Source))
+                {
+                    var parts = msg.Split(':');
+                    if (parts.Length >= 3 && int.TryParse(parts[2], out var slot) && slot > 0)
+                        ClassroomToolsWindow.ActOnSlot(slot, parts[1]);
+                }
+                return;
+            }
+
+            if (msg == "nova-board-split" || msg == "nova-board-shot" || msg == "nova-board-fullscreen"
+                || msg == "nova-board-lesson")
+            {
+                // 独立板书底部按钮：分栏（同 F10）/ 截图（同 F1）/ 全屏（同 F11）/ 回课件 都由主窗实现，这里转交
+                if (IsBoardPage(WebView.CoreWebView2.Source)) GestureCommand?.Invoke(this, msg);
+                return;
+            }
+
+            if (msg.StartsWith("nova-tour:", StringComparison.Ordinal))
+            {
+                // 内置教程页的「打开 XX 并开始引导」：只认本地 tutorial/index.html 发来的，别的网页一律不理
+                if (IsTutorialPage(WebView.CoreWebView2.Source)) GestureCommand?.Invoke(this, msg);
+                return;
+            }
+
             GestureCommand?.Invoke(this, msg); // 鼠标手势
         };
         await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(GestureScript);
@@ -948,6 +1101,7 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(PagePrefsScript);
         await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(AudioWatchScript); // 标签静音：音频状态上报
         await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(PasswordWatchScript); // 密码管理器：登录表单监听
+        await WebView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(InputFocusWatchScript); // 手机输入：上报网页输入框焦点
 
         // 本地 AI 网页翻译（整页双语对照）：开关控制注入；脚本自身只对 http(s) 页面生效
         if (AppSettings.LlmTranslateEnabled)
@@ -969,11 +1123,253 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             NavigatePending(); // 懒标签：初始化完成时若已被点击选中，立即导航
     }
 
-    public void Navigate(string input) => TryCore()?.Navigate(ResolveUrl(input));
+    /// <summary>当前页是不是独立板书（只对这个页面开放剪贴板 / 手机拍照等外壳能力）。</summary>
+    public static bool IsBoardPage(string? url)
+        => url?.Contains("/board/blackboard.html", StringComparison.OrdinalIgnoreCase) == true;
+
+    /// <summary>当前页是不是内置「使用教程」页（只对它开放「打开工具并开始引导」这类外壳能力）。</summary>
+    private static bool IsTutorialPage(string? url)
+        => url?.Contains("/tutorial/index.html", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>
-    /// 消费懒加载地址：内核已就绪则立即导航；未就绪则留给 InitializeAsync
-    /// 完成时自动消费（确保启动后立刻点击懒标签也不会丢网页）。
+    /// 把一张图（data URL）贴到板书上；调用方已确认是板书页。
+    /// </summary>
+    /// <param name="uploadToCloud">是否顺手存一份到云端（手机拍照 / 粘贴截图要存；从云端取回来的不要再存）</param>
+    /// <param name="kind">photo = 手机拍照；shot = 电脑截图 / 粘贴</param>
+    public async Task<bool> AddBoardImageAsync(string dataUrl, bool uploadToCloud = true, string kind = "shot")
+        => await AddBoardImageAtAsync(dataUrl, uploadToCloud, kind) >= 0;
+
+    /// <summary>
+    /// 同 <see cref="AddBoardImageAsync"/>，但返回这张图在板书图片列表里的下标（失败 -1）。
+    /// 云图多选插入后要回到第一张，靠这个下标和 <see cref="SetBoardImageIndexAsync"/>。
+    /// </summary>
+    public async Task<int> AddBoardImageAtAsync(string dataUrl, bool uploadToCloud = true, string kind = "shot")
+    {
+        var core = TryCore();
+        if (core is null || !IsBoardPage(core.Source)) return -1;
+        try
+        {
+            var raw = await core.ExecuteScriptAsync(
+                "window.__novaBoardAddImage && window.__novaBoardAddImage(" +
+                JsonSerializer.Serialize(dataUrl) + ")");
+            if (uploadToCloud) _ = BoardCloudImages.UploadAsync(dataUrl, kind);
+            // 页面返回新图的下标；取不到就按「成功」处理（老页面没有返回值）
+            return int.TryParse((raw ?? "").Trim().Trim('"'), out var idx) ? idx : 0;
+        }
+        catch { return -1; }
+    }
+
+    /// <summary>把板书图片切到指定下标（云图多选插入后回到第一张，‹ › 按勾选顺序翻）。</summary>
+    public async Task SetBoardImageIndexAsync(int index)
+    {
+        var core = TryCore();
+        if (core is null || !IsBoardPage(core.Source)) return;
+        try
+        {
+            await core.ExecuteScriptAsync(
+                "window.__novaBoardGotoImage && window.__novaBoardGotoImage(" + index + ")");
+        }
+        catch { /* 页面已切换时忽略 */ }
+    }
+
+    /// <summary>把云端习题追加到板书题目组（板书页负责保存 + 重新渲染）。</summary>
+    public async Task<bool> AddBoardQuestionsAsync(IReadOnlyList<string> bodies)
+    {
+        var core = TryCore();
+        if (core is null || !IsBoardPage(core.Source)) return false;
+        if (bodies.Count == 0) return true;
+        try
+        {
+            var raw = await core.ExecuteScriptAsync(
+                "window.__novaBoardAddQuestions && window.__novaBoardAddQuestions(" +
+                JsonSerializer.Serialize(bodies) + ")");
+            return raw is not null and not "null" and not "false";
+        }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// 独立板书页的「粘贴图片」：一体机没有键盘，由外壳读剪贴板，把图片直接回传给黑板当背景。
+    /// 只接受数据目录里 board/blackboard.html 的请求，别的网页发同名字消息一律不理。
+    /// </summary>
+    private async Task PasteImageToBoardAsync()
+    {
+        try
+        {
+            var core = TryCore();
+            if (core is null) return;
+            if (!Uri.TryCreate(Url, UriKind.Absolute, out var u) || !u.IsFile) return;
+            var boardDir = Path.GetFullPath(Path.Combine(App.DataRoot, "board")) + Path.DirectorySeparatorChar;
+            if (!Path.GetFullPath(u.LocalPath).StartsWith(boardDir, StringComparison.OrdinalIgnoreCase)) return;
+
+            var data = ClipboardImageDataUrl();
+            if (data is null)
+            {
+                await core.ExecuteScriptAsync(
+                    "window.__novaBoardToast && __novaBoardToast('剪贴板里没有图片，用＋图片选一张')");
+                return;
+            }
+            await AddBoardImageAsync(data, uploadToCloud: true, kind: "shot");
+        }
+        catch { /* 剪贴板被别的程序占用时忽略 */ }
+    }
+
+    /// <summary>读剪贴板图片，按 1800px 压成 JPEG data URL；没有图片返回 null。</summary>
+    private static string? ClipboardImageDataUrl()
+    {
+        try
+        {
+            var img = System.Windows.Clipboard.GetImage();
+            if (img is null) return null;
+            System.Windows.Media.Imaging.BitmapSource src = img;
+            if (src.PixelWidth > 1800)
+            {
+                var scale = 1800.0 / src.PixelWidth;
+                src = new System.Windows.Media.Imaging.TransformedBitmap(
+                    src, new System.Windows.Media.ScaleTransform(scale, scale));
+            }
+            var encoder = new System.Windows.Media.Imaging.JpegBitmapEncoder { QualityLevel = 85 };
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(src));
+            using var ms = new MemoryStream();
+            encoder.Save(ms);
+            return "data:image/jpeg;base64," + Convert.ToBase64String(ms.ToArray());
+        }
+        catch { return null; }
+    }
+
+    /// <summary>题目编辑器「识别图片」：读剪贴板里的题目截图，交给识图模型转成带 LaTeX 的文字。</summary>
+    private async Task RecognizeBoardQuestionFromClipboardAsync()
+    {
+        var core = TryCore();
+        if (core is null) return;
+        var data = ClipboardImageDataUrl();
+        if (data is null)
+        {
+            await core.ExecuteScriptAsync(
+                "window.__novaBoardQStatus && window.__novaBoardQStatus('剪贴板里没有图片：先截图或复制题目图片，再点「识别图片」')");
+            return;
+        }
+        await RecognizeBoardQuestionAsync(data);
+    }
+
+    /// <summary>识图并回填到题目编辑框；失败时把原因显示在编辑框下方。</summary>
+    private async Task RecognizeBoardQuestionAsync(string dataUrl)
+    {
+        var core = TryCore();
+        if (core is null) return;
+        try
+        {
+            await core.ExecuteScriptAsync(
+                "window.__novaBoardQStatus && window.__novaBoardQStatus('正在识别题目…（约 10–40 秒）')");
+        }
+        catch { return; }
+        var (text, error) = await BoardQuestionAi.RecognizeAsync(dataUrl);
+        try
+        {
+            await core.ExecuteScriptAsync(text is null
+                ? "window.__novaBoardQStatus && window.__novaBoardQStatus(" +
+                  JsonSerializer.Serialize("识别失败：" + error) + ")"
+                : "window.__novaBoardQRecognized && window.__novaBoardQRecognized(" +
+                  JsonSerializer.Serialize(text) + ")");
+        }
+        catch { /* 板书页已关掉 */ }
+    }
+
+    /// <summary>题目保存后，把这次新加的题同步到云端习题（已有的不重复传）。</summary>
+    private async Task UploadBoardQuestionsAsync(string json)
+    {
+        try
+        {
+            var list = JsonSerializer.Deserialize<List<string>>(json);
+            if (list is null) return;
+            foreach (var body in list)
+                if (!string.IsNullOrWhiteSpace(body)) await BoardCloudQuestions.PutAsync(body);
+        }
+        catch { /* 教室里网络不稳时不打断保存 */ }
+    }
+
+    /// <summary>独立板书「点名」：打开课堂工具抽人；抽到的名单随后推到黑板（解1～解4 上显示学号姓名）。</summary>
+    private void OpenBoardPick()
+    {
+        var owner = Window.GetWindow(this) ?? Application.Current?.MainWindow;
+        if (owner is null) return;
+        ClassroomToolsWindow.ShowOrActivate(owner);
+        HookBoardRound();                                  // 新开的窗口：先订阅再补推一次当前名单
+        _ = PushBoardRoundAsync(ClassroomToolsWindow.CurrentRound);
+    }
+
+    /// <summary>只订阅一次：课堂工具每轮抽人变化 → 推给板书页。</summary>
+    private void HookBoardRound()
+    {
+        if (_boardRoundHooked) return;
+        _boardRoundHooked = true;
+        ClassroomToolsWindow.RoundChanged += OnBoardRoundChanged;
+    }
+
+    private void OnBoardRoundChanged(ClassroomToolsWindow.RoundStudent[] names)
+        => _ = PushBoardRoundAsync(names);
+
+    /// <summary>把本轮上台名单推给板书页（页面侧的 __novaSetStudents 负责分到各块板书并显示姓名）。</summary>
+    private async Task PushBoardRoundAsync(ClassroomToolsWindow.RoundStudent[] names)
+    {
+        var core = TryCore();
+        if (core is null || !IsBoardPage(core.Source)) return;
+        try
+        {
+            var json = JsonSerializer.Serialize(
+                (names ?? []).Select(n => new { no = n.No ?? "", name = n.Name ?? "" }));
+            await core.ExecuteScriptAsync(
+                "window.__novaSetStudents && window.__novaSetStudents(" + json + ")");
+        }
+        catch { /* 导航间隙执行失败：下次 NavigationCompleted 会再推 */ }
+    }
+
+    public void Navigate(string input) => TryCore()?.Navigate(ResolveUrl(input));
+
+    /// <summary>手机输入：把文字插入网页当前焦点输入框（不触发页面其他行为）。</summary>
+    public async Task<bool> InsertTextAtFocusAsync(string text)
+    {
+        var core = TryCore();
+        if (core == null) return false;
+
+        var payload = System.Text.Json.JsonSerializer.Serialize(text);
+        var script = $$"""
+            (function () {
+              var el = document.activeElement;
+              if (!el) return 'no-focus';
+              var tag = (el.tagName || '').toLowerCase();
+              var editable = el.isContentEditable || tag === 'input' || tag === 'textarea';
+              if (!editable || el.disabled || el.readOnly) return 'not-editable';
+              el.focus();
+              var value = {{payload}};
+              var ok = false;
+              try { ok = document.execCommand('insertText', false, value); } catch (e) { ok = false; }
+              if (!ok && !el.isContentEditable) {
+                try {
+                  var start = el.selectionStart == null ? el.value.length : el.selectionStart;
+                  var end = el.selectionEnd == null ? start : el.selectionEnd;
+                  el.setRangeText(value, start, end, 'end');
+                  ok = true;
+                } catch (e) { ok = false; }
+              }
+              if (!ok) return 'not-editable';
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+              return 'ok';
+            })()
+            """;
+
+        try
+        {
+            var result = await core.ExecuteScriptAsync(script);
+            return string.Equals(result?.Trim('"'), "ok", StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// 消费懒加载地址：内核已就绪则立即导航；未就绪则由 EnsureInitialized 启动的
+    /// InitializeAsync 携带待导航地址完成时直接导航（点击/显示即初始化，不丢网页）。
     /// </summary>
     public void NavigatePending()
     {
@@ -1019,12 +1415,13 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         if (texts.Count == 0) return;
         try
         {
-            await LlmClient.TranslateBatchAsync(texts, (idx, zh) =>
+            await LlmClient.TranslateBatchAsync(texts, (idx, zh, ok) =>
             {
                 _ = Dispatcher.BeginInvoke(() =>
                 {
                     var core = TryCore();
                     if (core == null) return;
+                    // 失败（zh 为空串）也照常回传：页面侧据此安排退避重试，而不是永久跳过该条
                     core.PostWebMessageAsJson(JsonSerializer.Serialize(new
                     {
                         kind = "nova-translate",
@@ -1047,15 +1444,29 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
     public void Reload() => TryCore()?.Reload();
     public void Stop() => TryCore()?.Stop();
 
+    /// <summary>主动把当前档案的 NTP 卡片推给新标签页（切换账号档案后即时生效，避免显示上一账号的网址）。</summary>
+    public void PushNtpCards()
+    {
+        if (Url?.Contains("ntp.html", StringComparison.OrdinalIgnoreCase) != true) return;
+        try
+        {
+            TryCore()?.PostWebMessageAsJson("{\"kind\":\"ntp-cards\",\"cards\":" + NtpCards.ToJson() + "}");
+        }
+        catch { /* 页面未就绪时忽略，页面加载后会自行请求 */ }
+    }
+
     // ==================== 阅读模式 ====================
 
-    /// <summary>本地阅读页地址（?r=1 仅作标记，便于识别；带当前主题配色）。</summary>
+    /// <summary>本地阅读页地址（?r=1 仅作标记，便于识别）；带配色/栏宽/字号偏好：配色留空则跟随浏览器主题。</summary>
     private static string ReaderPageUrl
     {
         get
         {
             var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "reader.html").Replace('\\', '/');
-            return "file:///" + path + "?r=1&theme=" + ThemeManager.Id;
+            var theme = string.IsNullOrEmpty(AppSettings.ReaderThemeId) ? ThemeManager.Id : AppSettings.ReaderThemeId;
+            return "file:///" + path + "?r=1&theme=" + theme
+                + "&w=" + AppSettings.ReaderColumnWidthEm
+                + "&fs=" + AppSettings.ReaderFontScalePct;
         }
     }
 
@@ -1079,7 +1490,7 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             if (!doc.RootElement.TryGetProperty("ok", out var ok) || !ok.GetBoolean()) return false;
 
             _readerOriginalUrl = core.Source;
-            _pendingReaderPayload = System.Text.Json.JsonSerializer.Serialize(new
+            var payload = System.Text.Json.JsonSerializer.Serialize(new
             {
                 url = _readerOriginalUrl,
                 title = Prop(doc.RootElement, "title") ?? "",
@@ -1089,6 +1500,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 nextUrl = Prop(doc.RootElement, "nextUrl") ?? "",
                 content = Prop(doc.RootElement, "content") ?? ""
             });
+            _pendingReaderPayload = payload;
+            _readerLastPayload = payload; // 留存快照：阅读偏好变更导致重导航时重新注入
             ShowReaderTransition(); // 收起当前页，避免空白阅读页闪现
             core.Navigate(ReaderPageUrl);
             return true;
@@ -1107,6 +1520,35 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         if (IsReaderUrl(core.Source) && core.CanGoBack) core.GoBack();
         _readerOriginalUrl = null;
         _pendingReaderPayload = null;
+        _readerLastPayload = null;
+    }
+
+    /// <summary>
+    /// 阅读偏好（配色/栏宽/字号）变更后即时应用：当前标签处于阅读模式则带新参数
+    /// 重新导航，NavigationCompleted 用留存快照再次注入正文（不丢内容）。
+    /// </summary>
+    public void ApplyReaderPrefs()
+    {
+        var core = TryCore();
+        if (core == null || !IsReaderUrl(core.Source)) return;
+        if (_readerLastPayload == null) return; // 尚未成功进入过阅读模式（无正文可注入）
+        _pendingReaderPayload = _readerLastPayload;
+        _autoReaderAfterLoad = false; // 偏好重导航不应触发翻章流程
+        ShowReaderTransition();
+        core.Navigate(ReaderPageUrl);
+    }
+
+    /// <summary>阅读页顶栏快捷按钮的偏好回报：校验后写入 AppSettings 并落盘（该页内已即时生效，无需重导航）。</summary>
+    private void HandleReaderPref(System.Text.Json.JsonElement root)
+    {
+        if (root.TryGetProperty("theme", out var tEl) && tEl.GetString() is string t
+            && Array.IndexOf(AppSettings.ReaderThemeIds, t) >= 0)
+            AppSettings.ReaderThemeId = t;
+        if (root.TryGetProperty("w", out var wEl))
+            AppSettings.ReaderColumnWidthEm = Math.Clamp(wEl.GetInt32(), 0, 120);
+        if (root.TryGetProperty("fs", out var fsEl))
+            AppSettings.ReaderFontScalePct = Math.Clamp(fsEl.GetInt32(), 80, 160);
+        AppSettings.Save();
     }
 
     /// <summary>
@@ -1197,6 +1639,11 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
 
     public void Dispose()
     {
+        if (_boardRoundHooked)
+        {
+            ClassroomToolsWindow.RoundChanged -= OnBoardRoundChanged;
+            _boardRoundHooked = false;
+        }
         WebView.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -1224,6 +1671,14 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
     /// </summary>
     public async Task ApplyPagePrefsAsync()
     {
+        // WebView 加载空白区底色跟随背景色调（未选染色时为纯白，避免黑字深底不可读）
+        var tint = AppSettings.PageBgTint.ColorHex;
+        try
+        {
+            WebView.DefaultBackgroundColor = ParseHexColor(tint) ?? System.Drawing.Color.White;
+        }
+        catch { /* 控件尚未就绪可忽略 */ }
+
         if (TryCore() is not { } core) return;
         try
         {
@@ -1232,12 +1687,28 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 maxWidth = AppSettings.MaxPageWidth,
                 fontSize = AppSettings.PageFontSize,
                 minFontSize = AppSettings.MinPageFontSize,
-                fontFamily = AppSettings.PageFontFamily
+                fontFamily = AppSettings.PageFontFamily,
+                bgTint = tint ?? ""
             });
             await core.ExecuteScriptAsync(
                 $"window.__novaPagePrefs = {prefs}; window.__novaPrefsApply && window.__novaPrefsApply();");
         }
         catch { /* 导航间隙忽略，新页面注入时会按当前设置应用 */ }
+    }
+
+    /// <summary>解析 #RRGGBB 色值；null / 非法格式返回 null。</summary>
+    private static System.Drawing.Color? ParseHexColor(string? hex)
+    {
+        if (string.IsNullOrEmpty(hex)) return null;
+        try
+        {
+            var h = hex.TrimStart('#');
+            return System.Drawing.Color.FromArgb(
+                Convert.ToInt32(h.Substring(0, 2), 16),
+                Convert.ToInt32(h.Substring(2, 2), 16),
+                Convert.ToInt32(h.Substring(4, 2), 16));
+        }
+        catch { return null; }
     }
 
     /// <summary>
@@ -1254,7 +1725,9 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 cookieHeader = string.Join("; ", cookies.Select(c => $"{c.Name}={c.Value}"));
         }
         catch { /* 拿不到 Cookie 就匿名下载 */ }
-        DownloadManager.Start(url, path, AppSettings.DownloadSegments, cookieHeader);
+        // Referer 必须带上：不少图片/文件 CDN 会拒绝没有来源页的直连请求（403）
+        DownloadManager.Start(url, path, AppSettings.DownloadSegments, cookieHeader,
+            WebView.Source?.ToString());
     }
 
     /// <summary>
@@ -1395,6 +1868,22 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             : null;
     }
 
+    /// <summary>手机输入：网页里点进可编辑元素时通知外壳，外壳据此决定文字填给谁。</summary>
+    private const string InputFocusWatchScript = """
+        (function () {
+          if (window.__novaInputFocusWatch) return;
+          window.__novaInputFocusWatch = true;
+          document.addEventListener('focusin', function (e) {
+            var el = e.target;
+            if (!el) return;
+            var tag = (el.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || el.isContentEditable) {
+              if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage('nova-input-focus');
+            }
+          }, true);
+        })();
+        """;
+
     /// <summary>
     /// 鼠标手势脚本（Maxthon 灵魂）：按住右键画线，松开后把识别出的动作名 postMessage 给外壳。
     /// 方向约定：←后退 →前进 ↓刷新 ↑停止 ↓→关闭标签 ↑↓新建标签。
@@ -1443,6 +1932,41 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             return map[key] || null;
           }
 
+          // 画圈手势（退出登录）：足够大、接近圆、首尾闭合、累计转角 ≥ 300°，只认一个方向。
+          function turnTotal(pts) {
+            let total = 0, prev = null;
+            for (let i = 1; i < pts.length; i++) {
+              const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
+              if (Math.hypot(dx, dy) < 6) continue;
+              if (prev) total += Math.atan2(prev.x * dy - prev.y * dx, prev.x * dx + prev.y * dy);
+              prev = { x: dx, y: dy };
+            }
+            return total;
+          }
+
+          function isCircle(pts) {
+            if (pts.length < 24) return false;
+            let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, len = 0;
+            for (let i = 0; i < pts.length; i++) {
+              const p = pts[i];
+              if (p.x < minX) minX = p.x;
+              if (p.x > maxX) maxX = p.x;
+              if (p.y < minY) minY = p.y;
+              if (p.y > maxY) maxY = p.y;
+              if (i) len += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+            }
+            const w = maxX - minX, h = maxY - minY, d = Math.max(w, h);
+            if (d < 180 || d > 1400) return false;            // 太小是写字/批注，太大是乱划
+            if (Math.min(w, h) < d * 0.45) return false;      // 扁长轨迹不是圆
+            // 用包围盒椭圆的周长（Ramanujan 近似）判断“绕了一圈”，手画椭圆也算圆
+            const ea = w / 2, eb = h / 2, eh = ((ea - eb) / (ea + eb)) ** 2;
+            const perimeter = Math.PI * (ea + eb) * (1 + 3 * eh / (10 + Math.sqrt(4 - 3 * eh)));
+            if (len < perimeter * 0.85) return false;
+            const f = pts[0], l = pts[pts.length - 1];
+            if (Math.hypot(l.x - f.x, l.y - f.y) > d * 0.35) return false; // 首尾要闭合
+            return Math.abs(turnTotal(pts)) >= Math.PI * 1.7; // ≥ 306°
+          }
+
           function removeOverlay() {
             if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
             overlay = null; line = null;
@@ -1483,7 +2007,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
           document.addEventListener('mouseup', (e) => {
             if (!active || e.button !== 2) return;
             active = false;
-            const action = recognize();
+            // 先认画圈：命中就退出登录，不再按方向手势处理
+            const action = isCircle(points) ? 'logout' : recognize();
             removeOverlay();
             const moved = points.length >= 2 &&
               Math.hypot(points[points.length - 1].x - points[0].x,
@@ -1508,6 +2033,44 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
               e.stopImmediatePropagation();
             }
           }, true);
+
+          // 触摸屏（教室一体机）：单指画圈退出登录。累计转向超过 45° 后接管触摸，
+          // 阻止页面继续滚动；识别成功才发消息，避免误触。
+          let tActive = false, tPoints = [], tId = -1, tTakeover = false, lastLogout = 0;
+
+          function postLogout() {
+            const now = Date.now();
+            if (now - lastLogout < 1500) return;
+            lastLogout = now;
+            if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage('logout');
+          }
+
+          document.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) { tActive = false; return; }
+            const t = e.changedTouches[0];
+            tActive = true; tId = t.identifier; tTakeover = false;
+            tPoints = [{ x: t.clientX, y: t.clientY }];
+          }, { capture: true, passive: true });
+
+          document.addEventListener('touchmove', (e) => {
+            if (!tActive) return;
+            let t = null;
+            for (const x of e.changedTouches) if (x.identifier === tId) t = x;
+            if (!t) return;
+            tPoints.push({ x: t.clientX, y: t.clientY });
+            if (!tTakeover && tPoints.length > 10 && Math.abs(turnTotal(tPoints)) > Math.PI / 4) tTakeover = true;
+            if (tTakeover && e.cancelable) e.preventDefault();
+          }, { capture: true, passive: false });
+
+          document.addEventListener('touchend', (e) => {
+            if (!tActive) return;
+            let t = null;
+            for (const x of e.changedTouches) if (x.identifier === tId) t = x;
+            if (t) tPoints.push({ x: t.clientX, y: t.clientY });
+            tActive = false; tTakeover = false;
+            if (isCircle(tPoints)) postLogout();
+            tPoints = [];
+          }, { capture: true, passive: true });
         })();
         """;
 
@@ -1786,7 +2349,7 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         """;
 
     /// <summary>
-    /// 页面偏好脚本：列宽限制（html>body 限宽居中）、默认字号、最小字号、页面字体。
+    /// 页面偏好脚本：列宽限制（html>body 限宽居中）、默认字号、最小字号、页面字体、背景色调。
     /// 读 window.__novaPagePrefs（外壳 ApplyPagePrefsAsync 注入），改动后重新 apply 即时生效。
     /// 本地页面（NTP / 阅读页）跳过——它们有自己的排版，不受此影响。
     /// </summary>
@@ -1814,6 +2377,10 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 css += '*{font-size:max(' + p.minFontSize + 'px,1em) !important;}';
               if (p.fontFamily)
                 css += 'body{font-family:"' + p.fontFamily + '" !important;}';
+              // 护眼背景色调：只染 html（画布底色），不覆盖站点自己定义的 body/区块背景，
+              // 深色设计稿等有意着色的页面不受影响；未设背景的网站由纯白变为柔和色调。
+              if (p.bgTint)
+                css += 'html{background-color:' + p.bgTint + ' !important;}';
             }
             style.textContent = css;
           }
@@ -2040,3 +2607,59 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
 public sealed record PageResource(
     string Url, string Type, string Name,
     int Width, int Height, long Size);
+
+// #region debug-point helper (statusbar-url-stuck 会话插桩，调试结束后整体删除)
+/// <summary>调试日志上报器：把事件 POST 到本地 Debug Server（.dbg\statusbar-url-stuck.env 可改写地址）。仅插桩用，不含业务逻辑。</summary>
+internal static class DebugReport
+{
+    private const string BuildTag = "fix1-dedup";
+    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly Lazy<(string Url, string Session)> _cfg = new(LoadConfig);
+
+    private static (string Url, string Session) LoadConfig()
+    {
+        var url = "http://127.0.0.1:7777/event";
+        var session = "statusbar-url-stuck";
+        try
+        {
+            var content = File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), ".dbg", "statusbar-url-stuck.env"));
+            foreach (var raw in content.Split('\n'))
+            {
+                var line = raw.Trim();
+                if (line.StartsWith("DEBUG_SERVER_URL=", StringComparison.Ordinal)) url = line.Substring("DEBUG_SERVER_URL=".Length).Trim();
+                else if (line.StartsWith("DEBUG_SESSION_ID=", StringComparison.Ordinal)) session = line.Substring("DEBUG_SESSION_ID=".Length).Trim();
+            }
+        }
+        catch { /* env 文件不存在则用默认值 */ }
+        return (url, session);
+    }
+
+    public static void Post(string location, string msg, string text = "", string extra = "")
+    {
+        try
+        {
+            var (url, session) = _cfg.Value;
+            var json = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                sessionId = session,
+                runId = "pre",
+                hypothesisId = location.Split(':')[0],
+                location,
+                msg = $"[DEBUG][{BuildTag}] {msg}",
+                data = new { text, extra, pid = System.Diagnostics.Process.GetCurrentProcess().Id },
+                buildTag = BuildTag
+            });
+            var req = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(json))
+            };
+            _ = Task.Run(async () =>
+            {
+                try { await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, System.Threading.CancellationToken.None); }
+                catch { /* 调试上报失败不影响业务 */ }
+            });
+        }
+        catch { /* 插桩代码绝不影响业务 */ }
+    }
+}
+// #endregion

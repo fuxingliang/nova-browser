@@ -1,0 +1,23 @@
+{
+  "schema": "nova.skeleton/0",
+  "id": "multi-part",
+  "label": "压轴多问",
+  "summary": "拆问 → 每问『分析 + 讲评收口』→ 方法迁移",
+  "beats": [
+    "① 拆问：把三个小问拆开，先说清每一问要什么",
+    "② 第（1）问：分析 → 讲评收口（role=answer 写出结论）→ 才能进下一问",
+    "③ 第（2）问：先回扣'由（1）得什么'，再分析 → 讲评收口",
+    "④ 第（3）问：分类讨论或构造，单独一板，同样收口后再回看",
+    "⑤ 回看：三问之间是怎么一步步加上去的",
+    "⑥ 当堂小测：同构 / 变式 / 拓展各一道"
+  ],
+  "requires": {
+    "sections": { "min": 4, "max": 12 },
+    "gaps": { "min": 2 },
+    "boardMain": { "min": 4 },
+    "checks": { "min": 1 },
+    "quizKinds": ["same", "variant", "extend"]
+  },
+  "order": [],
+  "voice": { "rate": "-12%" }
+}

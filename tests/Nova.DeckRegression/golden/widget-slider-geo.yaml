@@ -1,0 +1,52 @@
+meta: {title: 中点不变量滑块联动, grade: 七年级, subject: 数学, minutes: 8}
+slides:
+  - title: 验证：C 动起来，MN 变吗？
+    type: practice
+    cycle: 探究
+    do: 拖 AC 滑块，看 C、M、N 一起动
+    minutes: 5
+    core: true
+    stem: AB＝10，C 在 AB 上，M、N 分别是 AC、CB 的中点。拖 AC，MN 变吗？
+    widget:
+      kind: slider
+      label: AC
+      min: 2
+      max: 8
+      step: 0.5
+      initial: 4
+      readouts:
+        - label: CB＝10－AC＝
+          expr: 10 - v
+        - label: MN＝
+          expr: 5
+      foot: C 怎么动，MN＝½AB＝5 不变
+    geo:
+      caption: 拖动看 C、M、N 一起动
+      objects:
+        - {id: A, type: point, x: 10, y: 50}
+        - {id: B, type: point, x: 90, y: 50}
+        - {id: C, type: point, x: 10 + v * 8, y: 50}
+        - {id: M, type: midpoint, a: A, b: C}
+        - {id: N, type: midpoint, a: C, b: B}
+      shapes:
+        - {type: segment, names: [A, B], labels: [A, B], step: 1}
+        - {type: point, names: [C], label: C, dot: 9, step: 1}
+        - {type: segment, names: [A, M], labels: ['', ''], color: '#d9480f', width: 7, step: 2}
+        - {type: segment, names: [M, C], labels: ['', ''], color: '#d9480f', width: 7, step: 2}
+        - {type: segment, names: [C, N], labels: ['', ''], color: '#2563eb', width: 7, step: 2}
+        - {type: segment, names: [N, B], labels: ['', ''], color: '#2563eb', width: 7, step: 2}
+        - {type: point, names: [M], label: M, color: '#d9480f', dot: 9, step: 2}
+        - {type: point, names: [N], label: N, color: '#2563eb', dot: 9, step: 2}
+      marks:
+        - {type: tick, from: A, to: M, label: '1', step: 2}
+        - {type: tick, from: M, to: C, label: '1', step: 2}
+        - {type: tick, from: C, to: N, label: '2', step: 2}
+        - {type: tick, from: N, to: B, label: '2', step: 2}
+        - {type: len, from: M, to: N, label: MN＝5, step: 3}
+    reveals:
+      - "MN＝½AC＋½CB＝½AB＝5，与 C 的位置无关"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 变中求不变：MN 恒等于 AB 的一半
+    minutes: 2

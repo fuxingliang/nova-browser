@@ -1,0 +1,46 @@
+meta: {title: 易错对比卡测试, grade: 七年级, subject: 数学, minutes: 10}
+slides:
+  - title: 例3（1）移项
+    type: practice
+    cycle: 例题精讲
+    minutes: 5
+    core: true
+    stem: "解方程 \\(3x+7=32-2x\\)。"
+    reveals:
+      - "解：移项，得 \\(3x+2x=32-7\\)"
+      - "合并同类项，得 \\(5x=25\\)"
+      - "系数化为 1，得 \\(x=5\\)"
+    errorPair:
+      question: "回头看：移项时哪一项的符号变了？为什么必须变？"
+      right:
+        head: "正确移项"
+        body: "\\(3x+2x=32-7\\)"
+        why: "\\(-2x\\) 搬到左边变 \\(+2x\\)；\\(32-7\\) 不变"
+        hl: ["+2x"]
+      wrong:
+        head: "典型错误"
+        body: "\\(3x-2x=32-7\\)"
+        why: "忘了变号，直接把 \\(-2x\\) 搬过来"
+        hl: ["-2x"]
+      foot: "移项必须变号——从一边搬到另一边，符号翻个身"
+  - title: 例3（2）合并系数
+    type: practice
+    cycle: 例题精讲
+    minutes: 5
+    stem: "解方程 \\(x-3=\\frac{3}{2}x+1\\)。"
+    reveals:
+      - "解：移项，得 \\(x-\\frac{3}{2}x=1+3\\)"
+      - "合并同类项，得 \\(-\\frac{1}{2}x=4\\)"
+    errorPair:
+      question: "合并同类项时，系数的符号对吗？"
+      right:
+        head: "正确"
+        body: "\\(-\\frac{1}{2}x=4\\)"
+        why: "\\(1-\\frac{3}{2}=-\\frac{1}{2}\\)，系数是负的"
+        hl: ["-\\frac{1}{2}"]
+      wrong:
+        head: "典型错误"
+        body: "\\(\\frac{1}{2}x=4\\)"
+        why: "丢掉负号"
+        hl: ["+9x"]
+      foot: "合并同类项，负号不能丢"

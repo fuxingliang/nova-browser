@@ -1,0 +1,747 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-194553-ed8de4",
+ "title": "直角三角形中动点到直角顶点的最短距离",
+ "subtitle": "垂线段最短 + 面积法求高",
+ "problem": {
+  "text": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=6\\)，\\(BC=8\\)，\\(P\\) 是斜边 \\(AB\\) 上一动点，求 \\(CP\\) 的最小值。",
+  "condition": "∠C=90°，AC=6，BC=8，P 在斜边 AB 上",
+  "note": "几何 · 动点最值",
+  "marks": [
+   {
+    "text": "\\(\\angle C=90^\\circ\\)",
+    "style": "wave",
+    "figure": [
+     "AC",
+     "BC",
+     "right-c"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "\\(AC=6\\)",
+    "style": "wave",
+    "figure": [
+     "AC"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.5
+    }
+   },
+   {
+    "text": "\\(BC=8\\)",
+    "style": "wave",
+    "figure": [
+     "BC"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.7
+    }
+   },
+   {
+    "text": "\\(P\\) 是斜边 \\(AB\\) 上一动点",
+    "style": "wave",
+    "figure": [
+     "P",
+     "AB"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "\\(CP\\) 的最小值",
+    "style": "mark",
+    "figure": [
+     "P",
+     "AB"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.8
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 7,
+  "yMin": -1,
+  "yMax": 9
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "CP 最短时，CP 与 AB 是什么位置关系？",
+    "hint": "垂线段最短",
+    "hintAfter": 3,
+    "answer": "CP⊥AB",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先读题。三角形 ABC 是直角三角形，角 C 等于九十度，两条直角边 AC 等于六，BC 等于八。",
+     "show": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=6\\)，\\(BC=8\\)。"
+    },
+    {
+     "say": "点 P 在斜边 AB 上运动，要求的是 CP 的最小值，也就是点 C 到斜边 AB 的最短距离。",
+     "show": "\\(P\\) 在斜边 \\(AB\\) 上运动，求 \\(CP\\) 的最小值，即点 \\(C\\) 到 \\(AB\\) 的最短距离。"
+    },
+    {
+     "say": "先看图形，直角在 C，斜边是 AB。",
+     "show": "先看图形：直角在 \\(C\\)，斜边是 \\(AB\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "AC",
+      "BC",
+      "AB"
+     ],
+     "label": "直角在 C，斜边是 AB"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 直角",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    },
+    {
+     "text": "② 动点",
+     "tone": "tip",
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：求 \\(CP\\) 的最小值"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "目标：点 \\(C\\) 到斜边 \\(AB\\) 的最短距离"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "垂线段最短"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.85
+     },
+     "tone": "right",
+     "figure": [
+      "right-c"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 6,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 8,
+       "label": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "P",
+       "type": "point",
+       "x": 3,
+       "y": 4,
+       "label": "P"
+      },
+      {
+       "id": "right-c",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B",
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hyp",
+   "label": "求斜边",
+   "gap": {
+    "seconds": 6,
+    "label": "斜边 AB 是多少？",
+    "hint": "六、八、十",
+    "hintAfter": 2,
+    "answer": "AB=10",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "这个三角形已知两条直角边，第一步先求斜边 AB。",
+     "show": "已知 \\(AC=6\\)，\\(BC=8\\)，先求斜边 \\(AB\\)。"
+    },
+    {
+     "say": "用勾股定理，AB 的平方等于六的平方加八的平方。",
+     "show": "由勾股定理：\\(AB^2=6^2+8^2\\)。"
+    },
+    {
+     "say": "算出来 AB 等于十。",
+     "show": "\\(AB=\\sqrt{6^2+8^2}=10\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "hyp",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "AB"
+     ],
+     "label": "先求这条斜边"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 斜边 10",
+     "tone": "key",
+     "at": {
+      "section": "hyp",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "勾股定理：\\(AB^2=AC^2+BC^2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=\\sqrt{6^2+8^2}=10\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(AB=10\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "6、8、10 是勾股数"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "height",
+   "label": "作高求高",
+   "gap": {
+    "seconds": 10,
+    "label": "用面积法求高，关键等式是什么？",
+    "hint": "同一个面积两种算法",
+    "hintAfter": 3,
+    "answer": "CD=24/5",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们试着作一条垂线：过点 C 作 AB 的垂线，垂足记作 D。",
+     "show": "过 \\(C\\) 作 \\(CD\\perp AB\\) 于 \\(D\\)。"
+    },
+    {
+     "say": "这条 CD 就是斜边 AB 上的高，先求它的长度。",
+     "show": "\\(CD\\) 是斜边 \\(AB\\) 上的高。"
+    },
+    {
+     "say": "用面积法，三角形面积等于二分之一乘 AC 乘 BC，也等于二分之一乘 AB 乘 CD。",
+     "show": "\\(S_{\\triangle ABC}=\\frac{1}{2}AC\\cdot BC=\\frac{1}{2}AB\\cdot CD\\)。"
+    },
+    {
+     "say": "代入六、八、十，得到 CD 等于二十四除以十，也就是五分之二十四。",
+     "show": "\\(CD=\\frac{AC\\cdot BC}{AB}=\\frac{6\\times 8}{10}=\\frac{24}{5}\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "height",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "CD",
+      "D"
+     ],
+     "label": "作高 CD"
+    },
+    {
+     "at": {
+      "section": "height",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "AC",
+      "BC",
+      "AB",
+      "CD"
+     ],
+     "label": "用面积搭桥"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 作高",
+     "tone": "key",
+     "at": {
+      "section": "height",
+      "sentence": 1,
+      "frac": 0.8
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "作 \\(CD\\perp AB\\) 于 \\(D\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(S=\\frac{1}{2}AC\\cdot BC=\\frac{1}{2}AB\\cdot CD\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(CD=\\frac{AC\\cdot BC}{AB}=\\frac{6\\times 8}{10}=\\frac{24}{5}\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "small",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "高不是中线，不要混"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "height",
+      "sentence": 1,
+      "frac": 0.85
+     },
+     "tone": "right",
+     "figure": [
+      "right-d"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "D",
+       "type": "point",
+       "x": 3.84,
+       "y": 2.88,
+       "label": "D",
+       "sentence": 1
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D",
+       "aux": true,
+       "sentence": 1
+      },
+      {
+       "id": "right-d",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B",
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "minimum",
+   "label": "取最小值",
+   "gap": {
+    "seconds": 8,
+    "label": "CP 什么时候最短？",
+    "hint": "P 移动到垂足 D",
+    "hintAfter": 3,
+    "answer": "P 与 D 重合时，CP_min=24/5",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "现在看 P 在 AB 上运动。我们连一下 CP，它就是从 C 到 AB 上一点的距离。",
+     "show": "连接 \\(CP\\)，\\(CP\\) 是点 \\(C\\) 到 \\(AB\\) 上一点的距离。"
+    },
+    {
+     "say": "由垂线段最短，CP 不会小于 CD，只有 P 与 D 重合时取等号。",
+     "show": "由垂线段最短，\\(CP\\ge CD\\)，当 \\(P\\) 与 \\(D\\) 重合时取等号。"
+    },
+    {
+     "say": "所以 CP 的最小值就是 CD，等于五分之二十四。",
+     "show": "\\(CP_{\\min}=CD=\\frac{24}{5}\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "minimum",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "CP",
+      "P"
+     ],
+     "label": "连 CP 看距离"
+    },
+    {
+     "at": {
+      "section": "minimum",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "CD",
+      "D"
+     ],
+     "label": "垂线段 CD 最短"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 最短",
+     "tone": "key",
+     "at": {
+      "section": "minimum",
+      "sentence": 3,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(CP\\ge CD\\)，当 \\(P\\) 与 \\(D\\) 重合时取等号"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(CP_{\\min}=CD=\\frac{24}{5}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "动点取垂足"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "CP",
+       "type": "segment",
+       "a": "C",
+       "b": "P",
+       "aux": true,
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "sentences": [
+    {
+     "say": "这类题的思路是：先找点到直线的最短距离，再构造垂线段。",
+     "show": "思路：点到直线的最短距离 \\(\\to\\) 构造垂线段。"
+    },
+    {
+     "say": "在直角三角形里，求斜边上的高常用面积法。",
+     "show": "直角三角形斜边上的高：\\(h=\\frac{ab}{c}\\)。"
+    },
+    {
+     "say": "记住，垂线段最短；本题最小值是五分之二十四。",
+     "show": "垂线段最短；本题 \\(CP_{\\min}=\\frac{24}{5}\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "模型：点到直线的最短距离 \\(\\to\\) 作垂线段"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "直角三角形斜边上的高：\\(h=\\frac{ab}{c}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "本题最小值：\\(\\frac{24}{5}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "面积法：一面积两算法"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "AC ⟂ BC",
+   "a": "A",
+   "b": "C",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、D、B 共线",
+   "points": [
+    "A",
+    "D",
+    "B"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "CD ⟂ AB",
+   "a": "C",
+   "b": "D",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠CDB=90°",
+   "at": "D",
+   "from": "C",
+   "to": "B",
+   "expect": 90
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在 Rt△ABC 中，∠C=90°，AC=5，BC=12，P 是斜边 AB 上一动点，求 CP 的最小值。",
+   "hint": "先求斜边，再用面积法求斜边上的高。",
+   "answer": "60/13。AB=13，CP_min=5×12÷13=60/13。",
+   "seconds": 22,
+   "replay": "height",
+   "replayLabel": "回看作高面积法"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在 Rt△ABC 中，∠C=90°，AB=10，斜边上的高 CD=24/5，求 AC+BC。",
+   "hint": "先由面积求 AC·BC，再用完全平方公式。",
+   "answer": "14。AC·BC=48，AC²+BC²=100，所以 (AC+BC)²=196。",
+   "seconds": 28,
+   "replay": "height",
+   "replayLabel": "回看面积法"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在 Rt△ABC 中，∠C=90°，AC=6，BC=8，M 是斜边 AB 的中点，求 CM 的长。",
+   "hint": "直角三角形斜边中线等于斜边的一半。",
+   "answer": "5。AB=10，M 是 AB 中点，所以 CM=AB/2=5。",
+   "seconds": 20,
+   "replay": "hyp",
+   "replayLabel": "回看斜边 AB"
+  }
+ ],
+ "output": "g5-g5-20261025-194553-ed8de4.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

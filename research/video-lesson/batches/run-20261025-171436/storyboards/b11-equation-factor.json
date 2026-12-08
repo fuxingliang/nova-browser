@@ -1,0 +1,347 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-171841-d71937",
+ "title": "解一元二次方程",
+ "subtitle": "因式分解法 · 找两数",
+ "problem": {
+  "text": "解方程 \\(x^{2}-4x-5=0\\)。",
+  "condition": "一元二次方程，二次项系数为 1",
+  "note": "一元二次方程 · 因式分解法",
+  "marks": [
+   {
+    "text": "\\(x^{2}-4x-5=0\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "-4x-5",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "factor",
+     "sentence": 1,
+     "frac": 0.5
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "哪两个数相乘得负五、相加得负四？",
+    "hint": "先想 5 和负 1。",
+    "hintAfter": 3,
+    "answer": "5 和负 1。",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先把方程看成一元二次方程，标准形式是 x 平方减四 x 减五等于零。",
+     "show": "方程：\\(x^{2}-4x-5=0\\)"
+    },
+    {
+     "say": "这里二次项系数是一，一次项系数是负四，常数项是负五。",
+     "show": "\\(a=1,\\ b=-4,\\ c=-5\\)"
+    },
+    {
+     "say": "因式分解法要找两个数，它们相乘等于负五，相加等于负四。",
+     "show": "找两数：积 \\(=-5\\)，和 \\(=-4\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：化成标准形式"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(a=1,\\ b=-4,\\ c=-5\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "question",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "找两数：积 \\(=-5\\)，和 \\(=-4\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "factor",
+   "label": "分解",
+   "gap": {
+    "seconds": 7,
+    "label": "两个因式相乘等于零，能推出什么？",
+    "hint": "两个数相乘得零，至少一个为零。",
+    "hintAfter": 3,
+    "answer": "\\(x-5=0\\) 或 \\(x+1=0\\)。",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "因为五乘负一等于负五，五加负一等于四，所以可以分解成 x 减五乘以 x 加一。",
+     "show": "\\(x^{2}-4x-5=(x-5)(x+1)\\)"
+    },
+    {
+     "say": "这一步也可以用十字相乘来检查：五和负一交叉相乘再相加，正好得到负四 x。",
+     "show": "十字相乘：\\(5\\times(-1)=-5,\\ 5+(-1)=4\\)"
+    },
+    {
+     "say": "分解后，原方程就变成两个因式的乘积等于零。",
+     "show": "\\((x-5)(x+1)=0\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x^{2}-4x-5=(x-5)(x+1)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "reason",
+     "level": 2,
+     "region": "side",
+     "text": "十字相乘：\\(5\\times(-1)=-5,\\ 5+(-1)=4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\((x-5)(x+1)=0\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "求解",
+   "gap": {
+    "seconds": 8,
+    "label": "两个根都满足原方程吗？",
+    "hint": "代回原式算一算。",
+    "hintAfter": 3,
+    "answer": "都满足，所以 \\(x=5\\) 或 \\(x=-1\\)。",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "由 x 减五等于零，得到 x 等于五；由 x 加一等于零，得到 x 等于负一。",
+     "show": "\\(x-5=0\\Rightarrow x=5\\)；\\(x+1=0\\Rightarrow x=-1\\)"
+    },
+    {
+     "say": "所以原方程的两个根是 x 一等于五，x 二等于负一。",
+     "show": "\\(x_1=5,\\ x_2=-1\\)"
+    },
+    {
+     "say": "把五和负一分别代回原式，都能得到零，说明解是对的。",
+     "show": "检验：\\(5^{2}-4\\times5-5=0\\)，\\((-1)^{2}-4\\times(-1)-5=0\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "由 \\((x-5)(x+1)=0\\)，得 \\(x-5=0\\) 或 \\(x+1=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(x_1=5,\\ x_2=-1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "代入原方程，左右两边都等于 0"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "如果二次项系数不是一，还能直接找两数吗？",
+    "hint": "要先处理二次项系数。",
+    "hintAfter": 4,
+    "answer": "不能直接套，需要先变形或用十字相乘。",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "回顾一下，因式分解法解一元二次方程，第一步先化成标准形式。",
+     "show": "步骤：标准形式 \\(\\rightarrow\\) 分解因式 \\(\\rightarrow\\) 令每个因式为 0"
+    },
+    {
+     "say": "第二步找两个数，让它们的积等于常数项，和等于一次项系数的相反数。",
+     "show": "\\(a=1\\) 时：积 \\(=c\\)，和 \\(=-b\\)"
+    },
+    {
+     "say": "最后别忘把每个因式等于零，分别解出根，再代回检验。",
+     "show": "别忘检验，写全两个根"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 小结：因式分解法步骤"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "二次项系数为 1：积 \\(=c\\)，和 \\(=-b\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "解完要检验，两个根都要写全"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=5 代入左边",
+   "expr": "5**2-4*5-5",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-1 代入左边",
+   "expr": "(-1)**2-4*(-1)-5",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "两根之和",
+   "expr": "5+(-1)",
+   "expect": "4"
+  },
+  {
+   "type": "value_at",
+   "label": "两根之积",
+   "expr": "5*(-1)",
+   "expect": "-5"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "解方程 \\(x^{2}-6x+8=0\\)。",
+   "hint": "找两个数，积为 8，和为 6。",
+   "answer": "\\(x=2\\) 或 \\(x=4\\)；因式分解得 \\((x-2)(x-4)=0\\)。",
+   "seconds": 22,
+   "replay": "factor",
+   "replayLabel": "看因式分解",
+   "card": "quadratic-roots",
+   "params": {
+    "m": 2,
+    "n": 4
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知方程 \\(x^{2}-4x+c=0\\) 的一个根是 5，求另一个根和 c 的值。",
+   "hint": "用两根之和与两根之积。",
+   "answer": "另一个根是 -1，c=-5；两根之和为 4，两根之积为 c。",
+   "seconds": 25,
+   "replay": "solve",
+   "replayLabel": "看两根关系"
+  },
+  {
+   "kind": "extend",
+   "operator": "representation",
+   "stem": "解方程 \\((x-1)^{2}-4(x-1)-5=0\\)。",
+   "hint": "把 x-1 看成一个整体，设 t=x-1。",
+   "answer": "x=6 或 x=0；令 t=x-1，得 t^2-4t-5=0，t=5 或 -1，所以 x=6 或 0。",
+   "seconds": 30,
+   "replay": "read",
+   "replayLabel": "看标准形式"
+  }
+ ],
+ "output": "g5-g5-20261025-171841-d71937.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

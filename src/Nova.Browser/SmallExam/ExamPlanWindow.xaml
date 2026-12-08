@@ -1,0 +1,339 @@
+<Window x:Class="Nova.Browser.ExamPlanWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="切割方案制作" Width="1100" Height="760" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="CanResize"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewKeyUp="Window_PreviewKeyUp">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- 窗口控制按钮（最小化/最大化·还原/关闭） -->
+        <Style x:Key="WindowButton" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WindowCloseButton" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.ClosePressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock Text="切割方案制作" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource WindowButton}" Content="&#xE921;" ToolTip="最小化"
+                            Click="MinimizeButton_Click"/>
+                    <Button x:Name="MaxRestoreButton" Style="{StaticResource WindowButton}" Content="&#xE922;" ToolTip="最大化"
+                            Click="MaxRestoreButton_Click"/>
+                    <Button Style="{StaticResource WindowCloseButton}" Content="&#xE8BB;" ToolTip="关闭"
+                            Click="CloseButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左：底图 + 框选 -->
+            <Border Grid.Column="0" Background="{DynamicResource Theme.PanelAlt}"
+                    BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,8,10,0">
+                        <TextBlock Text="方案页" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="PageCombo" Width="170" Margin="6,0,0,0" Height="26" FontSize="12"
+                                  DisplayMemberPath="Display"
+                                  SelectionChanged="PageCombo_SelectionChanged"
+                                  Background="{DynamicResource Theme.Bg}"
+                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                  BorderBrush="{DynamicResource Theme.Border}"/>
+                        <Button Content="＋新增页" Style="{StaticResource ActBtn}" Margin="8,0,0,0" Padding="8,4"
+                                Click="AddPageButton_Click" ToolTip="一个学生要拍几张（正反面/多张卷）就建几页，页序=拍摄顺序"/>
+                        <Button Content="删除本页" Style="{StaticResource ActBtn}" Margin="6,0,0,0" Padding="8,4"
+                                Click="DeletePageButton_Click"/>
+                        <TextBlock Text="页名" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <TextBox x:Name="PageNameBox" Width="170" Style="{StaticResource InputBox}"
+                                 TextChanged="PageNameBox_TextChanged"
+                                 LostFocus="PageNameBox_LostFocus"
+                                 ToolTip="会下发给手机显示，如「试卷1正面」"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,8,10,6">
+                        <Button Content="从学生照片…" Style="{StaticResource PrimaryBtn}" Click="PickStudentPhotoButton_Click"
+                                ToolTip="用本场次已上传的学生真实照片作底图：透视/光照与实拍一致，切割误差更小（推荐）"/>
+                        <Button Content="选择空白卷…" Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="PickImageButton_Click"
+                                ToolTip="从磁盘选一张图（如空白卷电子档）作底图"/>
+                        <Button Content="撤销上一个" Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="UndoButton_Click"/>
+                        <Button Content="清空全部" Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="ClearButton_Click"/>
+                        <Button Content="考试信息区" Style="{StaticResource ActBtn}" Margin="12,0,0,0" Click="InfoBoxButton_Click"
+                                ToolTip="在第1页拖出一个矩形，框住「班级 / 姓名 / 学号」所在区域（建议只框页眉一行）。手机端选「全自动 AI 识别」时，上传第1页后自动识别；「手动确定考生」不调用模型"/>
+                        <Button Content="清除信息区" Style="{StaticResource ActBtn}" Margin="6,0,0,0" Click="ClearInfoBoxButton_Click"
+                                ToolTip="删除本页的考试信息区"/>
+                        <Button Content="适应" Style="{StaticResource ActBtn}" Margin="16,0,0,0" Click="ZoomFitButton_Click"
+                                ToolTip="缩放到适应窗口"/>
+                        <Button Content="100%" Style="{StaticResource ActBtn}" Margin="6,0,0,0" Click="ZoomActualButton_Click"
+                                ToolTip="按原始像素 1:1 显示"/>
+                        <Button Content="放大" Style="{StaticResource ActBtn}" Margin="6,0,0,0" Click="ZoomInButton_Click"/>
+                        <Button Content="缩小" Style="{StaticResource ActBtn}" Margin="6,0,0,0" Click="ZoomOutButton_Click"/>
+                        <Button Content="左转90°" Style="{StaticResource ActBtn}" Margin="16,0,0,0" Click="RotateLeftButton_Click"
+                                ToolTip="只旋转查看视角（照片角度不对时用来转正）；题框坐标与共享出去的位置保持不变"/>
+                        <Button Content="右转90°" Style="{StaticResource ActBtn}" Margin="6,0,0,0" Click="RotateRightButton_Click"
+                                ToolTip="只旋转查看视角（照片角度不对时用来转正）；题框坐标与共享出去的位置保持不变"/>
+                        <Button Content="裁剪底图…" Style="{StaticResource ActBtn}" Margin="16,0,0,0" Click="CropButton_Click"
+                                ToolTip="在图上拖出要保留的区域，裁掉多余背景（同步换算已有题框坐标）"/>
+                        <TextBlock x:Name="PaperInfo" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="PaperScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                  Padding="10,0,10,10"
+                                  PreviewMouseWheel="PaperScroll_PreviewMouseWheel"
+                                  PreviewMouseDown="PaperScroll_PreviewMouseDown"
+                                  PreviewMouseMove="PaperScroll_PreviewMouseMove"
+                                  PreviewMouseUp="PaperScroll_PreviewMouseUp">
+                        <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Canvas x:Name="Host" Background="Transparent" Focusable="True" FocusVisualStyle="{x:Null}"
+                                    MouseLeftButtonDown="Host_MouseLeftButtonDown"
+                                    MouseMove="Host_MouseMove"
+                                    MouseLeftButtonUp="Host_MouseLeftButtonUp"
+                                    MouseRightButtonDown="Host_MouseRightButtonDown"
+                                    KeyDown="Host_KeyDown">
+                                <Image x:Name="PaperImage" Canvas.Left="0" Canvas.Top="0" Stretch="Fill"/>
+                            </Canvas>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- 右：题目清单 -->
+            <Border Grid.Column="1" Margin="12,0,0,0" Background="{DynamicResource Theme.PanelAlt}"
+                    BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
+                <DockPanel Margin="10">
+                    <TextBlock DockPanel.Dock="Top" Text="题目清单" FontSize="13"
+                               Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,6">
+                        <Button Content="管理本卷标准…" Style="{StaticResource ActBtn}" Padding="10,5"
+                                Click="ManageRubricsButton_Click"
+                                ToolTip="新建/编辑本张试卷专属的评分标准；也可「导入…」选命题的 Word 参考答案（.docx）自动解析成各题得分点（不影响全局标准）"/>
+                        <Button Content="从全局导入…" Style="{StaticResource ActBtn}" Padding="10,5" Margin="8,0,0,0"
+                                Click="ImportGlobalRubricButton_Click"
+                                ToolTip="把「评分标准管理」里的某套标准复制一份到本卷"/>
+                        <Button Content="按参考答案补全" Style="{StaticResource ActBtn}" Padding="10,5" Margin="8,0,0,0"
+                                Click="ApplyAnswerKeyButton_Click"
+                                ToolTip="按题号把参考答案里的满分/题型/答案/评分标准套到本页题框（新画的框也会自动带出）"/>
+                        <Button Content="分值模板…" Style="{StaticResource ActBtn}" Padding="10,5" Margin="8,0,0,0"
+                                Click="ToggleTemplateButton_Click"
+                                ToolTip="按顺序批量套用题型/分值，如「选择:3x10, 填空:2x5, 解答:6x5」"/>
+                    </StackPanel>
+                    <StackPanel x:Name="TemplatePanel" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6"
+                                Visibility="Collapsed">
+                        <TextBox x:Name="TemplateBox" Width="240" Style="{StaticResource InputBox}"
+                                 ToolTip="格式：题型:满分x题数，逗号分隔，按题框顺序套用。例：选择:3x10, 填空:2x5, 解答:6x5"/>
+                        <Button Content="应用" Style="{StaticResource PrimaryBtn}" Padding="10,5" Margin="8,0,0,0"
+                                Click="ApplyTemplateButton_Click"/>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Note}" TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="左键拖拽画框 = 新增一题；点框可选中，拖动移动、拖角/边手柄改大小、方向键微调、Delete 删除、右键删除。Ctrl+滚轮缩放（以光标为中心）、滚轮上下平移、Shift+滚轮左右平移、空格+左键拖动或中键拖动平移；Ctrl+0 适应窗口、Ctrl+1 100%、双击空白切换适应/100%。客观题（选择/填空/判断）直接填参考答案，解答题绑定评分标准。"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="QuestionList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Theme.Panel}" CornerRadius="5"
+                                            Padding="8,6" Margin="0,0,0,6"
+                                            BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="92"/>
+                                                <ColumnDefinition Width="64"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <DockPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="题号" Style="{StaticResource Note}" VerticalAlignment="Center" Width="34"/>
+                                                <TextBox Text="{Binding No, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputBox}"/>
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,0,8,0">
+                                                <TextBlock Text="题型" Style="{StaticResource Note}" VerticalAlignment="Center" Width="34"/>
+                                                <ComboBox ItemsSource="{Binding KindOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedItem="{Binding Kind, Mode=TwoWay}"
+                                                          Height="26" FontSize="12" Padding="4,0"
+                                                          Background="{DynamicResource Theme.Bg}"
+                                                          Foreground="{DynamicResource Theme.TextPrimary}"
+                                                          BorderBrush="{DynamicResource Theme.Border}"/>
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="0" Grid.Column="2">
+                                                <TextBlock Text="满分" Style="{StaticResource Note}" VerticalAlignment="Center" Width="34"/>
+                                                <TextBox Text="{Binding MaxScore, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputBox}"/>
+                                            </DockPanel>
+                                            <Button Grid.Row="0" Grid.Column="3" Content="删" Style="{StaticResource ActBtn}"
+                                                    Padding="8,3" Margin="8,0,0,0" Click="RemoveQuestion_Click"/>
+
+                                            <!-- 客观题（选择/填空/判断）：直接填参考答案 -->
+                                            <DockPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,6,0,0"
+                                                       Visibility="{Binding IsObjective, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="答案" Style="{StaticResource Note}" VerticalAlignment="Center" Width="52"/>
+                                                <TextBox Text="{Binding Answer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource InputBox}"
+                                                         ToolTip="参考答案：选择填选项（如 B）；判断填 对/错；填空多空可用「；」分隔"/>
+                                            </DockPanel>
+
+                                            <!-- 解答题：绑定本卷评分标准 -->
+                                            <DockPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,6,0,0"
+                                                       Visibility="{Binding IsSolve, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="评分标准" Style="{StaticResource Note}" VerticalAlignment="Center" Width="52"/>
+                                                <ComboBox ItemsSource="{Binding PaperRubrics, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValue="{Binding RubricId, Mode=TwoWay}"
+                                                          SelectedValuePath="Id" DisplayMemberPath="Name"
+                                                          Height="26" FontSize="12"
+                                                          Background="{DynamicResource Theme.Bg}"
+                                                          Foreground="{DynamicResource Theme.TextPrimary}"
+                                                          BorderBrush="{DynamicResource Theme.Border}"/>
+                                            </DockPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="12,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock x:Name="Summary" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button x:Name="ReconcileButton" Content="按标准对齐满分" Style="{StaticResource ActBtn}"
+                            Click="ReconcileButton_Click"
+                            ToolTip="把每题满分改成其评分标准（按题号切片）得分点合计"/>
+                    <Button Content="取消" Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="CloseButton_Click"/>
+                    <Button Content="保存方案" Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0" Click="SaveButton_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="StatusText" Style="{StaticResource Note}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -39,6 +39,10 @@ public sealed class KeyboardHook : IDisposable
     private const int VK_0 = 0x30;           // 主键盘 0
     private const int VK_NUMPAD0 = 0x60;     // 小键盘 0
     private const int VK_P = 0x50;           // P（Ctrl+P 打印）
+    private const int VK_K = 0x4B;           // K（Ctrl+Alt+K 手机输入）
+    private const int VK_G = 0x47;           // G（Win+G 游戏栏：Nova 前台时吞掉）
+    private const int VK_LWIN = 0x5B;
+    private const int VK_RWIN = 0x5C;
     private const int VK_F12 = 0x7B;         // F12（开发者工具）
     private const uint GA_ROOT = 2;
     private const uint GW_OWNER = 4; // GetWindow：获取窗口的属主（owned window 链）
@@ -48,10 +52,16 @@ public sealed class KeyboardHook : IDisposable
     private readonly HookProc _proc; // 保持委托引用，防止被 GC
     private readonly HashSet<int> _downKeys = new(); // 当前按住的键：keydown 加入、keyup 移除，用于长按重复检测
     private readonly HashSet<int> _fired = new();    // 本次"按下→抬起"周期内已触发过动作的键：抬起前同一键不重复触发
+    /// <summary>刚吞掉 Win+G：随后要一并吞掉 Win 的抬起，否则松手时会弹出开始菜单。</summary>
+    private bool _winGArmed;
 
     /// <summary>截图热键（默认 F1）：**全局生效**——只要 Nova 在运行，任意软件前台按它都唤起
     /// 选区截图（Snipaste 式）。返回 true 吞掉该键（其他软件收不到，可在设置里改键/禁用）。</summary>
     public Func<bool>? CaptureHotkey;
+
+    /// <summary>录屏热键（默认 F2）：与截图热键同为**全局生效**——任意软件前台按它都唤起
+    /// 选区录屏。返回 true 吞掉该键。</summary>
+    public Func<bool>? RecordingHotkey;
 
     /// <summary>F10 且 Nova 前台时触发；返回 true 吞掉该键（分屏开关，WebView2 聚焦时也可靠）。</summary>
     public Func<bool>? SplitHotkey;
@@ -83,6 +93,9 @@ public sealed class KeyboardHook : IDisposable
     /// <summary>Ctrl+P 且 Nova 前台时触发；返回 true 吞掉该键（打印当前页面）。</summary>
     public Func<bool>? PrintHotkey;
 
+    /// <summary>Ctrl+Alt+K 且 Nova 前台时触发；返回 true 吞掉该键（手机输入二维码）。</summary>
+    public Func<bool>? PhoneInputHotkey;
+
     /// <summary>F12（纯键）且 Nova 前台时触发；返回 true 吞掉该键（开发者工具）。</summary>
     public Func<bool>? DevToolsHotkey;
 
@@ -109,6 +122,12 @@ public sealed class KeyboardHook : IDisposable
             {
                 _downKeys.Remove(vk); // keyup：释放 → 移出按下集合
                 _fired.Remove(vk);    // 周期结束：抬起后允许再次触发（"完整按下+抬起才算一次"）
+                // Win+G 被吞掉后，Win 的抬起也要吞：否则系统会认为"单独按了 Win 键"而弹出开始菜单。
+                if (_winGArmed && (vk == VK_LWIN || vk == VK_RWIN))
+                {
+                    _winGArmed = false;
+                    return (IntPtr)1;
+                }
             }
             else
             {
@@ -124,9 +143,10 @@ public sealed class KeyboardHook : IDisposable
 
                 // 快捷键动态读设置（0 = 禁用），改设置无需重启、实时生效
                 var cap = AppSettings.CaptureHotkey;
+                var rec = AppSettings.RecordingHotkey;
                 var reader = AppSettings.ReaderHotkey;
                 var split = AppSettings.SplitHotkey;
-                if (vk == cap || vk == reader || vk == split || vk == VK_F11 || vk == VK_ESCAPE)
+                if (vk == cap || vk == rec || vk == reader || vk == split || vk == VK_F11 || vk == VK_ESCAPE)
                 {
                     var plain = IsPlain();
                     var novaFg = IsNovaForeground();
@@ -138,6 +158,9 @@ public sealed class KeyboardHook : IDisposable
                             // 截图热键全局生效：不要求 Nova 前台（后台/最小化/别的软件里按都唤起），
                             // 多窗口防重由订阅方（MainWindow）完成——非激活且非 Primary 的窗口不响应
                             handled = plain && CaptureHotkey?.Invoke() == true;
+                        else if (vk == rec)
+                            // 录屏热键（默认 F2）与截图热键同样全局生效
+                            handled = plain && RecordingHotkey?.Invoke() == true;
                         else if (vk == reader)
                             handled = plain && novaFg && ReaderHotkey?.Invoke() == true;
                         else if (vk == split)
@@ -152,14 +175,29 @@ public sealed class KeyboardHook : IDisposable
                         _fired.Add(vk);
                         return (IntPtr)1; // 吞掉该键
                     }
-                    // 长按重复且 Nova 前台：也吞掉，防止漏到主窗口 WPF 兜底反复触发
-                    //（如长按 F9 反复切阅读模式）
-                    if ((isRepeat || cycleFired) && novaFg)
+                    // 长按重复 / 周期残留时也吞键：截图/录屏热键（纯 F1/F2）是 Nova 全局独占键——
+                    // 即使 Nova 在后台（最小化/桌面前台）也必须吞掉，否则 F1 会漏给 Windows
+                    // 打开"如何获取 Windows 帮助"（Edge）。其余热键仅在 Nova 前台才吞，
+                    // 防止长按 F9/F10 反复切模式漏给网页。
+                    if ((isRepeat || cycleFired)
+                        && (novaFg || ((vk == cap || vk == rec) && plain)))
                         return (IntPtr)1;
                 }
                 else
                 {
                     var novaFg = IsNovaForeground();
+                    // Win+G（Xbox 游戏栏）：教学一体机常把 Game Bar 精简掉，按下会弹
+                    // 「需要使用新应用以打开此 ms-gamingoverlay 链接，在 Microsoft Store 中查找应用」。
+                    // Nova 前台时直接吞掉；长按重复也吞，避免漏一次就触发协议。
+                    if (vk == VK_G && IsWin() && novaFg)
+                    {
+                        if (!isRepeat && !cycleFired)
+                        {
+                            _fired.Add(vk);
+                            _winGArmed = true; // 松手时连 Win 抬起一起吞，避免弹出开始菜单
+                        }
+                        return (IntPtr)1;
+                    }
                     if (!isRepeat && !cycleFired)
                     {
                         // 首次按下且本周期未触发才触发动作（吞掉）
@@ -203,6 +241,11 @@ public sealed class KeyboardHook : IDisposable
                             _fired.Add(vk);
                             return (IntPtr)1; // 吞掉 F12（开发者工具），网页收不到（WebView2 聚焦时也可靠）
                         }
+                        if (vk == VK_K && IsCtrlAlt() && novaFg && PhoneInputHotkey?.Invoke() == true)
+                        {
+                            _fired.Add(vk);
+                            return (IntPtr)1; // 吞掉 Ctrl+Alt+K（手机输入），网页收不到
+                        }
                     }
                     else if (novaFg && (isRepeat || cycleFired))
                     {
@@ -216,7 +259,8 @@ public sealed class KeyboardHook : IDisposable
                             || ((vk is VK_OEM_MINUS or VK_SUBTRACT) && IsCtrl())
                             || ((vk is VK_0 or VK_NUMPAD0) && IsCtrl())
                             || (vk == VK_P && IsCtrl())
-                            || (vk == VK_F12 && IsPlain()))
+                            || (vk == VK_F12 && IsPlain())
+                            || (vk == VK_K && IsCtrlAlt()))
                             return (IntPtr)1;
                     }
                 }
@@ -224,6 +268,11 @@ public sealed class KeyboardHook : IDisposable
         }
         return CallNextHookEx(_hook, nCode, wParam, lParam);
     }
+
+    /// <summary>Win 键按住（Win+G 游戏栏组合键）。</summary>
+    private static bool IsWin()
+        => (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0
+        || (GetAsyncKeyState(VK_RWIN) & 0x8000) != 0;
 
     /// <summary>纯 F1（未按 Ctrl/Shift/Alt）。</summary>
     private static bool IsPlain()
@@ -236,6 +285,12 @@ public sealed class KeyboardHook : IDisposable
         => (GetAsyncKeyState(0x11) & 0x8000) != 0   // Ctrl 按住
         && (GetAsyncKeyState(0x10) & 0x8000) != 0   // Shift 按住
         && (GetAsyncKeyState(0x12) & 0x8000) == 0;  // Alt 未按
+
+    /// <summary>Ctrl+Alt 按住且 Shift 未按（手机输入 Ctrl+Alt+K）。</summary>
+    private static bool IsCtrlAlt()
+        => (GetAsyncKeyState(0x11) & 0x8000) != 0   // Ctrl 按住
+        && (GetAsyncKeyState(0x12) & 0x8000) != 0   // Alt 按住
+        && (GetAsyncKeyState(0x10) & 0x8000) == 0;  // Shift 未按
 
     /// <summary>Ctrl 按住且 Shift/Alt 未按（页面内查找 Ctrl+F 的组合键）。</summary>
     private static bool IsCtrl()

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>整课课件 · 样张对比测评</title>
+<style>
+  :root{
+    --paper:#f7f5ef;--card:#fff;--ink:#171a1f;--ink2:#41474f;--muted:#828a94;--line:#e4dfd3;
+    --accent:#1f4e79;--accent-soft:#eaf0f6;--warm:#a2472c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:1320px;margin:0 auto;padding:26px 22px 60px}
+  header.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  header.top h1{font-size:24px;margin:0;letter-spacing:.5px}
+  header.top p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6;max-width:760px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:1px;color:var(--accent);background:var(--accent-soft);
+       border-radius:999px;padding:4px 10px;margin-left:auto}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:10px;
+       padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .tab small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab.on small{color:#cfe0ef}
+
+  /* stage */
+  .stage{background:#111;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(20,30,40,.18);
+         aspect-ratio:16/9;position:relative}
+  .stage iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  .note{font-size:12.5px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+
+  /* form */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:20px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .q{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+  .q:first-of-type{border-top:0}
+  .q p{margin:0;font-size:14px;color:var(--ink2);line-height:1.5}
+  .scale{display:flex;gap:4px}
+  .scale label{cursor:pointer}
+  .scale input{display:none}
+  .scale span{display:flex;align-items:center;justify-content:center;width:34px;height:30px;border:1px solid var(--line);
+              border-radius:7px;font-size:13px;color:var(--ink2);background:#fff}
+  .scale input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .pick{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .pick label{cursor:pointer}
+  .pick input{display:none}
+  .pick span{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:#fff}
+  .pick input:checked + span{border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--accent-soft)}
+  textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+           font-family:inherit;font-size:13.5px;line-height:1.6;resize:vertical;background:#fff}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  button.primary{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:9px;
+                 padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);border-radius:9px;
+               padding:10px 16px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .saved{color:#3f9c6b;font-size:13px}
+  footer{margin-top:26px;color:var(--muted);font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>整课课件 · 样张对比测评</h1>
+      <p>同一课题、同一页（八年级上 13.3.1「三角形的内角」· 环节三 演绎证明），三版只改一个变量：<b>A 是现状</b>（深色、纯文本），<b>B 加结构</b>（环节/时间/目标/备注，公式仍是纯文本），<b>C 加数学表达</b>（公式排版 + 图形 + 板书区 + 课堂工具）。</p>
+    </div>
+    <span class="tag">研究用样张 · 非产品代码</span>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-src="a-plain.html">A · 纯文本版（现状）<small>深色幻灯片 · 无环节</small></button>
+    <button class="tab" data-src="b-skeleton.html">B · 骨架版<small>环节 / 时间 / 目标 / 备注</small></button>
+    <button class="tab" data-src="c-math.html">C · 骨架 + 数学表达<small>公式 / 图形 / 板书 / 课堂工具</small></button>
+  </div>
+
+  <div class="stage"><iframe id="frame" src="a-plain.html" title="样张"></iframe></div>
+  <div class="note" id="note">提示：按 F11 全屏或把窗口放大到 1400px 以上，更接近教室投影的观感；C 版的公式与图形需要本地 MathJax（同目录相对路径已接好）。</div>
+
+  <div class="panel">
+    <h2>看完三版，请打分</h2>
+    <p class="sub">1 = 完全不行，5 = 可以直接拿去上课。评分与意见会汇总成一段记录，方便带回研究。</p>
+
+    <div id="questions"></div>
+
+    <div style="margin-top:16px">
+      <p style="font-size:14px;color:var(--ink2);margin:0 0 8px">如果只能带一版进教室，你选：</p>
+      <div class="pick" id="pick"></div>
+    </div>
+
+    <div style="margin-top:16px">
+      <p style="font-size:14px;color:var(--ink2);margin:0 0 8px">最想改的一处（越具体越好）：</p>
+      <textarea id="wish" placeholder="例如：例题要给步骤；板书区太窄；环节导航字太小；公式里的角标看不清……"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="copy">生成记录并复制</button>
+      <button class="ghost" id="reset">清空</button>
+      <span class="saved" id="saved"></span>
+    </div>
+
+    <div style="margin-top:14px">
+      <textarea id="record" placeholder="记录会出现在这里，可直接粘贴到访谈纪要。" style="min-height:120px"></textarea>
+    </div>
+  </div>
+
+  <footer>
+    Nova 研究样张 · 2026-10-31 · 只用于对比“结构”和“数学表达”两个变量，不代表最终视觉方案。<br>
+    A 版复刻当前整课课件的视觉与信息密度；B/C 版为候选方向，正式实现以可用性与课堂可读性为准。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const qs = [
+    "这一页能直接拿去上课吗？",
+    "结构是否清楚（知道现在在哪个环节、还剩多久）？",
+    "公式与图形是否可信、看得清？",
+    "板书区能不能替代一部分黑板？",
+    "视觉是否适合教室投影（后排能看清）？",
+    "学生会不会更容易跟上推导？"
+  ];
+  const KEY = "nova-whole-proto-eval-v1";
+
+  const tabs = document.getElementById("tabs");
+  const frame = document.getElementById("frame");
+  const note = document.getElementById("note");
+  const notes = {
+    "a-plain.html": "A：现状复刻——深色背景、无环节信息，公式用等宽字体（x^2、∠A+∠B=180°），课堂只有翻页与显示答案。",
+    "b-skeleton.html": "B：只加结构——顶部环节导航与剩余时间、本环节目标、教师备注、设问；公式仍是纯文本，没有图与板书。",
+    "c-math.html": "C：结构 + 数学表达——公式真正排版、图形带辅助线与角标、右侧板书区、底栏课堂工具（点名/拍照/计时）。"
+  };
+  tabs.addEventListener("click", function(e){
+    const b = e.target.closest(".tab"); if(!b) return;
+    [...tabs.children].forEach(t => t.classList.toggle("on", t === b));
+    frame.src = b.dataset.src;
+    note.textContent = notes[b.dataset.src] || "";
+  });
+
+  // 评分
+  const box = document.getElementById("questions");
+  qs.forEach(function(text, i){
+    const row = document.createElement("div");
+    row.className = "q";
+    let scale = "";
+    for (let v = 1; v <= 5; v++){
+      scale += '<label><input type="radio" name="q'+i+'" value="'+v+'"><span>'+v+'</span></label>';
+    }
+    row.innerHTML = '<p>' + (i+1) + '. ' + text + '</p><div class="scale">' + scale + '</div>';
+    box.appendChild(row);
+  });
+
+  // 选择
+  const pick = document.getElementById("pick");
+  ["A 纯文本版", "B 骨架版", "C 骨架 + 数学表达"].forEach(function(t, i){
+    const l = document.createElement("label");
+    l.innerHTML = '<input type="radio" name="pick" value="'+t+'"><span>'+t+'</span>';
+    pick.appendChild(l);
+  });
+
+  const wish = document.getElementById("wish");
+  const record = document.getElementById("record");
+  const saved = document.getElementById("saved");
+
+  function load(){
+    try{
+      const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+      (d.q || []).forEach(function(v, i){
+        const el = document.querySelector('input[name="q'+i+'"][value="'+v+'"]');
+        if (el) el.checked = true;
+      });
+      if (d.pick){
+        const el = document.querySelector('input[name="pick"][value="'+d.pick+'"]');
+        if (el) el.checked = true;
+      }
+      if (d.wish) wish.value = d.wish;
+      if (d.record) record.value = d.record;
+    }catch(e){}
+  }
+  function save(){
+    const q = qs.map(function(_, i){
+      const el = document.querySelector('input[name="q'+i+'"]:checked');
+      return el ? Number(el.value) : 0;
+    });
+    const p = document.querySelector('input[name="pick"]:checked');
+    localStorage.setItem(KEY, JSON.stringify({ q:q, pick:p ? p.value : "", wish:wish.value, record:record.value }));
+  }
+  load();
+  document.addEventListener("change", function(){ save(); build(false); });
+  wish.addEventListener("input", function(){ save(); });
+
+  function build(copy){
+    const q = qs.map(function(_, i){
+      const el = document.querySelector('input[name="q'+i+'"]:checked');
+      return el ? Number(el.value) : 0;
+    });
+    const p = document.querySelector('input[name="pick"]:checked');
+    const avg = q.filter(Boolean).length ? (q.reduce((a,b)=>a+b,0) / q.filter(Boolean).length) : 0;
+    const lines = [];
+    lines.push("【整课课件样张测评】" + new Date().toLocaleString("zh-CN"));
+    lines.push("课题：八年级上 13.3.1 三角形的内角 · 环节三 演绎证明");
+    qs.forEach(function(t, i){ lines.push((i+1) + ". " + t + " —— " + (q[i] ? q[i] + "/5" : "未评")); });
+    if (avg) lines.push("平均分：" + avg.toFixed(1) + "/5");
+    lines.push("只带一版进教室：" + (p ? p.value : "未选"));
+    lines.push("最想改的一处：" + (wish.value.trim() || "（未填）"));
+    const text = lines.join("\n");
+    record.value = text;
+    save();
+    if (copy){
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function(){
+        saved.textContent = "已复制";
+        setTimeout(function(){ saved.textContent = ""; }, 1800);
+      }, function(){
+        record.select(); document.execCommand("copy");
+        saved.textContent = "已复制";
+      });
+    }
+  }
+  build(false);
+
+  document.getElementById("copy").addEventListener("click", function(){ build(true); });
+  document.getElementById("reset").addEventListener("click", function(){
+    localStorage.removeItem(KEY);
+    document.querySelectorAll('input[type=radio]').forEach(function(el){ el.checked = false; });
+    wish.value = ""; record.value = ""; saved.textContent = "已清空";
+    setTimeout(function(){ saved.textContent = ""; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>

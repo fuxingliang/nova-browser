@@ -1,0 +1,520 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-triangle-area-max",
+  "title": "抛物线中三角形面积的最大值",
+  "subtitle": "底固定，高最大——配方找顶点",
+  "problem": {
+    "text": "抛物线 \\(y=-x^2+2x+3\\) 与 x 轴交于 \\(A、B\\) 两点，点 \\(P\\) 在抛物线上且在第一象限。求 \\(\\triangle PAB\\) 面积的最大值，并求此时点 \\(P\\) 的坐标。",
+    "condition": "与 x 轴交于 A、B；P 在第一象限",
+    "note": "二次函数与面积最值",
+    "marks": [
+      {
+        "text": "与 x 轴交于 \\(A、B\\) 两点",
+        "style": "wave",
+        "figure": ["roots"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "点 \\(P\\) 在抛物线上且在第一象限",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+      }
+    ]
+  },
+  "figure": {"xMin": -3, "xMax": 5, "yMin": -2, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "抛物线与 x 轴的交点怎么求？",
+        "hint": "令 y=0",
+        "hintAfter": 3,
+        "answer": "A(-1,0)，B(3,0)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先读题：抛物线 y 等于负 x 方加二 x 加三，与 x 轴交于 A、B 两点。",
+          "show": "抛物线 \\(y=-x^2+2x+3\\) 与 x 轴交于 \\(A、B\\) 两点。"
+        },
+        {
+          "say": "点 P 在抛物线上，而且在第一象限，要求三角形 PAB 面积的最大值。",
+          "show": "点 \\(P\\) 在抛物线上且在第一象限，求 \\(\\triangle PAB\\) 面积的最大值。"
+        },
+        {
+          "say": "看到面积最大，先想：底是谁？高是谁？",
+          "show": "面积最大：先找底和高。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.7},
+          "seconds": 6,
+          "figure": ["curve", "roots"],
+          "label": "先看抛物线与 x 轴的两个交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "开口向下",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.2}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 1,
+          "region": "main",
+          "text": "① 读题：抛物线与 x 轴交于 A、B"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "先求交点，再定底和高"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": -1, "b": 2, "c": 3},
+        {
+          "type": "points",
+          "id": "roots",
+          "points": [
+            {"x": -1, "y": 0, "label": "A", "dx": -10, "dy": 20},
+            {"x": 3, "y": 0, "label": "B", "dx": 10, "dy": 20}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "label": "求交点",
+      "gap": {
+        "seconds": 8,
+        "label": "AB 的长度是多少？",
+        "hint": "用两点横坐标相减",
+        "hintAfter": 3,
+        "answer": "AB=4",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "要求交点，就令 y 等于零。",
+          "show": "令 \\(y=0\\)，得 \\(-x^2+2x+3=0\\)。"
+        },
+        {
+          "say": "两边乘负一，整理成 x 方减二 x 减三等于零。",
+          "show": "\\(x^2-2x-3=0\\)。"
+        },
+        {
+          "say": "因式分解，得到 x 减三乘 x 加一等于零，所以 x 等于三或负一。",
+          "show": "\\((x-3)(x+1)=0\\)，所以 \\(x=3\\) 或 \\(x=-1\\)。"
+        },
+        {
+          "say": "因此 A 是负一逗号零，B 是三逗号零，底 AB 的长度就是四。",
+          "show": "所以 \\(A(-1,0)\\)，\\(B(3,0)\\)，\\(AB=4\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "roots", "sentence": 3, "frac": 0.8},
+          "seconds": 5,
+          "figure": ["roots"],
+          "label": "两个交点确定底边 AB"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "交点 A、B",
+          "tone": "key",
+          "at": {"section": "roots", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "令 \\(y=0\\)：\\(-x^2+2x+3=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x^2-2x-3=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\((x-3)(x+1)=0\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 2,
+          "region": "main",
+          "text": "\\(A(-1,0)\\)，\\(B(3,0)\\)，\\(AB=4\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "tip",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "交点定底：横坐标差就是底长"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "roots", "sentence": 3, "frac": 0.8},
+          "tone": "equal",
+          "figure": ["roots"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "area",
+      "label": "表示面积",
+      "gap": {
+        "seconds": 9,
+        "label": "面积表达式写对了吗？",
+        "hint": "底乘高的一半，高就是 P 的纵坐标",
+        "hintAfter": 3,
+        "answer": "S=-2x^2+4x+6",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "现在看三角形 PAB，底 AB 已经固定为四。",
+          "show": "\\(\\triangle PAB\\) 的底 \\(AB=4\\)。"
+        },
+        {
+          "say": "高就是点 P 到 x 轴的距离，因为 P 在第一象限，高正好等于 P 的纵坐标 y。",
+          "show": "高 \\(h=y_P\\)，且 \\(y_P>0\\)。"
+        },
+        {
+          "say": "设 P 的横坐标为 x，则纵坐标是负 x 方加二 x 加三。",
+          "show": "设 \\(P(x,-x^2+2x+3)\\)，其中 \\(0<x<3\\)。"
+        },
+        {
+          "say": "面积等于二分之一乘四再乘 y，也就是二 y，代入得到负二 x 方加四 x 加六。",
+          "show": "\\(S=\\frac12\\cdot4\\cdot y=2y=-2x^2+4x+6\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "area", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["curve", "roots"],
+          "label": "底固定，面积只随高变化"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "底 AB=4",
+          "tone": "key",
+          "at": {"section": "area", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "高就是 y",
+          "tone": "key",
+          "at": {"section": "area", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\(AB=3-(-1)=4\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 2,
+          "region": "main",
+          "text": "设 \\(P(x,y)\\)，高 \\(h=y\\)（\\(0<x<3\\)）"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "设 \\(P(x,-x^2+2x+3)\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S=\\frac12\\cdot4\\cdot y=2y=-2x^2+4x+6\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "P 在第一象限，高取纵坐标本身"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "area", "sentence": 2, "frac": 0.6},
+          "tone": "angle",
+          "figure": ["curve"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "max",
+      "label": "配方求最值",
+      "gap": {
+        "seconds": 9,
+        "label": "面积最大时 P 的坐标是什么？",
+        "hint": "先找配方后的顶点横坐标",
+        "hintAfter": 3,
+        "answer": "P(1,4)，最大面积 8",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "这是一个开口向下的二次函数，配方求最大值。",
+          "show": "\\(S=-2x^2+4x+6\\)。"
+        },
+        {
+          "say": "提出负二，配成负二乘 x 减一的平方，再加八。",
+          "show": "\\(S=-2(x-1)^2+8\\)。"
+        },
+        {
+          "say": "因为负二小于零，所以 x 等于一时，面积取最大值八。",
+          "show": "所以 \\(x=1\\) 时，\\(S_{\\max}=8\\)。"
+        },
+        {
+          "say": "把 x 等于一代回抛物线，y 等于四，点 P 就是一逗号四，确实在第一象限。",
+          "show": "此时 \\(y=4\\)，\\(P(1,4)\\)，满足第一象限。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "max", "sentence": 4, "frac": 0.2},
+          "seconds": 6,
+          "figure": ["P", "curve"],
+          "label": "顶点 P 就是面积最大时的位置"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "顶点 P",
+          "tone": "key",
+          "at": {"section": "max", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S=-2(x^2-2x)+6\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S=-2(x-1)^2+8\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(-2<0\\)，\\(x=1\\) 时 \\(S\\) 取最大值 8"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(S_{\\max}=8\\)，此时 \\(P(1,4)\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "key",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "最后检验：P 在第一象限"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "max", "sentence": 3, "frac": 0.5},
+          "tone": "right",
+          "figure": ["P"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "P",
+          "points": [
+            {"x": 1, "y": 4, "label": "P(1,4)", "dx": 10, "dy": -12}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 7,
+        "label": "这类题的关键是什么？",
+        "hint": "底固定，看高",
+        "hintAfter": 2,
+        "answer": "先求交点定底，再配方求高最大",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后回顾：底 AB 固定，面积最大就转化为高最大。",
+          "show": "底固定 \\(\\Rightarrow\\) 高最大 \\(\\Rightarrow\\) 面积最大。"
+        },
+        {
+          "say": "高就是 P 的纵坐标，所以找抛物线的最高点，也就是顶点。",
+          "show": "高最大即找抛物线顶点。"
+        },
+        {
+          "say": "解完别忘了检验：P 要在第一象限。",
+          "show": "检验：\\(P(1,4)\\) 在第一象限。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["P", "roots"],
+          "label": "底和高都看清，最大值就出来了"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "底固定 → 高最大 → 面积最大"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "高最大就是找顶点"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "别忘检验 P 在第一象限"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "x=-1 时函数值为 0",
+      "expr": "-(-1)**2+2*(-1)+3",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "顶点纵坐标为 4",
+      "expr": "-(1)**2+2*1+3",
+      "expect": "4"
+    },
+    {
+      "type": "value_at",
+      "label": "面积最大值为 8",
+      "expr": "2*4",
+      "expect": "8"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\(y=-x^2+5x-6\\) 与 x 轴交于 \\(A、B\\) 两点，求 \\(A、B\\) 的坐标。",
+      "hint": "令 \\(y=0\\)，把方程因式分解。",
+      "answer": "令 \\(-x^2+5x-6=0\\)，即 \\(x^2-5x+6=0\\)，得 \\((x-2)(x-3)=0\\)，所以 \\(A(2,0)\\)，\\(B(3,0)\\)。",
+      "seconds": 22,
+      "replay": "roots",
+      "replayLabel": "回到求交点",
+      "card": "parabola-roots",
+      "params": {"m": 2, "n": 3}
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "若把底边改为 \\(AB=6\\)，点 \\(P\\) 仍在抛物线 \\(y=-x^2+2x+3\\) 上且在第一象限，三角形 \\(PAB\\) 面积的最大值是多少？",
+      "hint": "底变大了，高最大还是顶点的纵坐标。",
+      "answer": "高最大仍为 4，所以 \\(S_{\\max}=\\frac12\\times6\\times4=12\\)。",
+      "seconds": 22,
+      "replay": "area",
+      "replayLabel": "回到面积表示"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "在抛物线 \\(y=-x^2+2x+3\\) 上再取一点 \\(Q\\)，使三角形 \\(QAB\\) 的面积为 6，求 \\(Q\\) 的横坐标。",
+      "hint": "面积是 6，底 \\(AB=4\\)，先求高。",
+      "answer": "由 \\(S=\\frac12\\times4\\times y_Q=6\\)，得 \\(y_Q=3\\)。解 \\(-x^2+2x+3=3\\)，得 \\(x=0\\) 或 \\(x=2\\)，所以 \\(Q\\) 的横坐标为 0 或 2。",
+      "seconds": 24,
+      "replay": "max",
+      "replayLabel": "回到配方求最值"
+    }
+  ]
+}

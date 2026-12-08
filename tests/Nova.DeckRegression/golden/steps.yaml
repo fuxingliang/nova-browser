@@ -1,0 +1,99 @@
+meta: {title: 流程条测试, grade: 七年级, subject: 数学, minutes: 45}
+slides:
+  - title: 解方程的两步
+    type: demo
+    cycle: 探究新知
+    do: 说出每一步用了哪条性质
+    minutes: 6
+    stem: "像 \\(x+2x+4x=140\\) 这样的方程，要经过哪两步？"
+    steps:
+      - label: 第一步
+        title: 合并同类项
+        formula: "\\(x+2x+4x=140\\)"
+        result: "\\(7x=140\\)"
+        note: "把含 \\(x\\) 的项合起来"
+      - label: 第二步
+        title: 系数化为 1
+        formula: "\\(7x=140\\)"
+        result: "\\(x=20\\)"
+        note: 两边同时除以 7
+    reveals:
+      - 合并不是新知识，是乘法分配律的逆运算
+      - 追问：两步能交换吗？不能——不先合并，就不知道除以几
+  - title: 去分母到化 1 的流水线
+    type: demo
+    cycle: 探究新知
+    do: 跟着行号说每一步该做什么
+    minutes: 8
+    steps:
+      - title: 去分母
+        formula: "\\(3(x-1)-2(2x+1)=6\\)"
+        note: 两边乘 6
+      - title: 去括号
+        formula: "\\(3x-3-4x-2=6\\)"
+        note: "-2×1=-2"
+      - title: 合并同类项
+        formula: "\\(-x-5=6\\)"
+        note: "3-4=-1"
+      - title: 移项
+        formula: "\\(-x=6+5\\)"
+        note: "-5 移过去变 +5"
+      - title: 系数化为 1
+        formula: "\\(x=-11\\)"
+        note: 两边乘 -1
+    reveals:
+      - 移项和合并不是一回事：移项只搬位置，合并在同一边算系数
+  - title: 一步不是流程
+    type: define
+    cycle: 探究新知
+    do: 看定义
+    minutes: 2
+    steps:
+      - title: 只有一步
+        formula: "\\(x=1\\)"
+  - title: 横向四步超限
+    type: demo
+    cycle: 探究新知
+    do: 看流程
+    minutes: 2
+    steps_layout: horizontal
+    steps:
+      - title: 第一步动作
+      - title: 第二步动作
+      - title: 第三步动作
+      - title: 第四步动作
+  - title: 说明过长
+    type: demo
+    cycle: 例题精讲
+    do: 看流程
+    minutes: 2
+    steps:
+      - title: 移项
+        formula: "\\(x=2\\)"
+        note: 这一条说明故意写得非常长非常长非常长非常长非常长非常长非常长非常长非常长超过四十个字了
+      - title: 合并
+        formula: "\\(x=3\\)"
+  - title: 九步必须拆页
+    type: demo
+    cycle: 例题精讲
+    do: 看流程
+    minutes: 2
+    steps:
+      - title: 一
+        formula: "\\(1\\)"
+      - title: 二
+        formula: "\\(2\\)"
+      - title: 三
+        formula: "\\(3\\)"
+      - title: 四
+        formula: "\\(4\\)"
+      - title: 五
+        formula: "\\(5\\)"
+      - title: 六
+        formula: "\\(6\\)"
+      - title: 七
+        formula: "\\(7\\)"
+      - title: 八
+        formula: "\\(8\\)"
+      - title: 九
+        formula: "\\(9\\)"

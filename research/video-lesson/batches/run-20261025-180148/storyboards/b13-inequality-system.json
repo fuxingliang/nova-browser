@@ -1,0 +1,401 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180500-f633d5",
+ "title": "一元一次不等式组与整数解",
+ "subtitle": "分别解 · 取公共 · 挑整数",
+ "problem": {
+  "text": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并写出它的整数解。",
+  "condition": "两个不等式要同时成立，先分别解，再取公共部分",
+  "note": "一元一次不等式组 · 求整数解",
+  "marks": [
+   {
+    "text": "\\(2x-1>3\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "\\(x-3\\le 1\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "整数解",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.85
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路与易错",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "两个不等式要分别解，还是合在一起解？",
+    "hint": "先各自解，再取公共部分",
+    "hintAfter": 3,
+    "answer": "分别解，再取公共部分",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们来看这道题：解不等式组，二x减一大于三，并且x减三小于等于一，最后还要写出它的整数解。",
+     "show": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并写出它的整数解。"
+    },
+    {
+     "say": "不等式组要把两个不等式分别解出来，再找它们的公共部分；整数解就是公共部分里的整数。",
+     "show": "先分别解，再取公共部分；最后挑出整数解。"
+    },
+    {
+     "say": "注意“且”表示两个条件要同时满足，不能只满足一个。",
+     "show": "“且”：两个不等式同时成立。"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：解不等式组，并写整数解"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "“且”表示两个条件同时满足"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve-first",
+   "label": "解第一个不等式",
+   "gap": {
+    "seconds": 8,
+    "label": "第一个不等式解得 x 大于几？",
+    "hint": "先移项，再除以 2",
+    "hintAfter": 3,
+    "answer": "x>2",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先解第一个不等式：二x减一大于三。",
+     "show": "\\(2x-1>3\\)"
+    },
+    {
+     "say": "把负一移到右边，得到二x大于四；两边同时除以二，得到x大于二。",
+     "show": "\\(2x-1>3 \\Rightarrow 2x>4 \\Rightarrow x>2\\)"
+    },
+    {
+     "say": "这里除以的是正数二，所以不等号方向不变。",
+     "show": "除以正数，不等号方向不变。"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 解第一个不等式"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(2x-1>3 \\Rightarrow 2x>4 \\Rightarrow x>2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "除以正数 2，不等号方向不变"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve-second",
+   "label": "解第二个不等式",
+   "gap": {
+    "seconds": 8,
+    "label": "第二个不等式的解集是什么？",
+    "hint": "移项时负三变正三",
+    "hintAfter": 3,
+    "answer": "x≤4，且包含 4",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "再解第二个不等式：x减三小于等于一。",
+     "show": "\\(x-3\\le 1\\)"
+    },
+    {
+     "say": "把负三移到右边，得到x小于等于四。",
+     "show": "\\(x-3\\le 1 \\Rightarrow x\\le 4\\)"
+    },
+    {
+     "say": "这个不等号是“小于等于”，所以四要包含在解集里。",
+     "show": "“≤”表示端点 4 要取到。"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 解第二个不等式"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x-3\\le 1 \\Rightarrow x\\le 4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "“≤”包含端点 4"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "combine",
+   "label": "取公共部分",
+   "gap": {
+    "seconds": 10,
+    "label": "这个不等式组的整数解是哪几个？",
+    "hint": "在 2 和 4 之间找整数，注意 4 能取到",
+    "hintAfter": 3,
+    "answer": "3、4",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "现在把两个解集放在一起看：x要大于二，同时x要小于等于四。",
+     "show": "\\(x>2\\) 且 \\(x\\le 4\\)"
+    },
+    {
+     "say": "公共部分就是二小于x小于等于四。",
+     "show": "\\(2<x\\le 4\\)"
+    },
+    {
+     "say": "在这个范围里的整数有3和4，所以整数解是3、4。",
+     "show": "整数解：\\(3,4\\)"
+    },
+    {
+     "say": "我们可以用数轴检查：二处空心，四处实心，中间夹着的整数正好是3和4。",
+     "show": "数轴：2 处空心，4 处实心。"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "两个解集：\\(x>2\\) 且 \\(x\\le 4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "公共部分：\\(2<x\\le 4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "整数解：\\(3,4\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "数轴：2 处空心，4 处实心"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "检验与小结",
+   "gap": {
+    "seconds": 10,
+    "label": "如果题目改问“非负整数解”，答案会变吗？",
+    "hint": "非负整数包括 0",
+    "hintAfter": 3,
+    "answer": "不会变，仍是 3、4；0、1、2 不在解集内",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "最后检查一下：三和四都满足两个不等式吗？三大于二，四小于等于四，都满足。",
+     "show": "检验：\\(x=3\\) 与 \\(x=4\\) 都满足原不等式组。"
+    },
+    {
+     "say": "解不等式组的关键是：分别解、取公共、再按题目要求挑整数。",
+     "show": "口诀：分别解 → 取公共 → 挑整数。"
+    },
+    {
+     "say": "注意“大于”不包含二，“小于等于”包含四，整数解才不会多写或少写。",
+     "show": "端点：2 不取，4 取到。"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "代回检验：3、4 都满足"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "口诀：分别解 → 取公共 → 挑整数"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "端点：2 不取，4 取到"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "第一个不等式边界 x=2",
+   "expr": "(3+1)/2",
+   "expect": 2
+  },
+  {
+   "type": "value_at",
+   "label": "第二个不等式边界 x=4",
+   "expr": "1+3",
+   "expect": 4
+  },
+  {
+   "type": "value_at",
+   "label": "整数解下界 3",
+   "expr": "2+1",
+   "expect": 3
+  },
+  {
+   "type": "value_at",
+   "label": "整数解上界 4",
+   "expr": "4-0",
+   "expect": 4
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "解不等式组 \\(3x-2>7\\) 且 \\(x-5\\le 0\\)，并写出它的整数解。",
+   "hint": "先分别解两个不等式，再取公共部分。",
+   "answer": "4、5；由 3x-2>7 得 x>3，由 x-5≤0 得 x≤5，所以 3<x≤5，整数解为 4、5。",
+   "seconds": 30,
+   "replay": "solve-first",
+   "replayLabel": "回看第一个不等式怎么解"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若不等式组 \\(2x-1>3\\) 且 \\(x-m\\le 1\\) 的整数解只有 3、4，求 m 的取值范围。",
+   "hint": "先解出 x>2，再让右端点落在 4 与 5 之间。",
+   "answer": "3≤m<4；由 x≤m+1，整数解到 4 为止，所以 4≤m+1<5，解得 3≤m<4。",
+   "seconds": 40,
+   "replay": "combine",
+   "replayLabel": "回看公共部分"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并求它的所有整数解的乘积。",
+   "hint": "先找到整数解 3、4，再相乘。",
+   "answer": "12；整数解为 3、4，乘积为 3×4=12。",
+   "seconds": 25,
+   "replay": "combine",
+   "replayLabel": "回到整数解"
+  }
+ ],
+ "output": "g5-g5-20261025-180500-f633d5.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

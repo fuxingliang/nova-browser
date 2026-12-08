@@ -1,0 +1,388 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "linear-function-quadrant-parameter",
+  "title": "一次函数图象过象限求参数范围",
+  "subtitle": "由 k、b 的符号列不等式组",
+  "problem": {
+    "text": "一次函数 \\( y=(2m-3)x+m-1 \\) 的图象经过第一、二、四象限，求 \\( m \\) 的取值范围。",
+    "condition": "图象经过第一、二、四象限",
+    "note": "一次函数图象与参数范围",
+    "marks": [
+      {
+        "text": "y=(2m-3)x+m-1",
+        "style": "wave",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.25
+        }
+      },
+      {
+        "text": "第一、二、四象限",
+        "style": "mark",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.55
+        }
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -5,
+    "yMax": 5
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {
+        "id": "main",
+        "title": "主板书 · 规范过程",
+        "width": 0.62
+      },
+      {
+        "id": "side",
+        "title": "副板书 · 思路",
+        "width": 0.38
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这个一次函数的 k 和 b 分别是什么？",
+        "hint": "对照 y=kx+b 找系数",
+        "hintAfter": 3,
+        "answer": "k=2m-3，b=m-1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看题目。一次函数 y 等于 2m 减 3 倍的 x，再加 m 减 1，它的图象经过第一、二、四象限，要求 m 的取值范围。",
+          "show": "先看题目。一次函数 \\( y=(2m-3)x+m-1 \\) 的图象经过第一、二、四象限，要求 \\( m \\) 的取值范围。"
+        },
+        {
+          "say": "这里 m 是参数，所以 k 和 b 都不是定数，而是随着 m 变化。",
+          "show": "这里 \\( m \\) 是参数，所以 \\( k=2m-3 \\)，\\( b=m-1 \\) 都随 \\( m \\) 变化。"
+        },
+        {
+          "say": "我们先把一次函数的 k 和 b 标出来：k 等于 2m 减 3，b 等于 m 减 1。",
+          "show": "\\( k=2m-3 \\)，\\( b=m-1 \\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\( y=(2m-3)x+m-1 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "m 是参数，k、b 都随 m 变"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\( k=2m-3,\\ b=m-1 \\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "analysis",
+      "label": "看图象",
+      "gap": {
+        "seconds": 8,
+        "label": "为什么是 k<0、b>0？",
+        "hint": "看直线的走向和与 y 轴的交点",
+        "hintAfter": 3,
+        "answer": "图象从左上到右下，且交 y 轴正半轴",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "一次函数的图象是一条直线。k 决定直线的倾斜方向：k 大于零，从左到右上升；k 小于零，从左到右下降。",
+          "show": "\\( k>0 \\) 上升，\\( k<0 \\) 下降。"
+        },
+        {
+          "say": "b 决定直线与 y 轴的交点：b 大于零，交在正半轴；b 小于零，交在负半轴。",
+          "show": "\\( b>0 \\) 交 y 轴正半轴，\\( b<0 \\) 交负半轴。"
+        },
+        {
+          "say": "现在图象经过第一、二、四象限。它从左上往右下走，所以 k 必须小于零；它与 y 轴交在正半轴，所以 b 必须大于零。",
+          "show": "经过第一、二、四象限 \\( \\Rightarrow k<0,\\ b>0 \\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "k 决定升降：\\( k<0 \\) 下降"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "b 决定截距：\\( b>0 \\) 交 y 轴正半轴"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "过一、二、四象限 \\( \\Rightarrow k<0,\\ b>0 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "画草图：左上到右下"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "ineq",
+      "label": "列不等式",
+      "gap": {
+        "seconds": 10,
+        "label": "这两个不等式分别怎么解？",
+        "hint": "移项、系数化一",
+        "hintAfter": 3,
+        "answer": "m<3/2 且 m>1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "把 k 和 b 换回 m 的式子：k 等于 2m 减 3，所以 2m 减 3 小于零。",
+          "show": "\\( 2m-3<0 \\)。"
+        },
+        {
+          "say": "b 等于 m 减 1，所以 m 减 1 大于零。",
+          "show": "\\( m-1>0 \\)。"
+        },
+        {
+          "say": "这两个不等式要同时成立，我们分别解。",
+          "show": "同时成立：\\( 2m-3<0 \\) 且 \\( m-1>0 \\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( 2m-3<0 \\Rightarrow m<\\frac{3}{2} \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( m-1>0 \\Rightarrow m>1 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "同时成立：\\( m>1 \\) 且 \\( m<\\frac{3}{2} \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "分别解，再取交集"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "answer",
+      "label": "取交集",
+      "gap": {
+        "seconds": 10,
+        "label": "端点 1 和 3/2 能取吗？",
+        "hint": "代进去看 b 和 k",
+        "hintAfter": 3,
+        "answer": "都不能取，所以是开区间",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "两个条件同时满足，取交集：m 大于 1，并且 m 小于 3/2。",
+          "show": "\\( 1<m<\\frac{3}{2} \\)。"
+        },
+        {
+          "say": "再检查端点。m 等于 1 时，b 等于零，直线经过原点，不经过第一象限，所以 1 不能取。",
+          "show": "m=1 时 \\( b=0 \\)，不经过第一象限。"
+        },
+        {
+          "say": "m 等于 3/2 时，k 等于零，不再是一次函数，所以 3/2 也不能取。",
+          "show": "m=\\frac{3}{2} 时 \\( k=0 \\)，不是一次函数。"
+        },
+        {
+          "say": "因此 m 的取值范围是：1 小于 m 小于 3/2。",
+          "show": "\\( 1<m<\\frac{3}{2} \\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "交集：\\( 1<m<\\frac{3}{2} \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "m=1 时 b=0，不经过第一象限"
+        },
+        {
+          "sentence": 3,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "m=3/2 时 k=0，不是一次函数"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "答：\\( 1<m<\\frac{3}{2} \\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "最后把方法总结一下：看到一次函数经过哪些象限，先抓 k 的符号和 b 的符号。",
+          "show": "先抓 \\( k \\) 的符号和 \\( b \\) 的符号。"
+        },
+        {
+          "say": "过第一、二、四象限，就是 k 小于零、b 大于零；再换成关于 m 的不等式组，解完取交集。",
+          "show": "过一、二、四象限 \\( \\Leftrightarrow k<0,\\ b>0 \\)。"
+        },
+        {
+          "say": "注意端点：让 b 等于零或 k 等于零的值，要单独检验，不能直接取。",
+          "show": "端点要检验：\\( b=0 \\) 或 \\( k=0 \\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 小结"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "口诀：负斜率、正截距，过一、二、四象限"
+        },
+        {
+          "sentence": 3,
+          "kind": "warn",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "端点代入检验"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "m=1 时 b 的值",
+      "expr": "1-1",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=3/2 时 k 的值",
+      "expr": "2*(3/2)-3",
+      "expect": "0"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "一次函数 \\( y=(3m-2)x+m+1 \\) 的图象经过第一、二、四象限，求 \\( m \\) 的取值范围。",
+      "hint": "对照原题：k<0 且 b>0。",
+      "answer": "由 \\(3m-2<0\\) 且 \\(m+1>0\\)，得 \\(-1<m<\\frac{2}{3}\\)。",
+      "seconds": 22,
+      "replay": "analysis",
+      "replayLabel": "看图象判符号"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若一次函数 \\( y=(2m-3)x+m-1 \\) 中 \\( 1<m<\\frac{3}{2} \\)，判断它的图象经过哪几个象限。",
+      "hint": "先看 k、b 的符号。",
+      "answer": "此时 \\(k<0\\)，\\(b>0\\)，图象经过第一、二、四象限。",
+      "seconds": 22,
+      "replay": "analysis",
+      "replayLabel": "回看 k、b 的符号"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "若一次函数 \\( y=(2m-3)x+m-1 \\) 的图象不经过第三象限，求 \\( m \\) 的取值范围。",
+      "hint": "不经过第三象限，允许 b=0 吗？",
+      "answer": "需 \\(k<0\\) 且 \\(b\\ge0\\)，即 \\(2m-3<0\\) 且 \\(m-1\\ge0\\)，所以 \\(1\\le m<\\frac{3}{2}\\)。",
+      "seconds": 25,
+      "replay": "answer",
+      "replayLabel": "端点检验"
+    }
+  ]
+}

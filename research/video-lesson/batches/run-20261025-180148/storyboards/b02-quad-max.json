@@ -1,0 +1,525 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180248-9fa616",
+ "title": "二次函数的最大值",
+ "subtitle": "配方找顶点 · 开口定最值",
+ "problem": {
+  "text": "已知二次函数 \\(y=-x^2+4x+5\\)。求它的最大值，并说明此时 \\(x\\) 的值。",
+  "condition": "二次项系数 \\(a=-1<0\\)，图象开口向下，顶点即最高点",
+  "note": "二次函数 · 最值问题",
+  "marks": [
+   {
+    "text": "\\(y=-x^2+4x+5\\)",
+    "style": "mark",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "求它的最大值",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.65
+    }
+   },
+   {
+    "text": "并说明此时 \\(x\\) 的值",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.88
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 8,
+  "yMin": -6,
+  "yMax": 12
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "开口向下时，函数有最大值还是最小值？",
+    "hint": "先看二次项系数是正还是负",
+    "hintAfter": 3,
+    "answer": "有最大值，因为图象有最高点",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "这道题给的二次函数是 y 等于负 x 方加四 x 加五，题目要求两件事：最大值，以及取到最大值时的 x。",
+     "show": "题目：\\(y=-x^2+4x+5\\)，求最大值与对应的 \\(x\\)。"
+    },
+    {
+     "say": "先看二次项系数，它是负一，小于零，所以这条抛物线开口向下。",
+     "show": "\\(a=-1<0\\)，抛物线开口向下。"
+    },
+    {
+     "say": "开口向下，图象就有最高点，最高点的纵坐标就是函数的最大值。",
+     "show": "开口向下 ⟹ 图象有最高点 ⟹ 存在最大值。"
+    },
+    {
+     "say": "所以这道题的关键，就是把这个最高点，也就是顶点找出来。",
+     "show": "目标：求顶点坐标。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "curve"
+     ],
+     "label": "看这条开口向下的抛物线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "开口向下",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "tone": "angle",
+     "figure": [
+      "curve"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(y=-x^2+4x+5\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(a=-1<0\\) ⟹ 开口向下，有最大值"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "开口方向定有无最值"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": -1,
+     "b": 4,
+     "c": 5
+    },
+    {
+     "type": "points",
+     "id": "roots",
+     "points": [
+      {
+       "x": -1,
+       "y": 0,
+       "label": "A(−1,0)",
+       "dx": -10,
+       "dy": 34
+      },
+      {
+       "x": 5,
+       "y": 0,
+       "label": "B(5,0)",
+       "dx": 14,
+       "dy": 34
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "config",
+   "label": "配方",
+   "gap": {
+    "seconds": 12,
+    "label": "括号里加了四，为什么括号外反而加四？",
+    "hint": "注意括号前面那个负号",
+    "hintAfter": 4,
+    "answer": "括号前是负号，里面加四相当于整体减四，所以要补回四",
+    "answerAfter": 8
+   },
+   "sentences": [
+    {
+     "say": "求顶点最常用的办法是配方，把一般式化成顶点式。",
+     "show": "配方法：\\(y=ax^2+bx+c\\to y=a(x-h)^2+k\\)"
+    },
+    {
+     "say": "先提出负号，写成负的括号 x 方减四 x，再加五。",
+     "show": "\\(y=-(x^2-4x)+5\\)"
+    },
+    {
+     "say": "括号里配成完全平方，加四再减四，把减出来的四挪到括号外面，负负得正，就变成加四。",
+     "show": "\\(y=-(x^2-4x+4)+4+5\\)"
+    },
+    {
+     "say": "整理一下，得到 y 等于负的 x 减二的平方，再加九。",
+     "show": "\\(y=-(x-2)^2+9\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [
+    {
+     "text": "配成完全平方",
+     "tone": "key",
+     "at": {
+      "section": "config",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 配方化顶点式"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-(x^2-4x)+5\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-(x^2-4x+4)+4+5\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-(x-2)^2+9\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "提负号后，括号内外的加减要变号"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "vertex",
+   "label": "求顶点与最值",
+   "gap": {
+    "seconds": 10,
+    "label": "为什么平方项等于零时，函数值最大？",
+    "hint": "平方项前面是负号，它一直在做减法",
+    "hintAfter": 3,
+    "answer": "因为负的平方项不超过零，取零时减得最少",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "顶点式一看就明白：x 减二的平方最小是零，前面还有负号，所以整个式子的值最大就是九。",
+     "show": "\\(-(x-2)^2\\le 0\\Rightarrow y\\le 9\\)"
+    },
+    {
+     "say": "当 x 减二等于零，也就是 x 等于二的时候，取到这个最大值。",
+     "show": "当 \\(x=2\\) 时，\\(y_{\\max}=9\\)"
+    },
+    {
+     "say": "也可以用顶点公式核对，横坐标是负二 a 分之 b，代入 a 等于负一、b 等于四，算出 x 等于二。",
+     "show": "\\(x=-\\dfrac{b}{2a}=-\\dfrac{4}{2\\times(-1)}=2\\)"
+    },
+    {
+     "say": "再把 x 等于二代回原式，负四加八加五，正好等于九，和配方结果一样。",
+     "show": "代回：\\(y=-(2)^2+4\\times2+5=9\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "seconds": 5,
+     "figure": [
+      "vertex"
+     ],
+     "label": "顶点就是图象的最高点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "最高点",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(-(x-2)^2\\le 0\\Rightarrow y\\le 9\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(x=2\\) 时取等号"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=-\\dfrac{b}{2a}=-\\dfrac{4}{-2}=2\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-(2)^2+4\\times2+5=9\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "顶点公式：\\(x=-\\dfrac{b}{2a}\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 2,
+       "y": 9,
+       "label": "P(2,9)",
+       "dx": 18,
+       "dy": -16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "结论与小结",
+   "gap": null,
+   "sentences": [
+    {
+     "say": "把答案写完整：当 x 等于二时，函数取得最大值九。",
+     "show": "当 \\(x=2\\) 时，\\(y_{\\max}=9\\)"
+    },
+    {
+     "say": "写的时候两句话都要有：最大值是九，此时 x 等于二，缺一个都不完整。",
+     "show": "答题要点：最大值 \\(9\\)，对应 \\(x=2\\)。"
+    },
+    {
+     "say": "换个角度，如果函数变成 y 等于负 x 方加四 x，没有最后的加五，配方得负的 x 减二的平方加四，最大值就是四。",
+     "show": "\\(y=-x^2+4x=-(x-2)^2+4\\)，最大值 \\(4\\)"
+    },
+    {
+     "say": "所以这类题的套路是：先定开口方向，再找顶点，最值直接读出来。",
+     "show": "定开口 → 找顶点 → 读最值"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "tones": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "当 \\(x=2\\) 时，\\(y_{\\max}=9\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "最值和对应的 x 都要写"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "定开口 → 找顶点 → 读最值"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标",
+   "expr": "-(2)**2+4*2+5",
+   "expect": "9"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点横坐标 -b/(2a)",
+   "expr": "-4/(2*(-1))",
+   "expect": "2"
+  },
+  {
+   "type": "value_at",
+   "label": "配方与原式在 x=3 处相等",
+   "expr": "(-(3-2)**2+9)-(-(3)**2+4*3+5)",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "把函数换成 \\(y=-x^2+6x-5\\)，它的最大值是多少？此时 \\(x\\) 等于几？",
+   "hint": "先配方：\\(y=-(x-3)^2+4\\)",
+   "answer": "最大值 4，此时 \\(x=3\\)。开口向下，顶点 \\((3,4)\\) 就是最高点。",
+   "seconds": 22,
+   "replay": "config",
+   "replayLabel": "再看配方"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "二次函数 \\(y=-x^2+4x+m\\) 的最大值是 12，求 \\(m\\) 的值。",
+   "hint": "先配方，把最大值用 \\(m\\) 表示出来",
+   "answer": "\\(m=8\\)。配方得 \\(y=-(x-2)^2+4+m\\)，最大值 \\(4+m=12\\)。",
+   "seconds": 25,
+   "replay": "vertex",
+   "replayLabel": "看顶点式"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "card": "parabola-roots",
+   "params": {
+    "m": -1,
+    "n": 5
+   },
+   "stem": "函数 \\(y=-x^2+4x+5\\) 的图象与 \\(x\\) 轴交于 A、B 两点，求线段 \\(AB\\) 的长。",
+   "hint": "令 \\(y=0\\)，解一元二次方程",
+   "answer": "\\(A(-1,0)\\)、\\(B(5,0)\\)，\\(AB=6\\)。令 \\(y=0\\) 得 \\(x^2-4x-5=0\\)。",
+   "seconds": 25,
+   "replay": "read",
+   "replayLabel": "回到原题图象"
+  }
+ ],
+ "output": "g5-g5-20261025-180248-9fa616.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

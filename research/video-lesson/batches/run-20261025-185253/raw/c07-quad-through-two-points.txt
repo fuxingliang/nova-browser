@@ -1,0 +1,417 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-two-points-vertex",
+  "title": "抛物线过两定点求系数与顶点",
+  "subtitle": "交点式 + 配方法",
+  "problem": {
+    "text": "抛物线 \\(y=x^2+bx+c\\) 经过点 \\(A(1,0)\\)、\\(B(3,0)\\)，求 \\(b\\)、\\(c\\) 的值及顶点坐标。",
+    "condition": "经过 \\(A(1,0)\\)、\\(B(3,0)\\)",
+    "note": "二次函数 · 求系数与顶点",
+    "marks": [
+      {
+        "text": "经过点 \\(A(1,0)\\)、\\(B(3,0)\\)",
+        "style": "wave",
+        "figure": ["roots"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "顶点坐标",
+        "style": "mark",
+        "figure": ["vertex"],
+        "at": {"section": "vertex", "sentence": 2, "frac": 0.2}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 5, "yMin": -3, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 10,
+        "label": "A、B 两点的纵坐标有什么共同点？",
+        "hint": "看看它们都在哪条轴上",
+        "hintAfter": 4,
+        "answer": "纵坐标都是 0，所以 A、B 是与 x 轴的交点",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "抛物线 y 等于 x 平方加 b x 加 c 经过点 A 一逗号零和点 B 三逗号零，要求 b、c 的值和顶点坐标。",
+          "show": "抛物线 \\(y=x^2+bx+c\\) 经过点 \\(A(1,0)\\)、\\(B(3,0)\\)，求 \\(b\\)、\\(c\\) 的值及顶点坐标。"
+        },
+        {
+          "say": "先看图形，A、B 两点都在 x 轴上，说明它们是抛物线与 x 轴的两个交点。",
+          "show": "先看图形：\\(A\\)、\\(B\\) 都在 \\(x\\) 轴上，是抛物线与 \\(x\\) 轴的两个交点。"
+        },
+        {
+          "say": "既然知道两个交点，就可以用交点式来设抛物线。",
+          "show": "知道两个交点，可设交点式。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["roots"],
+          "label": "两个交点都在 x 轴上"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "横轴交点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+        },
+        {
+          "text": "开口向上",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.7}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(A(1,0)\\)、\\(B(3,0)\\) 是抛物线与 \\(x\\) 轴的交点",
+          "figure": ["roots"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "交点纵坐标为 0"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "parabola", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "roots",
+          "points": [
+            {"x": 1, "y": 0, "label": "A(1,0)", "dx": -10, "dy": 30},
+            {"x": 3, "y": 0, "label": "B(3,0)", "dx": 10, "dy": 30}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "label": "求 b、c",
+      "gap": {
+        "seconds": 12,
+        "label": "用交点式设出函数后，展开就能得到 b、c 吗？",
+        "hint": "把 (x-1)(x-3) 乘开",
+        "hintAfter": 4,
+        "answer": "能，展开得 y=x^2-4x+3，所以 b=-4，c=3",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "因为 A、B 是抛物线与 x 轴的交点，所以可以设 y 等于 x 减一乘以 x 减三。",
+          "show": "设 \\(y=(x-1)(x-3)\\)。"
+        },
+        {
+          "say": "把右边展开，得到 y 等于 x 平方减四 x 加三，与 y 等于 x 平方加 b x 加 c 对照，可得 b 等于负四，c 等于三。",
+          "show": "展开得 \\(y=x^2-4x+3\\)，对照得 \\(b=-4\\)，\\(c=3\\)。"
+        },
+        {
+          "say": "这样 b、c 就求出来了。注意常数项 c 等于三，正好是图象与 y 轴交点的纵坐标。",
+          "show": "常数项 \\(c=3\\)，是图象与 \\(y\\) 轴交点的纵坐标。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "roots", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["parabola", "roots"],
+          "label": "抛物线经过 A、B 两点"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "roots", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["roots"]
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两根一三",
+          "tone": "key",
+          "at": {"section": "roots", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "设 \\(y=(x-1)(x-3)\\)",
+          "figure": ["roots"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=x^2-4x+3\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "对照 \\(y=x^2+bx+c\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(b=-4\\)，\\(c=3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "交点式：\\(y=a(x-x_1)(x-x_2)\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "vertex",
+      "label": "求顶点",
+      "gap": {
+        "seconds": 12,
+        "label": "配成顶点式后，顶点坐标怎么读？",
+        "hint": "括号里取相反数，括号外照抄",
+        "hintAfter": 4,
+        "answer": "y=(x-2)^2-1，顶点是 (2,-1)",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "下面求顶点。把一般式配成顶点式：y 等于 x 平方减四 x 加三。",
+          "show": "配方：\\(y=x^2-4x+3\\)。"
+        },
+        {
+          "say": "加上四再减四，得到 y 等于 x 减二的平方减一，所以顶点坐标是二逗号负一。",
+          "show": "\\(y=(x-2)^2-1\\)，顶点为 \\((2,-1)\\)。"
+        },
+        {
+          "say": "从图上也能看出，对称轴是直线 x 等于二，最低点就在 x 等于二处。",
+          "show": "对称轴为 \\(x=2\\)，最低点是顶点。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "vertex", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["vertex"],
+          "label": "最低点就是顶点"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "vertex", "sentence": 2, "frac": 0.3},
+          "tone": "right",
+          "figure": ["vertex"]
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "顶点最低",
+          "tone": "key",
+          "at": {"section": "vertex", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "对称轴居中",
+          "tone": "key",
+          "at": {"section": "vertex", "sentence": 3, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=x^2-4x+3=(x^2-4x+4)-1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=(x-2)^2-1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "顶点坐标为 \\((2,-1)\\)",
+          "figure": ["vertex"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "配方：一半平方"
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "vertex",
+          "points": [
+            {"x": 2, "y": -1, "label": "顶点(2,-1)", "dx": 8, "dy": 34}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "不用配方，能不能用两根直接找对称轴？",
+        "hint": "对称轴在两根正中间",
+        "hintAfter": 3,
+        "answer": "可以，x=(1+3)/2=2",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "最后小结：已知两个交点，可以先设交点式求 b、c，再配方或利用对称轴求顶点。",
+          "show": "小结：交点式求系数，配方或对称轴求顶点。"
+        },
+        {
+          "say": "也可以直接用两根的中点求对称轴：x 等于一加三除以二，等于二，再代回求纵坐标负一。",
+          "show": "对称轴 \\(x=\\frac{1+3}{2}=2\\)，代回得 \\(y=-1\\)。"
+        },
+        {
+          "say": "注意 b 是负四，c 是三，符号不要弄反。",
+          "show": "\\(b=-4\\)，\\(c=3\\)，注意符号。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["roots", "vertex"],
+          "label": "对称轴在两根正中间"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两根中点",
+          "tone": "key",
+          "at": {"section": "summary", "sentence": 2, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "③ 小结"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "对称轴 \\(x=\\frac{x_1+x_2}{2}=2\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "warn",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "\\(b=-4\\)，\\(c=3\\)，符号别丢"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "两根之和 = -b", "expr": "1+3", "expect": "4"},
+    {"type": "value_at", "label": "b = -(两根之和)", "expr": "-(1+3)", "expect": "-4"},
+    {"type": "value_at", "label": "c = 两根之积", "expr": "1*3", "expect": "3"},
+    {"type": "value_at", "label": "顶点纵坐标", "expr": "2**2-4*2+3", "expect": "-1"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\(y=x^2+bx+c\\) 经过点 \\((2,0)\\)、\\((5,0)\\)，求 \\(b\\)、\\(c\\)。",
+      "hint": "用交点式先写成 y=(x-2)(x-5)",
+      "answer": "b=-7，c=10；因为 y=(x-2)(x-5)=x^2-7x+10",
+      "seconds": 22,
+      "replay": "roots",
+      "replayLabel": "回看交点式",
+      "card": "parabola-roots",
+      "params": {"m": 2, "n": 5}
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\(y=x^2+bx+c\\) 的顶点为 \\((2,-1)\\)，且二次项系数为 1，求 \\(b\\)、\\(c\\)。",
+      "hint": "先写成顶点式 y=(x-2)^2-1，再展开",
+      "answer": "b=-4，c=3；展开得 y=x^2-4x+3",
+      "seconds": 24,
+      "replay": "vertex",
+      "replayLabel": "回看配方法"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "抛物线 \\(y=ax^2+bx+c\\) 经过 \\(A(1,0)\\)、\\(B(3,0)\\)，用 \\(a\\) 表示 \\(b\\)、\\(c\\)，并写出顶点坐标。",
+      "hint": "用交点式 y=a(x-1)(x-3) 展开",
+      "answer": "b=-4a，c=3a，顶点为 (2,-a)；因为 y=a(x-1)(x-3)=a(x-2)^2-a",
+      "seconds": 28,
+      "replay": "roots",
+      "replayLabel": "回看交点式"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "fraction-simplify-eval",
+  "title": "分式的化简与求值",
+  "subtitle": "先分解、再约分，最后代值",
+  "problem": {
+    "text": "先化简，再求值：\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\div\\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)。",
+    "condition": "\\(x=3\\)；使分式有意义还需 \\(x\\neq\\pm2\\)",
+    "note": "分式化简求值",
+    "marks": [
+      {"text": "先化简，再求值", "style": "mark", "at": {"section": "read", "sentence": 1, "frac": 0.4}},
+      {"text": "\\dfrac{x^{2}-4}{x^{2}-4x+4}", "style": "wave", "at": {"section": "factor", "sentence": 1, "frac": 0.5}},
+      {"text": "\\div", "style": "mark", "at": {"section": "divide", "sentence": 1, "frac": 0.3}},
+      {"text": "x=3", "style": "wave", "at": {"section": "value", "sentence": 1, "frac": 0.5}}
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "single",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 1}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这道题的“化简”要靠哪两件事？",
+        "hint": "先看分子分母能不能拆开",
+        "hintAfter": 3,
+        "answer": "分解因式，然后约分",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "题目要求先化简，再求值，也就是分两步走：先把式子化简，再把三代入。", "show": "先化简，再求值：\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\div\\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)。"},
+        {"say": "这是两个分式相除，被除式的分子是 x 平方减四，分母是 x 平方减四 x 加四。", "show": "被除式 \\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\)，除式 \\(\\dfrac{x+2}{x-2}\\)"},
+        {"say": "还要留意一个隐藏条件：分母不能为零，所以 x 不能等于二，也不能等于负二。", "show": "隐藏条件：\\(x\\neq2\\) 且 \\(x\\neq-2\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：先化简，再求值"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 2, "region": "main", "text": "隐藏条件：\\(x\\neq2\\) 且 \\(x\\neq-2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "factor",
+      "label": "分解因式",
+      "gap": {
+        "seconds": 8,
+        "label": "\\(x^{2}-4x+4\\) 等于什么？",
+        "hint": "它是一个完全平方式",
+        "hintAfter": 3,
+        "answer": "等于 x 减二的平方",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "先看被除式的分子，x 平方减四，这是平方差，等于 x 减二乘 x 加二。", "show": "\\(x^{2}-4=(x-2)(x+2)\\)"},
+        {"say": "再看分母，x 平方减四 x 加四，这是完全平方式，等于 x 减二的平方。", "show": "\\(x^{2}-4x+4=(x-2)^{2}\\)"},
+        {"say": "除式的分子 x 加二、分母 x 减二，都已经是最简的，先不动它们。", "show": "\\(\\dfrac{x+2}{x-2}\\) 保持不动"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "claim", "level": 3, "region": "main", "text": "\\(x^{2}-4=(x-2)(x+2)\\)"},
+        {"sentence": 2, "kind": "step", "role": "claim", "level": 3, "region": "main", "text": "\\(x^{2}-4x+4=(x-2)^{2}\\)"},
+        {"sentence": 3, "kind": "small", "role": "tip", "level": 3, "region": "main", "text": "除式已最简，先不动"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "divide",
+      "label": "除法转乘法",
+      "gap": {
+        "seconds": 10,
+        "label": "除号变成乘号，后面那个分式要怎么变？",
+        "hint": "除以一个数，等于乘它的倒数",
+        "hintAfter": 3,
+        "answer": "颠倒过来，乘 x 加二分之 x 减二",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "除以一个分式，等于乘它的倒数，所以除号变乘号，后面的分式上下颠倒。", "show": "\\(\\div\\dfrac{x+2}{x-2}=\\times\\dfrac{x-2}{x+2}\\)"},
+        {"say": "于是原式写成 x 减二的平方，分之 x 减二乘 x 加二，再乘 x 加二分之 x 减二。", "show": "原式 \\(=\\dfrac{(x-2)(x+2)}{(x-2)^{2}}\\times\\dfrac{x-2}{x+2}\\)"},
+        {"say": "上下约分：x 加二约掉，两个 x 减二也约掉，最后只剩下一个一。", "show": "原式 \\(=1\\)（\\(x\\neq\\pm2\\)）"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "除以一个分式 = 乘它的倒数"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "原式 \\(=\\dfrac{(x-2)(x+2)}{(x-2)^{2}}\\times\\dfrac{x-2}{x+2}\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "原式 \\(=1\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "value",
+      "label": "代入求值",
+      "gap": {
+        "seconds": 8,
+        "label": "x 换成别的数，结果会变吗？",
+        "hint": "看看化简结果里还剩 x 吗",
+        "hintAfter": 3,
+        "answer": "不变，恒等于一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "化简结果是常数一，所以把 x 等于三代入，答案就是一。", "show": "当 \\(x=3\\) 时，原式 \\(=1\\)"},
+        {"say": "顺手检验一下：三的平方减四乘三加四等于一，不等于零，原式确实有意义。", "show": "\\(3^{2}-4\\times3+4=1\\neq0\\)"},
+        {"say": "也就是说，只要 x 不等于正负二，这个式子的值永远是一，和 x 取什么数没有关系。", "show": "\\(x\\neq\\pm2\\) 时，原式恒为 \\(1\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "当 \\(x=3\\) 时，原式 \\(=1\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 3, "region": "main", "text": "检验：\\(3^{2}-4\\times3+4=1\\neq0\\)"},
+        {"sentence": 3, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "\\(x\\neq\\pm2\\) 时原式恒为 \\(1\\)，与 \\(x\\) 无关"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {"say": "这类题就三步：先分解因式，再把除法变成乘法，最后约分到底。", "show": "三步：分解因式 → 除法变乘法 → 约分"},
+        {"say": "最容易错的地方是：忘了把后面的分式颠倒，约分时漏项，还有漏写分母不为零这个限制。", "show": "易错：忘记颠倒、约分漏项、漏写 \\(x\\neq\\pm2\\)"},
+        {"say": "记住，先化简再代值，往往比直接把数字代进去算要快得多，也不容易算错。", "show": "先化简，再代值"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "tip", "level": 2, "region": "main", "text": "三步：分解 → 变乘 → 约分"},
+        {"sentence": 2, "kind": "step", "role": "warn", "level": 2, "region": "main", "text": "易错：忘记颠倒、约分漏项、漏写 \\(x\\neq\\pm2\\)"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "原式在 x=3 处的值", "expr": "((3**2-4)/(3**2-4*3+4))/((3+2)/(3-2))", "expect": "1"},
+    {"type": "value_at", "label": "平方差核对：3²−4", "expr": "3**2-4", "expect": "5"},
+    {"type": "value_at", "label": "完全平方核对：3²−4·3+4", "expr": "3**2-4*3+4", "expect": "1"},
+    {"type": "value_at", "label": "约分中间式在 x=3 的值", "expr": "((3-2)*(3+2))/(3-2)**2", "expect": "5"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "先化简，再求值：\\(\\dfrac{x^{2}-9}{x^{2}-6x+9}\\div\\dfrac{x+3}{x-3}\\)，其中 \\(x=5\\)。",
+      "hint": "平方差里是 3，完全平方式里也是 3，方法不变。",
+      "answer": "化简得 \\(1\\)，代入 \\(x=5\\) 仍得 \\(1\\)。",
+      "seconds": 25,
+      "replay": "divide",
+      "replayLabel": "再看除号变乘号"
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "把原式的除号改成乘号：\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\times\\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)。",
+      "hint": "先分解再约分，别急着把数字代进去。",
+      "answer": "化简得 \\(\\dfrac{(x+2)^{2}}{(x-2)^{2}}\\)，代入 \\(x=3\\) 得 \\(25\\)。",
+      "seconds": 30,
+      "replay": "factor",
+      "replayLabel": "重看因式分解"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "不代入具体的数，先把 \\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\div\\dfrac{x+2}{x-2}\\) 化简，再说明它的值为什么与 \\(x\\) 的取值无关。",
+      "hint": "化简到最后，是不是只剩一个常数？",
+      "answer": "化简得 \\(1\\)（\\(x\\neq\\pm2\\)），是常数，所以与 \\(x\\) 无关。",
+      "seconds": 30,
+      "replay": "value",
+      "replayLabel": "回到代值那步"
+    }
+  ]
+}

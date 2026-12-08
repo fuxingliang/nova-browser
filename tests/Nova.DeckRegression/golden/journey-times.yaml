@@ -1,0 +1,22 @@
+# 真实课件回归（5.2.4 去分母 · 总第 06 课时）：色带 1→4 与 1→2 嵌套必须错层，时间标注走 times/timesBeat
+meta: {title: 行程图色带错层, minutes: 5}
+slides:
+  - title: 问题：翠湖在青山绿水之间
+    type: practice
+    minutes: 5
+    do: 读表求路程
+    stem: 翠湖在青山、绿水两地之间，距青山 50 km，距绿水 70 km。某天，一辆汽车匀速行驶，途经王家庄、青山、绿水三地的时间如表 5.2-1 所示。王家庄距翠湖的路程有多远？
+    journey:
+      caption: 图 5.2-1
+      points: [王家庄, 青山, 翠湖, 绿水]
+      lengths: [180, 50, 70]
+      focus: 3
+      times: ["10:00", "13:00", "null", "15:00"]
+      timesBeat: 3
+      spans:
+        - { from: 1, to: 3, label: x km, tone: unk, level: 1, beat: 1 }
+        - { from: 2, to: 3, label: 50 km, beat: 2 }
+        - { from: 3, to: 4, label: 70 km, beat: 2 }
+      bands:
+        - { from: 1, to: 4, eq: "王家庄到绿水 = x + 70", note: 5 h, beat: 4 }
+        - { from: 1, to: 2, eq: "王家庄到青山 = x − 50", note: 3 h, level: 1, beat: 4 }

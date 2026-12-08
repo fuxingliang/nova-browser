@@ -1,0 +1,346 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180446-d71937",
+ "title": "用因式分解法解一元二次方程",
+ "subtitle": "拆积凑和 · 十字相乘",
+ "problem": {
+  "text": "解方程 \\(x^2-4x-5=0\\)。",
+  "condition": "方程已化为一般形式，二次项系数为 1",
+  "note": "一元二次方程 · 因式分解法",
+  "marks": [
+   {
+    "text": "x^2-4x-5=0",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -6,
+  "xMax": 6,
+  "yMin": -6,
+  "yMax": 6
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "哪两个数的积是 -5，和是 4？",
+    "hint": "先看积为 -5 的整数对",
+    "hintAfter": 3,
+    "answer": "5 和 -1",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看方程，它已经是一般形式，二次项系数是一，常数项是负五。",
+     "show": "方程：\\(x^2-4x-5=0\\)，二次项系数为 1。"
+    },
+    {
+     "say": "我们要找两个数，让它们的积等于负五，和等于四。",
+     "show": "找两数：积 \\(=-5\\)，和 \\(=4\\)。"
+    },
+    {
+     "say": "想一想，五和负一，积是负五，和正好是四。",
+     "show": "\\(5\\times(-1)=-5\\)，\\(5+(-1)=4\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：一般形式"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：拆积凑和"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "5 与 -1：积 -5，和 4"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "factor",
+   "label": "分解",
+   "gap": {
+    "seconds": 7,
+    "label": "原式可以写成哪两个一次式的乘积？",
+    "hint": "用刚才找到的 5 和 -1",
+    "hintAfter": 2,
+    "answer": "x 减 5 乘 x 加 1",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "把刚才的两个数填进两个一次因式里，原式就可以写成 x 减五，乘以 x 加一。",
+     "show": "\\(x^2-4x-5=(x-5)(x+1)\\)。"
+    },
+    {
+     "say": "我们展开检查一下：x 乘 x 得 x 平方，交叉项负五 x 加 x 得负四 x，常数项负五。",
+     "show": "展开：\\(x^2+x-5x-5=x^2-4x-5\\)。"
+    },
+    {
+     "say": "所以因式分解没有错，关键就是找到五和负一。",
+     "show": "因式分解正确。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x^2-4x-5=(x-5)(x+1)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "交叉项：\\(x\\cdot1+(-5)\\cdot x=-4x\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先找积，再凑和"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "roots",
+   "label": "求解",
+   "gap": {
+    "seconds": 8,
+    "label": "两个因式相乘等于零，能推出什么？",
+    "hint": "零乘任何数都得零",
+    "hintAfter": 3,
+    "answer": "至少有一个因式为零",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "两个因式相乘等于零，那么至少有一个因式等于零。",
+     "show": "\\((x-5)(x+1)=0\\)。"
+    },
+    {
+     "say": "所以 x 减五等于零，或者 x 加一等于零。",
+     "show": "\\(x-5=0\\) 或 \\(x+1=0\\)。"
+    },
+    {
+     "say": "解得 x 等于五，或者 x 等于负一。",
+     "show": "\\(x_1=5\\)，\\(x_2=-1\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "reason",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "若 \\(AB=0\\)，则 \\(A=0\\) 或 \\(B=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x-5=0\\) 或 \\(x+1=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(x_1=5,\\ x_2=-1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "两个根都要写"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "check",
+   "label": "检验小结",
+   "gap": {
+    "seconds": 8,
+    "label": "把两个根分别代回原方程，左边都等于零吗？",
+    "hint": "分别代入 5 和 -1",
+    "hintAfter": 3,
+    "answer": "都等于零",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们把五代进去：二十五减二十再减五，等于零。",
+     "show": "当 \\(x=5\\)：\\(25-20-5=0\\)。"
+    },
+    {
+     "say": "再把负一代进去：一加四再减五，也等于零。",
+     "show": "当 \\(x=-1\\)：\\(1+4-5=0\\)。"
+    },
+    {
+     "say": "所以两个根都正确。因式分解法就是先拆积凑和，再令每个因式为零。",
+     "show": "步骤：拆积凑和 → 写成乘积 → 令因式为零。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "检验：\\(5^2-4\\times5-5=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "检验：\\((-1)^2-4\\times(-1)-5=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "因式分解法：拆积凑和，令因式为零"
+    },
+    {
+     "sentence": 3,
+     "kind": "warn",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "不要漏写负根"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=5 时左边",
+   "expr": "5**2-4*5-5",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-1 时左边",
+   "expr": "(-1)**2-4*(-1)-5",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "判别式",
+   "expr": "(-4)**2-4*1*(-5)",
+   "expect": "36"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "解方程 \\(x^2+4x-12=0\\)。",
+   "hint": "找积为 -12、和为 4 的两个数。",
+   "answer": "\\(x_1=2,\\ x_2=-6\\)；因为 \\((x-2)(x+6)=0\\)。",
+   "seconds": 22,
+   "replay": "factor",
+   "replayLabel": "因式分解",
+   "card": "quadratic-roots",
+   "params": {
+    "m": 2,
+    "n": -6
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知方程 \\(x^2-4x+k=0\\) 有一个根是 5，求 k 和另一个根。",
+   "hint": "把 5 代入方程先求 k。",
+   "answer": "\\(k=-5\\)，另一个根是 \\(-1\\)；因为 \\(25-20+k=0\\)，且 \\((x-5)(x+1)=x^2-4x-5\\)。",
+   "seconds": 28,
+   "replay": "roots",
+   "replayLabel": "由因式写根"
+  },
+  {
+   "kind": "extend",
+   "operator": "representation",
+   "stem": "二次函数 \\(y=x^2-4x-5\\) 的图象与 x 轴交于 A、B 两点，求线段 AB 的长度。",
+   "hint": "令 y=0，先求交点的横坐标。",
+   "answer": "\\(AB=6\\)；令 \\(y=0\\) 得 \\(x=5\\) 或 \\(x=-1\\)，所以 \\(AB=|5-(-1)|=6\\)。",
+   "seconds": 30,
+   "replay": "check",
+   "replayLabel": "代回检验"
+  }
+ ],
+ "output": "g5-g5-20261025-180446-d71937.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

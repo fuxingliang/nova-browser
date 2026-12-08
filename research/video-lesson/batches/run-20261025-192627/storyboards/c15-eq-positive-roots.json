@@ -1,0 +1,380 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-192840-e0d234",
+ "title": "一元二次方程的两个正根",
+ "subtitle": "判别式先过关，和积再判断",
+ "problem": {
+  "text": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。",
+  "condition": "两个实数根都是正数",
+  "note": "一元二次方程根的分布",
+  "marks": [
+   {
+    "text": "两个实数根都是正数",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.45
+    }
+   },
+   {
+    "text": "取值范围",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 10,
+    "label": "两个实数根首先保证什么？",
+    "hint": "先看判别式",
+    "hintAfter": 3,
+    "answer": "判别式大于等于零",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们先读题：关于 x 的方程，x 平方减二 x 加 m 等于零，两个实数根都是正数。",
+     "show": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数。"
+    },
+    {
+     "say": "这句话有两层意思：第一，方程要有两个实数根；第二，这两个根都要大于零。",
+     "show": "两层意思：① 有两个实数根；② 两根都大于零。"
+    },
+    {
+     "say": "我们设两个根为 x 一和 x 二，先别急着算，先想清楚正根要满足哪些条件。",
+     "show": "设两根为 \\(x_1,x_2\\)，正根需要：\\(\\Delta\\ge 0\\)，且 \\(x_1>0,\\ x_2>0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：两个实数根都是正数"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "正根条件：\\(\\Delta\\ge 0\\) 且 \\(x_1>0,\\ x_2>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：判别式先过关，和积再判断"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "delta",
+   "label": "判别式",
+   "gap": {
+    "seconds": 10,
+    "label": "判别式给出 m 的什么范围？",
+    "hint": "把德尔塔算出来",
+    "hintAfter": 3,
+    "answer": "m 小于等于一",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看第一个条件，方程要有两个实数根，判别式必须大于等于零。",
+     "show": "方程有两个实数根：\\(\\Delta\\ge 0\\)。"
+    },
+    {
+     "say": "算一下，德尔塔等于负二的平方减四乘一乘 m，也就是四减四 m。",
+     "show": "\\(\\Delta=(-2)^2-4m=4-4m\\)。"
+    },
+    {
+     "say": "四减四 m 大于等于零，所以 m 小于等于一。这一步只保证有实根，还没有保证根是正数。",
+     "show": "\\(4-4m\\ge 0\\Rightarrow m\\le 1\\)（仅保证有实根）。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 3,
+     "region": "main",
+     "text": "有两个实根：\\(\\Delta\\ge 0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=4-4m\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(4-4m\\ge0\\Rightarrow m\\le1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "\\(\\Delta\\ge0\\) 只管有实根，不管正负"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "vieta",
+   "label": "根与系数",
+   "gap": {
+    "seconds": 12,
+    "label": "两根都为正，和与积各要满足什么？",
+    "hint": "正数同号，积正；和正",
+    "hintAfter": 3,
+    "answer": "和大于零，积大于零；这里和已经大于零",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "再看两根都是正数。由根与系数的关系，两根之和等于负 a 分之 b，也就是二。",
+     "show": "\\(x_1+x_2=-\\frac{-2}{1}=2\\)。"
+    },
+    {
+     "say": "两根之和是二，已经大于零，所以和这一条自动满足。",
+     "show": "\\(x_1+x_2=2>0\\)，自动满足。"
+    },
+    {
+     "say": "两根之积等于 a 分之 c，也就是 m。两个正数的积一定大于零，所以 m 必须大于零。",
+     "show": "\\(x_1x_2=m>0\\)。"
+    },
+    {
+     "say": "注意，这里不能只写 m 大于零，还要和刚才的 m 小于等于一合起来。",
+     "show": "正根还需：\\(m>0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x_1+x_2=2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x_1+x_2=2>0\\)（自动）"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x_1x_2=m>0\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "积正 \\(\\Rightarrow\\) 同号；和正 \\(\\Rightarrow\\) 同为正"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "conclusion",
+   "label": "合并检验",
+   "gap": {
+    "seconds": 12,
+    "label": "端点 m=1 和 m=0 能取吗？",
+    "hint": "代进去看根",
+    "hintAfter": 4,
+    "answer": "m=1 可取，m=0 不可取",
+    "answerAfter": 8
+   },
+   "sentences": [
+    {
+     "say": "把两个条件合起来：m 大于零，同时 m 小于等于一。",
+     "show": "\\(\\begin{cases}m>0\\\\ m\\le 1\\end{cases}\\)"
+    },
+    {
+     "say": "所以 m 的取值范围是大于零且小于等于一。",
+     "show": "\\(0<m\\le 1\\)"
+    },
+    {
+     "say": "我们检验端点：m 等于一时，方程变成 x 减一的平方等于零，两个根都是一，都是正数，所以一能取。",
+     "show": "\\(m=1:\\ x^2-2x+1=(x-1)^2=0\\)，根为 \\(1,1\\)。"
+    },
+    {
+     "say": "m 等于零时，方程是 x 乘 x 减二等于零，根是零和二，不都是正数，所以零不能取。",
+     "show": "\\(m=0:\\ x(x-2)=0\\)，根为 \\(0,2\\)，不都为正。"
+    },
+    {
+     "say": "最后答案：m 大于零且小于等于一。",
+     "show": "答案：\\(0<m\\le 1\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "\\(m>0\\) 且 \\(m\\le 1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(0<m\\le 1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "端点检验：\\(m=1\\) 时重根 \\(1\\)，可取"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "\\(m=0\\) 时根 \\(0,2\\)，不可取"
+    },
+    {
+     "sentence": 5,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答案：\\(0<m\\le 1\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "m=1 时判别式",
+   "expr": "4-4*1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "m=-1 时判别式",
+   "expr": "4-4*(-1)",
+   "expect": "8"
+  },
+  {
+   "type": "value_at",
+   "label": "m=1 时 x=1 代入方程",
+   "expr": "1**2-2*1+1",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "关于 \\(x\\) 的方程 \\(x^2-4x+n=0\\) 的两个实数根都是正数，求 \\(n\\) 的取值范围。",
+   "hint": "先写判别式，再看两根之和与两根之积。",
+   "answer": "\\(0<n\\le 4\\)。两根和 \\(4>0\\)，积 \\(n>0\\)，且 \\(\\Delta=16-4n\\ge0\\)。",
+   "seconds": 22,
+   "replay": "delta",
+   "replayLabel": "回看判别式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 有一个正根和一个负根，求 \\(m\\) 的取值范围。",
+   "hint": "一正一负，两根之积是什么符号？",
+   "answer": "\\(m<0\\)。两根异号，积 \\(m<0\\)，此时判别式自动大于零。",
+   "seconds": 20,
+   "replay": "vieta",
+   "replayLabel": "回看两根之积"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "若关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个正实数根的平方和为 \\(2\\)，求 \\(m\\)。",
+   "hint": "把平方和化成两根和与两根积。",
+   "answer": "\\(m=1\\)。由 \\(x_1^2+x_2^2=(x_1+x_2)^2-2x_1x_2=4-2m=2\\)。",
+   "seconds": 25,
+   "replay": "conclusion",
+   "replayLabel": "回看合并检验"
+  }
+ ],
+ "output": "g5-g5-20261025-192840-e0d234.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

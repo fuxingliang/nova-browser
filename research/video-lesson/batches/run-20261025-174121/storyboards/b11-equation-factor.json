@@ -1,0 +1,412 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-174537-d71937",
+ "title": "用因式分解法解一元二次方程",
+ "subtitle": "十字相乘 · 化积为 0",
+ "problem": {
+  "text": "解方程 \\(x^2-4x-5=0\\)。",
+  "condition": "二次项系数为 \\(1\\)，常数项为 \\(-5\\)",
+  "note": "一元二次方程 · 因式分解法",
+  "marks": [
+   {
+    "text": "\\(x^2-4x-5=0\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路与易错",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "哪两个数的积是负五、和是负四？",
+    "hint": "试试五和负一",
+    "hintAfter": 3,
+    "answer": "五和负一",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们来看这道题：解方程 x 的平方减四 x 减五等于零。",
+     "show": "解方程 \\(x^2-4x-5=0\\)。"
+    },
+    {
+     "say": "这是一个二次项系数为一的一元二次方程，先看它的系数。",
+     "show": "二次项系数为 \\(1\\)，一次项系数为 \\(-4\\)，常数项为 \\(-5\\)。"
+    },
+    {
+     "say": "哪两个数相乘得负五、相加得负四呢？大家先想一想。",
+     "show": "找两个数：积为 \\(-5\\)，和为 \\(-4\\)。"
+    },
+    {
+     "say": "先别急着套公式，观察一下，这个方程能不能分解？",
+     "show": "先观察：能否因式分解？"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题 · 观察系数"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(a=1,\\ b=-4,\\ c=-5\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "找两数：积 \\(-5\\)，和 \\(-4\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "factor",
+   "label": "分解",
+   "gap": {
+    "seconds": 8,
+    "label": "分解后方程变成了什么形式？",
+    "hint": "把左边写成两个因式的乘积",
+    "hintAfter": 3,
+    "answer": "\\((x-5)(x+1)=0\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "因为五乘负一等于负五，五加负一等于负四。",
+     "show": "\\(5\\times(-1)=-5\\)，\\(5+(-1)=-4\\)。"
+    },
+    {
+     "say": "所以 x 的平方减四 x 减五，可以十字相乘分解为 x 减五乘以 x 加一。",
+     "show": "\\(x^2-4x-5=(x-5)(x+1)\\)。"
+    },
+    {
+     "say": "原方程就化成了 x 减五乘以 x 加一等于零。",
+     "show": "原方程化为 \\((x-5)(x+1)=0\\)。"
+    },
+    {
+     "say": "写分解式时注意一次项是负四，负号跟着五，别把符号写反。",
+     "show": "一次项为 \\(-4x\\)，分解时注意符号。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 分解因式"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(5\\times(-1)=-5,\\quad 5+(-1)=-4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x^2-4x-5=(x-5)(x+1)\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "原方程化为 \\((x-5)(x+1)=0\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "十字相乘：拆常数、凑一次"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "求解",
+   "gap": {
+    "seconds": 8,
+    "label": "两个因式相乘等于零，能推出什么？",
+    "hint": "至少有一个因式为零",
+    "hintAfter": 3,
+    "answer": "\\(x-5=0\\) 或 \\(x+1=0\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "两个因式的乘积等于零，那么至少有一个因式等于零。",
+     "show": "若 \\(AB=0\\)，则 \\(A=0\\) 或 \\(B=0\\)。"
+    },
+    {
+     "say": "于是 x 减五等于零，或者 x 加一等于零。",
+     "show": "\\(x-5=0\\) 或 \\(x+1=0\\)。"
+    },
+    {
+     "say": "分别解出来，x 等于五，或者 x 等于负一。",
+     "show": "\\(x_1=5,\\quad x_2=-1\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 让各因式为 0"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "两个因式之积为 \\(0\\)，则至少一个因式为 \\(0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x-5=0\\) 或 \\(x+1=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(x_1=5,\\ x_2=-1\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "积为零 → 至少一个为零"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "check",
+   "label": "检验",
+   "gap": null,
+   "sentences": [
+    {
+     "say": "我们把这两个解分别代回原方程检验。",
+     "show": "把 \\(x=5\\) 和 \\(x=-1\\) 代回 \\(x^2-4x-5\\)。"
+    },
+    {
+     "say": "五的平方减四乘五减五等于零；负一的平方减四乘负一减五也等于零。",
+     "show": "\\(5^2-4\\times5-5=0\\)，\\((-1)^2-4\\times(-1)-5=0\\)。"
+    },
+    {
+     "say": "所以这两个解都正确。注意因式分解法不要漏掉任何一个因式为零的情况。",
+     "show": "两个解都满足原方程，不能漏解。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "④ 检验"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(5^2-4\\times5-5=0\\)；\\((-1)^2-4\\times(-1)-5=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：漏掉一个因式为零"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": null,
+   "sentences": [
+    {
+     "say": "回顾一下，这节课我们用因式分解法解一元二次方程。",
+     "show": "因式分解法解一元二次方程。"
+    },
+    {
+     "say": "步骤是：先十字相乘化成两个因式乘积为零，再让每个因式分别为零。",
+     "show": "化积为 \\(0\\) → 各因式为 \\(0\\) → 求解。"
+    },
+    {
+     "say": "当方程容易分解时，这种方法又快又稳。",
+     "show": "适用：容易分解的方程。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "⑤ 小结"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "因式分解法：化积为 \\(0\\) → 各因式为 \\(0\\) → 求解"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：积为零，至少一个为零"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=5 时左边为 0",
+   "expr": "5**2-4*5-5",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-1 时左边为 0",
+   "expr": "(-1)**2-4*(-1)-5",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "分解式在 x=5 时为 0",
+   "expr": "(5-5)*(5+1)",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "card": "quadratic-roots",
+   "params": {
+    "m": 2,
+    "n": 4
+   },
+   "stem": "解方程 \\(x^2-6x+8=0\\)。",
+   "hint": "找两个数：积为 8，和为 6。",
+   "answer": "\\(x_1=2,\\ x_2=4\\)：因为 \\(2+4=6\\)，\\(2\\times4=8\\)，分解为 \\((x-2)(x-4)=0\\)。",
+   "seconds": 22,
+   "replay": "factor",
+   "replayLabel": "再看十字相乘"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知一元二次方程 \\(x^2+bx+c=0\\) 的两个根是 \\(5\\) 和 \\(-1\\)，求 \\(b\\)、\\(c\\) 的值。",
+   "hint": "由根先写出两个因式，再展开比较系数。",
+   "answer": "\\(b=-4,\\ c=-5\\)：由 \\((x-5)(x+1)=x^2-4x-5\\) 比较系数。",
+   "seconds": 22,
+   "replay": "solve",
+   "replayLabel": "看因式为零"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "解关于 \\(x\\) 的方程 \\(x^2-(m+n)x+mn=0\\)（\\(m,n\\) 为常数）。",
+   "hint": "把常数项 mn 拆成两个数的积，这两个数的和是多少？",
+   "answer": "\\(x_1=m,\\ x_2=n\\)：因为 \\((x-m)(x-n)=0\\)。",
+   "seconds": 22,
+   "replay": "factor",
+   "replayLabel": "回看分解"
+  }
+ ],
+ "output": "g5-g5-20261025-174537-d71937.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

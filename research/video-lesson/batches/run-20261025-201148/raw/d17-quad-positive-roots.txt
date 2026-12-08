@@ -1,0 +1,483 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-positive-roots-range",
+  "title": "抛物线与 x 轴正半轴交点",
+  "subtitle": "判别式 + 韦达定理定范围",
+  "problem": {
+    "text": "若抛物线 \\(y=x^2-2x+m\\) 与 x 轴有两个交点，且两个交点都在 x 轴正半轴上，求 \\(m\\) 的取值范围。",
+    "condition": "两个交点都在 x 轴正半轴上",
+    "note": "二次函数 · 参数范围",
+    "marks": [
+      {
+        "text": "与 x 轴有两个交点",
+        "style": "wave",
+        "figure": ["curve", "roots"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "两个交点都在 x 轴正半轴上",
+        "style": "mark",
+        "figure": ["roots"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.75}
+      }
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 5, "yMin": -3, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "两个交点都在正半轴，先从哪入手？",
+        "hint": "先看判别式，再看两根的符号",
+        "hintAfter": 3,
+        "answer": "判别式正，且两根和、积都正",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先读题：抛物线 y 等于 x 方减二 x 加 m 与 x 轴有两个交点，并且这两个交点都在 x 轴正半轴上。",
+          "show": "抛物线 \\(y=x^2-2x+m\\) 与 x 轴有两个交点，且两个交点都在 x 轴正半轴上。"
+        },
+        {
+          "say": "问题是求 m 的取值范围。",
+          "show": "求 \\(m\\) 的取值范围。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["curve", "roots"],
+          "label": "先看抛物线与 x 轴的两个交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两个交点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：两个交点都在正半轴"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "交点问题：先判别式，再韦达"
+        }
+      ],
+      "figures": [
+        {
+          "type": "parabola",
+          "id": "curve",
+          "base": "none",
+          "a": 1,
+          "b": -2,
+          "c": 0.5
+        },
+        {
+          "type": "points",
+          "id": "roots",
+          "points": [
+            {"x": 0.293, "y": 0, "label": "x₁", "dx": -10, "dy": 30},
+            {"x": 1.707, "y": 0, "label": "x₂", "dx": 10, "dy": 30}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond1",
+      "label": "两个交点",
+      "gap": {
+        "seconds": 8,
+        "label": "有两个交点，首先满足什么？",
+        "hint": "看判别式 Δ",
+        "hintAfter": 3,
+        "answer": "Δ>0，即 m<1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "有两个交点，先看判别式。Δ 等于 b 方减四 a c，也就是四减四 m。",
+          "show": "\\Delta=(-2)^2-4\\cdot1\\cdot m=4-4m"
+        },
+        {
+          "say": "要出现两个交点，判别式必须大于零。",
+          "show": "\\Delta>0\\Rightarrow 4-4m>0\\Rightarrow m<1"
+        },
+        {
+          "say": "所以第一个条件给出 m 小于一。",
+          "show": "m<1"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["roots"],
+          "label": "两个交点对应判别式大于零"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "判别式",
+          "tone": "key",
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\Delta=(-2)^2-4m=4-4m"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\Delta>0\\Rightarrow m<1"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "两个交点 → Δ>0"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "cond2",
+      "label": "两根符号",
+      "gap": {
+        "seconds": 10,
+        "label": "两个交点都在正半轴，两根的和与积要满足什么？",
+        "hint": "正数加正数、正数乘正数",
+        "hintAfter": 3,
+        "answer": "和大于零且积大于零",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "设两个交点的横坐标是 x 一、x 二，它们就是方程 x 方减二 x 加 m 等于零的两个根。",
+          "show": "设两根为 \\(x_1,x_2\\)，则 \\(x_1+x_2=2,\\quad x_1x_2=m\\)"
+        },
+        {
+          "say": "两个根都是正数，那么它们的和是正数，积也是正数。",
+          "show": "x_1>0,\\ x_2>0\\Rightarrow x_1+x_2>0,\\ x_1x_2>0"
+        },
+        {
+          "say": "其中和等于二，已经大于零；积等于 m，所以要求 m 大于零。",
+          "show": "x_1+x_2=2>0,\\quad x_1x_2=m>0\\Rightarrow m>0"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond2", "sentence": 1, "frac": 0.3},
+          "seconds": 6,
+          "figure": ["roots"],
+          "label": "两个交点的横坐标都是正数"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "和正积正",
+          "tone": "key",
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["roots"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "设 \\(x_1,x_2\\) 为两根"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(x_1>0,x_2>0\\Rightarrow x_1+x_2>0,\\ x_1x_2>0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x_1x_2=m>0\\)；\\(x_1+x_2=2>0\\) 恒成立"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "combine",
+      "label": "定范围",
+      "gap": {
+        "seconds": 8,
+        "label": "综合两个条件，m 的范围是什么？",
+        "hint": "取交集",
+        "hintAfter": 3,
+        "answer": "0<m<1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "判别式给出 m 小于一，两根之积给出 m 大于零。",
+          "show": "m<1,\\quad m>0"
+        },
+        {
+          "say": "两个条件同时成立，所以 m 大于零且小于一。",
+          "show": "0<m<1"
+        },
+        {
+          "say": "还要检查端点：m 等于零时，一个交点在原点；m 等于一时，两个交点重合。都不符合两个交点都在正半轴。",
+          "show": "\\(m=0\\)：交点为 \\((0,0),(2,0)\\)；\\(m=1\\)：重根 \\(x=1\\)，均不合"
+        },
+        {
+          "say": "因此 m 的取值范围是零到一，不含零和一。",
+          "show": "\\(0<m<1\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "combine", "sentence": 3, "frac": 0.2},
+          "seconds": 6,
+          "figure": ["curve-zero", "curve-one"],
+          "label": "两条边界曲线说明端点要排除"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "端点排除",
+          "tone": "warn",
+          "at": {"section": "combine", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "combine", "sentence": 3, "frac": 0.1},
+          "tone": "equal-alt",
+          "figure": ["curve-zero"]
+        },
+        {
+          "at": {"section": "combine", "sentence": 3, "frac": 0.3},
+          "tone": "right",
+          "figure": ["curve-one"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(m<1\\) 且 \\(m>0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(0<m<1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "端点 m=0、1 要单独检验"
+        }
+      ],
+      "figures": [
+        {
+          "type": "parabola",
+          "id": "curve-zero",
+          "base": "none",
+          "a": 1,
+          "b": -2,
+          "c": 0,
+          "dashed": true
+        },
+        {
+          "type": "parabola",
+          "id": "curve-one",
+          "base": "none",
+          "a": 1,
+          "b": -2,
+          "c": 1,
+          "dashed": true
+        },
+        {
+          "type": "points",
+          "id": "boundary-points",
+          "points": [
+            {"x": 0, "y": 0, "label": "(0,0)"},
+            {"x": 2, "y": 0, "label": "(2,0)"},
+            {"x": 1, "y": 0, "label": "(1,0)"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "这类题的关键步骤是什么？",
+        "hint": "先判别式，再和积",
+        "hintAfter": 2,
+        "answer": "先 Δ>0，再定两根符号，最后取交集验端点",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "最后小结：抛物线与 x 轴交点问题，先让判别式大于零，保证有两个交点。",
+          "show": "交点问题：先 \\(\\Delta>0\\)"
+        },
+        {
+          "say": "再根据两根的和、积判断符号，最后取交集并检查端点。",
+          "show": "再用韦达定理定符号，取交集，验端点"
+        },
+        {
+          "say": "所以本题答案是 m 大于零且小于一。",
+          "show": "\\(0<m<1\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve", "roots"],
+          "label": "回到原图确认两个交点都在正半轴"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "先交后号",
+          "tone": "key",
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["roots"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "③ 小结：交点问题三步"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "Δ>0 → 和积定号 → 取交集"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "m=0 时 y(0)=0",
+      "expr": "0**2-2*0+0",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=1 时判别式为 0",
+      "expr": "(-2)**2-4*1*1",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=1/2 时判别式为 2",
+      "expr": "(-2)**2-4*1*(1/2)",
+      "expect": "2"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "若抛物线 \\(y=x^2-4x+m\\) 与 x 轴有两个交点，且两个交点都在 x 轴正半轴上，求 \\(m\\) 的取值范围。",
+      "hint": "先算判别式，再看两根的和与积。",
+      "answer": "\\(0<m<4\\)。Δ=16−4m>0 得 m<4；和=4>0；积=m>0 得 m>0。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "看和积定号"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若抛物线 \\(y=x^2-2x+m\\) 与 x 轴的两个交点都在正半轴，且一个交点是 \\((\\frac12,0)\\)，求 \\(m\\) 和另一个交点。",
+      "hint": "把已知交点代入抛物线，再用两根之和求另一个根。",
+      "answer": "\\(m=\\frac34\\)，另一个交点是 \\((\\frac32,0)\\)。代入 x=1/2 得 m=3/4；两根之和为 2。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "用两根之和"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "若抛物线 \\(y=x^2-2x+m\\) 与 x 轴交于 A、B 两点，且线段 \\(AB\\) 的长为 2，求 \\(m\\)。",
+      "hint": "AB 的长等于两根之差，先写成 \\(|x_1-x_2|\\)。",
+      "answer": "\\(m=0\\)。由 \\(|x_1-x_2|=\\sqrt{\\Delta}=2\\)，得 Δ=4，所以 4−4m=4，m=0。",
+      "seconds": 22,
+      "replay": "cond1",
+      "replayLabel": "回看判别式"
+    }
+  ]
+}

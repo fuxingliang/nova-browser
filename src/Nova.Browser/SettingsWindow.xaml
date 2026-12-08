@@ -133,6 +133,8 @@
         </Style>
     </Window.Resources>
 
+    <!-- 强调色外框：让用户一眼分辨这是浏览器自绘窗口，而不是网页内容 -->
+    <Border BorderBrush="{DynamicResource Theme.Accent}" BorderThickness="3">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="36"/>
@@ -172,8 +174,13 @@
             </Grid>
         </Border>
 
-    <DockPanel Grid.Row="1">
-        <TabControl DockPanel.Dock="Top" SelectedIndex="0">
+    <!-- 内容区：TabControl 受高度约束（各页内部 ScrollViewer 自行滚动），底部按钮行永远可见，不被长页面顶出 -->
+    <Grid Grid.Row="1">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TabControl x:Name="Tabs" Grid.Row="0" SelectedIndex="0">
             <!-- 常规 -->
             <TabItem Header="{DynamicResource Str.TabGeneral}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -194,6 +201,10 @@
                             <ComboBox x:Name="CaptureKeyBox" Style="{StaticResource Combo}" Width="96"/>
                         </StackPanel>
                         <StackPanel Margin="14,0,0,0">
+                            <TextBlock Text="{DynamicResource Str.Record2}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="RecordKeyBox" Style="{StaticResource Combo}" Width="96"/>
+                        </StackPanel>
+                        <StackPanel Margin="14,0,0,0">
                             <TextBlock Text="{DynamicResource Str.ReaderMode}" Style="{StaticResource FieldLabel}"/>
                             <ComboBox x:Name="ReaderKeyBox" Style="{StaticResource Combo}" Width="96"/>
                         </StackPanel>
@@ -204,6 +215,64 @@
                     </StackPanel>
                     <TextBlock Text="{DynamicResource Str.ShortcutNote}" Style="{StaticResource NoteText}"/>
                     <TextBlock Text="{DynamicResource Str.CaptureGlobalNote}" Style="{StaticResource NoteText}"/>
+                    <TextBlock Text="{DynamicResource Str.RecordGlobalNote}" Style="{StaticResource NoteText}"/>
+
+                    <!-- 录屏：默认保存目录 + 帧率（保存格式固定 MP4/H.264） -->
+                    <TextBlock Text="{DynamicResource Str.RecordFolder}" Style="{StaticResource FieldLabel}" Margin="0,16,0,6"/>
+                    <DockPanel>
+                        <Button x:Name="BrowseRecordFolderButton" Content="{DynamicResource Str.BrowseRecordFolder}" DockPanel.Dock="Right"
+                                Width="80" Height="32" Margin="8,0,0,0"
+                                Background="{DynamicResource Theme.PanelDark}"
+                                Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="BrowseRecordFolderButton_Click"/>
+                        <TextBox x:Name="RecordFolderBox" Style="{StaticResource InputBox}"
+                                 ToolTip="{DynamicResource Str.RecordFolderTip}"/>
+                    </DockPanel>
+                    <TextBlock Text="{DynamicResource Str.RecordFolderNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.RecordFps}" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
+                    <ComboBox x:Name="RecordFpsBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="120"/>
+                    <TextBlock Text="{DynamicResource Str.RecordFpsNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.RecordAudio}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <CheckBox x:Name="RecordAudioToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
+                    <TextBlock Text="{DynamicResource Str.RecordAudioNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.RecordMic}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                    <CheckBox x:Name="RecordMicToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
+                    <TextBlock Text="{DynamicResource Str.RecordMicNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.RecordMicNoise}" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
+                    <CheckBox x:Name="RecordMicNoiseToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
+                    <TextBlock Text="{DynamicResource Str.RecordMicNoiseNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.RecordMicDevice}" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
+                    <ComboBox x:Name="RecordMicBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="400"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button x:Name="TestMicButton" Content="{DynamicResource Str.RecordMicTest}" Width="112" Height="30"
+                                VerticalAlignment="Center" Background="{DynamicResource Theme.PanelDark}"
+                                Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="TestMicButton_Click"/>
+                        <Button x:Name="PlayMicTestButton" Content="{DynamicResource Str.RecordMicPlayTest}" Width="104" Height="30"
+                                Margin="8,0,0,0" VerticalAlignment="Center" IsEnabled="False"
+                                Background="{DynamicResource Theme.PanelDark}"
+                                Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="PlayMicTestButton_Click"/>
+                        <Border x:Name="MicLevelTrack" Width="160" Height="10" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Background="{DynamicResource Theme.PanelDark}" CornerRadius="5">
+                            <Border x:Name="MicLevelBar" Width="0" HorizontalAlignment="Left"
+                                    Background="{DynamicResource Theme.Accent}" CornerRadius="5"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="MicStatusText" Text="" Style="{StaticResource NoteText}"
+                               Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <Button x:Name="MicPrivacyButton" Content="{DynamicResource Str.RecordMicOpenPrivacy}" Width="164" Height="30"
+                            HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed"
+                            Background="{DynamicResource Theme.PanelDark}"
+                            Foreground="{DynamicResource Theme.TextSecondary}"
+                            BorderThickness="0" Cursor="Hand" Click="MicPrivacyButton_Click"/>
+
+                    <TextBlock Text="{DynamicResource Str.RecordFormatNote}" Style="{StaticResource NoteText}"/>
 
                     <TextBlock Text="{DynamicResource Str.History}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
                     <Button x:Name="OpenHistoryButton" Content="{DynamicResource Str.OpenHistory}" Width="180" Height="32"
@@ -278,6 +347,10 @@
                                 BorderThickness="0" Cursor="Hand" Click="CloudRestoreButton_Click"/>
                     </StackPanel>
                     <TextBlock x:Name="CloudStatusText" Text="" Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="CloudWebDavCheck" Content="改用坚果云 WebDAV（不使用学校服务器）"
+                              Margin="0,12,0,0" Foreground="{DynamicResource Theme.TextSecondary}"
+                              Click="CloudWebDavCheck_Click"/>
+
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -289,12 +362,66 @@
                     <TextBlock Text="{DynamicResource Str.LocalModelService}" Style="{StaticResource FieldLabel}"/>
                     <TextBlock Text="{DynamicResource Str.LocalModelServiceNote}"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{DynamicResource Str.LlmPreset}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"
+                               ToolTip="{DynamicResource Str.LlmPresetNote}"/>
+                    <ComboBox x:Name="LlmPresetBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="360"
+                              DisplayMemberPath="Name"
+                              SelectionChanged="LlmPresetBox_SelectionChanged"/>
                     <TextBlock Text="{DynamicResource Str.LlmServiceAddr}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
                     <TextBox x:Name="LlmBaseUrlBox" Style="{StaticResource InputBox}"
                              ToolTip="{DynamicResource Str.LlmServiceAddrTip}"/>
                     <TextBlock Text="{DynamicResource Str.LlmModelName}" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
-                    <TextBox x:Name="LlmModelBox" Style="{StaticResource InputBox}"
-                             ToolTip="{DynamicResource Str.LlmModelNameTip}"/>
+                    <!-- 下拉为"快速选择"：点选会把模型名填进下方生效框；全局 ComboBox 模板不支持编辑式（缺 PART_EditableTextBox），故列表外名称走手动框 -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="LlmModelBox" Grid.Column="0" Style="{StaticResource Combo}" Height="32"
+                                  SelectionChanged="LlmModelBox_SelectionChanged"/>
+                        <Button x:Name="LlmRefreshButton" Grid.Column="1" Content="{DynamicResource Str.LlmRefreshModels}" Width="76" Height="32" Margin="6,0,0,0"
+                                Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="LlmRefreshButton_Click"/>
+                    </Grid>
+                    <TextBlock Text="{DynamicResource Str.LlmModelManualNote}" Style="{StaticResource NoteText}" Margin="0,6,0,2"/>
+                    <TextBox x:Name="LlmManualModelBox" Style="{StaticResource InputBox}" Height="32" FontSize="13" Padding="8,5"
+                             Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="{DynamicResource Str.LlmApiKey}" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
+                    <PasswordBox x:Name="LlmApiKeyBox" Height="32" FontSize="13"
+                                 Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                                 Foreground="{DynamicResource Theme.TextPrimary}" CaretBrush="{DynamicResource Theme.Link}" Padding="10,5"
+                                 ToolTip="{DynamicResource Str.LlmApiKeyTip}"/>
+                    <TextBlock Text="阅卷逐题并发" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
+                    <TextBox x:Name="MarkingConcurrencyBox" Width="96" HorizontalAlignment="Left"
+                             Style="{StaticResource InputBox}" Height="32"
+                             ToolTip="同一份卷同时判几道题，1–20，默认 4"/>
+                    <TextBlock Text="默认 4，最大 20。建议与 llama.cpp 的 --parallel（或 vLLM 的并发上限）保持一致；本地模型并发越高越吃显存。"
+                               Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock Text="单次输出上限（tokens）" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
+                    <TextBox x:Name="MaxOutputTokensBox" Width="96" HorizontalAlignment="Left"
+                             Style="{StaticResource InputBox}" Height="32"
+                             ToolTip="每个请求最多输出多少 tokens，512–65536，默认 65536（按模型上限给足）"/>
+                    <TextBlock Text="默认 65536（把上限直接拉满，不再替模型省）。推理模型的思考 token 与正文共用这个上限；厂商不接受这么大的值时会自动折半重试，并记住该模型实际能接受的上限。"
+                               Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock Text="DeepSeek 思考强度" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
+                    <ComboBox x:Name="ReasoningEffortBox" Width="240" HorizontalAlignment="Left" Height="32"
+                              Style="{StaticResource Combo}">
+                        <ComboBoxItem Content="自动（推荐）"/>
+                        <ComboBoxItem Content="关闭"/>
+                        <ComboBoxItem Content="低"/>
+                        <ComboBoxItem Content="高"/>
+                        <ComboBoxItem Content="最高"/>
+                    </ComboBox>
+                    <TextBlock Text="自动：只要 JSON 的调用关闭思考，其余跟随模型默认（DeepSeek 默认「高」）。选「关闭 / 低 / 高 / 最高」会对所有 DeepSeek 调用生效；其他厂商不会收到这些参数。思考越强越慢，也越容易把输出预算吃光。"
+                               Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button x:Name="LlmTestButton" Content="{DynamicResource Str.LlmTestConn}" Width="96" Height="32"
+                                Background="{DynamicResource Theme.PanelDark}"
+                                Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="LlmTestButton_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="LlmTestStatus" Text="" Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
 
                     <TextBlock Text="{DynamicResource Str.WebTranslate}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <CheckBox x:Name="LlmTranslateToggle" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"/>
@@ -339,6 +466,24 @@
 
                     <TextBlock Text="{DynamicResource Str.PageFont}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
                     <ComboBox x:Name="FontFamilyBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
+
+                    <TextBlock Text="{DynamicResource Str.PageBgTint}" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                    <ComboBox x:Name="PageBgTintBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
+                    <TextBlock Text="{DynamicResource Str.PageBgTintNote}" Style="{StaticResource NoteText}"/>
+
+                    <!-- 阅读模式（F9）：配色 / 栏宽 / 字号，小说阅读可单独定制 -->
+                    <TextBlock Text="{DynamicResource Str.ReaderMode}" Style="{StaticResource FieldLabel}" Margin="0,28,0,6" FontWeight="Bold"/>
+                    <TextBlock Text="{DynamicResource Str.ReaderModeNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.ReaderTheme}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                    <ComboBox x:Name="ReaderThemeBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
+                    <TextBlock Text="{DynamicResource Str.ReaderThemeNote}" Style="{StaticResource NoteText}"/>
+
+                    <TextBlock Text="{DynamicResource Str.ReaderWidth}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                    <ComboBox x:Name="ReaderWidthBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="220"/>
+
+                    <TextBlock Text="{DynamicResource Str.ReaderFontSize}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                    <ComboBox x:Name="ReaderFontSizeBox" Style="{StaticResource Combo}" HorizontalAlignment="Left" Width="140"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -472,6 +617,45 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- 校园账号（独立页，位于"关于"之前）：状态 / 登录 / 续期 / 改密 / 忘记密码 / 退出 -->
+            <TabItem Header="校园账号">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="账号状态" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock x:Name="CampusStatusText" Text="" TextWrapping="Wrap"
+                               FontSize="13" Foreground="{DynamicResource Theme.TextPrimary}"
+                               Margin="0,0,0,16"/>
+                    <TextBlock Text="服务器地址" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="CampusServerBox" Height="32" FontSize="13"
+                             Background="{DynamicResource Theme.Bg}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             Foreground="{DynamicResource Theme.TextPrimary}" CaretBrush="{DynamicResource Theme.Link}" Padding="10,5"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="CampusLoginButton" Content="登录 / 激活" Width="110" Height="32"
+                                Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="CampusLoginButton_Click"/>
+                        <Button x:Name="CampusRenewButton" Content="续期" Width="80" Height="32" Margin="8,0,0,0"
+                                Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="CampusRenewButton_Click"/>
+                        <Button x:Name="CampusLogoutButton" Content="退出登录" Width="96" Height="32" Margin="8,0,0,0"
+                                Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="CampusLogoutButton_Click"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button x:Name="CampusChangePwdButton" Content="修改密码" Width="96" Height="32"
+                                Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="CampusChangePwdButton_Click"/>
+                        <Button x:Name="CampusForgotButton" Content="忘记密码" Width="96" Height="32" Margin="8,0,0,0"
+                                Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Cursor="Hand" Click="CampusForgotButton_Click"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                               Text="忘记密码：联系学校管理员生成「重置码」，点「忘记密码」输入 手机号 + 重置码 + 新密码 即可自助重置。"/>
+                    <TextBlock Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="登录后本机可使用 AI 阅卷、云端收藏同步与教学资料云盘（课件 / 教案 / 题库以云端为准）；工具栏右侧的人头按钮可快速登录 / 查看账号 / 退出。"/>
+                </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- 关于 -->
             <TabItem Header="{DynamicResource Str.TabAbout}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -482,25 +666,86 @@
                                Style="{StaticResource NoteText}" Margin="0,6,0,0"/>
                     <TextBlock Text="{DynamicResource Str.AboutTagline}"
                                Style="{StaticResource NoteText}"/>
+                    <TextBlock Style="{StaticResource NoteText}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Text="作者：湖南省长沙市 长沙县一中泉塘中学　傅兴亮"/>
+                    <TextBlock Style="{StaticResource NoteText}" TextWrapping="Wrap"
+                               Text="QQ 邮箱：464972249@qq.com"/>
                     <TextBlock Text="{DynamicResource Str.DataFolder}" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
                     <TextBlock Text="{Binding DataFolder, RelativeSource={RelativeSource AncestorType=Window}}"
                                FontSize="11" Foreground="{DynamicResource Theme.TextFaint}"
                                TextWrapping="Wrap"/>
+
+                    <TextBlock Text="软件更新" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="CheckUpdateButton" Content="检查更新" Height="30" Padding="14,0"
+                                Background="{DynamicResource Theme.PanelDark}"
+                                Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Click="CheckUpdateButton_Click"/>
+                        <Button x:Name="InstallUpdateButton" Content="立即更新" Height="30" Padding="14,0"
+                                Margin="8,0,0,0" Visibility="Collapsed"
+                                Background="{DynamicResource Theme.AccentStrong}" Foreground="White"
+                                BorderThickness="0" Click="InstallUpdateButton_Click"/>
+                        <Button x:Name="VerifyRepairButton" Content="验证并修复" Height="30" Padding="14,0"
+                                Margin="8,0,0,0"
+                                Background="{DynamicResource Theme.PanelDark}"
+                                Foreground="{DynamicResource Theme.TextSecondary}"
+                                BorderThickness="0" Click="VerifyRepairButton_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="UpdateStatusText" Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+
+                    <TextBlock Text="更新日志" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <Border Background="{DynamicResource Theme.PanelAlt}" BorderBrush="{DynamicResource Theme.Border}"
+                            BorderThickness="1" CornerRadius="6" Padding="12,4" MaxHeight="300">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Changelog}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DateLabel}" Margin="12,0,0,0"
+                                                           FontSize="10.5" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource Theme.TextFaint}"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Detail}" FontSize="11.5" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource Theme.TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                    <!-- 完整更新日志在官网（/#updates）；这里只放最新 3 条，避免打开设置时排版上百条 -->
+                    <Button x:Name="ChangelogMoreButton" Content="查看完整更新说明" Margin="0,8,0,0"
+                            HorizontalAlignment="Left" Padding="0" Background="Transparent"
+                            BorderThickness="0" Cursor="Hand"
+                            Foreground="{DynamicResource Theme.Accent}"
+                            Click="ChangelogMore_Click"/>
                 </StackPanel>
                 </ScrollViewer>
             </TabItem>
         </TabControl>
 
-        <!-- 底部按钮 -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,20,14"
-                    DockPanel.Dock="Bottom">
-            <Button x:Name="CancelButton" Content="{DynamicResource Str.Cancel}" Width="88" Height="32" Margin="0,0,10,0"
-                    Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
-                    BorderThickness="0" Click="CancelButton_Click"/>
-            <Button x:Name="SaveButton" Content="{DynamicResource Str.Save}" Width="88" Height="32"
-                    Background="{DynamicResource Theme.AccentStrong}" Foreground="White" BorderThickness="0"
-                    FontWeight="SemiBold" Click="SaveButton_Click"/>
-        </StackPanel>
-    </DockPanel>
+        <!-- 底部按钮：Auto 行常驻可见（此前 DockPanel+无限测量会把长页面的按钮顶出窗口）；保存后不关窗，左侧显示"已保存"提示 -->
+        <Grid Grid.Row="1">
+            <TextBlock x:Name="SaveStatusText" Text="" VerticalAlignment="Center" Margin="20,0,0,0"
+                       FontSize="12.5" Foreground="{DynamicResource Theme.Accent}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,20,14">
+                <Button x:Name="CancelButton" Content="{DynamicResource Str.Cancel}" Width="88" Height="32" Margin="0,0,10,0"
+                        Background="{DynamicResource Theme.PanelDark}" Foreground="{DynamicResource Theme.TextSecondary}"
+                        BorderThickness="0" Click="CancelButton_Click"/>
+                <Button x:Name="SaveButton" Content="{DynamicResource Str.Save}" Width="88" Height="32"
+                        Background="{DynamicResource Theme.AccentStrong}" Foreground="White" BorderThickness="0"
+                        FontWeight="SemiBold" Click="SaveButton_Click"/>
+            </StackPanel>
+        </Grid>
     </Grid>
+    </Grid>
+    </Border>
 </Window>

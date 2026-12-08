@@ -1,0 +1,253 @@
+<Window x:Class="Nova.Browser.ClassRosterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="班级与名册"
+        Width="780" Height="580" MinWidth="660" MinHeight="460"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- 班级行：显式主题前景色 + 自绘悬停/选中底色（默认浅色样式在深色主题下会是一条白杠） -->
+        <Style x:Key="ClassRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.AccentSoft}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 自绘标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock Text="班级与名册" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" TextWrapping="Wrap" Style="{StaticResource Note}"
+                       Text="班级库是长期共用的：一次录入，所有考试复用。点左边一个班即可在右边修改它的名册（加人/删人/改名），改完点「保存这个班」。要改「本次考试参加哪些班」，请关掉本窗口，在主窗口的「班级」下拉里勾选——打勾只对当前这一场有效。改完名册建议点「上传到云端」，手机端（同一校园账号）就能直接用；云端只存班级与学号姓名，不含任何成绩。"/>
+
+            <Grid Grid.Row="1" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="270"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左：班级库（点选 = 编辑哪一个班，不表示参加哪场考试） -->
+                <DockPanel Grid.Column="0" Margin="0,0,14,0">
+                    <TextBlock DockPanel.Dock="Top" Text="班级库（点一个班，在右边编辑名册）"
+                               Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="新建班级" Style="{StaticResource ActBtn}" Click="NewClassButton_Click"/>
+                        <Button x:Name="DeleteClassButton" Content="删除" Style="{StaticResource ActBtn}"
+                                Margin="8,0,0,0" Click="DeleteClassButton_Click"/>
+                    </StackPanel>
+                    <ListBox x:Name="ClassList"
+                             Background="{DynamicResource Theme.PanelAlt}"
+                             Foreground="{DynamicResource Theme.TextSecondary}"
+                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             ItemContainerStyle="{StaticResource ClassRow}"
+                             DisplayMemberPath="Display"
+                             SelectionChanged="ClassList_SelectionChanged"/>
+                </DockPanel>
+
+                <!-- 右：选中班的名册编辑 -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="班级名称（如 2605 / 七(3)班）" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="NameInput" Grid.Row="1" Style="{StaticResource InputBox}"/>
+
+                    <TextBlock Grid.Row="2" Text="学期（可空，如 2026-2027-1）" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TermInput" Grid.Row="3" Style="{StaticResource InputBox}"/>
+
+                    <DockPanel Grid.Row="4" Margin="0,12,0,4">
+                        <Button x:Name="SaveClassButton" DockPanel.Dock="Right" Content="保存这个班"
+                                Style="{StaticResource PrimaryBtn}" Padding="12,4" Click="SaveClassButton_Click"/>
+                        <TextBlock x:Name="RosterCount" DockPanel.Dock="Right" Style="{StaticResource Note}"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="名册（一行一个：「学号 姓名」，可从 Excel 直接粘贴）"
+                                   Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0"/>
+                    </DockPanel>
+
+                    <TextBox x:Name="RosterInput" Grid.Row="5"
+                             AcceptsReturn="True" AcceptsTab="True"
+                             TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12.5" Padding="8,6"
+                             Background="{DynamicResource Theme.Bg}"
+                             Foreground="{DynamicResource Theme.TextPrimary}"
+                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"/>
+
+                    <!-- 全校名册（同校同班一份）：比对差异 + 采用 / 上传 -->
+                    <Border Grid.Row="6" Margin="0,10,0,0" Padding="10,8" CornerRadius="6"
+                            Background="{DynamicResource Theme.PanelAlt}"
+                            BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,4">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="CanonAdoptButton" Content="用全校名册覆盖本地"
+                                            Style="{StaticResource ActBtn}" Padding="10,4"
+                                            Click="CanonAdoptButton_Click"
+                                            ToolTip="把全校名册（同班各科老师共用的那份）抄回本机这个班；本机多出来的人会被去掉"/>
+                                    <Button x:Name="CanonPushButton" Content="上传我的名单"
+                                            Style="{StaticResource ActBtn}" Padding="10,4" Margin="8,0,0,0"
+                                            Click="CanonPushButton_Click"
+                                            ToolTip="把右边这份名单写进全校名册（只有班主任 / 教务 / 管理员能写；同事刚改过会提示冲突，不覆盖）"/>
+                                </StackPanel>
+                                <TextBlock Text="全校名册（同校同班一份）" Style="{StaticResource FieldLabel}"
+                                           VerticalAlignment="Center" Margin="0"/>
+                            </DockPanel>
+                            <TextBlock x:Name="CanonText" Style="{StaticResource Note}" TextWrapping="Wrap"
+                                       Text="登录校园账号后，这里会显示这个班的全校名册，并列出与你本地名单的差异。"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusText" Grid.Row="0" Grid.Column="0" Style="{StaticResource Note}"
+                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="CloudDownloadButton" Content="从云端恢复…" Style="{StaticResource ActBtn}"
+                            Click="CloudDownloadButton_Click"
+                            ToolTip="用云端那份班级名册替换本机班级库（换电脑 / 重装后恢复用）"/>
+                    <Button x:Name="CloudUploadButton" Content="上传到云端" Style="{StaticResource PrimaryBtn}"
+                            Margin="8,0,0,0" Click="CloudUploadButton_Click"
+                            ToolTip="把本机班级名册整体提交到云端：同一校园账号的手机和其它电脑都能用（只含班级与学号姓名，不含任何成绩）"/>
+                    <Button Content="关闭" Style="{StaticResource ActBtn}" Margin="8,0,0,0" Click="CloseButton_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="CloudText" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Note}"
+                           Margin="0,8,0,0" TextWrapping="Wrap" Text="云端：查询中…"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

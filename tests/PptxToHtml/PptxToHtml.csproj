@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- 与主项目一致：PDF 转换走 Windows.Data.Pdf，需要 Windows SDK 投影 -->
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OfficeToHtmlTest</AssemblyName>
+    <RootNamespace>OfficeToHtmlTest</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 直接编译主项目的转换源码，独立于 WPF 外壳做回归验证 -->
+    <Compile Include="..\..\src\Nova.Browser\PptxToHtml.cs" Link="PptxToHtml.cs" />
+    <Compile Include="..\..\src\Nova.Browser\DocxToHtml.cs" Link="DocxToHtml.cs" />
+    <Compile Include="..\..\src\Nova.Browser\PdfToHtml.cs" Link="PdfToHtml.cs" />
+    <Compile Include="..\..\src\Nova.Browser\OfficeMedia.cs" Link="OfficeMedia.cs" />
+    <Compile Include="..\..\src\Nova.Browser\DocxReader.cs" Link="DocxReader.cs" />
+    <!-- A4 打印外壳：验证转出来的教案 / 练习单能直接用主项目的模板 -->
+    <Compile Include="..\..\src\Nova.Browser\TeachingDocHtml.cs" Link="TeachingDocHtml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- OfficeMedia 里 WMF/EMF → PNG 栅格化、图片重压用到 GDI+ -->
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+</Project>

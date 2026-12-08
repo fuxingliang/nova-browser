@@ -1,0 +1,660 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180400-1fe824",
+ "title": "反比例函数与一次函数的交点",
+ "subtitle": "联立消元 · 解一元二次方程求交点坐标",
+ "problem": {
+  "text": "已知反比例函数 \\( y=\\frac{6}{x} \\) 与一次函数 \\( y=x+1 \\) 的图象交于 \\( A \\)、\\( B \\) 两点。求 \\( A \\)、\\( B \\) 的坐标。",
+  "condition": "两个图象的交点，坐标同时满足两个函数式",
+  "note": "函数图象交点 · 联立求解",
+  "marks": [
+   {
+    "text": "反比例函数 \\( y=\\frac{6}{x} \\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.45
+    }
+   },
+   {
+    "text": "一次函数 \\( y=x+1 \\)",
+    "style": "wave",
+    "figure": [
+     "m-line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.82
+    }
+   },
+   {
+    "text": "交于 \\( A \\)、\\( B \\) 两点",
+    "style": "mark",
+    "figure": [
+     "ptA",
+     "ptB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.5
+    }
+   },
+   {
+    "text": "求 \\( A \\)、\\( B \\) 的坐标",
+    "style": "wave",
+    "figure": [
+     "ptA",
+     "ptB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.55
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -8,
+  "xMax": 8,
+  "yMin": -8,
+  "yMax": 8
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "两个图象的交点，坐标要满足几个式子？",
+    "hint": "交点同时落在两条曲线上",
+    "hintAfter": 3,
+    "answer": "两个函数式都要满足",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先来读题。题里有两条曲线，一条是反比例函数 y 等于 x 分之六，一条是一次函数 y 等于 x 加一。",
+     "show": "已知反比例函数 \\( y=\\frac{6}{x} \\) 与一次函数 \\( y=x+1 \\)"
+    },
+    {
+     "say": "它们的图象交于 A、B 两点，交点就是同时落在两条曲线上的点。",
+     "show": "图象交于 \\( A \\)、\\( B \\) 两点"
+    },
+    {
+     "say": "题目只要我们把这两个交点的坐标求出来。",
+     "show": "求 \\( A \\)、\\( B \\) 的坐标"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "curve",
+      "m-line",
+      "ptA",
+      "ptB"
+     ],
+     "label": "两条曲线在这里相交"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 双曲线",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "② 直线",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.85
+     }
+    },
+    {
+     "text": "③ 两交点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题 · 找交点"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "side",
+     "text": "交点 ⇔ 同时满足两个式子"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "目标：求 \\( A \\)、\\( B \\) 的坐标"
+    }
+   ],
+   "figures": [
+    {
+     "id": "curve",
+     "type": "hyperbola",
+     "base": "none",
+     "k": 6,
+     "sentence": 1
+    },
+    {
+     "id": "m-line",
+     "type": "line",
+     "base": "none",
+     "k": 1,
+     "m": 1,
+     "sentence": 1
+    },
+    {
+     "type": "points",
+     "id": "ptA",
+     "points": [
+      {
+       "x": -3,
+       "y": -2,
+       "label": "A",
+       "dx": -16,
+       "dy": 26
+      }
+     ],
+     "sentence": 2
+    },
+    {
+     "type": "points",
+     "id": "ptB",
+     "points": [
+      {
+       "x": 2,
+       "y": 3,
+       "label": "B",
+       "dx": 14,
+       "dy": -26
+      }
+     ],
+     "sentence": 2
+    }
+   ]
+  },
+  {
+   "id": "eliminate",
+   "label": "联立",
+   "gap": {
+    "seconds": 10,
+    "label": "怎样把两个函数式变成一个方程？",
+    "hint": "交点处两个 y 相等",
+    "hintAfter": 3,
+    "answer": "让两个式子相等，把 y 消掉",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "既然是交点，那这个点的横纵坐标，就要同时满足两个函数式。",
+     "show": "交点 \\( \\Rightarrow \\) 同时满足两式"
+    },
+    {
+     "say": "所以把两个式子联立起来，让它们的函数值相等，得到 x 分之六等于 x 加一。",
+     "show": "\\( \\frac{6}{x}=x+1 \\)"
+    },
+    {
+     "say": "两边同时乘以 x，注意这里 x 不能等于零，得到六等于 x 平方加 x。",
+     "show": "\\( 6=x^{2}+x \\quad (x\\ne 0) \\)"
+    },
+    {
+     "say": "移项整理，就变成 x 平方加 x 减六等于零。",
+     "show": "\\( x^{2}+x-6=0 \\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "eliminate",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "交点处两个函数值相等"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 联立消元",
+     "tone": "warn",
+     "at": {
+      "section": "eliminate",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "联立：\\( \\frac{6}{x}=x+1 \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "去分母：\\( 6=x^{2}+x \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "去分母前注明 \\( x\\ne 0 \\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( x^{2}+x-6=0 \\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "解方程",
+   "gap": {
+    "seconds": 12,
+    "label": "这个方程怎么解最快？",
+    "hint": "找两个数，积是负六，和是一",
+    "hintAfter": 4,
+    "answer": "因式分解成 x 加三乘 x 减二",
+    "answerAfter": 8
+   },
+   "sentences": [
+    {
+     "say": "现在问题就变成了解一个一元二次方程。",
+     "show": "解 \\( x^{2}+x-6=0 \\)"
+    },
+    {
+     "say": "常数项是负六，一次项系数是一，先试试十字相乘。",
+     "show": "常数项 \\( -6 \\)，一次项系数 \\( 1 \\)"
+    },
+    {
+     "say": "负六拆成三乘负二，三加负二正好是一，所以写成 x 加三乘以 x 减二等于零。",
+     "show": "\\( (x+3)(x-2)=0 \\)"
+    },
+    {
+     "say": "让每个因式等于零，得到 x 等于负三，或者 x 等于二。",
+     "show": "\\( x_1=-3,\\; x_2=2 \\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "solve",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "两个横坐标对应两支曲线上的点"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "十字相乘：\\( 3\\times(-2)=-6,\\; 3+(-2)=1 \\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( (x+3)(x-2)=0 \\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( x_1=-3,\\; x_2=2 \\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "coords",
+   "label": "求纵坐标",
+   "gap": {
+    "seconds": 8,
+    "label": "两个横坐标都要保留吗？",
+    "hint": "它们都不等于零，都在定义域里",
+    "hintAfter": 3,
+    "answer": "两个都保留，对应两个交点",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "横坐标求出来了，纵坐标怎么来？代回一次函数最省事。",
+     "show": "把 \\( x \\) 代回 \\( y=x+1 \\)"
+    },
+    {
+     "say": "x 等于负三，y 等于负三加一，等于负二。",
+     "show": "\\( x=-3:\\; y=-3+1=-2 \\)"
+    },
+    {
+     "say": "x 等于二，y 等于二加一，等于三。",
+     "show": "\\( x=2:\\; y=2+1=3 \\)"
+    },
+    {
+     "say": "所以 A 是负三逗号负二，B 是二逗号三。",
+     "show": "\\( A(-3,-2) \\)，\\( B(2,3) \\)"
+    },
+    {
+     "say": "顺手验算一下：负三乘负二等于六，二乘三也等于六，说明两个点确实在反比例函数图象上。",
+     "show": "\\( (-3)\\times(-2)=6,\\; 2\\times 3=6 \\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "coords",
+      "sentence": 4,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "一个在第三象限，一个在第一象限"
+    }
+   ],
+   "figureNotes": [],
+   "tones": [
+    {
+     "at": {
+      "section": "coords",
+      "sentence": 4,
+      "frac": 0.3
+     },
+     "tone": "equal",
+     "figure": [
+      "ptA",
+      "ptB"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "把 \\( x \\) 代回 \\( y=x+1 \\) 求 \\( y \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( x=-3:\\; y=-3+1=-2 \\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( x=2:\\; y=2+1=3 \\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\( A(-3,-2),\\; B(2,3) \\)"
+    },
+    {
+     "sentence": 5,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "代回反比例函数可验算"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "graph",
+   "label": "回到图象",
+   "gap": {
+    "seconds": 10,
+    "label": "为什么双曲线和直线会有两个交点？",
+    "hint": "双曲线有两支，各被直线穿一次",
+    "hintAfter": 4,
+    "answer": "每支各被直线穿过一次",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "最后回到图象上。双曲线分成两支，直线从左下往右上斜着穿过。",
+     "show": "双曲线两支 + 直线 \\( y=x+1 \\)"
+    },
+    {
+     "say": "它在第三象限穿一次，在第一象限又穿一次，正好两个交点。",
+     "show": "第三象限一个，第一象限一个"
+    },
+    {
+     "say": "所以反比例函数与一次函数的图象，交点最多就是两个。",
+     "show": "反比例函数与一次函数：交点至多两个"
+    },
+    {
+     "say": "记住一句话：方程组的解，就是两个图象交点的坐标。",
+     "show": "方程组的解 ⇔ 图象交点坐标"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "graph",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "curve",
+      "m-line"
+     ],
+     "label": "两条曲线各交一次"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 图象即解",
+     "tone": "key",
+     "at": {
+      "section": "graph",
+      "sentence": 4,
+      "frac": 0.4
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "graph",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "equal",
+     "figure": [
+      "ptA",
+      "ptB"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "两支曲线各被直线穿一次 \\( \\Rightarrow \\) 两个交点"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "方程组的解 ⇔ 两图象交点的坐标"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=-3 时反比例函数的值",
+   "expr": "6/(-3)",
+   "expect": "-2"
+  },
+  {
+   "type": "value_at",
+   "label": "x=2 时反比例函数的值",
+   "expr": "6/2",
+   "expect": "3"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-3 满足整理后的方程",
+   "expr": "(-3)**2+(-3)-6",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=2 满足整理后的方程",
+   "expr": "2**2+2-6",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "直线在 x=-3 处的值",
+   "expr": "-3+1",
+   "expect": "-2"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "反比例函数 \\( y=\\frac{8}{x} \\) 与一次函数 \\( y=x+2 \\) 的图象交于 \\( A \\)、\\( B \\) 两点，求 \\( A \\)、\\( B \\) 的坐标。",
+   "hint": "联立去分母，得到 \\( x^{2}+2x-8=0 \\)",
+   "answer": "\\( A(-4,-2),\\; B(2,4) \\)。由 \\( x^{2}+2x-8=0 \\) 得 \\( x=-4 \\) 或 \\( 2 \\)，再代回 \\( y=x+2 \\) 求纵坐标。",
+   "seconds": 25,
+   "replay": "solve",
+   "replayLabel": "看因式分解求横坐标"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "一次函数 \\( y=x+1 \\) 的图象与反比例函数 \\( y=\\frac{k}{x} \\) 的图象交于 \\( A(-3,-2) \\) 和另一点 \\( B \\)，求 \\( k \\) 的值与点 \\( B \\) 的坐标。",
+   "hint": "先把 A 的坐标代入反比例函数求出 k",
+   "answer": "\\( k=6 \\)，\\( B(2,3) \\)。由 \\( -2=\\frac{k}{-3} \\) 得 \\( k=6 \\)，再解 \\( \\frac{6}{x}=x+1 \\)。",
+   "seconds": 30,
+   "replay": "eliminate",
+   "replayLabel": "看联立消元"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "直线 \\( y=x+1 \\) 与 \\( y \\) 轴交于点 \\( C \\)，点 \\( A(-3,-2) \\) 是它与 \\( y=\\frac{6}{x} \\) 的一个交点，求 \\( \\triangle AOC \\) 的面积（\\( O \\) 为坐标原点）。",
+   "hint": "先求 C 的坐标，再看以 OC 为底时 A 到 y 轴的距离",
+   "answer": "面积为 \\( \\frac{3}{2} \\)。\\( C(0,1) \\)，\\( OC=1 \\)，A 到 y 轴的距离为 3，面积 \\( =\\frac{1}{2}\\times 1\\times 3 \\)。",
+   "seconds": 30,
+   "replay": "graph",
+   "replayLabel": "回到图象看位置"
+  }
+ ],
+ "output": "g5-g5-20261025-180400-1fe824.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

@@ -1,0 +1,115 @@
+meta: {title: 卡片网格测试, minutes: 12}
+slides:
+  - title: 三招速算最小公倍数
+    type: cardGrid
+    minutes: 4
+    do: 口答三题，说出各用了哪一招，再背口诀
+    stem: 求下面各组数的最小公倍数——先看关系，选对招。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 互质型, mark: "①", tone: blue,  body: "2 和 5 互质，相乘得 \(2\times5=10\)", result: "得 10" }
+      - { head: 倍数型, mark: "②", tone: green, body: "3 和 9 成倍数，取大的", result: "得 9" }
+      - { head: 一般型, mark: "③", tone: amber, body: "4 和 6 翻倍：\(6\to12\)（\(12\div4=3\)）", result: "得 12" }
+      - { head: 口诀,   mark: "④", tone: red,   body: "互质乘、倍数取大、其余翻倍试", result: "质数记 2、3、5、7" }
+  - title: 两种解法对照
+    type: demo
+    minutes: 4
+    do: 说出两种解法各自的依据
+    stem: 同一个方程，两种移项顺序。
+    cardGrid:
+      vs: true
+      cards:
+      - { head: 先合并同类项, mark: "甲", tone: blue, body: "先把左边的项合并，再移项" }
+      - { head: 先移项再合并, mark: "乙", tone: green, body: "先把常数项移到右边，再合并" }
+  - title: 三卡不能写 vs
+    type: demo
+    minutes: 2
+    do: 看三张卡
+    stem: 三张卡是并列，不是对立。
+    cardGrid:
+      vs: true
+      cards:
+      - { head: 一, mark: "①", tone: blue, body: "第一条" }
+      - { head: 二, mark: "②", tone: green, body: "第二条" }
+      - { head: 三, mark: "③", tone: red, body: "第三条" }
+  - title: 九张卡要拆页
+    type: demo
+    minutes: 2
+    do: 看九张卡
+    stem: 超过八张卡必须拆页。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 一, mark: "①", tone: blue, body: "第 1 条" }
+      - { head: 二, mark: "②", tone: blue, body: "第 2 条" }
+      - { head: 三, mark: "③", tone: blue, body: "第 3 条" }
+      - { head: 四, mark: "④", tone: blue, body: "第 4 条" }
+      - { head: 五, mark: "⑤", tone: blue, body: "第 5 条" }
+      - { head: 六, mark: "⑥", tone: blue, body: "第 6 条" }
+      - { head: 七, mark: "⑦", tone: blue, body: "第 7 条" }
+      - { head: 八, mark: "⑧", tone: blue, body: "第 8 条" }
+      - { head: 九, mark: "⑨", tone: blue, body: "第 9 条" }
+  - title: 一张卡居中
+    type: demo
+    minutes: 1
+    do: 读这一句
+    stem: 只有一张卡时居中显示。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 核心结论, mark: "★", tone: blue, body: "一张卡居中，不拉满整行" }
+  - title: 五张卡
+    type: demo
+    minutes: 1
+    do: 看五张卡
+    stem: 五张卡三列，第二行两张。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 一, mark: "①", tone: blue, body: "第 1 条" }
+      - { head: 二, mark: "②", tone: green, body: "第 2 条" }
+      - { head: 三, mark: "③", tone: red, body: "第 3 条" }
+      - { head: 四, mark: "④", tone: amber, body: "第 4 条" }
+      - { head: 五, mark: "⑤", tone: blue, body: "第 5 条" }
+  - title: 六张卡
+    type: demo
+    minutes: 1
+    do: 看六张卡
+    stem: 六张卡三列两行。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 一, mark: "①", tone: blue, body: "第 1 条" }
+      - { head: 二, mark: "②", tone: blue, body: "第 2 条" }
+      - { head: 三, mark: "③", tone: blue, body: "第 3 条" }
+      - { head: 四, mark: "④", tone: blue, body: "第 4 条" }
+      - { head: 五, mark: "⑤", tone: blue, body: "第 5 条" }
+      - { head: 六, mark: "⑥", tone: blue, body: "第 6 条" }
+  - title: 七张卡
+    type: demo
+    minutes: 1
+    do: 看七张卡
+    stem: 七张卡四列，第二行三张。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 一, mark: "①", tone: blue, body: "第 1 条" }
+      - { head: 二, mark: "②", tone: blue, body: "第 2 条" }
+      - { head: 三, mark: "③", tone: blue, body: "第 3 条" }
+      - { head: 四, mark: "④", tone: blue, body: "第 4 条" }
+      - { head: 五, mark: "⑤", tone: blue, body: "第 5 条" }
+      - { head: 六, mark: "⑥", tone: blue, body: "第 6 条" }
+      - { head: 七, mark: "⑦", tone: blue, body: "第 7 条" }
+  - title: 逐卡显示
+    type: demo
+    minutes: 2
+    do: 一张一张看，每张说一句
+    stem: 逐卡揭示：每张卡各占一拍。
+    cardGrid:
+      vs: false
+      each: true
+      cards:
+      - { head: 第一步, mark: "①", tone: blue, body: "先看互质型" }
+      - { head: 第二步, mark: "②", tone: green, body: "再看倍数型" }
+      - { head: 第三步, mark: "③", tone: red, body: "最后一般型" }

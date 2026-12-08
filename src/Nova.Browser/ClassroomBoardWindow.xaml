@@ -1,0 +1,192 @@
+<Window x:Class="Nova.Browser.ClassroomBoardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="课堂表现榜单" Width="1120" Height="740" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TabBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Background" Value="#33FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="20,7"/>
+            <!-- 标题栏在 WindowChrome 里，不加这句按钮收不到点击 -->
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Opacity="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部：渐变标题 + 日/周/月榜切换 -->
+        <Border Grid.Row="0" Height="56" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#1F4E79" Offset="0"/>
+                    <GradientStop Color="#2E7D9A" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="28,0,0,0">
+                    <TextBlock Text="🏆" FontSize="22" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TitleText" Text="课堂表现榜单" FontSize="20" FontWeight="Bold"
+                               Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    <TextBlock x:Name="SubtitleText" FontSize="13" Foreground="#CCFFFFFF"
+                               VerticalAlignment="Center" Margin="14,0,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="0,0,56,0">
+                    <Button x:Name="PlusTab" Content="加分榜" Style="{StaticResource TabBtn}" Tag="plus" Click="Mode_Click"/>
+                    <Button x:Name="MinusTab" Content="扣分榜" Style="{StaticResource TabBtn}" Tag="minus" Click="Mode_Click"/>
+                    <Border Width="1" Height="22" Background="#55FFFFFF" Margin="4,0,14,0"/>
+                    <Button x:Name="TodayTab" Content="今日" Style="{StaticResource TabBtn}" Tag="today" Click="Range_Click"/>
+                    <Button x:Name="WeekTab" Content="本周" Style="{StaticResource TabBtn}" Tag="week" Click="Range_Click"/>
+                    <Button x:Name="MonthTab" Content="本月" Style="{StaticResource TabBtn}" Tag="month" Click="Range_Click"/>
+                </StackPanel>
+                <Button Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Width="56" FontSize="14"
+                        HorizontalAlignment="Right" Background="Transparent" BorderThickness="0"
+                        Foreground="White" Click="Close_Click"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+            </Grid>
+        </Border>
+
+        <!-- 前三名领奖台 -->
+        <StackPanel x:Name="PodiumHost" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                    Margin="0,26,0,6"/>
+
+        <!-- 完整名次表：点一行展开每次的明细 -->
+        <Border Grid.Row="2" Margin="28,10,28,0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="12" Padding="6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="RankList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="8,2">
+                                <Grid Height="56" Background="Transparent" Cursor="Hand"
+                                      MouseLeftButtonUp="Row_Click" ToolTip="{Binding Tip}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="54"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="190"/>
+                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="26"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Rank}" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Display}" FontSize="17"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Summary}" FontSize="13"
+                                                   Foreground="{DynamicResource Theme.TextMuted}"
+                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <ProgressBar Grid.Column="2" Height="10" VerticalAlignment="Center"
+                                                 Minimum="0" Maximum="100" Value="{Binding Bar}"
+                                                 Background="{DynamicResource Theme.PanelDark}"
+                                                 Foreground="{Binding Accent}"
+                                                 BorderThickness="0"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding ScoreText}" FontSize="16"
+                                               FontWeight="SemiBold" Foreground="{Binding Accent}"
+                                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                    <TextBlock Grid.Column="4" FontSize="13" VerticalAlignment="Center"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource Theme.TextMuted}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="▾"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                        <Setter Property="Text" Value="▴"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Details}"
+                                              Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}"
+                                              Margin="54,0,8,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,3,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="76"/>
+                                                    <ColumnDefinition Width="132"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Time}" FontSize="14"
+                                                           Foreground="{DynamicResource Theme.TextMuted}"
+                                                           VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Background="{DynamicResource Theme.PanelDark}"
+                                                        CornerRadius="6" Padding="8,2" HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Tag}" FontSize="13"
+                                                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="2" Text="{Binding Note}" FontSize="14"
+                                                           Foreground="{DynamicResource Theme.TextMuted}"
+                                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- 底部汇总 -->
+        <Grid Grid.Row="3" Margin="28,12,28,18">
+            <TextBlock x:Name="FooterText" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                       FontSize="13"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="关闭" Style="{StaticResource ActBtn}" Padding="28,10" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

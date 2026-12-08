@@ -1,0 +1,327 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "linear-function-monotonic-parameter-range",
+  "title": "一次函数的增减性与参数范围",
+  "subtitle": "盯住 x 的系数 k，把“增减”翻译成不等式",
+  "problem": {
+    "text": "一次函数 \\(y=(3-m)x+2\\) 中，\\(y\\) 随 \\(x\\) 的增大而减小，求 \\(m\\) 的取值范围。",
+    "condition": "一次函数 \\(y=(3-m)x+2\\)，且 \\(y\\) 随 \\(x\\) 的增大而减小",
+    "note": "一次函数 · 由增减性求参数范围",
+    "marks": [
+      {
+        "text": "一次函数 \\(y=(3-m)x+2\\)",
+        "style": "wave",
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "\\(y\\) 随 \\(x\\) 的增大而减小",
+        "style": "mark",
+        "at": {"section": "intro", "sentence": 2, "frac": 0.45}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "一次函数的增减，由哪个字母决定？",
+        "hint": "看 \\(x\\) 前面的那个系数",
+        "hintAfter": 3,
+        "answer": "由 \\(x\\) 的系数 \\(k\\) 决定",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们先读题。题目给的是一次函数，y 等于 3 减 m 的差，乘以 x，再加 2。",
+          "show": "一次函数 \\(y=(3-m)x+2\\)"
+        },
+        {
+          "say": "条件是，y 随 x 的增大而减小；要求的是 m 的取值范围。",
+          "show": "\\(y\\) 随 \\(x\\) 的增大而减小，求 \\(m\\) 的取值范围"
+        },
+        {
+          "say": "还要留一个心眼：它既然叫一次函数，x 前面的系数就不能等于零。",
+          "show": "一次函数要求：\\(3-m\\neq 0\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题 · 抓条件"
+        },
+        {
+          "sentence": 1,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "一次函数 \\(y=kx+b\\)：\\(k>0\\) 时递增，\\(k<0\\) 时递减"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "findk",
+      "label": "找 k",
+      "gap": {
+        "seconds": 10,
+        "label": "本题里的 \\(k\\) 等于多少？",
+        "hint": "把式子对照 \\(y=kx+b\\)，看 \\(x\\) 前面一整体",
+        "hintAfter": 3,
+        "answer": "\\(k=3-m\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "一次函数的一般式是 y 等于 kx 加 b，其中 k 是 x 的系数，b 是常数项。",
+          "show": "\\(y=kx+b\\)（\\(k\\neq 0\\)）"
+        },
+        {
+          "say": "把我们的式子和它对照一下：k 就是 3 减 m，b 就是 2。",
+          "show": "\\(k=3-m\\)，\\(b=2\\)"
+        },
+        {
+          "say": "所以题目说的“y 随 x 增大而减小”，翻译过来就是 k 小于零，也就是 3 减 m 小于零。",
+          "show": "\\(y\\) 随 \\(x\\) 增大而减小 \\(\\Leftrightarrow k<0\\)，即 \\(3-m<0\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 找 \\(k\\) · 对照一般式"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "对照 \\(y=kx+b\\)，得 \\(k=3-m\\)，\\(b=2\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(y\\) 随 \\(x\\) 增大而减小 \\(\\Leftrightarrow k<0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "易错：\\(k\\) 是 \\(x\\) 的系数，不是常数项 2"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解不等式",
+      "gap": {
+        "seconds": 12,
+        "label": "解出来 \\(m\\) 的范围是什么？",
+        "hint": "两边同乘负一要变号",
+        "hintAfter": 4,
+        "answer": "\\(m>3\\)",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "现在只解不等式：3 减 m 小于零。",
+          "show": "\\(3-m<0\\)"
+        },
+        {
+          "say": "移项得 3 小于 m，也就是 m 大于 3。",
+          "show": "\\(m>3\\)"
+        },
+        {
+          "say": "再回头看一次函数的要求：m 大于 3 时，k 等于 3 减 m 是负数，肯定不等于零，所以这个条件自动满足。",
+          "show": "\\(m>3\\) 时，\\(k=3-m<0\\neq 0\\)"
+        },
+        {
+          "say": "所以 m 的取值范围就是 m 大于 3。",
+          "show": "\\(m>3\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "③ 列式求解"
+        },
+        {
+          "sentence": 1,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(3-m<0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(-m<-3\\)，即 \\(m>3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(m>3\\) 时 \\(k=3-m<0\\)，必不为零，符合一次函数"
+        },
+        {
+          "sentence": 4,
+          "kind": "ans",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(m\\) 的取值范围是 \\(m>3\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "不等式两边乘负一，不等号要变向"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验小结",
+      "gap": {
+        "seconds": 8,
+        "label": "若把条件改成“y 随 x 增大而增大”，答案会变吗？",
+        "hint": "这时要求 \\(k>0\\)",
+        "hintAfter": 3,
+        "answer": "会变成 \\(m<3\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们代两个数验一验。取 m 等于 4，k 等于 3 减 4 等于负 1，小于零，递减，符合题目。",
+          "show": "\\(m=4\\)：\\(k=3-4=-1<0\\) ✔"
+        },
+        {
+          "say": "再取 m 等于 2，k 等于 1，大于零，这时是递增的，不符合题目。",
+          "show": "\\(m=2\\)：\\(k=3-2=1>0\\) ✘"
+        },
+        {
+          "say": "所以判断这类题，只需抓住 x 的系数 k：k 负则减，k 正则增，把“增减”写成不等式就行。",
+          "show": "关键：只看 \\(k=3-m\\) 的正负"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(m=4\\)：\\(k=3-4=-1<0\\)，递减 ✔"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(m=2\\)：\\(k=3-2=1>0\\)，递增 ✘"
+        },
+        {
+          "sentence": 3,
+          "kind": "ans",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "答：\\(m>3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：看增减，只盯 \\(k\\)；\\(k\\) 负则减，\\(k\\) 正则增"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "m=4 时 k=3-4=-1<0", "expr": "3-4", "expect": "-1"},
+    {"type": "value_at", "label": "m=2 时 k=3-2=1>0", "expr": "3-2", "expect": "1"},
+    {"type": "value_at", "label": "m=3 时 k=3-3=0，不是一次函数", "expr": "3-3", "expect": "0"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "一次函数 \\(y=(5-m)x+3\\) 中，\\(y\\) 随 \\(x\\) 的增大而减小，求 \\(m\\) 的取值范围。",
+      "hint": "先写出 \\(k\\)，再让 \\(k<0\\)。",
+      "answer": "\\(m>5\\)。由 \\(5-m<0\\) 解得 \\(m>5\\)。",
+      "seconds": 22,
+      "replay": "findk",
+      "replayLabel": "回看 k 是谁"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "一次函数 \\(y=(3-m)x+2\\) 中，\\(y\\) 随 \\(x\\) 的增大而增大，求 \\(m\\) 的取值范围。",
+      "hint": "把“减小”换成“增大”，不等号方向也跟着换。",
+      "answer": "\\(m<3\\)。递增要求 \\(k=3-m>0\\)，解得 \\(m<3\\)。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回看不等式的解法"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "一次函数 \\(y=(3-m)x+2\\) 的图象与 \\(x\\) 轴交于点 \\(B\\)，与 \\(y\\) 轴交于点 \\(A\\)。若 \\(y\\) 随 \\(x\\) 的增大而减小，求点 \\(B\\) 的横坐标的取值范围。",
+      "hint": "令 \\(y=0\\) 求交点横坐标，再用 \\(m>3\\) 判断正负。",
+      "answer": "\\(x_B=\\dfrac{2}{m-3}\\)，因为 \\(m>3\\)，所以 \\(x_B>0\\)，点 \\(B\\) 在 \\(x\\) 轴正半轴。",
+      "seconds": 26,
+      "replay": "solve",
+      "replayLabel": "回看 m>3 的由来"
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "square-diagonal-symmetry-min",
+  "title": "正方形中 PE+PC 的最小值",
+  "subtitle": "用对称把折线拉直",
+  "problem": {
+    "text": "正方形 \\(ABCD\\) 的边长为 \\(6\\)，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 是正方形对角线 \\(BD\\) 上一动点。求 \\(PE+PC\\) 的最小值。",
+    "condition": "正方形边长 6，E 为 BC 中点，P 在 BD 上滑动",
+    "note": "动点折线求和最小",
+    "marks": [
+      {
+        "text": "正方形 \\(ABCD\\) 的边长为 \\(6\\)",
+        "style": "wave",
+        "figure": ["AB", "BC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.45}
+      },
+      {
+        "text": "\\(E\\) 是 \\(BC\\) 的中点",
+        "style": "wave",
+        "figure": ["E", "BC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.8}
+      },
+      {
+        "text": "\\(P\\) 是正方形对角线 \\(BD\\) 上一动点",
+        "style": "wave",
+        "figure": ["P", "BD"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.25}
+      },
+      {
+        "text": "求 \\(PE+PC\\) 的最小值",
+        "style": "mark",
+        "figure": ["PE", "PC"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.65}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 7, "yMin": -1, "yMax": 7},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 10,
+        "label": "PE 和 PC 有什么共同点？",
+        "hint": "它们都从动点 P 出发",
+        "hintAfter": 4,
+        "answer": "可以看成一条折线 E—P—C",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "先来读题。正方形 ABCD 的边长是六，E 是 BC 的中点，P 是正方形对角线 BD 上的一个动点。",
+          "show": "正方形 \\(ABCD\\) 的边长为 \\(6\\)，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 是 \\(BD\\) 上一动点。"
+        },
+        {
+          "say": "题目要求的是 PE 加 PC 的最小值。注意，P 在动，E 和 C 却都是定点。",
+          "show": "求 \\(PE+PC\\) 的最小值。"
+        },
+        {
+          "say": "两条线段都从同一个动点 P 出发，像一条折线，这类问题我们得想办法把折线拉直。",
+          "show": "\\(PE\\) 与 \\(PC\\) 都从动点 \\(P\\) 出发，可看作折线 \\(E\\to P\\to C\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["E", "BC"],
+          "label": "E 是 BC 的中点"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["PE", "PC"],
+          "label": "两条线段都从 P 出发"
+        }
+      ],
+      "figureNotes": [
+        {"text": "① 边长六", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.3}},
+        {"text": "② E 是中点", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.85}},
+        {"text": "③ P 在 BD 上", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.35}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.75},
+          "tone": "equal",
+          "figure": ["tick-be", "tick-ec", "E"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：正方形 \\(ABCD\\) 边长 \\(6\\)，\\(E\\) 为 \\(BC\\) 中点，\\(P\\) 在 \\(BD\\) 上"
+        },
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "折线求和最小 → 想办法拉直"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 6, "label": "A"},
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B"},
+            {"id": "C", "type": "point", "x": 6, "y": 0, "label": "C"},
+            {"id": "D", "type": "point", "x": 6, "y": 6, "label": "D"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D"},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A"},
+            {"id": "BD", "type": "segment", "a": "B", "b": "D"},
+            {"id": "E", "type": "midpoint", "a": "B", "b": "C", "label": "E", "sentence": 2},
+            {"id": "tick-be", "type": "ticks", "from": "B", "to": "E", "count": 1, "sentence": 2},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 1, "sentence": 2},
+            {"id": "P", "type": "point", "x": 2, "y": 2, "label": "P", "sentence": 2},
+            {"id": "PE", "type": "segment", "a": "P", "b": "E", "sentence": 2},
+            {"id": "PC", "type": "segment", "a": "P", "b": "C", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "symmetry",
+      "label": "找对称",
+      "gap": {
+        "seconds": 10,
+        "label": "A 和 C 关于 BD 对称吗？",
+        "hint": "看 O 是不是 AC 的中点、AC 是否垂直于 BD",
+        "hintAfter": 4,
+        "answer": "对称，BD 是 AC 的垂直平分线",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "请看图形。正方形里除了四条边，还有两条对角线。",
+          "show": "正方形有两条对角线 \\(AC\\) 与 \\(BD\\)。"
+        },
+        {
+          "say": "我们试着连一下 AC，设它和 BD 交于点 O。",
+          "show": "连接 \\(AC\\)，交 \\(BD\\) 于点 \\(O\\)。"
+        },
+        {
+          "say": "因为正方形的对角线互相垂直平分，所以 O 是 AC 的中点，并且 AC 垂直于 BD。",
+          "show": "\\(O\\) 为 \\(AC\\) 中点，\\(AC \\perp BD\\)。"
+        },
+        {
+          "say": "换句话说，BD 就是线段 AC 的垂直平分线，A 和 C 关于 BD 对称。",
+          "show": "\\(BD\\) 是 \\(AC\\) 的垂直平分线，\\(A\\)、\\(C\\) 关于 \\(BD\\) 对称。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "symmetry", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["A", "C", "AC"],
+          "label": "连对角线 AC"
+        },
+        {
+          "at": {"section": "symmetry", "sentence": 4, "frac": 0.45},
+          "seconds": 6,
+          "figure": ["BD", "O", "A", "C"],
+          "label": "BD 是 AC 的垂直平分线"
+        }
+      ],
+      "figureNotes": [
+        {"text": "④ 连 AC", "tone": "key", "at": {"section": "symmetry", "sentence": 2, "frac": 0.45}},
+        {"text": "⑤ 交于 O", "tone": "key", "at": {"section": "symmetry", "sentence": 2, "frac": 0.9}},
+        {"text": "⑥ 垂直平分", "tone": "key", "at": {"section": "symmetry", "sentence": 3, "frac": 0.6}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "symmetry", "sentence": 3, "frac": 0.55},
+          "tone": "right",
+          "figure": ["BD", "right-o", "O"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\(AC\\perp BD\\)，\\(O\\) 为 \\(AC\\) 的中点"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "正方形对角线互相垂直平分，故 \\(A\\)、\\(C\\) 关于 \\(BD\\) 对称"
+        },
+        {
+          "sentence": 4,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "看到轴对称，先找对称点：\\(C\\) 的对称点是 \\(A\\)"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 6, "label": "A"},
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B"},
+            {"id": "C", "type": "point", "x": 6, "y": 0, "label": "C"},
+            {"id": "D", "type": "point", "x": 6, "y": 6, "label": "D"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D"},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A"},
+            {"id": "BD", "type": "segment", "a": "B", "b": "D"},
+            {"id": "E", "type": "midpoint", "a": "B", "b": "C", "label": "E", "sentence": 1},
+            {"id": "tick-be", "type": "ticks", "from": "B", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 1, "sentence": 1},
+            {"id": "P", "type": "point", "x": 2, "y": 2, "label": "P", "sentence": 1},
+            {"id": "PE", "type": "segment", "a": "P", "b": "E", "sentence": 1},
+            {"id": "PC", "type": "segment", "a": "P", "b": "C", "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 2},
+            {"id": "O", "type": "point", "x": 3, "y": 3, "label": "O", "sentence": 2},
+            {"id": "tick-ao", "type": "ticks", "from": "A", "to": "O", "count": 1, "sentence": 3},
+            {"id": "tick-oc", "type": "ticks", "from": "O", "to": "C", "count": 1, "sentence": 3},
+            {"id": "right-o", "type": "rightAngle", "atPoint": "O", "from": "A", "to": "B", "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straighten",
+      "label": "拉直",
+      "gap": {
+        "seconds": 10,
+        "label": "PC 可以换成哪条线段？",
+        "hint": "利用关于 BD 的对称",
+        "hintAfter": 4,
+        "answer": "换成 PA，因为 PC=PA",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "因为 A 和 C 关于 BD 对称，P 又在 BD 上，所以 PC 和 PA 长度相等。",
+          "show": "由对称得 \\(PC=PA\\)。"
+        },
+        {
+          "say": "把 PC 换成 PA，原来的 PE 加 PC 就变成了 PE 加 PA。",
+          "show": "\\(PE+PC=PE+PA\\)。"
+        },
+        {
+          "say": "E 和 A 是两个定点，PE 加 PA 什么时候最短呢？两点之间线段最短，当 E、P、A 三点共线时最短。",
+          "show": "\\(PE+PA\\ge AE\\)，当 \\(E\\)、\\(P\\)、\\(A\\) 共线时取等号。"
+        },
+        {
+          "say": "我们试着连一下 AE，它与 BD 的交点，就是取最小值时的 P。",
+          "show": "连接 \\(AE\\)，交 \\(BD\\) 于 \\(P\\)，此时 \\(PE+PC\\) 最小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "straighten", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["P", "A", "C"],
+          "label": "P 到 A、C 等距"
+        },
+        {
+          "at": {"section": "straighten", "sentence": 4, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["AE", "P"],
+          "label": "连 AE 交 BD 于 P"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑦ PC=PA", "tone": "key", "at": {"section": "straighten", "sentence": 1, "frac": 0.5}},
+        {"text": "⑧ 拉直成 AE", "tone": "key", "at": {"section": "straighten", "sentence": 3, "frac": 0.6}},
+        {"text": "⑨ 三点共线", "tone": "key", "at": {"section": "straighten", "sentence": 4, "frac": 0.3}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "由对称，\\(PC=PA\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(PE+PC=PE+PA\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "两点之间线段最短，故 \\(PE+PA\\ge AE\\)，当 \\(E\\)、\\(P\\)、\\(A\\) 共线时取等号"
+        },
+        {
+          "sentence": 4,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "折线拉直：\\(E\\to P\\to C\\) 变成 \\(E\\to P\\to A\\)"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 6, "label": "A"},
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B"},
+            {"id": "C", "type": "point", "x": 6, "y": 0, "label": "C"},
+            {"id": "D", "type": "point", "x": 6, "y": 6, "label": "D"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D"},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A"},
+            {"id": "BD", "type": "segment", "a": "B", "b": "D"},
+            {"id": "E", "type": "midpoint", "a": "B", "b": "C", "label": "E", "sentence": 1},
+            {"id": "tick-be", "type": "ticks", "from": "B", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 1, "sentence": 1},
+            {"id": "P", "type": "point", "x": 2, "y": 2, "label": "P", "sentence": 1},
+            {"id": "PE", "type": "segment", "a": "P", "b": "E", "sentence": 1},
+            {"id": "PC", "type": "segment", "a": "P", "b": "C", "sentence": 1},
+            {"id": "PA", "type": "segment", "a": "P", "b": "A", "aux": true, "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 2},
+            {"id": "O", "type": "point", "x": 3, "y": 3, "label": "O", "sentence": 2},
+            {"id": "tick-ao", "type": "ticks", "from": "A", "to": "O", "count": 1, "sentence": 3},
+            {"id": "tick-oc", "type": "ticks", "from": "O", "to": "C", "count": 1, "sentence": 3},
+            {"id": "right-o", "type": "rightAngle", "atPoint": "O", "from": "A", "to": "B", "sentence": 3},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E", "aux": true, "sentence": 4}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compute",
+      "label": "计算",
+      "gap": {
+        "seconds": 8,
+        "label": "AE 怎么算？",
+        "hint": "看直角三角形 ABE",
+        "hintAfter": 3,
+        "answer": "\\(AE=3\\sqrt5\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "最小值就是 AE 的长度。看直角三角形 ABE：AB 等于 6，BE 是 BC 的一半，等于 3。",
+          "show": "最小值 \\(=AE\\)，在直角三角形 \\(ABE\\) 中，\\(AB=6\\)，\\(BE=3\\)。"
+        },
+        {
+          "say": "因为正方形的角 B 是直角，所以 AB 垂直于 BE，可以用勾股定理。",
+          "show": "\\(AB\\perp BE\\)，用勾股定理。"
+        },
+        {
+          "say": "AE 等于根号下 6 的平方加 3 的平方，等于根号 45，也就是 3 倍根号 5。",
+          "show": "\\(AE=\\sqrt{AB^2+BE^2}=\\sqrt{6^2+3^2}=\\sqrt{45}=3\\sqrt5\\)。"
+        },
+        {
+          "say": "所以 PE 加 PC 的最小值是 3 倍根号 5，此时 P 是 AE 与 BD 的交点。",
+          "show": "\\(PE+PC\\) 的最小值为 \\(3\\sqrt5\\)，此时 \\(P=AE\\cap BD\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "compute", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["AB", "BE", "AE"],
+          "label": "看直角三角形 ABE"
+        },
+        {
+          "at": {"section": "compute", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["AE"],
+          "label": "AE 就是最小值"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑩ AB 是六", "tone": "key", "at": {"section": "compute", "sentence": 1, "frac": 0.4}},
+        {"text": "⑪ BE 是三", "tone": "key", "at": {"section": "compute", "sentence": 1, "frac": 0.8}},
+        {"text": "⑫ AE=3√5", "tone": "key", "at": {"section": "compute", "sentence": 3, "frac": 0.5}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "compute", "sentence": 2, "frac": 0.3},
+          "tone": "right",
+          "figure": ["AB", "BE", "right-b"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\(PE+PC\\) 的最小值 \\(=AE\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(BE=\\frac{1}{2}BC=3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AE=\\sqrt{AB^2+BE^2}=\\sqrt{6^2+3^2}=3\\sqrt5\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "最小值为 \\(3\\sqrt5\\)，此时 \\(P=AE\\cap BD\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "等号成立：\\(E\\)、\\(P\\)、\\(A\\) 三点共线"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 6, "label": "A"},
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B"},
+            {"id": "C", "type": "point", "x": 6, "y": 0, "label": "C"},
+            {"id": "D", "type": "point", "x": 6, "y": 6, "label": "D"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D"},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A"},
+            {"id": "BD", "type": "segment", "a": "B", "b": "D"},
+            {"id": "E", "type": "midpoint", "a": "B", "b": "C", "label": "E", "sentence": 1},
+            {"id": "tick-be", "type": "ticks", "from": "B", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 1, "sentence": 1},
+            {"id": "P", "type": "point", "x": 2, "y": 2, "label": "P", "sentence": 1},
+            {"id": "PE", "type": "segment", "a": "P", "b": "E", "sentence": 1},
+            {"id": "PC", "type": "segment", "a": "P", "b": "C", "sentence": 1},
+            {"id": "PA", "type": "segment", "a": "P", "b": "A", "aux": true, "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 2},
+            {"id": "O", "type": "point", "x": 3, "y": 3, "label": "O", "sentence": 2},
+            {"id": "tick-ao", "type": "ticks", "from": "A", "to": "O", "count": 1, "sentence": 3},
+            {"id": "tick-oc", "type": "ticks", "from": "O", "to": "C", "count": 1, "sentence": 3},
+            {"id": "right-o", "type": "rightAngle", "atPoint": "O", "from": "A", "to": "B", "sentence": 3},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E", "aux": true, "sentence": 3},
+            {"id": "right-b", "type": "rightAngle", "atPoint": "B", "from": "A", "to": "E", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "这类题的口诀是什么？",
+        "hint": "先找对称点，再把折线拉直",
+        "hintAfter": 3,
+        "answer": "找对称，拉直线",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "回顾一下：这道题的关键，是发现 A 和 C 关于 BD 对称。",
+          "show": "\\(A\\)、\\(C\\) 关于 \\(BD\\) 对称。"
+        },
+        {
+          "say": "把 PC 换成 PA，折线 E—P—C 就变成了 E—P—A，最小值就是线段 AE。",
+          "show": "\\(PE+PC=PE+PA\\ge AE\\)，最小值为 \\(AE=3\\sqrt5\\)。"
+        },
+        {
+          "say": "遇到动点在对称轴上的折线求和，先找对称点，再拉直。",
+          "show": "口诀：找对称，拉直线。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AE", "P"],
+          "label": "折线拉直成 AE"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑬ 对称拉直", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.4}},
+        {"text": "⑭ 最小三√五", "tone": "key", "at": {"section": "summary", "sentence": 2, "frac": 0.6}},
+        {"text": "⑮ 找对称", "tone": "key", "at": {"section": "summary", "sentence": 3, "frac": 0.5}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "关键：\\(C\\) 关于 \\(BD\\) 的对称点是 \\(A\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\(PE+PC=PE+PA\\ge AE\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：找对称，拉直线"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 6, "label": "A"},
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B"},
+            {"id": "C", "type": "point", "x": 6, "y": 0, "label": "C"},
+            {"id": "D", "type": "point", "x": 6, "y": 6, "label": "D"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D"},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A"},
+            {"id": "BD", "type": "segment", "a": "B", "b": "D"},
+            {"id": "E", "type": "midpoint", "a": "B", "b": "C", "label": "E", "sentence": 1},
+            {"id": "tick-be", "type": "ticks", "from": "B", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 1, "sentence": 1},
+            {"id": "P", "type": "point", "x": 2, "y": 2, "label": "P", "sentence": 1},
+            {"id": "PE", "type": "segment", "a": "P", "b": "E", "sentence": 1},
+            {"id": "PC", "type": "segment", "a": "P", "b": "C", "sentence": 1},
+            {"id": "PA", "type": "segment", "a": "P", "b": "A", "aux": true, "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 1},
+            {"id": "O", "type": "point", "x": 3, "y": 3, "label": "O", "sentence": 1},
+            {"id": "tick-ao", "type": "ticks", "from": "A", "to": "O", "count": 1, "sentence": 1},
+            {"id": "tick-oc", "type": "ticks", "from": "O", "to": "C", "count": 1, "sentence": 1},
+            {"id": "right-o", "type": "rightAngle", "atPoint": "O", "from": "A", "to": "B", "sentence": 1},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E", "aux": true, "sentence": 2},
+            {"id": "right-b", "type": "rightAngle", "atPoint": "B", "from": "A", "to": "E", "sentence": 1}
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "equal_length", "label": "AB = BC", "a": "A", "b": "B", "c": "B", "d": "C"},
+    {"type": "geom", "op": "perpendicular", "label": "AC ⊥ BD", "a": "A", "b": "C", "c": "B", "d": "D"},
+    {"type": "geom", "op": "midpoint", "label": "E 是 BC 中点", "point": "E", "a": "B", "b": "C"},
+    {"type": "geom", "op": "midpoint", "label": "O 是 AC 中点", "point": "O", "a": "A", "b": "C"},
+    {"type": "geom", "op": "collinear", "label": "B、P、D 共线", "points": ["B", "P", "D"]},
+    {"type": "geom", "op": "collinear", "label": "A、P、E 共线", "points": ["A", "P", "E"]},
+    {"type": "geom", "op": "equal_length", "label": "PC = PA", "a": "P", "b": "C", "c": "P", "d": "A"},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "正方形 \\(ABCD\\) 的边长为 \\(8\\)，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 是 \\(BD\\) 上一动点，求 \\(PE+PC\\) 的最小值。",
+      "hint": "仍然把 C 关于 BD 对称到 A，最小值是 AE。",
+      "answer": "\\(4\\sqrt5\\)。此时 \\(AE=\\sqrt{8^2+4^2}=4\\sqrt5\\)。",
+      "seconds": 22,
+      "replay": "compute",
+      "replayLabel": "回看勾股计算"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "正方形 \\(ABCD\\) 的边长为 \\(6\\)，\\(E\\) 是 \\(BC\\) 的中点，\\(P\\) 在 \\(BD\\) 上。当 \\(PE+PC\\) 取最小值时，求 \\(BP\\) 的长。",
+      "hint": "最小值时 A、P、E 共线，先确定 P 的位置。",
+      "answer": "\\(2\\sqrt2\\)。最小值时 P 是 AE 与 BD 的交点，坐标为 \\((2,2)\\)，所以 \\(BP=2\\sqrt2\\)。",
+      "seconds": 24,
+      "replay": "straighten",
+      "replayLabel": "回看拉直与交点"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "正方形 \\(ABCD\\) 的边长为 \\(6\\)，\\(E\\) 是 \\(BC\\) 的中点，\\(F\\) 是 \\(CD\\) 的中点，\\(P\\) 是 \\(BD\\) 上一动点，求 \\(PE+PF\\) 的最小值。",
+      "hint": "把 F 关于 BD 对称到 F'，再把 E、P、F' 拉直。",
+      "answer": "\\(6\\)。F 关于 BD 的对称点是 \\(F'(3,6)\\)，所以最小值 \\(=EF'=6\\)。",
+      "seconds": 26,
+      "replay": "straighten",
+      "replayLabel": "回看对称拉直"
+    }
+  ]
+}

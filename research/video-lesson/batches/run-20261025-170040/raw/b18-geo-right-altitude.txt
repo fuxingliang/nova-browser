@@ -1,0 +1,456 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "altitude-projection-theorem",
+  "title": "直角三角形斜边上的高",
+  "subtitle": "用相似三角形证明 CD² = AD·BD",
+  "problem": {
+    "text": "在直角三角形 \\(ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。求证：\\(CD^2=AD\\cdot BD\\)。",
+    "condition": "\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)",
+    "note": "几何证明 · 相似三角形",
+    "marks": [
+      {
+        "text": "\\(\\angle ACB=90^\\circ\\)",
+        "style": "wave",
+        "figure": ["A", "B", "C", "ra-C"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.4}
+      },
+      {
+        "text": "\\(CD\\perp AB\\)",
+        "style": "wave",
+        "figure": ["C", "D", "ra-D"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.65}
+      },
+      {
+        "text": "\\(CD^2=AD\\cdot BD\\)",
+        "style": "mark",
+        "figure": ["C", "D", "A", "B"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+      }
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 12, "yMin": -2, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "题目里其实有两个直角，它们分别在哪里？",
+        "hint": "一个在顶点 C，一个在垂足 D",
+        "hintAfter": 3,
+        "answer": "∠ACB = 90°，∠CDB = 90°",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先读题：在直角三角形 ABC 中，角 ACB 等于 90 度，CD 垂直于 AB，垂足是 D。",
+          "show": "在直角三角形 \\(ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。"
+        },
+        {
+          "say": "要证明的结论是：CD 的平方，等于 AD 乘 BD。",
+          "show": "求证：\\(CD^2=AD\\cdot BD\\)。"
+        },
+        {
+          "say": "注意，这三条线段都躺在斜边 AB 和它的高 CD 上，图里还多出两个小直角三角形 ACD 和 CBD。",
+          "show": "三条线段都在斜边与高上，图中出现小直角三角形 \\(ACD\\) 与 \\(CBD\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.75},
+          "seconds": 5,
+          "figure": ["C", "D", "A", "B"],
+          "label": "直角在 C，高是 CD"
+        }
+      ],
+      "figureNotes": [
+        {"text": "① 直角在 C", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.5}},
+        {"text": "② 高 CD", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.8}},
+        {"text": "③ 两段积", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.6}},
+        {"text": "④ 双垂直", "tone": "key", "at": {"section": "intro", "sentence": 3, "frac": 0.4}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 1,
+          "region": "main",
+          "text": "① 读题：\\(Rt\\triangle ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "question",
+          "role": "question",
+          "level": 2,
+          "region": "side",
+          "text": "三条线段怎么凑到一起？"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 0, "label": "A"},
+            {"id": "B", "type": "point", "x": 10, "y": 0, "label": "B"},
+            {"id": "C", "type": "point", "x": 2, "y": 4, "label": "C"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CA", "type": "segment", "a": "C", "b": "A"},
+            {"id": "ra-C", "type": "rightAngle", "atPoint": "C", "from": "A", "to": "B", "sentence": 1},
+            {"id": "D", "type": "point", "x": 2, "y": 0, "label": "D", "sentence": 2},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 2},
+            {"id": "ra-D", "type": "rightAngle", "atPoint": "D", "from": "A", "to": "C", "sentence": 2},
+            {"id": "ra-D2", "type": "rightAngle", "atPoint": "D", "from": "C", "to": "B", "sentence": 2},
+            {"id": "ang-A", "type": "angle", "atPoint": "A", "from": "C", "to": "B", "radius": 1.8, "count": 1, "label": "", "sentence": 3},
+            {"id": "ang-BCD", "type": "angle", "atPoint": "C", "from": "B", "to": "D", "radius": 1.6, "count": 1, "label": "", "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond",
+      "label": "双垂直",
+      "gap": {
+        "seconds": 8,
+        "label": "图里哪两个三角形最像？",
+        "hint": "它们都用到了斜边上的高 CD",
+        "hintAfter": 3,
+        "answer": "△ACD 与 △CBD",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "请看图形。因为 CD 垂直于 AB，所以角 CDB 也是 90 度，图里就出现了两个直角。",
+          "show": "\\(CD\\perp AB \\Rightarrow \\angle CDB=90^\\circ\\)"
+        },
+        {
+          "say": "这样一来，大三角形 ABC、小三角形 ACD、小三角形 CBD，三个都是直角三角形。",
+          "show": "\\(\\triangle ABC\\)、\\(\\triangle ACD\\)、\\(\\triangle CBD\\) 都是直角三角形。"
+        },
+        {
+          "say": "三个直角三角形摆在一起，很自然会想到：能不能找到一对相似三角形？",
+          "show": "直角三角形扎堆，先想相似。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["A", "C", "D"],
+          "label": "先看左边这个小三角形"
+        },
+        {
+          "at": {"section": "cond", "sentence": 2, "frac": 0.85},
+          "seconds": 5,
+          "figure": ["C", "B", "D"],
+          "label": "再看右边这个"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑤ 三个直角", "tone": "key", "at": {"section": "cond", "sentence": 2, "frac": 0.3}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(CD\\perp AB \\Rightarrow \\angle ADC=\\angle CDB=90^\\circ\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "双垂直 ⇒ 想相似"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond", "sentence": 1, "frac": 0.6},
+          "tone": "right",
+          "figure": ["ra-D", "ra-D2", "CD", "AB"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "angle",
+      "label": "找等角",
+      "gap": {
+        "seconds": 8,
+        "label": "∠A 和 ∠BCD 为什么会相等？",
+        "hint": "它们都是 ∠B 的余角",
+        "hintAfter": 3,
+        "answer": "同角的余角相等",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看大三角形 ABC：角 A 加角 B 等于 90 度。",
+          "show": "\\(\\angle A+\\angle B=90^\\circ\\)"
+        },
+        {
+          "say": "再看小三角形 CBD：角 BCD 加角 B 也等于 90 度。",
+          "show": "\\(\\angle BCD+\\angle B=90^\\circ\\)"
+        },
+        {
+          "say": "两个和都是 90 度，都减去角 B，就得到角 A 等于角 BCD，这是同角的余角相等。",
+          "show": "\\(\\angle A=\\angle BCD\\)（同角的余角相等）"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "angle", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["ang-A"],
+          "label": "这是角 A"
+        },
+        {
+          "at": {"section": "angle", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["ang-BCD"],
+          "label": "这是角 BCD"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑥ 同角余角", "tone": "key", "at": {"section": "angle", "sentence": 3, "frac": 0.25}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\angle A+\\angle B=90^\\circ\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\angle BCD+\\angle B=90^\\circ\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\angle A=\\angle BCD\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "同角的余角相等"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "angle", "sentence": 3, "frac": 0.25},
+          "tone": "angle",
+          "figure": ["ang-A", "ang-BCD"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "similar",
+      "label": "证相似",
+      "gap": {
+        "seconds": 8,
+        "label": "相似之后，哪两个比能凑出 CD 的平方？",
+        "hint": "让 CD 同时出现在两个比里",
+        "hintAfter": 3,
+        "answer": "CD : BD = AD : CD",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "再补上一对直角：角 ADC 等于角 CDB，都等于 90 度。",
+          "show": "\\(\\angle ADC=\\angle CDB=90^\\circ\\)"
+        },
+        {
+          "say": "两角分别相等，所以三角形 ACD 相似于三角形 CBD。注意顶点顺序：A 对 C，C 对 B，D 对 D。",
+          "show": "\\(\\triangle ACD \\sim \\triangle CBD\\)"
+        },
+        {
+          "say": "相似三角形对应边成比例，于是 AC 比 CB 等于 CD 比 BD，也等于 AD 比 CD。",
+          "show": "\\(\\dfrac{AC}{CB}=\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "similar", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["A", "C", "D", "B"],
+          "label": "两个三角形对应着看"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑦ 两角定相似", "tone": "key", "at": {"section": "similar", "sentence": 2, "frac": 0.3}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(\\angle ADC=\\angle CDB=90^\\circ\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\triangle ACD \\sim \\triangle CBD\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "对应顶点：A↔C，C↔B，D↔D"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\dfrac{AC}{CB}=\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\)"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "similar", "sentence": 1, "frac": 0.4},
+          "tone": "right",
+          "figure": ["ra-D", "ra-D2"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "conclude",
+      "label": "得结论",
+      "gap": {
+        "seconds": 8,
+        "label": "如果 AD 等于 2，BD 等于 8，CD 是多少？",
+        "hint": "直接用刚证出的等式",
+        "hintAfter": 3,
+        "answer": "CD = 4",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "取后面两个比：CD 比 BD 等于 AD 比 CD。",
+          "show": "\\(\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\)"
+        },
+        {
+          "say": "交叉相乘，得到 CD 的平方等于 AD 乘 BD，证明完成。",
+          "show": "\\(CD^2=AD\\cdot BD\\)"
+        },
+        {
+          "say": "这个结论叫射影定理：直角三角形斜边上的高的平方，等于它分斜边所得两段的乘积。",
+          "show": "射影定理：斜边上的高² = 两段的积。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "conclude", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["C", "D", "A", "B"],
+          "label": "高和两段，正好凑成等式"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑧ 射影定理", "tone": "key", "at": {"section": "conclude", "sentence": 3, "frac": 0.3}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(CD^2=AD\\cdot BD\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "射影定理：高² = 两段积"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "perpendicular", "label": "AC ⊥ BC", "a": "A", "b": "C", "c": "B", "d": "C"},
+    {"type": "geom", "op": "perpendicular", "label": "CD ⊥ AB", "a": "C", "b": "D", "c": "A", "d": "B"},
+    {"type": "geom", "op": "collinear", "label": "A、D、B 共线", "points": ["A", "D", "B"]},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]},
+    {"type": "geom", "op": "angle", "label": "∠ADC = 90°", "at": "D", "from": "A", "to": "C", "expect": 90}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "在 \\(\\triangle ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。若 \\(AD=3\\)，\\(BD=12\\)，求 \\(CD\\) 的长。",
+      "hint": "用刚证的 \\(CD^2=AD\\cdot BD\\)",
+      "answer": "6。\\(CD^2=3\\times 12=36\\)，所以 \\(CD=6\\)。",
+      "seconds": 22,
+      "replay": "conclude",
+      "replayLabel": "回看得结论"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "在 \\(\\triangle ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。若 \\(CD=6\\)，\\(AD=3\\)，求 \\(BD\\) 的长。",
+      "hint": "把 \\(CD^2=AD\\cdot BD\\) 反过来用",
+      "answer": "12。由 \\(36=3\\cdot BD\\) 得 \\(BD=12\\)。",
+      "seconds": 22,
+      "replay": "conclude",
+      "replayLabel": "回看等式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在上图中，取 \\(AC\\) 的中点 \\(E\\)，连接 \\(DE\\)。求证：\\(DE=AE\\)。",
+      "hint": "△ADC 也是直角三角形，斜边是谁？",
+      "answer": "\\(DE\\) 是 \\(Rt\\triangle ADC\\) 斜边 \\(AC\\) 上的中线，\\(DE=\\frac{1}{2}AC=AE\\)。",
+      "seconds": 22,
+      "replay": "cond",
+      "replayLabel": "回看两个直角三角形"
+    }
+  ]
+}

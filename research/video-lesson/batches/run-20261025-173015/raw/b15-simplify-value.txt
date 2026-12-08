@@ -1,0 +1,192 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "fraction-simplify-x3",
+  "title": "分式的化简求值",
+  "subtitle": "先分解、再约分、后代值",
+  "problem": {
+    "text": "先化简，再求值：\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\div\\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)。",
+    "condition": "分式除法，且给定 \\(x=3\\)",
+    "note": "代数式化简求值",
+    "marks": [
+      {"text": "先化简，再求值", "style": "mark", "at": {"section": "read", "sentence": 1, "frac": 0.45}},
+      {"text": "\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\div\\dfrac{x+2}{x-2}\\)", "style": "wave", "at": {"section": "read", "sentence": 2, "frac": 0.65}},
+      {"text": "\\(x=3\\)", "style": "mark", "at": {"section": "read", "sentence": 3, "frac": 0.5}}
+    ]
+  },
+  "figure": {"xMin": -3, "xMax": 7, "yMin": -3, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "题目为什么要强调先化简、再求值？",
+        "hint": "如果直接把三代进去，会算成什么？",
+        "hintAfter": 4,
+        "answer": "先化到最简，式子变简单了再代值，又快又不容易错",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "这道题是分式的化简求值，题目要求先化简，再求值，这两步的先后顺序不能颠倒。", "show": "先化简，再求值 —— 顺序不能颠倒"},
+        {"say": "式子里是两个分式相除：前面一个是 x 平方减四，比上 x 平方减四 x 加四。", "show": "前面：\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\)"},
+        {"say": "后面一个是 x 加二，比上 x 减二，最后还要代入 x 等于三。", "show": "后面：\\(\\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 1, "region": "main", "text": "① 读题：先化简，再求值"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "顺序：先化到最简，再代入"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "factor",
+      "label": "分解因式",
+      "gap": {
+        "seconds": 10,
+        "label": "分母 x 平方减四 x 加四，可以写成哪个式子的平方？",
+        "hint": "四等于二的平方，中间正好是减四 x",
+        "hintAfter": 4,
+        "answer": "x 减二的平方",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "先看第一个分式的分子，x 平方减四，这是平方差，等于 x 加二乘 x 减二。", "show": "\\(x^{2}-4=(x+2)(x-2)\\)"},
+        {"say": "再看它的分母，x 平方减四 x 加四，这是完全平方，等于 x 减二的平方。", "show": "\\(x^{2}-4x+4=(x-2)^{2}\\)"},
+        {"say": "分子分母一约，第一个分式就变成了 x 减二分之 x 加二。", "show": "\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}=\\dfrac{x+2}{x-2}\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^{2}-4=(x+2)(x-2)\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^{2}-4x+4=(x-2)^{2}\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(\\dfrac{x^{2}-4}{x^{2}-4x+4}=\\dfrac{x+2}{x-2}\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "平方差、完全平方，先认出来再约"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "divide",
+      "label": "除法变乘法",
+      "gap": {
+        "seconds": 8,
+        "label": "两个分式都约完之后，还剩下什么？",
+        "hint": "上下两对括号是不是完全一样？",
+        "hintAfter": 4,
+        "answer": "全都约掉了，结果是 1",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "除以一个分式，等于乘以它的倒数，所以原式等于 x 减二分之 x 加二，乘以 x 加二分之 x 减二。", "show": "\\(\\dfrac{x+2}{x-2}\\times\\dfrac{x-2}{x+2}\\)"},
+        {"say": "这时候看，x 加二和 x 加二可以约掉，x 减二和 x 减二也可以约掉。", "show": "x+2 与 x+2 约去，x-2 与 x-2 约去"},
+        {"say": "约完分子只剩一，分母也只剩一，结果就是一。", "show": "原式 \\(=1\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "除以一个分式，等于乘它的倒数"},
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "原式\\(=\\dfrac{x+2}{x-2}\\times\\dfrac{x-2}{x+2}\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "x+2 与 x+2 约去，x-2 与 x-2 约去"},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "原式\\(=1\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "约分看整体，一样的括号一起约"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "value",
+      "label": "代入求值",
+      "gap": {
+        "seconds": 8,
+        "label": "把 x 等于三代入，分母会不会等于零？",
+        "hint": "分母里有一个 x 减二",
+        "hintAfter": 3,
+        "answer": "不会，三减二等一，分母不为零，所以可以取三",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "化简的结果是一，说明这个式子的值与 x 取什么无关，只要式子有意义。", "show": "化简结果 \\(=1\\)，与 \\(x\\) 的取值无关"},
+        {"say": "题目要我们求 x 等于三时的值，把三代入，结果当然还是一。", "show": "当 \\(x=3\\) 时，原式 \\(=1\\)"},
+        {"say": "不过还要回头检查一下，这里要求 x 不等于二，也不等于负二，x 等于三正好不在里面。", "show": "\\(x\\neq 2\\) 且 \\(x\\neq -2\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "claim", "level": 1, "region": "main", "text": "化简得 \\(1\\)，与 \\(x\\) 的取值无关"},
+        {"sentence": 2, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "当 \\(x=3\\) 时，原式 \\(=1\\)"},
+        {"sentence": 3, "kind": "small", "role": "warn", "level": 3, "region": "side", "text": "易错：\\(x\\neq 2\\) 且 \\(x\\neq -2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "化简求值题，最该先做的是哪一步？",
+        "hint": "想想平方差和完全平方的作用",
+        "hintAfter": 3,
+        "answer": "先把分子分母因式分解，再约分",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "回顾一下这道题，第一步是把分子分母分别分解因式。", "show": "第一步：分解因式"},
+        {"say": "第二步是把除法变成乘法，约到最简。", "show": "第二步：除法变乘法，约分"},
+        {"say": "第三步才是代入求值，同时别忘了检查分母不能为零。", "show": "第三步：代值，并检查分母"},
+        {"say": "记住这个顺序，先化简再代入，比一上来就往里代数字要省力得多。", "show": "先化简，再求值"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "三步：分解 → 约分 → 代值"},
+        {"sentence": 4, "kind": "small", "role": "warn", "level": 3, "region": "side", "text": "不要一上来就代数字"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "原式在 x=3 处的值", "expr": "((3**2-4)/(3**2-4*3+4)) / ((3+2)/(3-2))", "expect": "1"},
+    {"type": "value_at", "label": "除法变乘法后仍为 1", "expr": "((3**2-4)/(3**2-4*3+4)) * ((3-2)/(3+2))", "expect": "1"},
+    {"type": "value_at", "label": "第一个分式化简值", "expr": "(3**2-4)/(3**2-4*3+4)", "expect": "5/4"},
+    {"type": "value_at", "label": "分母完全平方值", "expr": "(3**2-4*3+4)", "expect": "4"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "先化简，再求值：\\(\\dfrac{x^{2}-9}{x^{2}-6x+9}\\div\\dfrac{x+3}{x-3}\\)，其中 \\(x=4\\)。",
+      "hint": "平方差和完全平方，先分解再约分",
+      "answer": "原式 \\(=1\\)：前面约成 \\(\\dfrac{x+3}{x-3}\\)，再乘它的倒数正好约成 1，与 \\(x\\) 的取值无关。",
+      "seconds": 22,
+      "replay": "factor",
+      "replayLabel": "再看分解因式"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若 \\(\\dfrac{x^{2}-4}{x^{2}-4x+4}\\div\\dfrac{x+2}{x-2}\\) 恒等于 \\(1\\)，那么 \\(x\\) 不能取哪些值？",
+      "hint": "看分母，也看除式的分子",
+      "answer": "\\(x\\neq 2\\) 且 \\(x\\neq -2\\)：分母 \\(x-2\\neq 0\\)，除式的分子 \\(x+2\\neq 0\\)。",
+      "seconds": 25,
+      "replay": "value",
+      "replayLabel": "回看取值范围"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "先化简，再求值：\\(\\dfrac{x^{2}-1}{x^{2}+2x+1}\\div\\dfrac{x-1}{x+1}\\cdot\\dfrac{1}{x}\\)，其中 \\(x=2\\)。",
+      "hint": "先算前两部分，再看最后乘的 x 分之一",
+      "answer": "原式 \\(=\\dfrac{1}{x}\\)，当 \\(x=2\\) 时值为 \\(\\dfrac{1}{2}\\)：前两部分约成 1，再乘 \\(\\dfrac{1}{x}\\)。",
+      "seconds": 30,
+      "replay": "divide",
+      "replayLabel": "回看除法变乘法"
+    }
+  ]
+}

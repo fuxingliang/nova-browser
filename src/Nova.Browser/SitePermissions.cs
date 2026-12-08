@@ -13,9 +13,7 @@ namespace Nova.Browser;
 /// </summary>
 public static class SitePermissions
 {
-    private static readonly string StorePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Nova", "site-permissions.json");
+    private static readonly string StorePath = Path.Combine(App.DataRoot, "site-permissions.json");
 
     private static Dictionary<string, Dictionary<string, bool>> _map = [];
 

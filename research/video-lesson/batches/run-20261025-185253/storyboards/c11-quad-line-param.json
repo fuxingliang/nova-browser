@@ -1,0 +1,699 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-185639-fc5e1f",
+ "title": "抛物线与直线有两个不同交点",
+ "subtitle": "联立方程 · 判别式法求参数范围",
+ "problem": {
+  "text": "抛物线 \\(y=x^2-2x+3\\) 与直线 \\(y=x+m\\) 有两个不同的交点，求 \\(m\\) 的取值范围。",
+  "condition": "两个不同的交点",
+  "note": "函数图象交点问题",
+  "marks": [
+   {
+    "text": "\\(y=x^2-2x+3\\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.25
+    }
+   },
+   {
+    "text": "\\(y=x+m\\)",
+    "style": "wave",
+    "figure": [
+     "line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.62
+    }
+   },
+   {
+    "text": "有两个不同的交点",
+    "style": "mark",
+    "figure": [
+     "curve",
+     "line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.3
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -2,
+  "xMax": 5,
+  "yMin": -2,
+  "yMax": 12
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "两个不同的交点，代数上对应方程的什么情况？",
+    "hint": "先把两个函数式联立",
+    "hintAfter": 3,
+    "answer": "对应一元二次方程有两个不同的实数根",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们来看这道题：抛物线 y 等于 x 平方减 2x 加 3，与直线 y 等于 x 加 m 有两个不同的交点。",
+     "show": "抛物线 \\(y=x^2-2x+3\\) 与直线 \\(y=x+m\\) 有两个不同的交点。"
+    },
+    {
+     "say": "题目最后要求的是 m 的取值范围。",
+     "show": "求 \\(m\\) 的取值范围。"
+    },
+    {
+     "say": "先别急着算，想一想：两个不同的交点，在图象上是什么样子？",
+     "show": "两个不同的交点，在图象上意味着什么？"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "先看这条抛物线"
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "line"
+     ],
+     "label": "再看这条直线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "抛物线",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.35
+     }
+    },
+    {
+     "text": "直线",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.7
+     }
+    },
+    {
+     "text": "两交点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：抛物线与直线有两个不同的交点"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "交点个数 ⇔ 方程根个数"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": 1,
+     "b": -2,
+     "c": 3
+    },
+    {
+     "type": "line",
+     "id": "line",
+     "base": "none",
+     "k": 1,
+     "m": 0,
+     "slide": [
+      {
+       "at": {
+        "section": "critical",
+        "sentence": 2,
+        "frac": 0.3
+       },
+       "until": {
+        "section": "critical",
+        "sentence": 3
+       },
+       "from": 0,
+       "to": 0.75
+      },
+      {
+       "at": {
+        "section": "critical",
+        "sentence": 4,
+        "frac": 0.3
+       },
+       "until": {
+        "section": "conclusion",
+        "sentence": 1
+       },
+       "from": 0.75,
+       "to": 3
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 1,
+       "y": 2,
+       "label": "顶点(1,2)",
+       "dx": -8,
+       "dy": -30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "label": "联立",
+   "gap": {
+    "seconds": 7,
+    "label": "整理后的二次方程是什么？",
+    "hint": "把右边的 x 加 m 移到左边",
+    "hintAfter": 3,
+    "answer": "\\(x^2-3x+3-m=0\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "求交点，先把两个函数表达式联立起来。",
+     "show": "令 \\(x^2-2x+3=x+m\\)。"
+    },
+    {
+     "say": "把右边的 x 加 m 移到左边，整理一下。",
+     "show": "整理得 \\(x^2-3x+(3-m)=0\\)。"
+    },
+    {
+     "say": "现在问题就转化成了：这个一元二次方程有两个不同的实数根。",
+     "show": "方程有两个不同的实数根。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "setup",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "curve",
+      "line"
+     ],
+     "label": "交点要同时满足两个表达式"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "先联立",
+     "tone": "key",
+     "at": {
+      "section": "setup",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "令 \\(x^2-2x+3=x+m\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "整理：\\(x^2-3x+(3-m)=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "两个不同交点 ⇔ 两个不同实根"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "discriminant",
+   "label": "判别式",
+   "gap": {
+    "seconds": 8,
+    "label": "方程有两个不同实根时，判别式应满足什么？",
+    "hint": "有两个不同实根，Δ 要大于零",
+    "hintAfter": 3,
+    "answer": "\\(\\Delta>0\\)，即 \\(4m-3>0\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "方程有两个不同的实数根，判别式 Δ 必须大于零。",
+     "show": "两个不同实根 \\(\\Leftrightarrow \\Delta>0\\)。"
+    },
+    {
+     "say": "这里 a 等于 1，b 等于负 3，c 等于 3 减 m。",
+     "show": "\\(a=1,\\ b=-3,\\ c=3-m\\)。"
+    },
+    {
+     "say": "算判别式：Δ 等于负 3 的平方，减去 4 乘 1 乘 3 减 m。",
+     "show": "\\(\\Delta=(-3)^2-4\\cdot1\\cdot(3-m)\\)。"
+    },
+    {
+     "say": "化简得到 Δ 等于 4m 减 3。",
+     "show": "\\(\\Delta=4m-3\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "discriminant",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "交点个数由这个方程决定"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "判别式",
+     "tone": "key",
+     "at": {
+      "section": "discriminant",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "两个不同交点 \\(\\Leftrightarrow \\Delta>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=(-3)^2-4(3-m)\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=4m-3\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先算 Δ，再解不等式"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "critical",
+   "label": "相切临界",
+   "gap": {
+    "seconds": 8,
+    "label": "相切时 m 等于多少？",
+    "hint": "令判别式等于零",
+    "hintAfter": 3,
+    "answer": "\\(m=\\frac34\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们回到图象上看。直线 y 等于 x 加 m 的斜率是 1，m 是它在 y 轴上的截距。",
+     "show": "直线 \\(y=x+m\\) 的斜率为 1，截距为 \\(m\\)。"
+    },
+    {
+     "say": "把直线从下方慢慢往上平移，当它和抛物线刚好相切时，只有一个公共点。",
+     "show": "相切时只有一个公共点。"
+    },
+    {
+     "say": "相切时判别式等于零，也就是 4m 减 3 等于零，解得 m 等于四分之三。",
+     "show": "\\(\\Delta=0\\Rightarrow4m-3=0\\Rightarrow m=\\frac34\\)。"
+    },
+    {
+     "say": "直线再往上移，就会和抛物线有两个不同的交点。",
+     "show": "继续上移，出现两个交点。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "critical",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "seconds": 6,
+     "figure": [
+      "curve",
+      "line"
+     ],
+     "label": "看直线向上平移"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "先相切",
+     "tone": "key",
+     "at": {
+      "section": "critical",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "临界值",
+     "tone": "key",
+     "at": {
+      "section": "critical",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "critical",
+      "sentence": 2,
+      "frac": 0.7
+     },
+     "tone": "right",
+     "figure": [
+      "tangent",
+      "vertex"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "图象：先相切，再相交"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "相切：\\(\\Delta=0\\Rightarrow m=\\frac34\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "tangent",
+     "points": [
+      {
+       "x": 1.5,
+       "y": 2.25,
+       "label": "切点",
+       "dx": 28,
+       "dy": -16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conclusion",
+   "label": "结论",
+   "gap": {
+    "seconds": 8,
+    "label": "m 取什么值时，直线与抛物线有两个不同的交点？",
+    "hint": "判别式大于零",
+    "hintAfter": 3,
+    "answer": "\\(m>\\frac34\\)",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "所以要出现两个不同的交点，只需要判别式大于零。",
+     "show": "\\(\\Delta>0\\)。"
+    },
+    {
+     "say": "把 Δ 等于 4m 减 3 代进去，得到 4m 减 3 大于零。",
+     "show": "\\(4m-3>0\\)。"
+    },
+    {
+     "say": "解得 m 大于四分之三，这就是 m 的取值范围。",
+     "show": "\\(m>\\frac34\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "conclusion",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "curve",
+      "line",
+      "two-intersections"
+     ],
+     "label": "此时直线与抛物线有两个交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "两个交点",
+     "tone": "key",
+     "at": {
+      "section": "conclusion",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "conclusion",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "two-intersections"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "两个不同交点 \\(\\Leftrightarrow \\Delta>0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(4m-3>0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(m>\\frac34\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "注意：不要漏掉相切临界值"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "two-intersections",
+     "points": [
+      {
+       "x": 0,
+       "y": 3,
+       "label": "(0,3)",
+       "dx": -18,
+       "dy": 20
+      },
+      {
+       "x": 3,
+       "y": 6,
+       "label": "(3,6)",
+       "dx": 12,
+       "dy": -18
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "m=1 时判别式等于 1",
+   "expr": "(-3)**2-4*(3-1)",
+   "expect": "1"
+  },
+  {
+   "type": "value_at",
+   "label": "相切时判别式等于 0",
+   "expr": "4*(3/4)-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "切点纵坐标",
+   "expr": "(3/2)**2-2*(3/2)+3",
+   "expect": "9/4"
+  },
+  {
+   "type": "value_at",
+   "label": "切点在直线上",
+   "expr": "3/2+3/4",
+   "expect": "9/4"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "抛物线 \\(y=x^2-2x+1\\) 与直线 \\(y=x+m\\) 有两个不同的交点，求 \\(m\\) 的取值范围。",
+   "hint": "联立后令判别式大于零",
+   "answer": "\\(m>-\\frac54\\)。联立得 \\(x^2-3x+1-m=0\\)，\\(\\Delta=5+4m>0\\)。",
+   "seconds": 25,
+   "replay": "setup",
+   "replayLabel": "看联立"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若抛物线 \\(y=x^2-2x+3\\) 与直线 \\(y=x+m\\) 只有一个交点，求 \\(m\\) 的值。",
+   "hint": "只有一个交点就是相切，判别式等于零",
+   "answer": "\\(m=\\frac34\\)。令 \\(\\Delta=4m-3=0\\)。",
+   "seconds": 20,
+   "replay": "critical",
+   "replayLabel": "看相切"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "若把直线换成 \\(y=2x+m\\)，它仍与抛物线 \\(y=x^2-2x+3\\) 有两个不同的交点，求 \\(m\\) 的取值范围。",
+   "hint": "换一条直线，仍然联立后算判别式",
+   "answer": "\\(m>-1\\)。联立得 \\(x^2-4x+3-m=0\\)，\\(\\Delta=4+4m>0\\)。",
+   "seconds": 28,
+   "replay": "discriminant",
+   "replayLabel": "看判别式"
+  }
+ ],
+ "output": "g5-g5-20261025-185639-fc5e1f.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

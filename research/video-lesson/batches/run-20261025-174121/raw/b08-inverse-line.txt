@@ -1,0 +1,215 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "inverse-linear-intersection",
+  "title": "反比例函数与一次函数的交点",
+  "subtitle": "联立消元：先求横坐标，再回代求纵坐标",
+  "problem": {
+    "text": "已知反比例函数 \\( y=\\dfrac{6}{x} \\) 与一次函数 \\( y=x+1 \\) 的图象交于 A、B 两点。求 A、B 的坐标。",
+    "condition": "两图象交于 \\( A \\)、\\( B \\) 两点，交点坐标同时满足两个解析式",
+    "note": "函数图象交点 · 联立方程组",
+    "marks": [
+      {"text": "\\( y=\\dfrac{6}{x} \\)", "style": "wave", "figure": ["inv"], "at": {"section": "intro", "sentence": 1, "frac": 0.4}},
+      {"text": "\\( y=x+1 \\)", "style": "wave", "figure": ["line1"], "at": {"section": "intro", "sentence": 1, "frac": 0.7}},
+      {"text": "交于 A、B 两点", "style": "mark", "figure": ["pts"], "at": {"section": "intro", "sentence": 2, "frac": 0.45}}
+    ]
+  },
+  "figure": {"xMin": -8, "xMax": 8, "yMin": -7, "yMax": 7},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 10,
+        "label": "交点同时在两条图象上，它的坐标要满足什么？",
+        "hint": "两个解析式都要成立",
+        "hintAfter": 4,
+        "answer": "同时满足两个解析式，也就是联立",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "题目给了两个函数，一个是反比例函数 y 等于 x 分之六，一个是一次函数 y 等于 x 加一，它们的图象交于 A、B 两点。", "show": "已知 \\( y=\\dfrac{6}{x} \\) 与 \\( y=x+1 \\) 的图象交于 \\( A \\)、\\( B \\) 两点。"},
+        {"say": "要求的是 A、B 两点的坐标，先看清楚这两条图象分别长什么样。", "show": "求 \\( A \\)、\\( B \\) 两点的坐标。"},
+        {"say": "反比例函数的图象是双曲线，两支分别在第一和第三象限；一次函数的图象是一条直线，两条图象的两个公共点就是 A 和 B。", "show": "双曲线两支 + 一条直线，公共点即 \\( A \\)、\\( B \\)。"}
+      ],
+      "focus": [
+        {"at": {"section": "intro", "sentence": 2, "frac": 0.5}, "seconds": 6, "figure": ["inv", "line1", "pts"], "label": "两条图象交叉的地方就是 A、B"}
+      ],
+      "figureNotes": [
+        {"text": "双曲线两支", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.55}},
+        {"text": "一条直线", "tone": "tip", "at": {"section": "intro", "sentence": 3, "frac": 0.3}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：两图象交于 \\( A \\)、\\( B \\)"}
+      ],
+      "figures": [
+        {"type": "hyperbola", "id": "inv", "base": "none", "k": 6},
+        {"type": "line", "id": "line1", "base": "none", "k": 1, "m": 1},
+        {"type": "points", "id": "pts", "points": [
+          {"x": -3, "y": -2, "label": "A(−3,−2)", "dx": -20, "dy": 30},
+          {"x": 2, "y": 3, "label": "B(2,3)", "dx": 12, "dy": -22}
+        ]}
+      ]
+    },
+    {
+      "id": "setup",
+      "label": "联立",
+      "gap": {
+        "seconds": 8,
+        "label": "消去 y 之后得到什么方程？",
+        "hint": "两个 y 直接相等",
+        "hintAfter": 3,
+        "answer": "x 分之六等于 x 加一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "点 A 在反比例函数的图象上，所以它的横纵坐标满足 y 等于 x 分之六。", "show": "\\( A \\) 在 \\( y=\\dfrac{6}{x} \\) 上"},
+        {"say": "同时点 A 也在一次函数的图象上，坐标还要满足 y 等于 x 加一。", "show": "\\( A \\) 也在 \\( y=x+1 \\) 上"},
+        {"say": "两个条件必须同时成立，于是把两个解析式联立起来，消掉 y，就得到 x 分之六等于 x 加一。", "show": "\\( \\dfrac{6}{x}=x+1 \\)"},
+        {"say": "这里要提醒一句，分母不能为零，所以这个方程隐含 x 不等于零。", "show": "\\( x\\neq 0 \\)"}
+      ],
+      "focus": [
+        {"at": {"section": "setup", "sentence": 3, "frac": 0.4}, "seconds": 6, "figure": ["inv", "line1"], "label": "两条图象上的同一个点，两个式子都得成立"}
+      ],
+      "figureNotes": [
+        {"text": "两式同时成立", "tone": "key", "at": {"section": "setup", "sentence": 3, "frac": 0.6}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "点 \\( A \\) 在 \\( y=\\dfrac{6}{x} \\) 上", "figure": ["inv"]},
+        {"sentence": 2, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "交点 \\( \\Rightarrow \\) 同时满足两个解析式", "figure": ["line1"]},
+        {"sentence": 3, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "联立：\\( \\dfrac{6}{x}=x+1\\;(x\\neq 0) \\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解方程",
+      "gap": {
+        "seconds": 12,
+        "label": "x 平方加 x 减六能分解成哪两个因式？",
+        "hint": "找两个数，积是负六，和是一",
+        "hintAfter": 5,
+        "answer": "(x+3)(x−2)",
+        "answerAfter": 9
+      },
+      "sentences": [
+        {"say": "方程两边同乘 x，得到六等于 x 乘 x 加一，整理就是 x 平方加 x 减六等于零。", "show": "\\( 6=x(x+1)\\Rightarrow x^{2}+x-6=0 \\)"},
+        {"say": "左边因式分解，找两个数积是负六、和是一，就是三和负二，所以是 x 加三乘 x 减二等于零。", "show": "\\( (x+3)(x-2)=0 \\)"},
+        {"say": "于是 x 等于负三或者 x 等于二，这两个根都不为零，都能用。", "show": "\\( x_1=-3,\\; x_2=2 \\)"}
+      ],
+      "focus": [
+        {"at": {"section": "solve", "sentence": 1, "frac": 0.45}, "seconds": 5, "figure": ["inv", "line1"], "label": "方程解出来的 x，就是两个交点的横坐标"}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\( 6=x(x+1)\\Rightarrow x^{2}+x-6=0 \\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\( (x+3)(x-2)=0\\Rightarrow x_1=-3,\\; x_2=2 \\)"},
+        {"sentence": 3, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "两根均满足 \\( x\\neq 0 \\)，都可以用"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "answer",
+      "label": "回代定坐标",
+      "gap": {
+        "seconds": 8,
+        "label": "求出的两个 y 分别配给哪个点？",
+        "hint": "横坐标小的配纵坐标小的",
+        "hintAfter": 3,
+        "answer": "x=-3 配 y=-2 得 A，x=2 配 y=3 得 B",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "把 x 等于负三代回 y 等于 x 加一，得到 y 等于负二，所以 A 点坐标是负三逗号负二。", "show": "\\( x=-3\\Rightarrow y=-2 \\)，即 \\( A(-3,-2) \\)"},
+        {"say": "把 x 等于二代回去，得到 y 等于三，所以 B 点坐标是二逗号三。", "show": "\\( x=2\\Rightarrow y=3 \\)，即 \\( B(2,3) \\)"},
+        {"say": "再代回反比例函数验一验，负三乘负二是六，二乘三是六，两个点都对得上。", "show": "\\( (-3)\\times(-2)=6,\\;\\; 2\\times 3=6 \\)"}
+      ],
+      "focus": [
+        {"at": {"section": "answer", "sentence": 1, "frac": 0.5}, "seconds": 6, "figure": ["pts"], "label": "算出的坐标正好落在两个交点上"}
+      ],
+      "figureNotes": [
+        {"text": "一负一正", "tone": "key", "at": {"section": "answer", "sentence": 2, "frac": 0.5}},
+        {"text": "两点都验", "tone": "tip", "at": {"section": "answer", "sentence": 3, "frac": 0.4}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\( x=-3:\\;y=-2\\Rightarrow A(-3,-2) \\)", "figure": ["pts"]},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\( x=2:\\;y=3\\Rightarrow B(2,3) \\)", "figure": ["pts"]},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "所以 \\( A(-3,-2) \\)，\\( B(2,3) \\)"}
+      ],
+      "tones": [
+        {"at": {"section": "answer", "sentence": 2, "frac": 0.5}, "tone": "equal", "figure": ["pts"]}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "这类题最关键的一步是什么？",
+        "hint": "点同时在两条图象上",
+        "hintAfter": 2,
+        "answer": "联立两个解析式，消元求解",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "这类题的做法只有一句话：交点坐标同时满足两个解析式，联立消元，先求横坐标再回代求纵坐标。", "show": "交点 \\( \\Rightarrow \\) 联立 \\( \\Rightarrow \\) 求 \\( x \\) \\( \\Rightarrow \\) 回代求 \\( y \\)"},
+        {"say": "最容易错的地方有两个，一是两边同乘 x 的时候忘了写 x 不等于零，二是把两根和两个点配错了位置。", "show": "易错：忘记 \\( x\\neq 0 \\)；根与点配错"},
+        {"say": "最后回到图上，交点位置和算出来的坐标一一对应，答案就确定了。", "show": "图象与坐标互相验证。"}
+      ],
+      "focus": [
+        {"at": {"section": "summary", "sentence": 3, "frac": 0.4}, "seconds": 5, "figure": ["inv", "line1", "pts"], "label": "图上看交点，纸上算坐标"}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "口诀：交点 \\( \\to \\) 联立 \\( \\to \\) 消元 \\( \\to \\) 回代"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "同乘 \\( x \\)，必写 \\( x\\neq 0 \\)"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "根与点，别配错"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "方程较小根 x=-3", "expr": "((-1)-5)/2", "expect": "-3"},
+    {"type": "value_at", "label": "方程较大根 x=2", "expr": "((-1)+5)/2", "expect": "2"},
+    {"type": "value_at", "label": "x=2 时的纵坐标", "expr": "2+1", "expect": "3"},
+    {"type": "value_at", "label": "x=-3 时的纵坐标", "expr": "6/(-3)", "expect": "-2"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "已知反比例函数 \\( y=\\dfrac{12}{x} \\) 与一次函数 \\( y=x+1 \\) 的图象交于 \\( A \\)、\\( B \\) 两点，求 \\( A \\)、\\( B \\) 的坐标。",
+      "hint": "照原题的路子走：先联立，再解 \\( x^{2}+x-12=0 \\)。",
+      "answer": "\\( A(-4,-3) \\)，\\( B(3,4) \\)；由 \\( x^{2}+x-12=0 \\) 得 \\( x=-4 \\) 或 \\( x=3 \\)，再回代求 \\( y \\)。",
+      "seconds": 24,
+      "replay": "setup",
+      "replayLabel": "联立消元"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知一次函数 \\( y=x+1 \\) 与反比例函数 \\( y=\\dfrac{k}{x} \\) 的图象有一个交点是 \\( (2,3) \\)，求 \\( k \\) 的值以及另一个交点的坐标。",
+      "hint": "点在图象上，坐标代进去就能求 \\( k \\)；另一个交点满足同一个方程。",
+      "answer": "\\( k=6 \\)；另一个交点是 \\( (-3,-2) \\)，由 \\( \\dfrac{6}{x}=x+1 \\) 得 \\( x=-3 \\) 或 \\( x=2 \\)。",
+      "seconds": 26,
+      "replay": "answer",
+      "replayLabel": "回代定坐标"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "已知 \\( A(-3,-2) \\)、\\( B(2,3) \\) 是 \\( y=\\dfrac{6}{x} \\) 与 \\( y=x+1 \\) 的两个交点，求线段 \\( AB \\) 的长度。",
+      "hint": "两点坐标都有了，用横纵坐标之差构造直角三角形。",
+      "answer": "\\( AB=\\sqrt{5^{2}+5^{2}}=5\\sqrt{2} \\)，横向差 5、纵向差 5，用勾股定理。",
+      "seconds": 25,
+      "replay": "answer",
+      "replayLabel": "看两点坐标"
+    }
+  ]
+}

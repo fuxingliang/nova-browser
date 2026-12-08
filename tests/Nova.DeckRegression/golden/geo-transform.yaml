@@ -1,0 +1,108 @@
+meta: {title: 图形的变换动画, grade: 七年级, subject: 数学, minutes: 15}
+slides:
+  - title: 平移：三角形沿向量滑动
+    type: demo
+    cycle: 变换
+    do: 看三角形沿向量平移
+    minutes: 3
+    stem: 把 △ABC 沿向量平移，画出像 △A′B′C′
+    geo:
+      caption: 平移：方向与距离由向量决定
+      anim: translate
+      duration: 2000
+      step: 2
+      dx: 30
+      dy: 0
+      objects:
+        - {id: A, type: point, x: 15, y: 65}
+        - {id: B, type: point, x: 35, y: 65}
+        - {id: C, type: point, x: 25, y: 35}
+      shapes:
+        - {type: polygon, names: [A, B, C], labels: [A, B, C], step: 1}
+  - title: 旋转：绕 O 逆时针 90°
+    type: demo
+    cycle: 变换
+    do: 看三角形绕 O 旋转
+    minutes: 3
+    stem: 把 △ABC 绕点 O 逆时针旋转 90°
+    geo:
+      caption: 旋转：中心 O，角 90°（逆时针为正）
+      anim: spin
+      duration: 2000
+      step: 2
+      center: O
+      angle: 90
+      objects:
+        - {id: O, type: point, x: 50, y: 50}
+        - {id: A, type: point, x: 70, y: 50}
+        - {id: B, type: point, x: 70, y: 30}
+        - {id: C, type: point, x: 50, y: 30}
+      shapes:
+        - {type: point, names: [O], label: O, step: 1}
+        - {type: polygon, names: [A, B, C], labels: [A, B, C], step: 1}
+  - title: 位似：以 O 为中心放大 2 倍
+    type: demo
+    cycle: 变换
+    do: 看圆与三角形放大
+    minutes: 3
+    core: true
+    stem: 以 O 为位似中心、比 k＝2，画出像
+    geo:
+      caption: 位似：k＝2，半径与边长都 ×2
+      anim: dilate
+      duration: 2000
+      step: 2
+      center: O
+      k: 2
+      objects:
+        - {id: O, type: point, x: 30, y: 50}
+        - {id: A, type: point, x: 40, y: 50}
+        - {id: B, type: point, x: 40, y: 40}
+        - {id: C, type: point, x: 30, y: 40}
+      shapes:
+        - {type: point, names: [O], label: O, step: 1}
+        - {type: polygon, names: [A, B, C], labels: [A, B, C], step: 1}
+        - {type: circle, center: O, r: 10, step: 1}
+  - title: 反向位似：k＝−1 就是中心对称
+    type: demo
+    cycle: 变换
+    do: 看像落到中心另一侧
+    minutes: 3
+    stem: 以 O 为中心、k＝−1，像与原图关于 O 中心对称
+    geo:
+      caption: k＝−1：反向等大的位似 = 中心对称
+      anim: dilate
+      duration: 2000
+      step: 2
+      center: O
+      k: -1
+      objects:
+        - {id: O, type: point, x: 50, y: 50}
+        - {id: A, type: point, x: 65, y: 40}
+        - {id: B, type: point, x: 75, y: 60}
+        - {id: C, type: point, x: 55, y: 65}
+      shapes:
+        - {type: point, names: [O], label: O, step: 1}
+        - {type: polygon, names: [A, B, C], labels: [A, B, C], step: 1}
+  - title: 混合：三角形平移，DE 不动
+    type: demo
+    cycle: 变换
+    do: 看动与静的对照
+    minutes: 3
+    stem: △ABC 平移，线段 DE 保持不动当参照
+    geo:
+      caption: 动一个、静一个：fixed 图元不参与变换
+      anim: translate
+      duration: 2000
+      step: 2
+      dx: 20
+      dy: 0
+      objects:
+        - {id: A, type: point, x: 15, y: 70}
+        - {id: B, type: point, x: 35, y: 70}
+        - {id: C, type: point, x: 25, y: 45}
+        - {id: D, type: point, x: 60, y: 20}
+        - {id: E, type: point, x: 80, y: 20}
+      shapes:
+        - {type: polygon, names: [A, B, C], labels: [A, B, C], step: 1}
+        - {type: segment, names: [D, E], labels: [D, E], fixed: true, step: 1}

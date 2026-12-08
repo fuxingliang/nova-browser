@@ -1,0 +1,539 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "trapezoid-midline-ef",
+  "title": "梯形中位线求 EF",
+  "subtitle": "两腰中点连线 = 两底和的一半",
+  "problem": {
+    "text": "梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(BC=10\\)，\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，求 \\(EF\\) 的长。",
+    "condition": "\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(BC=10\\)，\\(E\\)、\\(F\\) 分别是两腰中点",
+    "note": "梯形中位线 · 求线段长",
+    "marks": [
+      {
+        "text": "AD\\parallel BC",
+        "style": "wave",
+        "figure": ["AD", "BC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+      },
+      {
+        "text": "AD=4",
+        "style": "mark",
+        "figure": ["AD"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+      },
+      {
+        "text": "BC=10",
+        "style": "mark",
+        "figure": ["BC"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.6}
+      },
+      {
+        "text": "E",
+        "style": "wave",
+        "figure": ["E"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.2}
+      },
+      {
+        "text": "F",
+        "style": "wave",
+        "figure": ["F"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.35}
+      },
+      {
+        "text": "EF",
+        "style": "mark",
+        "figure": ["E", "F"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.8}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 11, "yMin": -1, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "EF 和两底有什么关系？",
+        "hint": "先看 E、F 是中点",
+        "hintAfter": 3,
+        "answer": "EF 是梯形中位线",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目说梯形 ABCD 中，AD 平行于 BC，先看清两底。",
+          "show": "梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)，两底分别是 \\(AD\\) 和 \\(BC\\)。"
+        },
+        {
+          "say": "还给了 AD 等于 4，BC 等于 10，两底长度都知道。",
+          "show": "\\(AD=4\\)，\\(BC=10\\)。"
+        },
+        {
+          "say": "E、F 分别是两腰 AB、CD 的中点，要求 EF 的长。",
+          "show": "\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，求 \\(EF\\) 的长。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.55},
+          "seconds": 6,
+          "figure": ["AD", "BC"],
+          "label": "先找两底"
+        },
+        {
+          "at": {"section": "intro", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["E", "F"],
+          "label": "两个中点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "梯形",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.4}
+        },
+        {
+          "text": "两中点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 3, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 3,
+          "region": "main",
+          "text": "已知：\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(BC=10\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 3,
+          "region": "main",
+          "text": "\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点",
+          "figure": ["E", "F"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "两腰中点连线 → 想中位线"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 10, "y": 0, "label": "C", "sentence": 1},
+            {"id": "A", "type": "point", "x": 3, "y": 4, "label": "A", "sentence": 1},
+            {"id": "D", "type": "point", "x": 7, "y": 4, "label": "D", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 1},
+            {"id": "AD", "type": "segment", "a": "A", "b": "D", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "B", "label": "E", "sentence": 3},
+            {"id": "F", "type": "midpoint", "a": "D", "b": "C", "label": "F", "sentence": 3},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "sentence": 4},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 1, "sentence": 5},
+            {"id": "tick-eb", "type": "ticks", "from": "E", "to": "B", "count": 1, "sentence": 5},
+            {"id": "tick-df", "type": "ticks", "from": "D", "to": "F", "count": 1, "sentence": 5},
+            {"id": "tick-fc", "type": "ticks", "from": "F", "to": "C", "count": 1, "sentence": 5}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "label": "识别中位线",
+      "gap": {
+        "seconds": 8,
+        "label": "中位线 EF 等于什么？",
+        "hint": "两底和的一半",
+        "hintAfter": 3,
+        "answer": "\\(EF=\\dfrac{AD+BC}{2}\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们把 E、F 连起来。",
+          "show": "连接 \\(EF\\)。"
+        },
+        {
+          "say": "E 是 AB 中点，F 是 CD 中点，所以 EF 是梯形 ABCD 的中位线。",
+          "show": "\\(E\\) 是 \\(AB\\) 中点，\\(F\\) 是 \\(CD\\) 中点，所以 \\(EF\\) 是梯形 \\(ABCD\\) 的中位线。"
+        },
+        {
+          "say": "梯形中位线平行于两底，并且等于两底和的一半。",
+          "show": "\\(EF\\parallel AD\\parallel BC\\)，\\(EF=\\dfrac{AD+BC}{2}\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "connect", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["E", "F"],
+          "label": "连两中点"
+        },
+        {
+          "at": {"section": "connect", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["EF"],
+          "label": "这条就是中位线"
+        },
+        {
+          "at": {"section": "connect", "sentence": 3, "frac": 0.5},
+          "seconds": 7,
+          "figure": ["AD", "BC", "EF"],
+          "label": "中位线与两底"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "中位线",
+          "tone": "key",
+          "at": {"section": "connect", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "connect", "sentence": 2, "frac": 0.25},
+          "tone": "equal",
+          "figure": ["tick-ae", "tick-eb", "E"]
+        },
+        {
+          "at": {"section": "connect", "sentence": 2, "frac": 0.55},
+          "tone": "equal-alt",
+          "figure": ["tick-df", "tick-fc", "F"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 3,
+          "region": "main",
+          "text": "连接 \\(EF\\)",
+          "figure": ["EF"]
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(EF\\) 是梯形 \\(ABCD\\) 的中位线",
+          "figure": ["EF", "E", "F"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "梯形中位线定理：\\(EF\\parallel AD\\parallel BC\\)，\\(EF=\\dfrac{AD+BC}{2}\\)",
+          "figure": ["EF", "AD", "BC"]
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "看到两腰中点，先连中位线"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "formula",
+      "label": "代入计算",
+      "gap": {
+        "seconds": 6,
+        "label": "4 加 10 再除以 2 等于多少？",
+        "hint": "先算和，再除以二",
+        "hintAfter": 2,
+        "answer": "7",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "把 AD 等于 4，BC 等于 10 代入中位线公式。",
+          "show": "代入 \\(AD=4\\)，\\(BC=10\\)。"
+        },
+        {
+          "say": "EF 等于 4 加 10 的和除以 2，算出来是 7。",
+          "show": "\\(EF=\\dfrac{4+10}{2}=7\\)。"
+        },
+        {
+          "say": "所以 EF 的长是 7。",
+          "show": "所以 \\(EF=7\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "formula", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AD", "BC"],
+          "label": "代两底长度"
+        },
+        {
+          "at": {"section": "formula", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["EF"],
+          "label": "算中位线"
+        },
+        {
+          "at": {"section": "formula", "sentence": 3, "frac": 0.6},
+          "seconds": 4,
+          "figure": ["EF"],
+          "label": "结果"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两底和一半",
+          "tone": "key",
+          "at": {"section": "formula", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(EF=\\dfrac{AD+BC}{2}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(=\\dfrac{4+10}{2}=7\\)",
+          "figure": ["EF"]
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "所以 \\(EF=7\\)",
+          "figure": ["EF"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "中位线 =（上底 + 下底）÷ 2"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结与逆用",
+      "gap": {
+        "seconds": 8,
+        "label": "如果 EF=8，AD=5，BC 是多少？",
+        "hint": "用 2 倍中位线减去上底",
+        "hintAfter": 3,
+        "answer": "11",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "梯形中位线的关键，是两腰中点的连线。",
+          "show": "梯形中位线：两腰中点的连线。"
+        },
+        {
+          "say": "它平行于两底，长度等于两底和的一半。",
+          "show": "\\(EF\\parallel AD\\parallel BC\\)，\\(EF=\\dfrac{AD+BC}{2}\\)。"
+        },
+        {
+          "say": "如果已知中位线和一底，也可以反过来求另一底。",
+          "show": "反过来：\\(BC=2EF-AD\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["E", "F", "EF"],
+          "label": "认准两腰中点"
+        },
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["AD", "BC", "EF"],
+          "label": "平行且一半和"
+        },
+        {
+          "at": {"section": "summary", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AD", "BC", "EF"],
+          "label": "逆用公式"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "逆用公式",
+          "tone": "key",
+          "at": {"section": "summary", "sentence": 3, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "梯形中位线：两腰中点的连线",
+          "figure": ["EF", "E", "F"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(EF\\parallel AD\\parallel BC\\)，\\(EF=\\dfrac{AD+BC}{2}\\)",
+          "figure": ["EF", "AD", "BC"]
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 2,
+          "region": "main",
+          "text": "逆用：\\(BC=2EF-AD\\)",
+          "figure": ["EF", "AD", "BC"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "别把中位线当成两底差的一半"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "geom",
+      "op": "midpoint",
+      "label": "E 是 AB 中点",
+      "point": "E",
+      "a": "A",
+      "b": "B"
+    },
+    {
+      "type": "geom",
+      "op": "midpoint",
+      "label": "F 是 CD 中点",
+      "point": "F",
+      "a": "D",
+      "b": "C"
+    },
+    {
+      "type": "geom",
+      "op": "collinear",
+      "label": "A、E、B 共线",
+      "points": ["A", "E", "B"]
+    },
+    {
+      "type": "geom",
+      "op": "collinear",
+      "label": "D、F、C 共线",
+      "points": ["D", "F", "C"]
+    },
+    {
+      "type": "geom",
+      "op": "nondegenerate",
+      "label": "A、B、C 不共线",
+      "points": ["A", "B", "C"]
+    },
+    {
+      "type": "geom",
+      "op": "equal_length",
+      "label": "AE = EB",
+      "a": "A",
+      "b": "E",
+      "c": "E",
+      "d": "B"
+    },
+    {
+      "type": "geom",
+      "op": "equal_length",
+      "label": "DF = FC",
+      "a": "D",
+      "b": "F",
+      "c": "F",
+      "d": "C"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "梯形 ABCD 中，AD∥BC，AD=6，BC=12，E、F 分别是 AB、CD 的中点，求 EF 的长。",
+      "hint": "中位线等于两底和的一半",
+      "answer": "EF=(6+12)/2=9。",
+      "seconds": 22,
+      "replay": "formula",
+      "replayLabel": "回看中位线公式"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "梯形 ABCD 中，AD∥BC，E、F 分别是 AB、CD 的中点，EF=8，AD=5，求 BC 的长。",
+      "hint": "把公式反过来用",
+      "answer": "BC=2EF-AD=16-5=11。",
+      "seconds": 24,
+      "replay": "summary",
+      "replayLabel": "回看逆用公式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "梯形 ABCD 中，AD∥BC，AD=4，BC=10，E 是 AB 的中点。取 AC 的中点 G，求 EG 的长。",
+      "hint": "在三角形 ABC 中看 E、G 是不是中位线",
+      "answer": "EG 是三角形 ABC 的中位线，EG=BC/2=5。",
+      "seconds": 26,
+      "replay": "connect",
+      "replayLabel": "回看中位线想法"
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>NOVA · 手机拍照</title>
+<style>
+  :root{--bg:#0b0f17;--card:#141b27;--line:rgba(255,255,255,.12);--fg:#e8edf6;--muted:#93a1b8;--pri:#2563eb;--ok:#22c55e;--bad:#ef4444}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:radial-gradient(900px 600px at 20% 0%,#16233a 0%,var(--bg) 60%);color:var(--fg);
+       font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;padding:22px 18px calc(28px + env(safe-area-inset-bottom))}
+  h1{font-size:22px;margin:0 0 4px;text-align:center}
+  .sub{font-size:13.5px;color:var(--muted);text-align:center;margin-bottom:20px;line-height:1.6}
+  .card{background:linear-gradient(180deg,#151d2a,#121924);border:1px solid var(--line);border-radius:16px;
+        padding:18px 16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .row{display:flex;gap:12px}
+  button{font-family:inherit;font-weight:700;border-radius:14px;border:1px solid var(--line);
+         background:#1a2230;color:var(--fg);min-height:64px;font-size:18px;cursor:pointer;flex:1}
+  button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-size:20px}
+  button:active{filter:brightness(.92)}
+  button[disabled]{opacity:.5}
+  #state{font-size:15px;line-height:1.7;text-align:center;min-height:26px;margin-top:6px}
+  #state.ok{color:#8ee0b4}
+  #state.bad{color:#fca5a5}
+  #state.busy{color:#93c5fd}
+  .cnt{text-align:center;font-size:15px;color:var(--muted);margin-top:10px}
+  .cnt b{color:#7fe3c0;font-size:20px;margin:0 3px}
+  .foot{font-size:12.5px;color:#5f6e85;text-align:center;line-height:1.7;margin-top:8px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#64748b;margin-right:6px;vertical-align:1px}
+  .dot.on{background:var(--ok)}
+  .dot.off{background:var(--bad)}
+  #preview{width:100%;border-radius:12px;display:none;margin-top:12px;background:#000}
+  input[type=file]{display:none}
+  /* 拍完先框选：框住最需要展示的解答区域，顺手转正 */
+  .crop{position:fixed;inset:0;z-index:200;background:#0b0f17;color:#e5e7eb;display:none;flex-direction:column}
+  .crop.open{display:flex}
+  .crop .ctop{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px}
+  .crop .ctop span{color:#cbd5e1}
+  .crop .ctop button{border:0;background:transparent;color:#93c5fd;font-size:15px;font-family:inherit;padding:8px;flex:none;min-height:auto}
+  .crop .cstage{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden}
+  .crop .cwrap{position:relative;display:inline-block;line-height:0}
+  .crop .cwrap img{display:block;max-width:94vw;max-height:62vh;width:auto;height:auto;
+    user-select:none;-webkit-user-drag:none;background:#000}
+  .crop .cbox{position:absolute;border:2px solid #60a5fa;box-shadow:0 0 0 9999px rgba(0,0,0,.58);
+    touch-action:none;box-sizing:border-box}
+  .crop .cbox i{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+    background:rgba(96,165,250,.28);border:2px solid #93c5fd;box-sizing:border-box}
+  .crop .cbtns{display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+  .crop .cbtns button{flex:1;border:0;border-radius:12px;padding:15px 8px;font-size:16px;font-weight:650;
+    font-family:inherit;background:#1e293b;color:#e2e8f0;min-height:auto}
+  .crop .cbtns button.pri{background:var(--pri);color:#fff}
+  .crop .tip{text-align:center;color:#94a3b8;font-size:12px;padding:0 14px 6px;line-height:1.6}
+</style>
+</head>
+<body>
+  <h1 id="title">拍照 → 板书</h1>
+  <div class="sub" id="sub">拍完先框选要展示的部分，传到电脑直接铺到黑板；不在同一 Wi-Fi 也可以。</div>
+
+  <div class="card">
+    <div class="row">
+      <button class="pri" id="btnCam">拍照</button>
+      <button id="btnPick">从相册选</button>
+    </div>
+    <input id="fileCam" type="file" accept="image/*" capture="environment">
+    <input id="filePick" type="file" accept="image/*" multiple>
+    <div id="state" class="busy">正在连接电脑…</div>
+    <div class="cnt">已传 <b id="cnt">0</b> 张</div>
+    <img id="preview" alt="刚拍的照片">
+  </div>
+
+  <div class="foot">
+    <span class="dot" id="dot"></span><span id="pcState">正在确认电脑在线…</span><br>
+    照片只经校园服务器中转，不保存到手机相册以外的地方。
+  </div>
+
+  <!-- 框选：拖动四个角，只把最需要展示的解答部分传上去 -->
+  <div class="crop" id="crop">
+    <div class="ctop"><span>框住要展示的解答区域</span><button id="cropCancel">取消</button></div>
+    <div class="cstage">
+      <div class="cwrap" id="cwrap">
+        <img id="cimg" alt="预览">
+        <div class="cbox" id="cbox">
+          <i data-c="0"></i><i data-c="1"></i><i data-c="2"></i><i data-c="3"></i>
+        </div>
+      </div>
+    </div>
+    <div class="tip">拖动四个角框住题目和解答；拍歪了点「旋转」转正</div>
+    <div class="cbtns">
+      <button id="cropRotate">↻ 旋转</button>
+      <button id="cropAll">用整张</button>
+      <button class="pri" id="cropOk">用这个区域</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var qs = new URLSearchParams(location.search);
+  var K = qs.get("k") || "";
+  var CH = qs.get("ch") === "review" ? "review" : "board";
+  var $ = function(id){ return document.getElementById(id); };
+  var sent = 0, busy = false, queue = [];
+
+  if (CH === "review") {
+    $("title").textContent = "拍照 → 讲评";
+    $("sub").textContent = "拍完先框选学生的解答，传到电脑后核对；不在同一 Wi-Fi 也可以。";
+  }
+  if (!K) {
+    setState("bad", "链接不完整：请回到电脑上重新点「拍照」再扫码。");
+    $("btnCam").disabled = true; $("btnPick").disabled = true;
+    return;
+  }
+
+  function setState(kind, text){
+    var el = $("state");
+    el.className = kind;
+    el.textContent = text;
+  }
+
+  function setButtons(){
+    var on = !busy;
+    $("btnCam").disabled = !on;
+    $("btnPick").disabled = !on;
+  }
+
+  function checkPc(){
+    fetch("/api/bridge/" + encodeURIComponent(K) + "/state", {cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        var on = !!(r && r.online);
+        $("dot").className = "dot " + (on ? "on" : "off");
+        $("pcState").textContent = on ? "电脑在线，可以拍" : "电脑不在线：请在电脑上重新打开「拍照」";
+        if (!on && !busy) {
+          setState("bad", "电脑不在线：请确认电脑上还开着拍照窗口");
+          $("btnCam").disabled = true; $("btnPick").disabled = true;
+          return;
+        }
+        if (on && !busy) {
+          setButtons();
+          if (sent === 0) setState("busy", "准备好了，点「拍照」");
+        }
+      })
+      .catch(function(){
+        $("dot").className = "dot off";
+        $("pcState").textContent = "连不上服务器";
+      });
+  }
+
+  // ── 框选 / 转正（拍完先框住解答区域，拍歪了转正再传）──────────
+  var cropEl = $("crop"), cwrap = $("cwrap"), cimg = $("cimg"), cbox = $("cbox"), C = null;
+
+  function openCrop(file){
+    if (/heic|heif/i.test(file.type || "") || /\.hei[cf]$/i.test(file.name || "")) {
+      setState("bad", "HEIC 格式手机打不开：请把相机格式改成「兼容性最佳 / JPEG」");
+      return;
+    }
+    var url = URL.createObjectURL(file), settled = false;
+    function show(src){
+      C = { src: src, rot: 0, rect: [0.05, 0.08, 0.95, 0.92] };
+      bake();
+      cropEl.className = "crop open";
+      layoutBox();
+    }
+    function fallback(){
+      var im = new Image();
+      im.onload = function(){ if (settled) return; settled = true; show(im); };
+      im.onerror = function(){
+        if (settled) return; settled = true;
+        try { URL.revokeObjectURL(url); } catch(e){}
+        uploadFile(file);   // 浏览器解不开就按原图传，交给电脑端
+      };
+      im.src = url;
+    }
+    // 先让浏览器按 EXIF 摆正再进画布：竖拍 / 横拍出来的都是正向像素
+    if (window.createImageBitmap) {
+      createImageBitmap(file, {imageOrientation:"from-image"}).then(function(bm){
+        if (settled) return; settled = true;
+        try { URL.revokeObjectURL(url); } catch(e){}
+        show(bm);
+      }).catch(function(){ fallback(); });
+    } else { fallback(); }
+  }
+
+  function bake(){
+    var im = C.src, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    if (!w || !h) return;
+    var k = Math.min(1, 1800 / Math.max(w, h));
+    var bw = Math.round(w * k), bh = Math.round(h * k);
+    var swap = (C.rot % 180) !== 0;
+    var cv = document.createElement("canvas");
+    cv.width = swap ? bh : bw;
+    cv.height = swap ? bw : bh;
+    var cx = cv.getContext("2d");
+    cx.save();
+    if (C.rot === 90) { cx.translate(cv.width, 0); cx.rotate(Math.PI / 2); }
+    else if (C.rot === 180) { cx.translate(cv.width, cv.height); cx.rotate(Math.PI); }
+    else if (C.rot === 270) { cx.translate(0, cv.height); cx.rotate(-Math.PI / 2); }
+    cx.drawImage(im, 0, 0, bw, bh);
+    cx.restore();
+    C.canvas = cv;
+    cimg.src = cv.toDataURL("image/jpeg", 0.9);
+  }
+
+  function layoutBox(){
+    if (!C) return;
+    var r = C.rect;
+    cbox.style.left = (r[0] * 100) + "%";
+    cbox.style.top = (r[1] * 100) + "%";
+    cbox.style.width = ((r[2] - r[0]) * 100) + "%";
+    cbox.style.height = ((r[3] - r[1]) * 100) + "%";
+    var hs = cbox.querySelectorAll("i");
+    for (var i = 0; i < hs.length; i++) {
+      hs[i].style.left = (i === 1 || i === 2) ? "100%" : "0%";
+      hs[i].style.top = (i >= 2) ? "100%" : "0%";
+    }
+  }
+
+  (function bindCrop(){
+    var drag = -1;
+    cbox.addEventListener("pointerdown", function(ev){
+      var h = ev.target.closest("i");
+      if (!h) return;
+      drag = +h.getAttribute("data-c");
+      ev.preventDefault();
+      try { cbox.setPointerCapture(ev.pointerId); } catch(e){}
+    });
+    cbox.addEventListener("pointermove", function(ev){
+      if (drag < 0 || !C) return;
+      ev.preventDefault();
+      var r = cwrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var x = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+      var y = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+      var b = C.rect.slice();
+      if (drag === 0) { b[0] = Math.min(x, b[2] - 0.08); b[1] = Math.min(y, b[3] - 0.08); }
+      else if (drag === 1) { b[2] = Math.max(x, b[0] + 0.08); b[1] = Math.min(y, b[3] - 0.08); }
+      else if (drag === 2) { b[2] = Math.max(x, b[0] + 0.08); b[3] = Math.max(y, b[1] + 0.08); }
+      else { b[0] = Math.min(x, b[2] - 0.08); b[3] = Math.max(y, b[1] + 0.08); }
+      C.rect = b;
+      layoutBox();
+    });
+    function stop(){ drag = -1; }
+    cbox.addEventListener("pointerup", stop);
+    cbox.addEventListener("pointercancel", stop);
+  })();
+
+  $("cropCancel").onclick = function(){ closeCrop(); setState("busy", "已取消这张，可以重拍"); nextInQueue(); };
+  $("cropRotate").onclick = function(){
+    if (!C) return;
+    C.rot = (C.rot + 90) % 360;
+    bake(); layoutBox();
+  };
+  $("cropAll").onclick = function(){ exportCrop(true); };
+  $("cropOk").onclick = function(){ exportCrop(false); };
+
+  function exportCrop(all){
+    if (!C || !C.canvas) return;
+    var cv = C.canvas, r = C.rect;
+    var sx = 0, sy = 0, sw = cv.width, sh = cv.height;
+    if (!all) {
+      sx = Math.round(r[0] * cv.width); sy = Math.round(r[1] * cv.height);
+      sw = Math.max(1, Math.round((r[2] - r[0]) * cv.width));
+      sh = Math.max(1, Math.round((r[3] - r[1]) * cv.height));
+    }
+    var out = document.createElement("canvas");
+    out.width = sw; out.height = sh;
+    out.getContext("2d").drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+    var dataUrl = out.toDataURL("image/jpeg", 0.85);
+    closeCrop();
+    uploadBase64(dataUrl);
+  }
+
+  function closeCrop(){
+    cropEl.className = "crop";
+    try { cimg.removeAttribute("src"); } catch(e){}
+    C = null;
+  }
+
+  function nextInQueue(){
+    if (busy || queue.length === 0) return;
+    var f = queue.shift();
+    openCrop(f);
+  }
+
+  // ── 上传 ──────────────────────────────────────────────────
+  function uploadBase64(dataUrl){
+    if (busy) { return; }
+    busy = true;
+    setButtons();
+    $("preview").src = dataUrl;
+    $("preview").style.display = "block";
+    setState("busy", "正在上传…");
+    var b64 = (dataUrl.split(",", 2)[1] || "");
+    fetch("/api/bridge/photo", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({k: K, ch: CH, data_b64: b64})
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false, error:"http_" + r.status}; });
+    }).then(function(r){
+      if (r && r.ok) {
+        sent++;
+        $("cnt").textContent = String(sent);
+        setState("ok", CH === "review" ? "已传到电脑，可以接着拍下一份" : "已贴到黑板，可以接着拍");
+      } else {
+        setState("bad", errText(r && r.error));
+      }
+    }).catch(function(e){
+      setState("bad", "上传失败：" + (e && e.message ? e.message : "网络不通"));
+    }).then(function(){
+      busy = false;
+      setButtons();
+      checkPc();
+      nextInQueue();
+    });
+  }
+
+  // 浏览器解不开的图（极少数）：按原图传，不做裁剪
+  function uploadFile(file){
+    var fr = new FileReader();
+    fr.onload = function(){ uploadBase64(String(fr.result || "")); };
+    fr.onerror = function(){ setState("bad", "这张照片读不出来，请重拍"); };
+    fr.readAsDataURL(file);
+  }
+
+  function errText(code){
+    switch (code) {
+      case "pc_offline": return "电脑刚离线了：请在电脑上重新点一次「拍照」。";
+      case "photo_too_large": return "这张照片太大了，换一张再试。";
+      case "bridge_not_found": return "连接码已失效：请回到电脑上重新扫码。";
+      case "too_fast": return "传得太快了，停两秒再拍。";
+      case "empty_photo": return "照片是空的，重拍一张。";
+      default: return "上传失败，请再试一次。";
+    }
+  }
+
+  $("btnCam").onclick = function(){ $("fileCam").click(); };
+  $("btnPick").onclick = function(){ $("filePick").click(); };
+  $("fileCam").onchange = function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (f) openCrop(f);
+  };
+  $("filePick").onchange = function(){
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = "";
+    if (files.length === 0) return;
+    queue = queue.concat(files.slice(1));
+    openCrop(files[0]);
+  };
+
+  checkPc();
+  setInterval(checkPc, 6000);
+})();
+</script>
+</body>
+</html>

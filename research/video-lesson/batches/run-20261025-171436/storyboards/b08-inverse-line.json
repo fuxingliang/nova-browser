@@ -1,0 +1,549 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-171756-1fe824",
+ "title": "反比例函数与一次函数的交点",
+ "subtitle": "联立解析式，解方程组求交点坐标",
+ "problem": {
+  "text": "已知反比例函数 \\(y=\\frac{6}{x}\\) 与一次函数 \\(y=x+1\\) 的图象交于 A、B 两点。求 A、B 的坐标。",
+  "condition": "交点坐标同时满足两个解析式",
+  "note": "函数图象交点 · 联立方程",
+  "marks": [
+   {
+    "text": "反比例函数 \\(y=\\frac{6}{x}\\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "一次函数 \\(y=x+1\\)",
+    "style": "wave",
+    "figure": [
+     "line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.75
+    }
+   },
+   {
+    "text": "交于 A、B 两点",
+    "style": "wave",
+    "figure": [
+     "curve",
+     "line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -6,
+  "xMax": 6,
+  "yMin": -6,
+  "yMax": 7
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "交点坐标要同时满足什么？",
+    "hint": "两个函数解析式",
+    "hintAfter": 3,
+    "answer": "同时满足两个解析式",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看题目，已知反比例函数 y 等于 x 分之六，和一次函数 y 等于 x 加一。",
+     "show": "已知反比例函数 \\(y=\\frac{6}{x}\\) 与一次函数 \\(y=x+1\\)。"
+    },
+    {
+     "say": "它们的图象交于 A、B 两点，要求的是这两个点的坐标。",
+     "show": "图象交于 A、B 两点，求 A、B 的坐标。"
+    },
+    {
+     "say": "交点在两个图象上，所以它的坐标要同时满足两个解析式。",
+     "show": "交点坐标同时满足两个函数解析式。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "curve",
+      "line"
+     ],
+     "label": "两条图象的交点就是 A、B"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 交点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：两个函数图象的交点"
+    }
+   ],
+   "figures": [
+    {
+     "type": "hyperbola",
+     "id": "curve",
+     "base": "none",
+     "k": 6,
+     "sentence": 1
+    },
+    {
+     "type": "line",
+     "id": "line",
+     "base": "none",
+     "k": 1,
+     "m": 1,
+     "sentence": 1
+    }
+   ],
+   "tones": []
+  },
+  {
+   "id": "cond1",
+   "label": "联立",
+   "gap": {
+    "seconds": 9,
+    "label": "把两个 y 相等后得到什么方程？",
+    "hint": "两边同乘 x",
+    "hintAfter": 3,
+    "answer": "x^2+x-6=0",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "既然交点同时满足两个解析式，我们就把两个 y 相等，得到 x 分之六等于 x 加一。",
+     "show": "令 \\(\\frac{6}{x}=x+1\\)。"
+    },
+    {
+     "say": "注意 x 不能等于零。两边同乘 x，整理成一元二次方程 x 平方加 x 减六等于零。",
+     "show": "去分母：\\(x^2+x-6=0\\)。"
+    },
+    {
+     "say": "这一步把求交点转化成了解一元二次方程。",
+     "show": "求交点坐标转化为解方程。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.7
+     },
+     "seconds": 4,
+     "figure": [
+      "line",
+      "curve"
+     ],
+     "label": "联立两个解析式"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 联立",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "联立：\\(\\frac{6}{x}=x+1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "去分母：\\(x^2+x-6=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "x≠0"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "solve",
+   "label": "解方程",
+   "gap": {
+    "seconds": 8,
+    "label": "方程的两个根是多少？",
+    "hint": "因式分解",
+    "hintAfter": 3,
+    "answer": "x=2 或 x=-3",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "下面解这个方程。六可以拆成三乘负二，而三加负二等于一，所以因式分解成 x 减二乘以 x 加三。",
+     "show": "\\(x^2+x-6=(x-2)(x+3)\\)。"
+    },
+    {
+     "say": "于是得到 x 减二乘以 x 加三等于零，所以 x 等于二或者 x 等于负三。",
+     "show": "\\(x=2\\) 或 \\(x=-3\\)。"
+    },
+    {
+     "say": "这两个 x 值就是两个交点的横坐标。",
+     "show": "两个交点的横坐标分别为 2 和 -3。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "solve",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 4,
+     "figure": [
+      "line"
+     ],
+     "label": "先求横坐标"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 解方程",
+     "tone": "key",
+     "at": {
+      "section": "solve",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\((x-2)(x+3)=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=2\\) 或 \\(x=-3\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "横坐标先定"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "coords",
+   "label": "求坐标",
+   "gap": {
+    "seconds": 10,
+    "label": "两个交点的坐标分别是什么？",
+    "hint": "横坐标代回 y=x+1",
+    "hintAfter": 3,
+    "answer": "A(-3,-2)，B(2,3)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "有了横坐标，再代回一次函数 y 等于 x 加一，求纵坐标最方便。",
+     "show": "代回 \\(y=x+1\\)。"
+    },
+    {
+     "say": "当 x 等于二时，y 等于三；当 x 等于负三时，y 等于负二。",
+     "show": "\\(x=2\\Rightarrow y=3\\)；\\(x=-3\\Rightarrow y=-2\\)。"
+    },
+    {
+     "say": "所以 A、B 的坐标分别是负三逗号负二和二逗号三。两个字母可以互换。",
+     "show": "\\(A(-3,-2)\\)，\\(B(2,3)\\)（可互换）。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "coords",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "seconds": 5,
+     "figure": [
+      "pts"
+     ],
+     "label": "两个交点同时落在两条图象上"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 写坐标",
+     "tone": "key",
+     "at": {
+      "section": "coords",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "当 \\(x=2\\) 时，\\(y=3\\)；当 \\(x=-3\\) 时，\\(y=-2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "A(-3,-2)，B(2,3)（可互换）"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "横纵坐标要对应"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "pts",
+     "points": [
+      {
+       "x": -3,
+       "y": -2,
+       "label": "A(-3,-2)",
+       "dx": -10,
+       "dy": 20
+      },
+      {
+       "x": 2,
+       "y": 3,
+       "label": "B(2,3)",
+       "dx": 10,
+       "dy": -20
+      }
+     ],
+     "sentence": 3
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "coords",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "tone": "equal",
+     "figure": [
+      "pts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "检验小结",
+   "gap": {
+    "seconds": 8,
+    "label": "求两个函数图象交点的一般步骤？",
+    "hint": "联立、解方程、代回",
+    "hintAfter": 3,
+    "answer": "联立—解—代回",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后检验一下：负三乘负二等于六，二乘三也等于六，所以两个点都在反比例函数图象上。",
+     "show": "检验：\\((-3)\\times(-2)=6\\)，\\(2\\times3=6\\)。"
+    },
+    {
+     "say": "因此求两个函数图象的交点，本质就是联立解析式解方程组，再把横坐标代回求纵坐标。",
+     "show": "求交点 = 联立解析式解方程组。"
+    },
+    {
+     "say": "注意最后写坐标时，横坐标和纵坐标不要配错。",
+     "show": "注意坐标对应。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [
+    {
+     "text": "⑤ 检验",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "检验：xy=6"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "求交点 = 联立解析式解方程组"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=2 满足方程",
+   "expr": "2**2+2-6",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-3 满足方程",
+   "expr": "(-3)**2+(-3)-6",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=2 时 y=3",
+   "expr": "6/2",
+   "expect": "3"
+  },
+  {
+   "type": "value_at",
+   "label": "x=-3 时 y=-2",
+   "expr": "6/(-3)",
+   "expect": "-2"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "已知反比例函数 \\(y=\\frac{8}{x}\\) 与一次函数 \\(y=x+2\\) 的图象交于 A、B 两点，求 A、B 的坐标。",
+   "hint": "联立后化成一元二次方程，再因式分解。",
+   "answer": "由 \\(\\frac{8}{x}=x+2\\) 得 \\(x^2+2x-8=0\\)，解得 \\(x=-4\\) 或 \\(2\\)，对应 \\(A(-4,-2)\\)，\\(B(2,4)\\)（可互换）。",
+   "seconds": 30,
+   "replay": "cond1",
+   "replayLabel": "联立方程"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知反比例函数 \\(y=\\frac{6}{x}\\) 与一次函数 \\(y=x+b\\) 的图象交于 \\(A(2,3)\\)，求 \\(b\\) 及另一个交点 \\(B\\) 的坐标。",
+   "hint": "先把 A 点代入一次函数求 b。",
+   "answer": "\\(3=2+b\\)，所以 \\(b=1\\)；联立得另一个交点 \\(B(-3,-2)\\)。",
+   "seconds": 28,
+   "replay": "coords",
+   "replayLabel": "代入求值"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在原题中，设 O 为坐标原点，连接 OA、OB，求 \\(\\triangle AOB\\) 的面积。",
+   "hint": "直线 \\(y=x+1\\) 与 y 轴交于 \\(C(0,1)\\)，把三角形分成两块。",
+   "answer": "\\(A(-3,-2)\\)，\\(B(2,3)\\)，直线交 y 轴于 \\(C(0,1)\\)，面积为 \\(\\frac12\\times1\\times(3+2)=\\frac52\\)。",
+   "seconds": 35,
+   "replay": "intro",
+   "replayLabel": "看图找交点"
+  }
+ ],
+ "output": "g5-g5-20261025-171756-1fe824.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

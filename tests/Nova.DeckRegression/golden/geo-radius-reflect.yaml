@@ -1,0 +1,81 @@
+meta: {title: 角弧半径与折纸动画, grade: 七年级, subject: 数学, minutes: 14}
+slides:
+  - title: 相邻角用不同半径
+    type: demo
+    cycle: 探究
+    do: 看清两个相邻角
+    minutes: 4
+    stem: 同一顶点引出的两个相邻角，弧线半径要不同
+    geo:
+      caption: ∠1 与 ∠2 共顶点 O
+      objects:
+        - {id: O, type: point, x: 20, y: 70}
+        - {id: A, type: point, x: 84, y: 70}
+        - {id: B, type: point, x: 72, y: 32}
+        - {id: C, type: point, x: 34, y: 22}
+      shapes:
+        - {type: ray, names: [O, A], step: 1}
+        - {type: ray, names: [O, B], step: 1}
+        - {type: ray, names: [O, C], step: 1}
+      marks:
+        - {type: angle, at: O, from: A, to: B, label: '1', radius: 18, step: 2}
+        - {type: angle, at: O, from: B, to: C, label: '2', radius: 32, step: 2}
+    reveals:
+      - "∠1 = ∠AOB，∠2 = ∠BOC，它们有公共边 OB"
+  - title: 折纸作角平分线
+    type: demo
+    cycle: 探究
+    do: 看折叠过程
+    minutes: 5
+    core: true
+    stem: 把 ∠AOB 沿折痕 OC 折叠，使 OA 与 OB 重合
+    geo:
+      anim: reflect
+      axis: [O, C]
+      duration: 2400
+      step: 2
+      endLabel: B
+      caption: 折痕 OC 就是 ∠AOB 的平分线
+      objects:
+        - {id: O, type: point, x: 20, y: 75}
+        - {id: A, type: point, x: 87, y: 63.2}
+        - {id: B, type: point, x: 54, y: 16.1}
+        - {id: C, type: point, x: 61, y: 46.3}
+      shapes:
+        - {type: ray, names: [O, A], step: 1}
+        - {type: ray, names: [O, C], step: 1, dash: true}
+        - {type: ray, names: [O, B], step: 2}
+      marks:
+        - {type: angle, at: O, from: A, to: C, label: '1', radius: 20, step: 3}
+        - {type: angle, at: O, from: C, to: B, label: '2', radius: 30, step: 3}
+    reveals:
+      - "折叠后 OA 与 OB 重合，所以 ∠AOC = ∠BOC"
+      - "折痕 OC 是 ∠AOB 的平分线"
+  - title: 折纸看轴对称图形
+    type: demo
+    cycle: 探究
+    do: 看等腰三角形沿对称轴折叠
+    minutes: 3
+    stem: 把等腰三角形沿底边上的高折叠，两半重合
+    geo:
+      anim: reflect
+      axis: [O, C]
+      duration: 2400
+      step: 2
+      caption: 对称轴两侧完全重合
+      objects:
+        - {id: O, type: point, x: 50, y: 12}
+        - {id: C, type: point, x: 50, y: 88}
+        - {id: P1, type: point, x: 50, y: 20}
+        - {id: P2, type: point, x: 25, y: 75}
+        - {id: P3, type: point, x: 75, y: 75}
+      shapes:
+        - {type: polygon, names: [P1, P2, P3], step: 1}
+        - {type: segment, names: [O, C], step: 1, dash: true}
+    reveals:
+      - "顶点在对称轴上不动，两底角顶点互换位置后完全重合"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 相邻角弧半径要不同；折痕就是角平分线
+    minutes: 2

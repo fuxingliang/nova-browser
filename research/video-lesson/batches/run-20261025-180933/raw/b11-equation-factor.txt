@@ -1,0 +1,316 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "quadratic-factor-roots",
+  "title": "解一元二次方程 x²−4x−5=0",
+  "subtitle": "因式分解法：积为常数项，和为一次项系数",
+  "problem": {
+    "text": "解方程 \\(x^2-4x-5=0\\)。",
+    "condition": "二次项系数为 \\(1\\)，常数项为 \\(-5\\)",
+    "note": "一元二次方程 · 因式分解法",
+    "marks": [
+      {
+        "text": "x^2-4x-5=0",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.45}
+      },
+      {
+        "text": "-5",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.4}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这个方程能用什么方法解？",
+        "hint": "看常数项负五能不能拆成两个数相乘",
+        "hintAfter": 3,
+        "answer": "因式分解法",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们来看这道题，解方程 x 的平方减四 x 减五等于零。",
+          "show": "解方程 \\(x^2-4x-5=0\\)。"
+        },
+        {
+          "say": "这是一个二次项系数为一的一元二次方程，先想能不能因式分解。",
+          "show": "二次项系数为 1，先尝试因式分解。"
+        },
+        {
+          "say": "哪两个数相乘得负五，相加得负四呢？",
+          "show": "找两个数：积为 \\(-5\\)，和为 \\(-4\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "二次项系数为 1，可尝试因式分解"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "找两数：积 −5，和 −4"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "factor",
+      "label": "分解",
+      "gap": {
+        "seconds": 9,
+        "label": "为什么拆成负五和一？",
+        "hint": "它们的积是常数项，和是一次项系数",
+        "hintAfter": 3,
+        "answer": "积为 −5，和为 −4，正好凑成",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "负五可以拆成负五乘一，负五加一正好是负四。",
+          "show": "\\(-5\\times 1=-5\\)，\\(-5+1=-4\\)。"
+        },
+        {
+          "say": "所以原方程可以写成 x 减五乘以 x 加一等于零。",
+          "show": "\\((x-5)(x+1)=0\\)。"
+        },
+        {
+          "say": "这一步就是十字相乘，也就是因式分解。",
+          "show": "因式分解：\\((x-5)(x+1)=0\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(-5\\times 1=-5,\\ -5+1=-4\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(x^2-4x-5=(x-5)(x+1)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：积为常数项，和为一次项系数"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "求解",
+      "gap": {
+        "seconds": 8,
+        "label": "两个根都满足原方程吗？",
+        "hint": "代回原式算一算",
+        "hintAfter": 3,
+        "answer": "都满足，原方程的解是 x₁=5，x₂=−1",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "两个因式相乘等于零，那么至少有一个因式等于零。",
+          "show": "若 \\(AB=0\\)，则 \\(A=0\\) 或 \\(B=0\\)。"
+        },
+        {
+          "say": "所以 x 减五等于零，或者 x 加一等于零。",
+          "show": "\\(x-5=0\\) 或 \\(x+1=0\\)。"
+        },
+        {
+          "say": "解得 x 等于五，或者 x 等于负一。",
+          "show": "\\(x_1=5,\\ x_2=-1\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "两个因式之积为 0，则至少一个因式为 0"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x-5=0\\) 或 \\(x+1=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(x_1=5,\\ x_2=-1\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验",
+      "gap": {
+        "seconds": 8,
+        "label": "如果常数项是正数、一次项系数是负的，该怎么找？",
+        "hint": "先定符号，再看绝对值",
+        "hintAfter": 3,
+        "answer": "两数同号，且都为负",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "把 x 等于五代进去，二十五减二十减五等于零，成立。",
+          "show": "\\(5^2-4\\times 5-5=0\\)。"
+        },
+        {
+          "say": "把 x 等于负一代进去，一加四减五也等于零，同样成立。",
+          "show": "\\((-1)^2-4\\times(-1)-5=0\\)。"
+        },
+        {
+          "say": "所以因式分解法的关键，就是找到积为常数项、和为一次项系数的两个数。",
+          "show": "关键：找两数，积为常数项，和为一次项系数。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(5^2-4\\times 5-5=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\((-1)^2-4\\times(-1)-5=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先定符号，再凑数"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "x=5 代入原方程",
+      "expr": "5**2-4*5-5",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "x=-1 代入原方程",
+      "expr": "(-1)**2-4*(-1)-5",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "判别式",
+      "expr": "(-4)**2-4*1*(-5)",
+      "expect": "36"
+    },
+    {
+      "type": "value_at",
+      "label": "两根之和",
+      "expr": "5+(-1)",
+      "expect": "4"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "解方程 \\(x^2-5x-6=0\\)。",
+      "hint": "找两个数，积为 −6，和为 −5",
+      "answer": "x₁=6，x₂=−1；因为 (x−6)(x+1)=0，所以 x−6=0 或 x+1=0。",
+      "seconds": 22,
+      "replay": "factor",
+      "replayLabel": "回看因式分解",
+      "card": "quadratic-roots",
+      "params": {"m": 6, "n": -1}
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知方程 \\(x^2-4x+c=0\\) 的一个根是 5，求 c 的值和另一个根。",
+      "hint": "先把 5 代入，求出 c；两根之积等于 c",
+      "answer": "c=−5，另一个根是 −1；由 25−20+c=0 得 c=−5，再由两根之积 5·x₂=−5 得 x₂=−1。",
+      "seconds": 30,
+      "replay": "solve",
+      "replayLabel": "回看求根过程"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "解方程 \\(x^4-4x^2-5=0\\)。",
+      "hint": "把 x² 看成一个整体，先解关于 x² 的二次方程",
+      "answer": "令 t=x²，得 t=5 或 t=−1；t=−1 无实数解，所以 x=±√5。",
+      "seconds": 30,
+      "replay": "factor",
+      "replayLabel": "回看凑数分解"
+    }
+  ]
+}

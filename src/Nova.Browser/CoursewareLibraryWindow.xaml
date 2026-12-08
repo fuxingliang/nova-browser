@@ -1,0 +1,618 @@
+<Window x:Class="Nova.Browser.CoursewareLibraryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:local="clr-namespace:Nova.Browser"
+        Title="课件库" Width="1160" Height="760" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        AllowDrop="True" PreviewDragOver="Window_PreviewDragOver"
+        PreviewDragLeave="Window_PreviewDragLeave"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- 触摸屏（教室一体机）：列表可直接用手指上下拖，不用去够滚动条 -->
+        <Style TargetType="ScrollViewer">
+            <Setter Property="PanningMode" Value="VerticalOnly"/>
+        </Style>
+
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="22,12"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <Style x:Key="MiniBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- 表头排序按钮：透明、左对齐，悬停时提亮 -->
+        <Style x:Key="SortBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="0,4">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Theme.TextPrimary}"/>
+        </Style>
+
+        <Style x:Key="ChipToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <HierarchicalDataTemplate DataType="{x:Type local:LibraryNode}" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" Margin="0,4">
+                <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                           Foreground="{DynamicResource Theme.TextMuted}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Title}" FontSize="13" Margin="7,0,0,0"
+                           Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding CountText}" FontSize="11" Margin="7,0,0,0"
+                           Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </HierarchicalDataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                               Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                    <TextBlock Text="课件库" Margin="9,0,0,0" FontSize="13.5"
+                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="CountText" Text="0 份" Margin="12,0,0,0" FontSize="11.5"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"/>
+                    <!-- 云端为准：本机只是缓存，这里常显与云端是否一致 -->
+                    <TextBlock x:Name="CloudStateText" Text="云端：…" Margin="12,0,0,0" FontSize="11"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
+                               ToolTip="云端是唯一标准，本机只保留一份缓存；点「与云端同步」可立刻对齐"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.ClosePressed}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 当前教学进度条：显示现在教到哪，并一键把选中资料归到这个年级 / 章节 -->
+        <Border Grid.Row="1" Background="{DynamicResource Theme.PanelAlt}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="16,9">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="当前教学进度" FontSize="11.5"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ContextText" Text="未设置" FontSize="12.5" Margin="8,0,0,0"
+                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ContextHint" Text="新做的课件、共享都会带上这里的信息" FontSize="11"
+                               Foreground="{DynamicResource Theme.TextFaint}" Margin="12,0,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="调整年级/章节…" Style="{StaticResource MiniBtn}"
+                            Click="OpenWorkbench_Click"
+                            ToolTip="打开教学工作台，改学期 / 年级 / 学科 / 教材 / 章节"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主体：左目录树，右资料列表 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="248"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Background="{DynamicResource Theme.PanelAlt}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="14,10,10,6">
+                    <TextBlock DockPanel.Dock="Right" Text="文件夹＝云端路径，改名 / 移动各端同步" FontSize="10"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="云端目录" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <Grid Grid.Row="1" x:Name="TreeHost">
+                    <TreeView x:Name="FolderTree" Background="Transparent" BorderThickness="0"
+                              Padding="6,0,6,6" SelectedItemChanged="FolderTree_SelectedItemChanged"
+                              AllowDrop="True" DragOver="FolderTree_DragOver"
+                              DragLeave="FolderTree_DragLeave" Drop="FolderTree_Drop"
+                              ContextMenuOpening="FolderMenu_Opening">
+                        <TreeView.ContextMenu>
+                            <ContextMenu Background="{DynamicResource Theme.Panel}"
+                                         Foreground="{DynamicResource Theme.TextPrimary}"
+                                         BorderBrush="{DynamicResource Theme.Border}">
+                                <MenuItem Header="共享本文件夹" Click="MenuFolderShare_Click"/>
+                                <MenuItem Header="导出本文件夹…" Click="MenuFolderExport_Click"/>
+                                <Separator/>
+                                <MenuItem Header="重命名…" Click="MenuFolderRename_Click"/>
+                                <MenuItem Header="删除文件夹…" Click="MenuFolderDelete_Click"/>
+                                <MenuItem Header="在资源管理器中打开本机缓存" Click="MenuFolderOpen_Click"/>
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
+                        <TreeView.ItemContainerStyle>
+                        <!-- 自绘行：默认模板选中时是系统浅色底，会把浅色文字盖住（变白底看不见） -->
+                        <Style TargetType="TreeViewItem">
+                            <Setter Property="IsExpanded" Value="True"/>
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+                            <Setter Property="Padding" Value="8,8"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TreeViewItem">
+                                        <StackPanel>
+                                            <Border x:Name="Bd" CornerRadius="5" MinHeight="36"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background"
+                                                                        Value="{DynamicResource Theme.Hover}"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <DockPanel>
+                                                    <ToggleButton x:Name="Expander" DockPanel.Dock="Left"
+                                                                  Width="30" Focusable="False" ClickMode="Press"
+                                                                  Margin="0,0,2,0"
+                                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+                                                        <ToggleButton.Template>
+                                                            <ControlTemplate TargetType="ToggleButton">
+                                                                <Border Background="Transparent" Width="30" MinHeight="30">
+                                                                    <TextBlock x:Name="Arrow" Text="&#xE76C;"
+                                                                               FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                                                               Foreground="{DynamicResource Theme.TextFaint}"
+                                                                               HorizontalAlignment="Center"
+                                                                               VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsChecked" Value="True">
+                                                                        <Setter TargetName="Arrow" Property="Text"
+                                                                                Value="&#xE70D;"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </ToggleButton.Template>
+                                                    </ToggleButton>
+                                                    <ContentPresenter x:Name="PART_Header" ContentSource="Header"
+                                                                      HorizontalAlignment="Stretch"/>
+                                                </DockPanel>
+                                            </Border>
+                                            <ItemsPresenter x:Name="ItemsHost" Margin="22,0,0,0"/>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsExpanded" Value="False">
+                                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+                                            </Trigger>
+                                            <Trigger Property="HasItems" Value="False">
+                                                <Setter TargetName="Expander" Property="Visibility" Value="Hidden"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background"
+                                                        Value="{DynamicResource Theme.Pressed}"/>
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource Theme.TextPrimary}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+                    </TreeView>
+
+                    <!-- 拖拽时高亮将要放入的文件夹 -->
+                    <Border x:Name="DropHint" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.35"
+                            HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Background="{DynamicResource Theme.AccentSoft}"
+                            BorderBrush="{DynamicResource Theme.AccentStrong}" BorderThickness="1"
+                            CornerRadius="5"/>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="10,0,10,10">
+                    <Button x:Name="RenameFolderButton" Content="重命名" Style="{StaticResource MiniBtn}"
+                            Click="RenameFolder_Click" IsEnabled="False"/>
+                    <Button x:Name="DeleteFolderButton" Content="删除文件夹" Style="{StaticResource MiniBtn}"
+                            Margin="6,0,0,0" Click="DeleteFolder_Click" IsEnabled="False"/>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Column="1" Background="{DynamicResource Theme.PanelDark}"/>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 筛选：默认跟教学平台一致（学期 / 学科 / 年级 / 章节），可手动改 -->
+                <Border Grid.Row="0" Padding="16,10,16,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="96"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="TermBox" Grid.Column="0" Height="38" FontSize="13"
+                                  Background="{DynamicResource Theme.Bg}"
+                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                  BorderBrush="{DynamicResource Theme.Border}"
+                                  ToolTip="学期（默认跟教学工作台一致）"
+                                  SelectionChanged="Filter_Changed"/>
+                        <ComboBox x:Name="SubjectBox" Grid.Column="2" Height="38" FontSize="13"
+                                  Background="{DynamicResource Theme.Bg}"
+                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                  BorderBrush="{DynamicResource Theme.Border}"
+                                  ToolTip="学科（默认跟教学工作台一致）"
+                                  SelectionChanged="Filter_Changed"/>
+                        <ComboBox x:Name="GradeBox" Grid.Column="4" Height="38" FontSize="13"
+                                  Background="{DynamicResource Theme.Bg}"
+                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                  BorderBrush="{DynamicResource Theme.Border}"
+                                  ToolTip="年级（可手动改）"
+                                  SelectionChanged="Filter_Changed"/>
+                        <ComboBox x:Name="ChapterBox" Grid.Column="6" Height="38" FontSize="13"
+                                  DisplayMemberPath="Name"
+                                  Background="{DynamicResource Theme.Bg}"
+                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                  BorderBrush="{DynamicResource Theme.Border}"
+                                  ToolTip="章节（可手动改）"
+                                  SelectionChanged="Filter_Changed"/>
+                        <Grid Grid.Column="8">
+                            <TextBox x:Name="SearchBox" Style="{StaticResource Input}" Height="38"
+                                     ToolTip="按标题搜索" TextChanged="SearchBox_TextChanged"/>
+                            <TextBlock x:Name="SearchPlaceholder" Text="搜索标题…" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextFaint}" Margin="11,0,0,0"
+                                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <StackPanel Grid.Column="10" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="显示全部" Style="{StaticResource MiniBtn}" Click="ClearFilters_Click"
+                                    ToolTip="清空学期 / 学科 / 年级 / 章节筛选，显示当前目录里的全部课件"/>
+                            <Button Content="按当前进度筛选" Style="{StaticResource MiniBtn}" Margin="6,0,0,0"
+                                    Click="ResetFilters_Click"
+                                    ToolTip="把筛选设成教学工作台的学期 / 学科 / 年级 / 章节"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 路径 + 操作：像文件管理器一样，点面包屑回上一级 -->
+                <Border Grid.Row="1" Padding="16,2,16,6">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="新建文件夹" Style="{StaticResource MiniBtn}" Click="NewFolder_Click"
+                                    ToolTip="在当前云端目录下新建文件夹（最多 3 层；放入资料后各端可见）"/>
+                            <Button Content="导入…" Style="{StaticResource MiniBtn}" Margin="8,0,0,0"
+                                    Click="Import_Click"
+                                    ToolTip="导入课件包（.novacw / zip），会解到当前目录并上传到云端"/>
+                            <Button Content="导出…" Style="{StaticResource MiniBtn}" Margin="8,0,0,0"
+                                    Click="Export_Click"
+                                    ToolTip="把选中的课件导出成课件包（未选中时导出当前目录），可直接发给同事"/>
+                            <Button Content="回收站…" Style="{StaticResource MiniBtn}" Margin="8,0,0,0"
+                                    Click="RecycleBin_Click"
+                                    ToolTip="删除的资料先进本机回收站，可恢复（恢复后重新上云）或彻底删除"/>
+                            <Button Content="与云端同步" Style="{StaticResource MiniBtn}" Margin="8,0,0,0"
+                                    x:Name="SyncButton" Click="SyncButton_Click"
+                                    ToolTip="立刻与云端对齐：以云端清单为准，显示正在上传 / 下载哪个文件"/>
+                            <Button Content="刷新" Style="{StaticResource MiniBtn}" Margin="8,0,0,0"
+                                    Click="RefreshButton_Click"
+                                    ToolTip="只重新读取本机缓存列表；要与云端对齐请点「与云端同步」"/>
+                        </StackPanel>
+                        <StackPanel x:Name="BreadcrumbBar" Orientation="Horizontal"
+                                    VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- 表头：点列名排序 -->
+                <Border Grid.Row="2" Padding="14,0" BorderBrush="{DynamicResource Theme.Border}"
+                        BorderThickness="0,0,0,1">
+                    <Grid Height="34">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="210"/>
+                            <ColumnDefinition Width="128"/>
+                            <ColumnDefinition Width="86"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="SortNameButton" Grid.Column="0" Content="课件名" Style="{StaticResource SortBtn}"
+                                Click="Sort_Click" Tag="name"/>
+                        <Button x:Name="SortChapterButton" Grid.Column="1" Content="章节" Style="{StaticResource SortBtn}"
+                                Click="Sort_Click" Tag="chapter"/>
+                        <Button x:Name="SortTimeButton" Grid.Column="2" Content="更新时间" Style="{StaticResource SortBtn}"
+                                Click="Sort_Click" Tag="time"/>
+                        <Button x:Name="SortSizeButton" Grid.Column="3" Content="大小" Style="{StaticResource SortBtn}"
+                                Click="Sort_Click" Tag="size"/>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="3">
+                    <ListBox x:Name="ItemList" Background="Transparent" BorderThickness="0"
+                             Margin="10,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionMode="Extended"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel"
+                             SelectionChanged="ItemList_SelectionChanged"
+                             PreviewMouseLeftButtonDown="ItemList_PreviewMouseLeftButtonDown"
+                             PreviewMouseLeftButtonUp="ItemList_PreviewMouseLeftButtonUp"
+                             PreviewMouseMove="ItemList_PreviewMouseMove"
+                             MouseDoubleClick="ItemList_MouseDoubleClick"
+                             PreviewMouseRightButtonDown="ItemList_PreviewMouseRightButtonDown"
+                             ContextMenuOpening="ItemList_ContextMenuOpening">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,2"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ContextMenu>
+                            <ContextMenu Background="{DynamicResource Theme.Panel}"
+                                         Foreground="{DynamicResource Theme.TextPrimary}"
+                                         BorderBrush="{DynamicResource Theme.Border}">
+                                <MenuItem Header="打开 / 课堂播放" Click="MenuOpen_Click"/>
+                                <MenuItem x:Name="EditWholeItem" Header="课件编辑…" Click="MenuEdit_Click"/>
+                                <MenuItem x:Name="RegenWholeItem" Header="重新生成本课件…" Click="MenuRegenWhole_Click"/>
+                                <MenuItem x:Name="ReviseWholeItem" Header="模型修订…" Click="MenuReviseWhole_Click"/>
+                                <MenuItem x:Name="ExportSingleItem" Header="导出单文件（离线分发）…" Click="MenuExportSingle_Click"/>
+                                <Separator/>
+                                <MenuItem Header="共享到备课组" Click="MenuShareGroup_Click"/>
+                                <MenuItem Header="共享到本年级" Click="MenuShareGrade_Click"/>
+                                <MenuItem Header="共享到全校" Click="MenuShareSchool_Click"/>
+                                <MenuItem Header="共享库…" Click="MenuSharedLibrary_Click"/>
+                                <Separator/>
+                                <MenuItem Header="归到当前进度" Click="MenuTag_Click"/>
+                                <MenuItem Header="移动到…" Click="MenuMove_Click"/>
+                                <MenuItem Header="重命名…" Click="MenuRename_Click"/>
+                                <Separator/>
+                                <MenuItem Header="打开本机缓存文件夹" Click="MenuOpenFolder_Click"/>
+                                <MenuItem Header="删除" Click="MenuDelete_Click"/>
+                                <MenuItem Header="彻底删除（本机缓存 + 云端）…" Click="MenuPurge_Click"/>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="14,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="210"/>
+                                        <ColumnDefinition Width="128"/>
+                                        <ColumnDefinition Width="86"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Margin="0,0,12,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border VerticalAlignment="Center" Background="{DynamicResource Theme.PanelDark}"
+                                                CornerRadius="5" Padding="7,3">
+                                            <TextBlock Text="{Binding KindLabel}" FontSize="10.5"
+                                                       Foreground="{DynamicResource Theme.AccentStrong}"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="2" Text="{Binding TitleDisplay}" FontSize="13.5"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                    <TextBlock Grid.Column="1" Text="{Binding ChapterText}" FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,10,0"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding TimeText}" FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="EmptyHint" Visibility="Collapsed"
+                               Foreground="{DynamicResource Theme.TextFaint}" FontSize="12.5"
+                               TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsHitTestVisible="False"/>
+                </Grid>
+
+                <!-- 选中后的批量操作条 -->
+                <Border x:Name="BatchBar" Grid.Row="4" Visibility="Collapsed"
+                        Background="{DynamicResource Theme.PanelAlt}"
+                        BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0"
+                        Padding="16,10">
+                    <Grid>
+                        <TextBlock x:Name="SelectionText" FontSize="11.5" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="共享 ▾" Style="{StaticResource MiniBtn}" Click="ShareMenu_Click"/>
+                            <Button Content="移动到 ▾" Style="{StaticResource MiniBtn}" Margin="6,0,0,0"
+                                    Click="MoveMenu_Click"/>
+                            <Button x:Name="TagSelectedButton" Content="归到当前进度" Style="{StaticResource MiniBtn}" Margin="6,0,0,0"
+                                    Click="TagSelected_Click"/>
+                            <Button Content="重命名…" Style="{StaticResource MiniBtn}" Margin="6,0,0,0"
+                                    Click="RenameSelected_Click"/>
+                            <Button Content="删除" Style="{StaticResource MiniBtn}" Margin="6,0,0,0"
+                                    Click="DeleteSelected_Click"/>
+                            <Button Content="取消选择" Style="{StaticResource MiniBtn}" Margin="6,0,0,0"
+                                    Click="ClearSelection_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- 底栏 -->
+        <Border Grid.Row="3" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
+            <Grid>
+                <TextBlock x:Name="StatusText" FontSize="11.5" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextMuted}"
+                           Text="双击打开；按住 Ctrl 多选；拖到左侧文件夹＝移动（各端同步），拖到窗口外松手＝导出。"
+                           Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="共享库…" Style="{StaticResource ActBtn}" Click="SharedLibraryButton_Click"
+                            ToolTip="看同校老师共享的课件/教案/习题，可预览或存到我的库"/>
+                    <Button x:Name="ShareButton" Content="共享 ▾" Style="{StaticResource ActBtn}" Margin="8,0,0,0"
+                            Click="ShareMenu_Click"
+                            ToolTip="把选中的资料共享到 备课组 / 本年级 / 全校（不移动、不改名）"/>
+                    <Button x:Name="PlaySelectedButton" Content="▶  连播选中" Style="{StaticResource ActBtn}"
+                            Margin="8,0,0,0" Click="PlaySelectedButton_Click"/>
+                    <Button x:Name="EditButton" Content="✎  课件编辑" Style="{StaticResource ActBtn}"
+                            Margin="8,0,0,0" Click="EditButton_Click"
+                            ToolTip="打开课件编辑器：改文字、字号、拖动排序、跨页复制粘贴，保存后自动重编逐条顺序"/>
+                    <Button x:Name="OpenButton" Content="▶  打开" Style="{StaticResource PrimaryBtn}"
+                            Margin="8,0,0,0" Click="OpenButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,59 @@
+meta:
+  title: 总第 05 课时 · 5.2.3 去括号
+  grade: 七年级
+  subject: 数学
+  textbook: 人教版（2024）七年级数学上册
+  chapter: 第五章 一元一次方程
+  minutes: 8
+  brand: Nova 课件
+  edition: 人教版 2024
+  lesson_no: "5.2.3"
+  lesson_name: 去括号
+  period: 总第 05 课时
+  org: 长沙县一中泉塘 七年级数学组
+  cover_variant: A
+  cover_watermark: "6(x − 2000) = 6x − 12000"
+slides:
+- title: 去括号
+  type: cover
+  cycle: 情境导入
+  minutes: 1
+  stem: 5.2.3 去括号
+- title: 去括号：一个数乘两项
+  type: demo
+  cycle: 探究新知
+  minutes: 4
+  core: true
+  stem: 方程 \(6x+6(x-2000)=150000\) 里，\(6(x-2000)\) 怎么去掉括号？
+  distribute:
+    animate: B
+    factor: \(6\)
+    terms:
+    - before: \(x\)
+      after: \(6x\)
+      changed: false
+    - before: \(-2000\)
+      after: \(-12000\)
+      changed: false
+    note: 6 乘遍括号内每一项
+  do: 看箭头，说出 6 分别乘了哪几项
+  reveals:
+  - 依据：乘法分配律 \(a(b+c)=ab+ac\)
+  - 所以 \(6(x-2000)=6x-12000\)
+- title: 负号情形
+  type: demo
+  cycle: 探究新知
+  minutes: 3
+  core: true
+  stem: \(-(x+3)\) 乘开是什么？
+  distribute:
+    factor: \(-1\)
+    terms:
+    - before: \(x\)
+      after: \(-x\)
+      changed: true
+    - before: \(+3\)
+      after: \(-3\)
+      changed: true
+    note: 两项都变号
+  do: 口答两项分别变成什么

@@ -1,0 +1,375 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "cyclic-quadrilateral-opposite-angles",
+  "title": "圆内接四边形对角互补",
+  "subtitle": "用圆周角定理推出 ∠C = 100°",
+  "problem": {
+    "text": "四边形 \\(ABCD\\) 内接于 \\(⊙O\\)，\\(\\angle A=80^\\circ\\)，求 \\(\\angle C\\) 的度数，并说明理由。",
+    "condition": "四边形 ABCD 内接于 ⊙O，∠A = 80°",
+    "note": "圆内接四边形 · 求角并说理",
+    "marks": [
+      {
+        "text": "\\(\\angle A=80^\\circ\\)",
+        "style": "wave",
+        "figure": ["A"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.45}
+      },
+      {
+        "text": "\\(\\angle C\\) 的度数",
+        "style": "mark",
+        "figure": ["C"],
+        "at": {"section": "read", "sentence": 1, "frac": 0.8}
+      },
+      {
+        "text": "内接于 \\(⊙O\\)",
+        "style": "wave",
+        "figure": ["O", "A", "B", "C", "D"],
+        "at": {"section": "read", "sentence": 2, "frac": 0.35}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路口诀", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题画图",
+      "gap": {
+        "seconds": 9,
+        "label": "四个顶点都落在圆上，这样的四边形叫什么？",
+        "hint": "它的四个顶点在同一个圆上",
+        "hintAfter": 3,
+        "answer": "圆内接四边形",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "四边形 A B C D 内接于圆 O，已知角 A 等于八十度，要求角 C 的度数，并且说明理由。",
+          "show": "四边形 \\(ABCD\\) 内接于 \\(⊙O\\)，\\(\\angle A=80^\\circ\\)，求 \\(\\angle C\\) 的度数，并说明理由。"
+        },
+        {
+          "say": "内接于圆，意思就是四个顶点 A、B、C、D 全都落在圆上，请看这幅图。",
+          "show": "四个顶点都在 \\(⊙O\\) 上"
+        },
+        {
+          "say": "在这个四边形里，角 A 和角 C 正好是一组对角，它们隔着整个圆遥遥相对。",
+          "show": "\\(\\angle A\\) 与 \\(\\angle C\\) 是一组对角"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "read", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["O", "A", "B", "C", "D"],
+          "label": "四个顶点都落在圆上"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "① 四点共圆",
+          "tone": "key",
+          "at": {"section": "read", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：四边形 \\(ABCD\\) 内接于 \\(⊙O\\)"},
+        {"sentence": 3, "kind": "question", "role": "question", "level": 3, "region": "side", "text": "一组对角 \\(\\angle A\\) 与 \\(\\angle C\\) 有什么关系？"}
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "O", "type": "point", "x": 0, "y": 0, "label": "O", "sentence": 2},
+            {"id": "A", "type": "point", "x": 0, "y": 3, "label": "A", "sentence": 2},
+            {"id": "B", "type": "point", "x": 2.598076, "y": 1.5, "label": "B", "sentence": 2},
+            {"id": "C", "type": "point", "x": 1.928363, "y": -2.298133, "label": "C", "sentence": 2},
+            {"id": "D", "type": "point", "x": -1.928363, "y": -2.298133, "label": "D", "sentence": 2},
+            {"id": "arcAB", "type": "arc", "center": "O", "from": "A", "to": "B", "cw": true, "sentence": 2},
+            {"id": "arcBC", "type": "arc", "center": "O", "from": "B", "to": "C", "cw": true, "sentence": 2},
+            {"id": "arcCD", "type": "arc", "center": "O", "from": "C", "to": "D", "cw": true, "sentence": 2},
+            {"id": "arcDA", "type": "arc", "center": "O", "from": "D", "to": "A", "cw": true, "sentence": 2},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 2},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 2},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 2},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcs",
+      "label": "找准所对的弧",
+      "gap": {
+        "seconds": 9,
+        "label": "同一条弧所对的圆心角，是圆周角的几倍？",
+        "hint": "圆周角定理说的是两倍关系",
+        "hintAfter": 3,
+        "answer": "圆心角是圆周角的两倍",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看角 A，它是圆周角，它对着的是不含点 A 的那段弧，也就是弧 B C D。",
+          "show": "\\(\\angle A\\) 所对的是弧 \\(BCD\\)"
+        },
+        {
+          "say": "同样地，角 C 也是圆周角，它对着的是弧 D A B，也就是不含点 C 的那一段。",
+          "show": "\\(\\angle C\\) 所对的是弧 \\(DAB\\)"
+        },
+        {
+          "say": "关键就在这里：弧 B C D 和弧 D A B 合起来，正好是整个圆，三百六十度。",
+          "show": "弧 \\(BCD\\) + 弧 \\(DAB\\) = 整个圆 \\(360^\\circ\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "arcs", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["A", "B", "C", "D"],
+          "label": "看顶点 A 处的这个角"
+        },
+        {
+          "at": {"section": "arcs", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["C", "B", "D"],
+          "label": "再看顶点 C 处的这个角"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "② 一组对角",
+          "tone": "key",
+          "at": {"section": "arcs", "sentence": 2, "frac": 0.6}
+        },
+        {
+          "text": "③ 弧合成整圆",
+          "tone": "key",
+          "at": {"section": "arcs", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "\\(\\angle A\\) 是弧 \\(BCD\\) 所对的圆周角"},
+        {"sentence": 2, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "\\(\\angle C\\) 是弧 \\(DAB\\) 所对的圆周角"},
+        {"sentence": 3, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "两段弧合起来是整圆 \\(360^\\circ\\)"}
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "angA", "type": "angle", "atPoint": "A", "from": "D", "to": "B", "radius": 0.9, "label": "80°", "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "label": "连半径算圆心角",
+      "gap": {
+        "seconds": 10,
+        "label": "角 A 加角 C 等于多少度？",
+        "hint": "把两次算出的结果加起来",
+        "hintAfter": 4,
+        "answer": "180°，也就是对角互补",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "我们试着连一下 O B 和 O D 这两条半径，把圆心角请出来。",
+          "show": "连接 \\(OB\\)、\\(OD\\)"
+        },
+        {
+          "say": "弧 B C D 所对的圆心角是角 B O D，它等于角 A 的两倍，也就是一百六十度。",
+          "show": "\\(\\angle BOD = 2\\angle A = 160^\\circ\\)"
+        },
+        {
+          "say": "那么另一段弧 D A B 所对的圆心角，就是三百六十度减一百六十度，等于二百度。",
+          "show": "弧 \\(DAB\\) 所对圆心角 \\(=360^\\circ-160^\\circ=200^\\circ\\)"
+        },
+        {
+          "say": "角 C 是弧 D A B 所对的圆周角，所以角 C 等于二百度的一半，也就是一百度。",
+          "show": "\\(\\angle C = 200^\\circ \\div 2 = 100^\\circ\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "proof", "sentence": 2, "frac": 0.35},
+          "seconds": 6,
+          "figure": ["O", "B", "D"],
+          "label": "圆心角 BOD 在这里"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "④ 圆心角",
+          "tone": "key",
+          "at": {"section": "proof", "sentence": 2, "frac": 0.6}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "proof", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["OB", "OD"]
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 3, "region": "main", "text": "连接 \\(OB\\)、\\(OD\\)"},
+        {"sentence": 2, "kind": "calc", "role": "calc", "level": 3, "region": "main", "text": "\\(\\angle BOD = 2\\angle A = 160^\\circ\\)（弧 \\(BCD\\)）"},
+        {"sentence": 3, "kind": "calc", "role": "calc", "level": 3, "region": "main", "text": "弧 \\(DAB\\) 所对圆心角 \\(=360^\\circ-160^\\circ=200^\\circ\\)"},
+        {"sentence": 4, "kind": "calc", "role": "calc", "level": 3, "region": "main", "text": "\\(\\angle C = 200^\\circ \\div 2 = 100^\\circ\\)"},
+        {"sentence": 2, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "\\(OB=OD\\)，都是半径"}
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "OB", "type": "segment", "a": "O", "b": "B", "aux": true, "sentence": 1},
+            {"id": "OD", "type": "segment", "a": "O", "b": "D", "aux": true, "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conclude",
+      "label": "得出性质",
+      "gap": {
+        "seconds": 8,
+        "label": "这个结论对任意圆内接四边形都成立吗？",
+        "hint": "证明里只用到了整个圆的度数",
+        "hintAfter": 3,
+        "answer": "成立，圆内接四边形对角一定互补",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "把过程理一理：因为四边形 A B C D 内接于圆 O，所以角 A 加角 C 等于一百八十度。",
+          "show": "四边形 \\(ABCD\\) 内接于 \\(⊙O\\) \\(\\Rightarrow\\) \\(\\angle A+\\angle C=180^\\circ\\)"
+        },
+        {
+          "say": "所以角 C 等于一百八十度减八十度，等于一百度。",
+          "show": "\\(\\angle C = 180^\\circ - 80^\\circ = 100^\\circ\\)"
+        },
+        {
+          "say": "这就是圆内接四边形的性质：对角互补，两组对角都成立。",
+          "show": "圆内接四边形对角互补"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "conclude", "sentence": 1, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["A", "C"],
+          "label": "这两处对角加起来是一百八十度"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "⑤ 对角互补",
+          "tone": "key",
+          "at": {"section": "conclude", "sentence": 1, "frac": 0.7}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "conclude", "sentence": 2, "frac": 0.3},
+          "tone": "angle",
+          "figure": ["angC"]
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "reason", "level": 2, "region": "main", "text": "圆内接四边形对角互补：\\(\\angle A+\\angle C=180^\\circ\\)"},
+        {"sentence": 2, "kind": "calc", "role": "calc", "level": 3, "region": "main", "text": "\\(\\angle C = 180^\\circ - 80^\\circ = 100^\\circ\\)"},
+        {"sentence": 2, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "所以 \\(\\angle C = 100^\\circ\\)"},
+        {"sentence": 3, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "口诀：圆内接四边形，对角互补"}
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "angC", "type": "angle", "atPoint": "C", "from": "B", "to": "D", "radius": 0.9, "label": "100°", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "方法小结",
+      "sentences": [
+        {
+          "say": "这一类题的关键只有一句话：圆内接四边形，对角互补。",
+          "show": "圆内接四边形 \\(\\Rightarrow\\) 对角互补"
+        },
+        {
+          "say": "看到圆里套着一个四边形，就先把两组对角凑成一百八十度用起来。",
+          "show": "见到圆中四边形，先想对角互补"
+        },
+        {
+          "say": "要注意的是，用圆周角定理时，那个二分之一千万别忘了。",
+          "show": "圆心角 \\(=2\\times\\) 圆周角"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.4},
+          "seconds": 4,
+          "figure": ["A", "B", "C", "D"],
+          "label": "记住这张图的样子"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "见圆中四边形 \\(\\rightarrow\\) 先想对角互补"},
+        {"sentence": 3, "kind": "warn", "role": "warn", "level": 3, "region": "side", "text": "易错：圆周角要取圆心角的一半"}
+      ],
+      "figures": []
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "圆内接四边形 \\(ABCD\\) 中，若 \\(\\angle A=65^\\circ\\)，求 \\(\\angle C\\) 的度数。",
+      "hint": "对角互补，用 180 度减一减就行。",
+      "answer": "\\(\\angle C=180^\\circ-65^\\circ=115^\\circ\\)。",
+      "seconds": 22,
+      "replay": "conclude",
+      "replayLabel": "回看对角互补"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "圆内接四边形 \\(ABCD\\) 中，若 \\(\\angle C=110^\\circ\\)，求 \\(\\angle A\\) 的度数。",
+      "hint": "这次已知的是角 C，同样用对角互补。",
+      "answer": "\\(\\angle A=180^\\circ-110^\\circ=70^\\circ\\)。",
+      "seconds": 24,
+      "replay": "arcs",
+      "replayLabel": "回看所对的弧"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "延长 \\(BC\\) 到点 \\(E\\)，若 \\(\\angle A=80^\\circ\\)，求 \\(\\angle DCE\\) 的度数。",
+      "hint": "先由对角互补求出 \\(\\angle BCD\\)，再看它与 \\(\\angle DCE\\) 是邻补角。",
+      "answer": "\\(\\angle BCD=100^\\circ\\)，所以 \\(\\angle DCE=180^\\circ-100^\\circ=80^\\circ\\)，正好等于内对角 \\(\\angle A\\)。",
+      "seconds": 30,
+      "replay": "proof",
+      "replayLabel": "回看圆心角推导"
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "equal_length", "label": "OA = OB", "a": "O", "b": "A", "c": "O", "d": "B"},
+    {"type": "geom", "op": "equal_length", "label": "OA = OC", "a": "O", "b": "A", "c": "O", "d": "C"},
+    {"type": "geom", "op": "equal_length", "label": "OA = OD", "a": "O", "b": "A", "c": "O", "d": "D"},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]},
+    {"type": "geom", "op": "nondegenerate", "label": "A、C、D 不共线", "points": ["A", "C", "D"]},
+    {"type": "geom", "op": "angle", "label": "∠A = 80°", "at": "A", "from": "B", "to": "D", "expect": 80},
+    {"type": "geom", "op": "angle", "label": "∠C = 100°", "at": "C", "from": "B", "to": "D", "expect": 100}
+  ]
+}

@@ -11,10 +11,12 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Controls.Primitives;
 using Nova.Browser.Controls;
 using Nova.Browser.Models;
+using Nova.Browser.Recording;
 
 namespace Nova.Browser;
 
@@ -29,15 +31,24 @@ public partial class MainWindow : Window
     /// <summary>所有已打开的主窗口。多窗口共用同一 UserDataFolder（Cookie / 登录态互通）。</summary>
     public static readonly List<MainWindow> AllWindows = new();
 
-    /// <summary>主窗口 = 第一个打开的窗口：会话文件（崩溃恢复）只由它写，关闭时移交给剩余窗口。</summary>
+    /// <summary>主窗口 = 第一个打开的窗口。会话文件记录全部正常窗口的标签，任一非私密窗口都可写全量快照。</summary>
     public static MainWindow? Primary => AllWindows.Count > 0 ? AllWindows[0] : null;
 
     /// <summary>Show() 前设置：新窗口要打开的第一个标签地址（null = 新标签页 / 恢复会话）。</summary>
     public string? InitialUrl { get; set; }
 
+    /// <summary>Show() 前设置（多窗口崩溃恢复用）：本窗启动后要恢复的整组标签 + 选中索引，优先于 NTP。</summary>
+    public IReadOnlyList<SessionTab>? StartupTabs { get; set; }
+    public int? StartupTabIndex { get; set; }
+
     /// <summary>私密窗口：独立临时 UserDataFolder（Cookie/历史与正常窗口完全隔离），
     /// 关闭后目录整体删除，不参与会话保存/恢复。</summary>
     public bool IsPrivate { get; private set; }
+
+    /// <summary>本窗口的校园账号会话：普通窗口共享全局会话（持久化）；
+    /// 私密窗口各自独立（临时、不落盘），因此一台电脑可开多个私密窗口分别登录不同校园账号。
+    /// 私密窗口由 <see cref="NewPrivateWindow"/> 在构造后注入独立实例。</summary>
+    public CampusAuth Campus { get; private set; } = CampusAuth.Shared;
 
     private readonly ObservableCollection<TabModel> _tabs = new();
     private string _userDataFolder; // 私密窗口由工厂替换为独立临时目录
@@ -47,6 +58,14 @@ public partial class MainWindow : Window
     private KeyboardHook? _keyboardHook; // 全局低级键盘钩子：F1 截图 / 悬停贴图 Esc 即删
     private ResizeMouseHook? _resizeHook; // 全局低级鼠标钩子：去框后四边缩放补偿
     private bool _captureOpen;           // 截图覆盖窗口是否已打开（防 F1 连按嵌套）
+    private bool _recordingOpen;         // 录屏选区覆盖窗口是否已打开（防 F2 连按嵌套）
+    private ScreenRecorder? _recorder;   // 正在进行的录屏（null = 当前没有录制任务）
+    private RecordingControlBarWindow? _recControlBar; // 录制中悬浮控制条
+    private RecordingFrameWindow? _recFrame;           // 录制中区域红框（点击穿透）
+    private readonly System.Windows.Threading.DispatcherTimer _recTimer; // 录制中按钮计时（1s 刷新已录时长）
+    private readonly System.Windows.Threading.DispatcherTimer? _sessionCheckTimer; // 会话心跳：被手机端强制下线后 1 分钟内自动退出
+    // 最近一次全屏抓屏的物理像素矩形：录屏选区（屏幕 DIP）→ 抓屏物理像素换算的基准
+    private int _capPxX, _capPxY, _capPxW, _capPxH;
     private System.Windows.Threading.DispatcherTimer? _sessionSaveTimer; // 会话保存防抖
     private TabModel? _dragTab;            // 正在拖拽换位的标签
     private bool _tabDragActive;           // 标签拖拽是否已越过阈值
@@ -96,7 +115,32 @@ public partial class MainWindow : Window
             new Uri("pack://application:,,,/Assets/Nova.png"));
         SourceInitialized += OnSourceInitialized;
         _userDataFolder = App.UserDataFolder;
+        // 浏览器主题切换：阅读配色为"跟随主题"的打开中的阅读页同步换色（显式选色的不受影响）
+        ThemeManager.Changed += () =>
+        {
+            if (!string.IsNullOrEmpty(AppSettings.ReaderThemeId)) return;
+            foreach (var m in _tabs) m.View.ApplyReaderPrefs();
+        };
         AllWindows.Add(this); // 登记到窗口表（第一个 = 主窗口，负责写会话文件）
+        // 手机输入：网页没有焦点记录时的兜底目标 = 主窗口当前标签（私密窗口不覆盖）
+        if (Primary == this) PhoneInputService.WebFallback = () => _selected?.View;
+        // 校园账号状态变化（登录/登出/续期/刷新）→ 刷新工具栏账号按钮提示。
+        // 订阅放在 Loaded：私密窗口的独立会话由工厂在构造后注入，此刻 Campus 才确定。
+        var accountHooked = false;
+        Loaded += (_, _) =>
+        {
+            if (accountHooked) return; // Loaded 可能多次触发，避免重复订阅
+            accountHooked = true;
+            Campus.Changed += UpdateAccountButton;
+            UpdateAccountButton();
+            if (Primary == this) MobileHub.LogoutRequested += OnHubLogoutRequested;
+        };
+        Closed += (_, _) =>
+        {
+            Campus.Changed -= UpdateAccountButton;
+            if (Primary == this) MobileHub.LogoutRequested -= OnHubLogoutRequested;
+            _sessionCheckTimer?.Stop();
+        };
         TabStrip.ItemsSource = _tabs;
         SizeChanged += (_, _) => { UpdateTabWidths(); SyncSplitTabBarLayout(); }; // 窗口拉伸时标签宽度跟着收缩、分屏段宽跟着窗格走
         Loaded += (_, _) => OnWindowLoaded(); // 首个窗口恢复上次会话；新窗口开 NTP / 指定页
@@ -126,7 +170,21 @@ public partial class MainWindow : Window
         {
             _statusBarHideTimer.Stop();
             StatusBarText.Text = "";
+            // #region debug-point D:timer-clear
+            DebugReport.Post("D:timer-clear", "PT3 3s 定时器触发，状态栏文本已清空");
+            // #endregion
         };
+
+        // 录制中按钮计时：每秒把已录时长刷到工具栏录屏按钮上
+        _recTimer = new System.Windows.Threading.DispatcherTimer
+            { Interval = TimeSpan.FromSeconds(1) };
+        _recTimer.Tick += (_, _) => UpdateRecordButton();
+
+        // 会话心跳：手机端「让这台电脑下线」后，本机最多 1 分钟内自动退出账号
+        _sessionCheckTimer = new System.Windows.Threading.DispatcherTimer
+            { Interval = TimeSpan.FromSeconds(60) };
+        _sessionCheckTimer.Tick += async (_, _) => await CheckSessionAliveAsync();
+        _sessionCheckTimer.Start();
 
         // 查找栏输入防抖：连续打字只触发一次查找（200ms 合并）
         _findDebounce = new System.Windows.Threading.DispatcherTimer
@@ -238,7 +296,9 @@ public partial class MainWindow : Window
         // 新增标签后滚动到最右，保证新标签与后面的 + 号在可视范围内
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
             new Action(() => TabScroller.ScrollToRightEnd()));
-        _ = tab.InitializeAsync(url ?? GetNtpUrl(), _userDataFolder);
+        if (tab.PendingUrl == null)
+            _ = tab.InitializeAsync(url ?? GetNtpUrl(), _userDataFolder);
+        // 懒标签此处不启动内核：点击/切到该标签时经 EnsureInitialized 才初始化并导航（会话恢复 N 个标签不再并发拉起 N 份 CoreWebView2）
         ScheduleSessionSave();
         UpdateTabWidths();
         return model;
@@ -246,6 +306,14 @@ public partial class MainWindow : Window
 
     private void CloseTab(TabModel model)
     {
+        // 统一守卫（纵深防御）：固定标签任何入口都关不掉——双击/中键/菜单/Ctrl+W/手势
+        // /"关闭其它·右侧"/拖拽误操作，全部在这一处被拦下。要关必须先取消固定。
+        if (model.IsPinned) return;
+
+        // 关掉板书时，如果课件被它藏起来了，先把课件放回来，别让老师找不到
+        if (BrowserTab.IsBoardPage(model.View.Url) && LessonPlayerWindow.Current is { IsVisible: false })
+            ReturnToLesson();
+
         // 多窗口：关掉最后一个标签 → 整个窗口关闭（标准浏览器行为）；
         // 唯一窗口：自动补一个新 NTP，浏览器保持存活
         if (_tabs.Count == 1 && AllWindows.Count > 1)
@@ -465,7 +533,10 @@ public partial class MainWindow : Window
         }
         _selected = model;
         model.View.Resume(); // 挂起的标签立即唤醒（页面状态原样恢复）
-        model.View.NavigatePending(); // 懒加载标签被选中 → 立即加载真正的网页
+        if (model.View.PendingUrl != null)
+            model.View.EnsureInitialized(_userDataFolder); // 懒加载标签：选中才创建内核并导航待加载地址
+        else
+            model.View.NavigatePending(); // 普通新标签由 NewTab 自己带正确 URL 初始化，此处不可抢先（会抢先以空地址初始化成空白页）
         UpdateTabWidths();       // 焦点标签加宽、其余压缩
         ScrollSelectedIntoView(); // 保证焦点标签始终可见
         UpdateWindowTitle();
@@ -481,12 +552,20 @@ public partial class MainWindow : Window
     /// <summary>所有标签（供全局功能遍历，如导入备份后广播设置）。</summary>
     public IReadOnlyList<TabModel> AllTabs() => _tabs;
 
-    /// <summary>打开地址（书签等外部调用：当前标签跳转，无标签则新建）。</summary>
+    /// <summary>打开地址（书签 / 历史条目：当前标签跳转，无标签则新建）——与 Chrome 点书签一致。</summary>
     public void OpenUrl(string url)
     {
         if (string.IsNullOrEmpty(url)) return;
         if (_selected != null) _selected.View.Navigate(url);
         else NewTab(url);
+    }
+
+    /// <summary>在**新标签**里打开地址并切过去（密码库等"目标是别处"的调用：
+    /// 不能顶掉用户当前正在看 / 正在填的页面）。</summary>
+    public void OpenUrlInNewTab(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return;
+        NewTab(url);
     }
 
     /// <summary>当前活动窗口的页面地址与标题（书签"添加当前页"用）。</summary>
@@ -585,6 +664,9 @@ public partial class MainWindow : Window
     {
         LoadingProgressBar.Visibility = Visibility.Visible;
         LoadingProgressBar.Opacity = 1;
+        // 阴影同色晕光：颜色跟随当前主题 Accent，避免黑影在浅色背景下显得脏
+        var shadow = (DropShadowEffect?)LoadingProgressBar.Effect;
+        if (shadow != null) { shadow.Color = ((System.Windows.Media.SolidColorBrush)ThemeManager.Brush("Accent")).Color; }
         LoadingProgressBar.BeginAnimation(OpacityProperty, null);
         LoadingProgressBar.BeginAnimation(FrameworkElement.WidthProperty, null);
         LoadingProgressBar.Width = 0;
@@ -719,14 +801,44 @@ public partial class MainWindow : Window
     /// <summary>页面状态栏文本变化（链接悬停预览 URL / 等待资源等）：选中标签的文本才显示。</summary>
     private void OnTabStatusChanged(object? sender, string text)
     {
-        if (!ReferenceEquals(sender, _selected?.View)) return;
-        if (StatusBarBorder.Visibility != Visibility.Visible) return;
+        // #region debug-point A:shell-decision
+        if (!ReferenceEquals(sender, _selected?.View))
+        {
+            DebugReport.Post("A:shell-decision", "PT2 忽略：非选中标签", $"text=[{text}]", $"selectedUrl=[{_selected?.View?.Url}]");
+            return;
+        }
+        if (StatusBarBorder.Visibility != Visibility.Visible)
+        {
+            DebugReport.Post("A:shell-decision", "PT2 忽略：状态栏隐藏", $"text=[{text}]", $"ShowStatusBar={AppSettings.ShowStatusBar}, isFullScreen={_isFullScreen}");
+            return;
+        }
         var display = string.IsNullOrEmpty(text) ? LoadingStatusText() : text;
+        // B 站等页面会通过 window.status 反复推送同一条 URL（鼠标进出视频区域时内核还会重报）。
+        // 若每次事件都无条件 Stop/Start，3 秒倒计时会被无限重置导致 URL 永不自动消失，
+        // 因此仅当文本真正变化时才更新并重启超时计时。
+        if (display == StatusBarText.Text)
+        {
+            DebugReport.Post("A:shell-decision", "PT2 跳过：文本未变（去重）", $"text=[{text}]");
+            return;
+        }
         StatusBarText.Text = display;
-        // 每次更新都重启 3 秒超时隐藏，防止 B 站等页面通过 window.status 持续推送 URL
-        _statusBarHideTimer.Stop();
         if (!string.IsNullOrEmpty(display))
-            _statusBarHideTimer.Start();
+        {
+            // 悬停 URL 自动消失（修复“卡住不消失”）：
+            // 原实现每次事件都 Stop/Start，会把 3s 截止点无限顺延 —— 页面反复推送、
+            // 或鼠标在相邻链接间快速轮换时，倒计时被不停重置，URL 永远到不了 3s 而卡住。
+            // 现改为“锚定首次出现”：仅在定时器未在倒计时时才启动；同一批悬停 URL 从
+            // 首次显示起 3s 后必然被 Tick 清空，重报/轮换不再顺延截止点。
+            if (!_statusBarHideTimer.IsEnabled)
+                _statusBarHideTimer.Start();
+            DebugReport.Post("A:shell-decision", "PT2 更新显示；定时器仅空闲时启动(锚定首次出现)", $"text=[{text}]");
+        }
+        else
+        {
+            _statusBarHideTimer.Stop(); // 引擎已清空（鼠标移出）→ 停表
+            DebugReport.Post("A:shell-decision", "PT2 清空文本并停止定时器", $"text=[{text}]");
+        }
+        // #endregion
     }
 
     /// <summary>加载中的状态文案（加载中 → "正在加载…"，否则空）。</summary>
@@ -738,6 +850,9 @@ public partial class MainWindow : Window
     {
         if (StatusBarBorder.Visibility != Visibility.Visible) return;
         StatusBarText.Text = LoadingStatusText();
+        // #region debug-point E:tab-switch
+        DebugReport.Post("E:tab-switch", "PT4 切标签同步状态栏文本", $"text=[{StatusBarText.Text}]");
+        // #endregion
     }
 
     private void OnTabNavigationStateChanged(object? sender, EventArgs e)
@@ -801,11 +916,13 @@ public partial class MainWindow : Window
         UpdateZoomLabel();
     }
 
-    /// <summary>更新地址栏缩放百分比显示（当前标签的缩放比例）。</summary>
+    /// <summary>更新地址栏缩放百分比显示（当前标签的缩放比例；非 100% 时变主题色提示"被缩放过"）。</summary>
     private void UpdateZoomLabel()
     {
         var z = _selected?.View.ZoomFactor ?? 1.0;
-        ZoomLabelText.Text = $"{(int)Math.Round(z * 100)}%";
+        var pct = (int)Math.Round(z * 100);
+        ZoomLabelText.Text = $"{pct}%";
+        ZoomLabelText.Foreground = ThemeManager.Brush(pct == 100 ? "TextSecondary" : "Accent");
     }
 
     /// <summary>缩放变化：刷新百分比显示 + 记忆站点缩放（用户操作 / 站点套用都会走到这里）。</summary>
@@ -833,6 +950,10 @@ public partial class MainWindow : Window
     {
         if (_selected is { } tab) tab.View.ResetZoom();
     }
+
+    /// <summary>工具栏缩放 + / −（与 Ctrl+加号 / Ctrl+减号 同一逻辑）。</summary>
+    private void ZoomInButton_Click(object sender, RoutedEventArgs e) => ZoomCurrentTab(1.1);
+    private void ZoomOutButton_Click(object sender, RoutedEventArgs e) => ZoomCurrentTab(1 / 1.1);
 
     /// <summary>站点缩放记忆用的 host 键：http/https 返回域名；
     /// 本地 NTP 新标签页用固定键 "nova-ntp"；其余协议返回 null 不记忆。</summary>
@@ -879,26 +1000,23 @@ public partial class MainWindow : Window
         return win;
     }
 
-    /// <summary>新建私密窗口（Ctrl+Shift+N）：独立临时数据目录，关闭即整体删除。</summary>
+    /// <summary>新建私密窗口（Ctrl+Shift+N）：独立临时数据目录，关闭即整体删除。
+    /// 每个私密窗口持有独立的临时校园账号会话（可分别登录不同老师账号）。</summary>
     public static MainWindow NewPrivateWindow(string? initialUrl = null)
     {
         var win = new MainWindow { IsPrivate = true, InitialUrl = initialUrl };
         win._userDataFolder = CreatePrivateFolder();
+        win.Campus = CampusAuth.CreateEphemeral(); // 独立校园会话：token 只存内存，关闭窗口即失效
         return win;
     }
 
-    /// <summary>私密窗口专用数据目录：%LocalAppData%\Nova\Private\&lt;随机&gt;。</summary>
+    /// <summary>私密窗口专用数据目录：&lt;数据根目录&gt;\Private\&lt;随机&gt;（关闭窗口即清理）。</summary>
     private static string CreatePrivateFolder()
     {
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Nova", "Private", Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(App.DataRoot, "Private", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         return dir;
     }
-
-    /// <summary>会话文件只由"最老的正常（非私密）窗口"写；私密窗口永远不写也不恢复会话。</summary>
-    private bool IsSessionOwner => !IsPrivate && AllWindows.FirstOrDefault(w => !w.IsPrivate) == this;
 
     /// <summary>
     /// 窗口内容加载完成（每个窗口只触发一次）：决定窗口的第一个标签。
@@ -912,11 +1030,24 @@ public partial class MainWindow : Window
         UpdateStatusBarVisibility(); // 按设置显示底部状态栏
         var url = InitialUrl;
         InitialUrl = null;
-        // 私密窗口不恢复会话（不留浏览痕迹）；正常窗口仅在"首个窗口"时恢复
-        if (!IsPrivate && url == null && AllWindows.Count == 1)
+        // 私密窗口不恢复会话（不留浏览痕迹）；正常窗口按启动角色分流：
+        if (!IsPrivate)
         {
-            OpenStartupSession();
-            return;
+            if (MainWindow.AllWindows.Count == 1)
+            {
+                // 首个窗口：本窗恢复第一个窗口的标签，其余窗口逐一重建。
+                // url 非空 = 冷启动时被外部链接唤起 → 会话照常恢复，链接在其上再额外开一个标签。
+                // （若此时跳过恢复只开这一个标签，600ms 后的全量会话落盘会把用户此前
+                //   所有窗口的标签整体覆盖掉——点一个外部链接就把会话丢光。）
+                OpenStartupSession(url);
+                return;
+            }
+            if (StartupTabs != null && StartupTabs.Count > 0)
+            {
+                RestoreTabs(StartupTabs, StartupTabIndex ?? 0); // 第二、三个…窗口：恢复各自的标签组
+                StartupTabs = null;
+                return;
+            }
         }
         NewTab(url);
     }
@@ -1010,29 +1141,48 @@ public partial class MainWindow : Window
     // ==================== 会话恢复（崩溃 / 重启后自动恢复全部标签） ====================
 
     /// <summary>
-    /// 启动时自动恢复上次会话，无任何弹窗 / 提示条：
-    /// 只有上次的焦点标签真正加载网页，其余标签只显示保存的标题占位（懒加载），
-    /// 点击标签时才加载——冷启动不抢网络/CPU，大量标签也秒开。
+    /// 启动时自动恢复上次会话的全部窗口，无任何弹窗 / 提示条：
+    /// 本窗恢复第一个窗口的标签，第二、三个…窗口逐一重建（各自的标签 + 固定状态）。
+    /// 每个窗口里只有焦点标签真正加载网页，其余只显示保存的标题占位（懒加载），
+    /// 点击才加载——冷启动不抢网络/CPU，大量标签也秒开。
     /// 无会话 / 仅剩单个 NTP（上次啥也没看）→ 打开空白 NTP。
-    /// 恢复走 NewTab(url) 让 InitializeAsync 内部完成"初始化 → 导航"的顺序，
-    /// 不存在"WebView 还没就绪就导航"的竞态。
     /// </summary>
-    private void OpenStartupSession()
+    /// <param name="extraUrl">恢复之外还要额外打开的地址（冷启动被外部链接唤起时传入），
+    /// 它会成为恢复完成后的当前标签。</param>
+    private void OpenStartupSession(string? extraUrl = null)
     {
         var snap = SessionManager.Load();
-        if (snap == null || (snap.Tabs.Count == 1 && IsNtpUrl(snap.Tabs[0].Url)))
+        var wins = (snap?.Windows ?? new List<SessionWindow>())
+            .Where(w => w.Tabs.Count > 0).ToList();
+        if (wins.Count == 0)
         {
-            NewTab(); // 冷启动打开自己的新标签页（NTP），不是 Bing/Edge 页
+            NewTab(extraUrl); // 冷启动打开自己的新标签页（NTP），不是 Bing/Edge 页
             return;
         }
 
-        var focus = snap.SelectedIndex >= 0 && snap.SelectedIndex < snap.Tabs.Count
-            ? snap.SelectedIndex : 0;
+        var first = wins[0];
+        // 上次所有窗口合起来只剩一个 NTP → 直接开空白页，不重建多窗
+        if (wins.Count == 1 && first.Tabs.Count == 1 && IsNtpUrl(first.Tabs[0].Url))
+        {
+            NewTab(extraUrl);
+            return;
+        }
+
+        RestoreTabs(first.Tabs, first.SelectedIndex); // 本窗恢复第一个窗口的标签
+        for (var i = 1; i < wins.Count; i++)
+            SpawnRestoredWindow(wins[i], i);         // 其余窗口逐一重建
+        if (extraUrl != null) NewTab(extraUrl);      // 恢复完再开外部链接 → 它成为当前标签
+    }
+
+    /// <summary>在本窗恢复一组会话标签：只有焦点标签真正加载，其余懒加载占位；固定标签依次置最左。</summary>
+    private void RestoreTabs(IReadOnlyList<SessionTab> tabs, int selectedIndex)
+    {
+        var focus = selectedIndex >= 0 && selectedIndex < tabs.Count ? selectedIndex : 0;
         TabModel? focusModel = null;
         var pinnedCount = 0; // 固定标签恢复时依次置到最左
-        for (var i = 0; i < snap.Tabs.Count; i++)
+        for (var i = 0; i < tabs.Count; i++)
         {
-            var t = snap.Tabs[i];
+            var t = tabs[i];
             TabModel model;
             if (i == focus)
             {
@@ -1052,9 +1202,28 @@ public partial class MainWindow : Window
         SelectTab(focusModel ?? _tabs[0]); // 激活焦点标签
     }
 
-    /// <summary>标签增删 / 导航变化时防抖保存会话（600ms 内合并多次变化）。</summary>
+    /// <summary>重建会话中第 N 个（非首个）窗口：带上它自己的整组标签，尺寸/位置与主窗错开级联。</summary>
+    private void SpawnRestoredWindow(SessionWindow w, int index)
+    {
+        var win = new MainWindow
+        {
+            StartupTabs = w.Tabs,
+            StartupTabIndex = w.SelectedIndex
+        };
+        win.WindowState = WindowState.Normal;                    // 重建窗口：非全屏
+        win.WindowStartupLocation = WindowStartupLocation.Manual;
+        win.Width = Math.Clamp(ActualWidth * 0.82, 800, 1280);
+        win.Height = Math.Clamp(ActualHeight * 0.82, 520, 860);
+        // 依次错位，避免与主窗 / 其它重建窗口完全重叠
+        win.Left = Math.Max(0, Left) + 56 * (index + 1);
+        win.Top = Math.Max(0, Top) + 56 * index;
+        win.Show();
+    }
+
+    /// <summary>标签增删 / 导航变化时防抖保存会话（600ms 内合并多次变化）。每次触发的是全量快照（所有正常窗口）。</summary>
     private void ScheduleSessionSave()
     {
+        if (IsPrivate) return; // 私密窗口不参与会话落盘
         _sessionSaveTimer ??= CreateSessionSaveTimer();
         _sessionSaveTimer.Stop();
         _sessionSaveTimer.Start();
@@ -1074,12 +1243,9 @@ public partial class MainWindow : Window
         return timer;
     }
 
-    /// <summary>把当前全部标签（URL + 标题 + 选中索引）写入会话文件。</summary>
-    private void SaveSessionNow()
+    /// <summary>取本窗口要写进会话的标签（分屏时左组在前、右组在后，顺序与用户所见一致）+ 选中索引。</summary>
+    public (List<(string Url, string Title, bool IsPinned)> Tabs, int SelectedIndex) GetSessionTabs()
     {
-        // 只有"最老的正常窗口"写会话文件；私密窗口不参与，避免把私密浏览写进恢复记录
-        if (!IsSessionOwner) return;
-        // 分屏中按"左组在前、右组在后"保存，恢复后的顺序与用户分屏所见一致
         IEnumerable<TabModel> order = _splitActive
             ? _splitLeftGroup.Concat(_splitRightGroup)
             : _tabs;
@@ -1096,7 +1262,20 @@ public partial class MainWindow : Window
             if (ReferenceEquals(m, _selected)) selIdx = i;
             i++;
         }
-        SessionManager.Save(tabs, selIdx);
+        return (tabs, selIdx);
+    }
+
+    /// <summary>
+    /// 把"全部非私密窗口"的标签写进会话文件（全量快照，原子替换）。
+    /// 任一窗口的变化都会触发——因此不管哪个窗口崩溃/被杀，session.json 里
+    /// 都有所有窗口当时的完整标签（含固定状态），重启逐一重建。
+    /// </summary>
+    private void SaveSessionNow()
+    {
+        if (IsPrivate) return; // 私密浏览永不写入会话文件（不留痕迹）
+        var data = AllWindows.Where(w => !w.IsPrivate)
+                             .Select(w => w.GetSessionTabs()).ToList();
+        SessionManager.Save(data);
     }
 
     // ==================== 界面事件 ====================
@@ -1182,22 +1361,36 @@ public partial class MainWindow : Window
     }
 
     private void HomeButton_Click(object sender, RoutedEventArgs e)
-        => _selected?.View.Navigate(AppSettings.HomePage);
+    {
+        if (_selected == null) return;
+        // 固定标签锁定：主页按钮不得把它的页面冲掉——改为开一个普通标签显示 NTP（与"关闭/手势拦 IsPinned"同一防线）
+        if (_selected.IsPinned)
+            NewTab(); // 新普通标签 = NTP
+        else
+            _selected.View.Navigate(GetNtpUrl()); // 主页 = NTP（新标签页），而非外部网站
+    }
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e)
     {
-        var win = new SettingsWindow { Owner = this };
+        // 模态打开：设置期间浏览器被压暗且不可点击（与登录/续期等对话框一致，避免"聚焦不回来"的层级问题）。
+        // 保存后不自动关闭：用户可连续调整多项设置（如逐个配置多家厂商 Key），手动点标题栏 × 关闭。
+        var win = new SettingsWindow { Owner = this, Campus = Campus };
+        // 每次保存（窗口内即时应用）后刷新浏览器侧生效项
+        win.SettingsApplied += OnSettingsWindowApplied;
         win.ShowDialog();
-        // 设置变化（主页 / 搜索引擎 / 广告猎手）立即生效：
-        // - 重新加载 NTP 让搜索框用新引擎
-        // - 广播广告猎手开关到所有标签（元素隐藏实时切换，请求拦截本身每次请求实时读开关）
+    }
+
+    /// <summary>设置窗口"保存"成功回调：把变更实时应用到所有标签，无需重启。</summary>
+    private void OnSettingsWindowApplied()
+    {
         if (_selected != null && IsNtpUrl(_selected.View.Url))
-            _selected.View.Navigate(GetNtpUrl());
+            _selected.View.Navigate(GetNtpUrl()); // 主页 / 搜索引擎变化 → NTP 立即用新配置
         foreach (var m in _tabs)
         {
             _ = m.View.ApplyAdBlockSettingAsync();
-            _ = m.View.ApplyPagePrefsAsync(); // 列宽 / 字号 / 字体偏好实时生效
+            _ = m.View.ApplyPagePrefsAsync(); // 列宽 / 字号 / 字体 / 背景色调偏好实时生效
             m.View.ApplyPasswordAutosave();   // 密码自动保存开关实时生效
+            m.View.ApplyReaderPrefs();        // 阅读模式配色 / 栏宽 / 字号偏好实时生效（非阅读页内部直接返回）
         }
         UpdateStatusBarVisibility(); // 设置"外观"的状态栏开关实时生效
     }
@@ -1283,12 +1476,23 @@ public partial class MainWindow : Window
         {
             CaptureHotkey = () =>
             {
-                if (_captureOpen || _selected == null) return false;
-                // 全局热键的多窗口防重：截图按键会广播到每个窗口的钩子，
-                // 非激活窗口一律让给 Primary（Primary 失焦时由它响应，保证只弹一个截图窗）
-                if (!IsActive && Primary != this) return false;
-                StartRegionCapture();
-                return true; // 吞掉热键（全局抢占，其他软件收不到；可在设置里改键/禁用）
+                // 全局独占该键：前台窗 / 主窗(Primary) 始终吞掉它 → 聚焦的 WebView2 与其他软件
+                // 都收不到该键（按 F1 不会再跳到内核帮助/Microsoft 首页）。主窗恒为兜底，
+                // 保证任意时刻（含首次按下）至少有一个窗口可靠吞键，不会出现"第1次按无效"。
+                // 只弹一个截图窗：主窗兜底（多窗口防重，首个返回 true 的窗口生效）。
+                bool swallow = IsActive || Primary == this;
+                if (swallow && !_captureOpen && _selected != null) StartRegionCapture();
+                return swallow;
+            },
+            RecordingHotkey = () =>
+            {
+                // 与截图热键同为全局独占键（Nova 在后台也吞掉，防止 F2 漏给其他软件）
+                bool swallow = IsActive || Primary == this;
+                if (!swallow) return false;
+                // 录制中再按 F2 = 结束并保存（工业标准的"开关式"录屏热键；控制条上也有按钮）
+                if (_recorder != null) { StopRecording(); return true; }
+                if (!_recordingOpen && !_captureOpen && _selected != null) StartRegionRecording();
+                return true;
             },
             SplitHotkey = () =>
             {
@@ -1351,6 +1555,15 @@ public partial class MainWindow : Window
                 if (!IsActive && Primary != this) return false;
                 if (_selected is { } t) t.View.Print(); // Ctrl+P：打印当前页面
                 return true;
+            },
+            PhoneInputHotkey = () =>
+            {
+                // 教案/练习单/讲评等 Nova 子窗口在前台时也能唤起；
+                // 以"当前激活的 Nova 窗口"为 Owner，二维码才不会被该模块窗口盖住。
+                if (!IsActive && Primary != this) return false;
+                var active = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+                PhoneInputWindow.ShowOrActivate(active ?? Primary ?? this);
+                return true; // 吞掉 Ctrl+Alt+K，网页收不到
             },
             DevToolsHotkey = () =>
             {
@@ -1490,19 +1703,28 @@ public partial class MainWindow : Window
         else if (msg == WM_COPYDATA)
         {
             // 设为默认浏览器后，外部 http/https 链接由"第二个实例"经 WM_COPYDATA 转交到这里：
-            // 立刻同步拷贝出 URL（lpData 仅在消息处理期间有效），再回 UI 线程前台打开新标签。
+            // 立刻同步拷贝出 URL（lpData 仅在消息处理期间有效），并同步完成置前。
             if (Marshal.PtrToStructure<COPYDATASTRUCT>(lParam) is { } cds
                 && cds.cbData > 0 && cds.lpData != IntPtr.Zero)
             {
-                var url = Marshal.PtrToStringUni(cds.lpData, cds.cbData / 2);
+                var url = Marshal.PtrToStringUni(cds.lpData, cds.cbData / 2)?.TrimEnd('\0');
                 if (!string.IsNullOrWhiteSpace(url))
                 {
-                    Dispatcher.BeginInvoke(() =>
-                    {
-                        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-                        Activate(); // 外部链接点击时把 Nova 拉到前台
-                        OpenUrl(url.TrimEnd('\0')); // 新标签打开
-                    });
+                    // 置前必须在本条消息的处理过程中同步做完：此刻发送方（持有前台权限的
+                    // 那个进程）还被 SendMessage 阻塞着，它刚授予的权限仍然有效。
+                    // 若挪进 BeginInvoke，等回到消息队列时对方已退出、授权失效，
+                    // Activate() 就会被系统静默拒绝——表现就是任务栏闪一下、窗口不前置。
+                    if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+                    if (!IsVisible) Show();
+                    Activate();
+
+                    // 双击桌面图标（没有 URL）时，第二个实例只发「激活」指令：
+                    // 把已有窗口叫到前台即可，不再新建标签。
+                    if (url == "nova:activate") { handled = true; return IntPtr.Zero; }
+
+                    // 建标签本身较重，仍回队列执行（置前已完成，不受影响）。
+                    // 外部链接必须新开标签：OpenUrl 的语义是「当前标签跳转」，用在这里会顶掉用户当前页面。
+                    Dispatcher.BeginInvoke(new Action(() => NewTab(url)));
                 }
             }
             handled = true;
@@ -1678,16 +1900,560 @@ public partial class MainWindow : Window
             case "newtab":
                 NewTab();
                 break;
+            case "logout":
+                SelectTab(model);
+                _ = QuickLogoutAsync();
+                break;
+            case "nova-board-split":
+                // 板书底部「分栏」＝ F10：板书留在右边，左边回到教材 / 上一页
+                SelectTab(model);
+                ToggleSplit();
+                break;
+            case "nova-board-shot":
+                // 板书底部「截图」＝ F1 框选截图；截完回板书点「粘贴」就能铺上黑板
+                SelectTab(model);
+                if (!_captureOpen) StartRegionCapture();
+                break;
+            case "nova-board-fullscreen":
+                // 板书里的「全屏」＝ F11：整个 Nova 窗口全屏 / 退出全屏
+                SelectTab(model);
+                ToggleFullScreen();
+                break;
+            case "nova-board-lesson":
+                // 板书底部「回课件」：回到刚才藏起来的全屏课件播放页
+                ReturnToLesson();
+                break;
+            case "nova-tour:small-exam":
+                // 教程页 →「打开小考线，开始界面引导」
+                SelectTab(model);
+                _ = StartSmallExamTourAsync();
+                break;
+            case "nova-tour:auto-mark":
+                // 教程页 →「打开自动阅卷，开始界面引导」
+                SelectTab(model);
+                _ = StartAutoMarkTourAsync();
+                break;
         }
+    }
+
+    /// <summary>工具栏手机图标：打开手机端入口二维码（关掉窗口也能继续使用）。</summary>
+    private void PhoneInputButton_Click(object sender, RoutedEventArgs e)
+        => PhoneInputWindow.ShowOrActivate(this);
+
+    /// <summary>画圈快速退出登录（电脑右键画圈 / 一体机单指画圈）：不弹确认框，直接退出。</summary>
+    private async Task QuickLogoutAsync()
+    {
+        if (!Campus.IsLoggedIn)
+        {
+            RecordingToastWindow.ShowInfo(Locale.Get("Str.QuickLogoutNone"), "");
+            return;
+        }
+
+        var who = string.IsNullOrEmpty(Campus.RealName) ? Campus.Phone : Campus.RealName;
+        await Campus.LogoutAsync();          // Campus.Changed 会刷新人头按钮
+        RecordingToastWindow.ShowInfo(Locale.Get("Str.QuickLogoutDone"), who);
     }
 
     // ==================== 资源嗅探 ====================
 
+    /// <summary>「教学 ▾」下拉：教学工作台 + 按“备课 / 上课 / 作业与考试 / 资源”分组的入口。
+    /// 低频入口从工具栏收进菜单，既省出地址栏宽度，也避免与截图/下载等常用图标混淆。</summary>
+    private void TeachingButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 教学平台整体纳入校园账号门禁：未登录先弹登录，取消则不展开菜单
+        if (!TeachingPopup.IsOpen && !TeachingGate.EnsureLogin(this, Campus)) return;
+        TeachingPopup.IsOpen = !TeachingPopup.IsOpen;
+    }
+
+    private void TeachingMenuWorkbench_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new TeachingWorkbenchWindow(this).Show();
+    }
+
+    private void TeachingMenuLesson_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new LessonStudioWindow(this).Show();
+    }
+
+    private void TeachingMenuWholeLesson_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new WholeLessonWindow(this).Show();
+    }
+
+    private void TeachingMenuPlan_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new TeachingDocWindow(this, TeachingDocKind.LessonPlan).Show();
+    }
+
+    private void TeachingMenuSheet_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new TeachingDocWindow(this, TeachingDocKind.Worksheet).Show();
+    }
+
+    private void TeachingMenuTools_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        ClassroomToolsWindow.ShowOrActivate(this);
+    }
+
+    /// <summary>「教学 ▾ → 板书」：在标签里打开独立黑板，可单独用，也可再手动分屏。</summary>
+    private void TeachingMenuBoard_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        OpenBlackboardTab(split: false);
+    }
+
+    /// <summary>「教学 ▾ → 教材 + 板书」：左边教材 PDF、右边板书，一键左右分屏。</summary>
+    private void TeachingMenuBoardSplit_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        OpenBlackboardTab(split: true);
+    }
+
+    /// <summary>
+    /// 打开独立板书标签。split=true 时先保证左边是教材 PDF（当前页不是 PDF 就自动打开最近改过的那本），
+    /// 再让板书占右半屏；教材在左、板书在右，和纸质课本 + 黑板的上课方式一致。
+    /// </summary>
+    private void OpenBlackboardTab(bool split)
+    {
+        if (split)
+        {
+            if (_splitActive) ExitSplit();
+            if (!IsPdfUrl(_selected?.View.Url ?? ""))
+            {
+                var pdf = NewestTextbookPdf();
+                if (pdf.Length > 0) NewTab(new Uri(pdf).AbsoluteUri, activate: true);
+            }
+        }
+        var path = WholeLessonHtml.SaveBlackboardPage();
+        var board = NewTab(new Uri(path).AbsoluteUri, activate: true);
+        if (!split) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
+            new Action(() => EnterSplit(board)));
+    }
+
+    private static bool IsPdfUrl(string url)
+        => url.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)
+           || url.Contains(".pdf?", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>教材目录里最近改过的那本 PDF：一键「教材 + 板书」时默认打开它。</summary>
+    private static string NewestTextbookPdf()
+    {
+        try
+        {
+            var root = TextbookDownloader.TextbooksRoot();
+            if (!Directory.Exists(root)) return "";
+            return Directory.EnumerateFiles(root, "*.pdf", SearchOption.AllDirectories)
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .FirstOrDefault() ?? "";
+        }
+        catch { return ""; }
+    }
+
+    // ==================== 整课播放 ↔ 板书 ====================
+
+    /// <summary>
+    /// 取（或新建）板书标签：整课播放里的「拍照 / 板书」用它。
+    /// activate=false 时在后台准备，不打断正在投屏的播放页。
+    /// </summary>
+    public BrowserTab? EnsureBoardTab(bool activate)
+    {
+        var existing = _tabs.FirstOrDefault(t => BrowserTab.IsBoardPage(t.View.Url));
+        if (existing is not null)
+        {
+            if (activate) SelectTab(existing);
+            return existing.View;
+        }
+        var path = WholeLessonHtml.SaveBlackboardPage();
+        var model = NewTab(new Uri(path).AbsoluteUri, activate);
+        return model.View;
+    }
+
+    /// <summary>整课播放点侧边「板书」：切到板书标签，先把全屏播放器藏起来（回来还是那一页）。</summary>
+    public void ShowBoardForPlayback()
+    {
+        EnsureBoardTab(activate: true);
+        LessonPlayerWindow.Current?.HideForBoard();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        // 课件库 / 备课包这些窗口是主窗的从属窗口：WPF 里从属窗口永远压在宿主之上，
+        // 光给主窗置顶挡不住它们 → 板书期间先收起来，回课件时原样放回。
+        HideTeachingWindowsForBoard();
+        Topmost = true;
+        Activate();
+    }
+
+    /// <summary>板书期间被收起来的窗口（回课件时原样放回）。</summary>
+    private readonly List<Window> _boardHidden = new();
+
+    private void HideTeachingWindowsForBoard()
+    {
+        if (_boardHidden.Count > 0) return;
+        foreach (Window w in Application.Current.Windows)
+        {
+            if (ReferenceEquals(w, this) || w is LessonPlayerWindow || w is MainWindow) continue;
+            if (!w.IsVisible || w.Topmost) continue;   // 课堂工具 / 钉图这些本来就该浮在上面
+            // 只收「主窗的从属窗口」和几个没有归属的备课 / 课件窗口，别误伤别的应用窗口
+            var teaching = w is CoursewareLibraryWindow or LessonPackWindow or LessonStudioWindow
+                or WholeLessonWindow or ClassroomReviewWindow
+                or ExamGroupWindow or QuestionBankWindow or SharedLibraryWindow;
+            if (!teaching && !ReferenceEquals(w.Owner, this)) continue;
+            try
+            {
+                w.Hide();
+                _boardHidden.Add(w);
+            }
+            catch { /* 正在关闭的窗口忽略 */ }
+        }
+    }
+
+    private void RestoreTeachingWindowsAfterBoard()
+    {
+        foreach (var w in _boardHidden)
+        {
+            try { w.Show(); } catch { /* 已关闭 */ }
+        }
+        _boardHidden.Clear();
+    }
+
+    /// <summary>板书里点「回课件」：把刚才藏起来的全屏播放器重新显示出来。</summary>
+    private void ReturnToLesson()
+    {
+        Topmost = false;
+        RestoreTeachingWindowsAfterBoard();
+        var player = LessonPlayerWindow.Current;
+        if (player is null || !player.IsLoaded)
+        {
+            MessageBox.Show(this,
+                "现在没有正在播放的课件。\n\n从课件库或讲评里点播放后，板书里的「回课件」就能回到那一页。",
+                "回课件", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        player.ReturnFromBoard();
+    }
+
+    private void TeachingMenuLibrary_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new CoursewareLibraryWindow(this).Show();
+    }
+
+    private void TeachingMenuReview_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new ClassroomReviewWindow(this).Show();
+    }
+
+    private void TeachingMenuAutoMark_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        AutoMarkButton_Click(sender, e);
+    }
+
+    private void TeachingMenuSmallExam_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        SmallExamButton_Click(sender, e);
+    }
+
+    private void TeachingMenuSniffer_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        SnifferButton_Click(sender, e);
+    }
+
+    /// <summary>「教学 ▾ → 下载本页教材」：电子课本页面一键换明文 PDF。</summary>
+    private void TeachingMenuTextbook_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        if (_selected == null) return;
+        new TextbookDownloadWindow(this, _selected.View).Show();
+    }
+
+    private void SnifferButton_Click(object sender, RoutedEventArgs e) => OpenSniffer();
+
     /// <summary>打开资源嗅探窗口：列出当前页面的图片/视频/音频，可带 Cookie/Referer 一键下载。</summary>
-    private void SnifferButton_Click(object sender, RoutedEventArgs e)
+    public void OpenSniffer()
     {
         if (_selected == null) return;
         new ResourceSnifferWindow(this, _selected.View, _selected.View.Url).Show();
+    }
+
+    // ==================== 校园账号 ====================
+
+    // 状态点/文字颜色：已登录绿、管理员橙、未登录灰
+    private static readonly Brush AccountActiveBrush = new SolidColorBrush(Color.FromRgb(0x3D, 0xBE, 0x6A));
+    private static readonly Brush AccountAdminBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xA0, 0x30));
+
+    /// <summary>刷新工具栏账号按钮：图标 + 状态文字 + 颜色状态点，一眼看出是否登录、登录的是谁。</summary>
+    private void UpdateAccountButton()
+    {
+        try
+        {
+            string label;
+            Brush color;
+            if (!Campus.IsLoggedIn)
+            {
+                label = Locale.Get("Str.NotLoggedIn");
+                color = (Brush)FindResource("Theme.TextFaint");
+                if (TeachingPopup.IsOpen) TeachingPopup.IsOpen = false; // 退出登录后教学入口立即关闭
+            }
+            else if (Campus.IsAdminAccount)
+            {
+                label = string.IsNullOrEmpty(Campus.RealName)
+                    ? (string.IsNullOrEmpty(Campus.Phone) ? Locale.Get("Str.AdminRole") : Campus.Phone)
+                    : Campus.RealName;
+                color = AccountAdminBrush;
+            }
+            else
+            {
+                label = string.IsNullOrEmpty(Campus.RealName)
+                    ? (string.IsNullOrEmpty(Campus.OrgName) ? Campus.Phone : Campus.OrgName)
+                    : Campus.RealName;
+                color = AccountActiveBrush;
+            }
+            AccountLabel.Text = label;
+            AccountButton.Foreground = color;   // 图标与文字随状态变色
+            AccountDot.Fill = color;
+            AccountButton.ToolTip = string.Format(Locale.Get("Str.AccountTooltip"), Campus.StatusText());
+            // 手机端总入口页显示的「这台电脑当前账号」（只有主窗口代表整台机器）
+            if (Primary == this)
+            {
+                MobileHub.AccountName = Campus.IsLoggedIn
+                    ? (string.IsNullOrEmpty(Campus.RealName) ? Campus.Phone : Campus.RealName)
+                    : "";
+                MobileHub.LoggedIn = Campus.IsLoggedIn;
+            }
+        }
+        catch { }
+    }
+
+    private void AccountButton_Click(object sender, RoutedEventArgs e) => ShowAccountMenu();
+
+    /// <summary>
+    /// 校园门禁统一入口：确保已登录 + 授权未过期 + 单位已开放指定功能。
+    /// 返回 true 放行；否则弹出对应窗口（登录 / 续期）或给出提示，并返回 false。
+    /// 注意：前端只是提前拦，真正的判定以服务端返回为准。
+    /// </summary>
+    private async Task<bool> EnsureCampusAsync(string feature, string featureName)
+    {
+        if (!Campus.IsLoggedIn)
+        {
+            var lw = new LoginWindow(Campus) { Owner = this };
+            if (lw.ShowDialog() != true) return false;
+        }
+        var (ok, err) = await Campus.RefreshAsync();
+        if (!ok)
+        {
+            MessageBox.Show(CampusAuth.ErrorText(err), featureName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        if (!Campus.IsActive)
+        {
+            var rw = new LicenseRenewWindow(Campus) { Owner = this };
+            if (rw.ShowDialog() != true) return false;
+        }
+        if (!Campus.HasFeature(feature))
+        {
+            MessageBox.Show($"「{featureName}」未对「{Campus.OrgName}」开放，请联系学校管理员。",
+                featureName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>人头按钮的账号操作菜单：未登录→登录/激活 + 忘记密码；已登录→账号信息 + 续期/改密/忘记密码/退出。
+    /// 与「设置 → 校园账号」页提供完全相同的操作入口。</summary>
+    private void ShowAccountMenu()
+    {
+        _ = Campus.RefreshAsync(); // 后台刷新授权状态（Changed 事件会更新按钮显示）
+        var menu = new ContextMenu { PlacementTarget = AccountButton, Placement = PlacementMode.Bottom };
+
+        MenuItem Make(string header, Action act)
+        {
+            var mi = new MenuItem { Header = header };
+            mi.Click += (_, _) => act();
+            return mi;
+        }
+
+        if (!Campus.IsLoggedIn)
+        {
+            menu.Items.Add(new MenuItem
+            {
+                Header = IsPrivate ? "当前未登录（本私密窗口独立账号）" : "当前未登录",
+                IsEnabled = false,
+            });
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Make("登录 / 激活账号…", OpenCampusLogin));
+            menu.Items.Add(Make("忘记密码（凭重置码）…",
+                () => new PasswordWindow(PasswordMode.Reset, Campus) { Owner = this }.ShowDialog()));
+        }
+        else
+        {
+            menu.Items.Add(new MenuItem { Header = Campus.StatusText(), IsEnabled = false });
+            var teach = Campus.TeachingSummary();
+            if (teach.Length > 0)
+                menu.Items.Add(new MenuItem { Header = $"任教：{teach}", IsEnabled = false });
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Make("基本信息…",
+                () => new ProfileWindow(Campus) { Owner = this }.ShowDialog()));
+            if (!Campus.IsAdminAccount)
+                menu.Items.Add(Make("授权续期…", () => new LicenseRenewWindow(Campus) { Owner = this }.ShowDialog()));
+            menu.Items.Add(Make("修改密码…",
+                () => new PasswordWindow(PasswordMode.Change, Campus) { Owner = this }.ShowDialog()));
+            menu.Items.Add(Make("忘记密码（凭重置码）…",
+                () => new PasswordWindow(PasswordMode.Reset, Campus) { Owner = this }.ShowDialog()));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Make("切换账号（扫码登录）…", OpenCampusSwitchAccount));
+            menu.Items.Add(Make("退出登录", () => _ = LogoutCampusAsync()));
+        }
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Make("打开设置 · 校园账号…", OpenCampusSettings));
+        menu.IsOpen = true;
+    }
+
+    /// <summary>打开登录/激活窗口；未配置服务器地址时先引导去设置填写。</summary>
+    private void OpenCampusLogin()
+    {
+        if (string.IsNullOrEmpty(Campus.ServerBase))
+        {
+            MessageBox.Show("尚未配置校园服务器地址。\n请先打开「设置 → 校园账号」填写服务器地址，再登录。",
+                "校园账号", MessageBoxButton.OK, MessageBoxImage.Information);
+            OpenCampusSettings();
+            return;
+        }
+        new LoginWindow(Campus) { Owner = this }.ShowDialog();
+    }
+
+    /// <summary>已登录时切换账号：参考微信/企业微信的做法，直接打开扫码登录，不必先退出当前账号。</summary>
+    private void OpenCampusSwitchAccount()
+    {
+        if (string.IsNullOrEmpty(Campus.ServerBase))
+        {
+            MessageBox.Show("尚未配置校园服务器地址。\n请先打开「设置 → 校园账号」填写服务器地址，再切换账号。",
+                "切换账号", MessageBoxButton.OK, MessageBoxImage.Information);
+            OpenCampusSettings();
+            return;
+        }
+        new LoginWindow(Campus, switchAccount: true) { Owner = this }.ShowDialog();
+    }
+
+    /// <summary>打开设置窗口并直接停在「校园账号」页（作用于本窗口的账号会话）。</summary>
+    private void OpenCampusSettings()
+    {
+        var win = new SettingsWindow { Owner = this, InitialTab = SettingsWindow.Tab.Campus, Campus = Campus };
+        win.SettingsApplied += OnSettingsWindowApplied;
+        win.ShowDialog();
+    }
+
+    /// <summary>手机端点「让这台电脑下线」：不再弹电脑端确认框，直接退出并提示。</summary>
+    private void OnHubLogoutRequested()
+        => Dispatcher.BeginInvoke(new Action(() => _ = LogoutFromPhoneAsync()));
+
+    private async Task LogoutFromPhoneAsync()
+    {
+        if (!Campus.IsLoggedIn) return;
+        var who = string.IsNullOrEmpty(Campus.RealName) ? Campus.Phone : Campus.RealName;
+        await Campus.LogoutAsync();
+        RecordingToastWindow.ShowInfo("手机已让本机下线", who);
+    }
+
+    /// <summary>会话心跳：手机端「让这台电脑下线」后，本机在 1 分钟内退出账号并提示。</summary>
+    private async Task CheckSessionAliveAsync()
+    {
+        if (!Campus.IsLoggedIn) return;
+        try
+        {
+            var (ok, err) = await Campus.RefreshAsync();
+            if (!ok && err == "invalid_token")
+                RecordingToastWindow.ShowInfo("本机已被下线", "账号已在手机端退出，请重新扫码登录");
+        }
+        catch { /* 网络抖动：下个周期再试 */ }
+    }
+
+    /// <summary>退出校园账号（人头菜单）。</summary>
+    private async Task LogoutCampusAsync()
+    {
+        if (MessageBox.Show("确定退出校园账号？退出后需重新登录才能使用阅卷与云端收藏。", "退出登录",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        await Campus.LogoutAsync();
+    }
+
+    // ==================== 使用教程 ====================
+
+    private void TeachingMenuTutorial_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        OpenTutorialTab();
+    }
+
+    private void TeachingMenuContract_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new ContractWindow { Owner = this }.Show();
+    }
+
+    /// <summary>
+    /// 「教学 ▾ → 使用教程」：在标签里打开内置教程页。页面是本地 HTML（离线可用），
+    /// 顶部会显示「校园账号 / 判分模型」是否就绪，按钮可直接打开对应工具并开始界面引导。
+    /// </summary>
+    public void OpenTutorialTab(string focus = "")
+    {
+        var modelReady = AppSettings.LlmEndpoints.Count > 0 || !string.IsNullOrWhiteSpace(AppSettings.LlmModel);
+        NewTab(TutorialHtml.Url(Campus.IsLoggedIn, modelReady, focus), activate: true);
+    }
+
+    /// <summary>教程页点「打开小考线，开始界面引导」：先开窗口，等它加载完再盖引导层。</summary>
+    private async Task StartSmallExamTourAsync()
+    {
+        await OpenSmallExamAsync();
+        if (SmallExamWindow.Current is { } win)
+            _ = win.Dispatcher.BeginInvoke(new Action(() => win.StartTour()), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>教程页点「打开自动阅卷，开始界面引导」：同小考线，每次开一个新窗口。</summary>
+    private async Task StartAutoMarkTourAsync()
+    {
+        if (_selected == null) return;
+        if (!await EnsureCampusAsync("marking", "AI 阅卷")) return;
+        var win = new AutoMarkingWindow(this, _selected.View);
+        win.Show();
+        _ = win.Dispatcher.BeginInvoke(new Action(() => win.StartTour()), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    // ==================== 自动阅卷 ====================
+
+    private void AutoMarkButton_Click(object sender, RoutedEventArgs e) => _ = OpenAutoMarkAsync();
+
+    /// <summary>打开自动阅卷窗口：对当前智学网阅卷页循环调用大模型判分并（可选）提交。
+    /// 校园版门禁：需登录 + 授权未过期 + 单位已开放「AI 阅卷」。</summary>
+    public async Task OpenAutoMarkAsync()
+    {
+        if (_selected == null) return;
+        if (!await EnsureCampusAsync("marking", "AI 阅卷")) return;
+        new AutoMarkingWindow(this, _selected.View).Show();
+    }
+
+    private void SmallExamButton_Click(object sender, RoutedEventArgs e) => _ = OpenSmallExamAsync();
+
+    /// <summary>打开小考线窗口：老师用手机拍纸质答卷 → Nova 配准切割 → 逐题判分 → 导出成绩。
+    /// 与 AI 阅卷同一门禁（登录 + 授权未过期 + 单位已开放「marking」）。</summary>
+    public async Task OpenSmallExamAsync()
+    {
+        if (!await EnsureCampusAsync("marking", "小考阅卷")) return;
+        // 接收服务是进程内单例，只支持一个窗口在接收。
+        // 已开着就不再弹提示框：最小化时恢复显示，已显示时闪烁几下提醒位置。
+        if (SmallExamWindow.Current is { } existing)
+        {
+            existing.BringToFrontOrFlash();
+            return;
+        }
+        new SmallExamWindow(this, Campus).Show();
     }
 
     // ==================== 网页截图（选区 / 整页） ====================
@@ -1700,27 +2466,41 @@ public partial class MainWindow : Window
     /// </summary>
     private void CaptureButton_Click(object sender, RoutedEventArgs e) => StartRegionCapture();
 
-    /// <summary>选区截图统一入口（截图按钮 / 全局截图热键共用），带防重入。</summary>
-    private void StartRegionCapture()
-    {
-        if (_captureOpen) return; // 全屏截图与当前标签无关
-        _captureOpen = true;
-        var wasActive = IsActive; // 截图前 Nova 是否在前台（决定结束后是否把前台还给 Nova）
-        try
-        {
-            var overlay = new CaptureOverlayWindow(CaptureFullScreen(), ExecuteOverlayResult);
-            overlay.ShowDialog();
+    /// <summary>录屏按钮：与全局 F2 完全等价（选区录屏）。</summary>
+    private void RecordButton_Click(object sender, RoutedEventArgs e) => StartRegionRecording();
 
-            // 截图流程结束（覆盖窗口已关，贴图/工具已执行完）：只在前台触发截图时把前台还给主窗口。
-            // 否则模态覆盖窗关闭后 Windows 会把前台交给贴图等顶层窗口，导致
-            // 连续截图时按热键判定"非 Nova 前台"而失效，还得先点一下浏览器。
-            // 全局热键（Nova 后台触发）时不抢焦点——用户截图完应该留在原软件，别把 Nova 拉到前台。
-            if (wasActive && !IsActive) Activate();
-        }
-        finally
+    /// <summary>选区截图统一入口（截图按钮 / 全局截图热键共用），带防重入。</summary>
+    internal void StartRegionCapture()
+    {
+        // 录制中也放行：老师要把「截图动作 + 截图内容」录进视频，所以不再因正在录屏而拦下截图
+        if (_captureOpen || _recordingOpen) return;
+        _captureOpen = true;      // 同步置位：钩子回调长按重复时不会重复排队
+        var wasActive = IsActive; // 截图前 Nova 是否在前台（决定结束后是否把前台还给 Nova）
+
+        // 必须延迟到消息循环再弹覆盖窗，绝不能在键盘钩子回调里同步 ShowDialog：
+        // 若同步，用户松开 F1 的 keyup 会在模态框的嵌套消息泵里被处理，早于
+        // KeyboardHook 的 _fired.Add(F1)，导致 _fired 残留 → 下一次按 F1 被误判为
+        // "本周期已触发过"，既不弹截图也不吞键 → F1 漏给 Windows 打开
+        // "如何获取 Windows 帮助"（Edge）。先返回、后弹窗，keyup 必然在 Add 之后
+        // 才清除 _fired，本周期状态永远自洽。
+        Dispatcher.BeginInvoke(new Action(() =>
         {
-            _captureOpen = false;
-        }
+            try
+            {
+                var overlay = new CaptureOverlayWindow(CaptureFullScreen(), ExecuteOverlayResult);
+                overlay.ShowDialog();
+
+                // 截图流程结束（覆盖窗口已关，贴图/工具已执行完）：只在前台触发截图时把前台还给主窗口。
+                // 否则模态覆盖窗关闭后 Windows 会把前台交给贴图等顶层窗口，导致
+                // 连续截图时按热键判定"非 Nova 前台"而失效，还得先点一下浏览器。
+                // 全局热键（Nova 后台触发）时不抢焦点——用户截图完应该留在原软件，别把 Nova 拉到前台。
+                if (wasActive && !IsActive) Activate();
+            }
+            finally
+            {
+                _captureOpen = false;
+            }
+        }));
     }
 
     /// <summary>
@@ -1729,12 +2509,17 @@ public partial class MainWindow : Window
     /// 显示尺寸用 SystemParameters 的 DIP 值（覆盖窗口坐标系），裁剪换算由覆盖窗口按
     /// "物理像素 ÷ DIP" 缩放比完成。
     /// </summary>
-    private static CaptureBackground CaptureFullScreen()
+    private CaptureBackground CaptureFullScreen()
     {
         var vx = GetSystemMetrics(SM_XVIRTUALSCREEN);
         var vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
         var vw = GetSystemMetrics(SM_CXVIRTUALSCREEN);
         var vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+        // 记下物理像素矩形：录屏选区（屏幕 DIP）换算成抓屏坐标要用它（高 DPI 下 1 DIP ≠ 1 像素）
+        _capPxX = vx;
+        _capPxY = vy;
+        _capPxW = vw;
+        _capPxH = vh;
         using var bmp = new System.Drawing.Bitmap(vw, vh);
         using (var g = System.Drawing.Graphics.FromImage(bmp))
         {
@@ -1790,6 +2575,9 @@ public partial class MainWindow : Window
                 ShowPostit(result.Image, new Point(result.X, result.Y),
                     result.Width, result.Height, enterDraw: true); // 贴图并进入写字标注
                 break;
+            case CaptureOverlayWindow.ToolRecord:
+                StartRecording(result); // 录屏：确认选区 → 起录
+                break;
         }
     }
 
@@ -1819,6 +2607,271 @@ public partial class MainWindow : Window
             encoder.Save(fs);
         }
         catch { /* 写盘失败（占用等）静默处理 */ }
+    }
+
+    // ==================== 屏幕录制（F2 / 录屏按钮） ====================
+
+    /// <summary>
+    /// 选区录屏统一入口（录屏按钮 / 全局 F2 共用），带防重入。
+    /// 与截图完全同款：全屏"暂停画面"覆盖窗框选 → 松手工具条浮现 → 点「开始录制」。
+    /// 同理必须延迟到消息循环再弹窗（同步 ShowDialog 会打乱键盘钩子的按下/抬起周期）。
+    /// </summary>
+    internal void StartRegionRecording()
+    {
+        if (_recordingOpen || _captureOpen || _recorder != null) return;
+        _recordingOpen = true;
+        var wasActive = IsActive;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try
+            {
+                var overlay = new CaptureOverlayWindow(CaptureFullScreen(), ExecuteOverlayResult, recording: true);
+                overlay.ShowDialog();
+                if (wasActive && !IsActive) Activate(); // 同截图：只在前台发起时把前台还给主窗
+            }
+            finally
+            {
+                _recordingOpen = false;
+            }
+        }));
+    }
+
+    /// <summary>
+    /// 起录：创建抓屏编码引擎（后台线程）→ 等到选区覆盖窗彻底消失后再开拍 → 挂出红框与控制条。
+    /// 录像先写临时文件，结束后再按设置（默认目录 / 首次询问）移动到最终位置。
+    /// </summary>
+    private async void StartRecording(CaptureOverlayWindow.Result area)
+    {
+        if (_recorder != null) return;
+        var (px, py, pw, ph) = ToPhysicalRect(area);
+        if (pw < 16 || ph < 16) return; // 选区过小（高 DPI 换算后可能缩水），放弃
+
+        string tempPath;
+        try
+        {
+            var tempDir = App.TempDir; // 跟随数据目录，避免占用 C 盘
+            Directory.CreateDirectory(tempDir);
+            tempPath = Path.Combine(tempDir, $"nova-rec-{DateTime.Now:yyyyMMdd-HHmmss-fff}.mp4");
+        }
+        catch
+        {
+            RecordingToastWindow.ShowError(Locale.Get("Str.RecordFailed"), Locale.Get("Str.RecordTempFailed"));
+            return;
+        }
+
+        var rec = new ScreenRecorder(px, py, pw, ph, AppSettings.RecordingFps, tempPath,
+            withAudio: AppSettings.RecordingAudioEnabled,
+            withMic: AppSettings.RecordingMicEnabled,
+            micDeviceId: AppSettings.RecordingMicDeviceId,
+            micNoiseReduction: AppSettings.RecordingMicNoiseReduction);
+        rec.Stopped += OnRecordingStopped;
+        _recorder = rec;
+
+        // 覆盖窗刚 Close，屏幕还没重绘完；立刻抓屏会把遮罩残影录进首帧。等两帧时间再开拍。
+        await Task.Delay(180);
+        if (!ReferenceEquals(_recorder, rec)) return; // 等待期间已被取消
+
+        rec.Start();
+        UpdateRecordButton();
+        _recTimer.Start();
+        _recFrame = new RecordingFrameWindow(area.X, area.Y, area.Width, area.Height);
+        _recFrame.Show();
+        _recControlBar = new RecordingControlBarWindow(rec, area.X, area.Y, area.Width, area.Height);
+        _recControlBar.Show();
+    }
+
+    /// <summary>结束当前录制并保存（F2 再按一次 / 控制条"停止"）。</summary>
+    private void StopRecording() => _recControlBar?.Finish(save: true);
+
+    /// <summary>录屏按钮状态反馈：空闲为单图标；录制中变红并显示已录时长（点击即结束并保存），
+    /// 这样不用盯着悬浮控制条也知道正在录、录了多久。</summary>
+    private void UpdateRecordButton()
+    {
+        if (_recorder is null)
+        {
+            RecordButton.Content = "\uE714";
+            RecordButton.Width = 36; // 恢复样式默认宽度
+            RecordButton.ToolTip = Locale.Get("Str.Record");
+            return;
+        }
+
+        var t = _recorder.Elapsed;
+        var text = t.TotalHours >= 1
+            ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}"
+            : $"{t.Minutes:00}:{t.Seconds:00}";
+        var red = ThemeManager.Brush("Danger");
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        panel.Children.Add(new TextBlock
+        {
+            Text = "\uE714",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 16,
+            Foreground = red,
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = 11,
+            Foreground = red,
+            Margin = new Thickness(4, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        RecordButton.Content = panel;
+        RecordButton.Width = double.NaN; // 宽度随"图标 + 时长"自适应
+        RecordButton.ToolTip = string.Format(Locale.Get("Str.RecordStatus"), text);
+    }
+
+    /// <summary>录制结束（采集线程 Finalize 完成后投递回 UI 线程）：收窗 → 落盘 → 提示。</summary>
+    private void OnRecordingStopped(ScreenRecorder.Result result)
+    {
+        _recorder = null;
+        _recTimer.Stop();
+        UpdateRecordButton();
+        _recControlBar?.CloseSafe();
+        _recControlBar = null;
+        try { _recFrame?.Close(); } catch { /* 已关闭 */ }
+        _recFrame = null;
+
+        if (result.Cancelled)
+        {
+            RecordingToastWindow.ShowInfo(Locale.Get("Str.RecordDiscarded"), Locale.Get("Str.RecordDiscardedDetail"));
+            return;
+        }
+        if (!result.Ok)
+        {
+            RecordingToastWindow.ShowError(Locale.Get("Str.RecordFailed"),
+                string.Format(Locale.Get("Str.RecordFailedDetail"), result.Error ?? ""));
+            return;
+        }
+        SaveRecording(result);
+    }
+
+    /// <summary>
+    /// 保存录像：已设置默认目录 → 静默移动过去并提示；未设置（首次）→ 弹窗问位置，
+    /// 选定后把该目录记为默认，此后再录即自动保存（用户可随时在设置里改/清空）。
+    /// </summary>
+    private void SaveRecording(ScreenRecorder.Result result)
+    {
+        var name = Locale.Get("Str.RecordFilePrefix") + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".mp4";
+        var folder = AppSettings.RecordingFolder.Trim();
+        if (folder.Length > 0 && Directory.Exists(folder))
+        {
+            var target = UniquePath(Path.Combine(folder, name));
+            if (TryMoveFile(result.Path, target, out var err))
+                RecordingToastWindow.ShowSaved(target, result.Duration, result.Width, result.Height, result.Bytes,
+                    autoSaved: true, hasAudio: result.HasAudio, hasMic: result.HasMic, notice: MicNotice(result));
+            else
+                RecordingToastWindow.ShowError(Locale.Get("Str.RecordFailed"), err ?? "");
+            return;
+        }
+
+        // 首次录制（或默认目录已失效）：让用户选一次保存位置
+        var owner = Primary;
+        if (owner != null) // 从别的软件按 F2 起录时 Nova 可能最小化/在后台，先把窗口带出来再弹对话框
+        {
+            if (owner.WindowState == WindowState.Minimized) owner.WindowState = WindowState.Normal;
+            owner.Activate();
+        }
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = Locale.Get("Str.RecordSaveTitle"),
+            Filter = Locale.Get("Str.Mp4Filter"),
+            FileName = name,
+            DefaultExt = ".mp4",
+            InitialDirectory = DefaultRecordFolder()
+        };
+        if (dlg.ShowDialog(owner) != true)
+        {
+            // 用户放弃选择：不悄悄删掉录像，保留临时文件并明确告知位置
+            RecordingToastWindow.ShowInfo(Locale.Get("Str.RecordNotSaved"),
+                string.Format(Locale.Get("Str.RecordNotSavedDetail"), result.Path));
+            return;
+        }
+
+        var dir = Path.GetDirectoryName(dlg.FileName);
+        if (!string.IsNullOrWhiteSpace(dir))
+        {
+            AppSettings.RecordingFolder = dir; // 记住目录：下次自动保存（设置里可改）
+            AppSettings.Save();
+        }
+        if (TryMoveFile(result.Path, dlg.FileName, out var moveErr))
+            RecordingToastWindow.ShowSaved(dlg.FileName, result.Duration, result.Width, result.Height, result.Bytes,
+                autoSaved: false, hasAudio: result.HasAudio, hasMic: result.HasMic, notice: MicNotice(result));
+        else
+            RecordingToastWindow.ShowError(Locale.Get("Str.RecordFailed"), moveErr ?? "");
+    }
+
+    /// <summary>设置了录麦克风但本次没有录入时，给一句明确原因（多数是系统隐私权限）。</summary>
+    private static string? MicNotice(ScreenRecorder.Result result)
+    {
+        if (!AppSettings.RecordingMicEnabled || result.HasMic) return null;
+        var reason = string.IsNullOrWhiteSpace(result.MicError) ? "" : "：" + result.MicError;
+        return Locale.Get("Str.RecordMicMissing") + reason;
+    }
+
+    /// <summary>
+    /// 录屏选区（屏幕 DIP）→ GDI 抓屏用的物理像素矩形。
+    /// 换算比取"虚拟屏物理宽 ÷ 虚拟屏 DIP 宽"（与截图背景图同一套坐标），
+    /// 并对 4:2:0 色度采样要求把宽高收敛到偶数。
+    /// </summary>
+    private (int X, int Y, int W, int H) ToPhysicalRect(CaptureOverlayWindow.Result area)
+    {
+        var scaleX = _capPxW > 0 ? _capPxW / SystemParameters.VirtualScreenWidth : 1.0;
+        var scaleY = _capPxH > 0 ? _capPxH / SystemParameters.VirtualScreenHeight : 1.0;
+        var x = _capPxX + (int)Math.Round((area.X - SystemParameters.VirtualScreenLeft) * scaleX);
+        var y = _capPxY + (int)Math.Round((area.Y - SystemParameters.VirtualScreenTop) * scaleY);
+        var w = (int)Math.Round(area.Width * scaleX);
+        var h = (int)Math.Round(area.Height * scaleY);
+        x = Math.Max(_capPxX, Math.Min(x, _capPxX + Math.Max(0, _capPxW - 16)));
+        y = Math.Max(_capPxY, Math.Min(y, _capPxY + Math.Max(0, _capPxH - 16)));
+        w = Math.Min(w, _capPxX + _capPxW - x);
+        h = Math.Min(h, _capPxY + _capPxH - y);
+        w -= w % 2; // H.264 4:2:0 要求偶数宽高（奇数会被编码器拒绝或裁切）
+        h -= h % 2;
+        return (x, y, w, h);
+    }
+
+    /// <summary>默认录屏保存目录（首次弹窗的起始位置）：系统"视频"文件夹，取不到则用桌面。</summary>
+    private static string DefaultRecordFolder()
+    {
+        var dir = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+        if (string.IsNullOrEmpty(dir)) dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        try { Directory.CreateDirectory(dir); } catch { /* 目录不可用交由对话框处理 */ }
+        return dir;
+    }
+
+    /// <summary>同名文件自动加序号，绝不覆盖用户已有的录像。</summary>
+    private static string UniquePath(string path)
+    {
+        if (!File.Exists(path)) return path;
+        var dir = Path.GetDirectoryName(path) ?? "";
+        var stem = Path.GetFileNameWithoutExtension(path);
+        var ext = Path.GetExtension(path);
+        for (var i = 2; i < 1000; i++)
+        {
+            var candidate = Path.Combine(dir, $"{stem} ({i}){ext}");
+            if (!File.Exists(candidate)) return candidate;
+        }
+        return path;
+    }
+
+    /// <summary>移动临时录像到最终位置（跨盘由 File.Move 自动走复制+删除）。</summary>
+    private static bool TryMoveFile(string src, string dst, out string? error)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(dst);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.Move(src, dst, overwrite: false);
+            error = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
     }
 
     private static void CopyPng(BitmapSource image)
@@ -1960,6 +3013,16 @@ public partial class MainWindow : Window
             model.View.OpenDevTools();
     }
 
+    /// <summary>
+    /// 标签右键菜单"下载本页教材"：把当前电子课本页面（地址带 contentId）换成一份明文 PDF，
+    /// 落到 文档\Nova讲题课件\.nova\textbooks\&lt;书名&gt;\source.pdf，供教材索引用。
+    /// </summary>
+    private void TabMenuTextbookDownload_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: TabModel model })
+            new TextbookDownloadWindow(this, model.View).Show();
+    }
+
     private void TabMenuNew_Click(object sender, RoutedEventArgs e) => NewTab();
 
     private void TabMenuRefresh_Click(object sender, RoutedEventArgs e)
@@ -2079,7 +3142,7 @@ public partial class MainWindow : Window
             var cur = _tabs.IndexOf(model);
             if (cur != pinnedCount - 1) _tabs.Move(cur, pinnedCount - 1);
         }
-        ScheduleSessionSave();
+        SaveSessionNow(); // 立即落盘（不走 600ms 防抖）：刚固定就断电/崩溃，重启后仍是固定的
         UpdateTabWidths();
         ScrollModelIntoView(model);
     }
@@ -2101,7 +3164,7 @@ public partial class MainWindow : Window
             var cur = _tabs.IndexOf(model);
             if (cur != pinnedCount) _tabs.Move(cur, pinnedCount);
         }
-        ScheduleSessionSave();
+        SaveSessionNow(); // 立即落盘（不走防抖），与固定动作对称
         UpdateTabWidths();
         ScrollModelIntoView(model);
     }
@@ -3158,8 +4221,10 @@ public partial class MainWindow : Window
         }
         _splitLeft.View.Resume();
         _splitRight.View.Resume(); // 窗格显示出来的标签立即唤醒
-        _splitLeft.View.NavigatePending();
-        _splitRight.View.NavigatePending(); // 懒加载标签既然显示出来了就真正加载
+        if (_splitLeft.View.PendingUrl != null) _splitLeft.View.EnsureInitialized(_userDataFolder);
+        else _splitLeft.View.NavigatePending(); // 懒加载标签显示出来才创建内核并加载；普通标签由 NewTab 初始化，不可抢先
+        if (_splitRight.View.PendingUrl != null) _splitRight.View.EnsureInitialized(_userDataFolder);
+        else _splitRight.View.NavigatePending();
         UpdatePaneTitles();
     }
 
@@ -3181,13 +4246,13 @@ public partial class MainWindow : Window
 
     private void PrivateButton_Click(object sender, RoutedEventArgs e) => NewPrivateWindow().Show();
 
-    private void DownloadButton_Click(object sender, RoutedEventArgs e) => DownloadManager.OpenWindow();
+    private void DownloadButton_Click(object sender, RoutedEventArgs e) => DownloadManager.OpenWindow(this);
 
     private BookmarkWindow? _bookmarkWindow;
     private void BookmarkButton_Click(object sender, RoutedEventArgs e)
     {
         if (_bookmarkWindow is { IsVisible: true }) _bookmarkWindow.Activate();
-        else { _bookmarkWindow = new BookmarkWindow(); _bookmarkWindow.Show(); }
+        else { _bookmarkWindow = new BookmarkWindow { Owner = this }; _bookmarkWindow.Show(); }
     }
 
     private void ReaderButton_Click(object sender, RoutedEventArgs e) => ToggleReaderMode();
@@ -3400,13 +4465,21 @@ public partial class MainWindow : Window
     {
         _sessionSaveTimer?.Stop();
         _fullScreenHintTimer.Stop(); // 全屏提示条定时器：窗口关闭时一并停掉
-        var wasOwner = IsSessionOwner;
-        SaveSessionNow(); // 会话所有者：退出前把当前窗口的标签写进会话文件
+        SaveSessionNow(); // 全量快照（含本窗）：退出前把所有窗口的标签写进会话文件
+        // 关窗时若正在录屏：收掉控制条/红框并放弃该次录制（临时文件一并清理）。
+        // 保存流程依赖 UI 线程的消息循环与提示窗，关窗阶段继续走会留下"半保存"的孤儿文件。
+        _recControlBar?.CloseSafe();
+        _recControlBar = null;
+        try { _recFrame?.Close(); } catch { /* 已关闭 */ }
+        _recFrame = null;
+        _recorder?.Cancel();
+        _recorder = null;
         _keyboardHook?.Dispose(); // 卸载全局键盘钩子
         foreach (var m in _tabs) m.View.Dispose();
         AllWindows.Remove(this);
-        // 会话所有者关闭后：移交剩余最老的正常窗口（落盘它的标签，重启可恢复）
-        if (wasOwner && AllWindows.FirstOrDefault(w => !w.IsPrivate) is { } next)
+        // 移除后再存一次 → 会话文件与"存活窗口"完全一致（重启不会复活已关窗口的标签）。
+        // 若本窗是最后一个正常窗口：上面那次写入保留着它的标签，重启照常恢复。
+        if (MainWindow.AllWindows.FirstOrDefault(w => !w.IsPrivate) is { } next)
             next.SaveSessionNow();
         base.OnClosing(e);
     }

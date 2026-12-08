@@ -1,0 +1,18 @@
+{
+  "schema": "nova.problem/0",
+  "id": "parabola-roots",
+  "type": "function-graph",
+  "title": "抛物线与 x 轴的交点",
+  "text_template": "已知二次函数 \\(y=x^2-{s}x+{p}\\)，求图象与 \\(x\\) 轴的交点。",
+  "parameters": {
+    "m": { "choices": [2, 3, 4, 5] },
+    "n": { "choices": [1, 2, 3, 4] },
+    "s": { "expr": "m + n" },
+    "p": { "expr": "m * n" }
+  },
+  "constraints": ["m != n"],
+  "answer_roots": { "equation": "x**2 - s*x + p", "var": "x" },
+  "answer_text": "\\(({r1},0)\\) 和 \\(({r2},0)\\)：令 \\(y=0\\)，得 \\((x-{m})(x-{n})=0\\)",
+  "hint": "交点就是令 \\(y=0\\)，再因式分解",
+  "trace": "交点 → 令 y=0 → 因式分解 → 两个根"
+}

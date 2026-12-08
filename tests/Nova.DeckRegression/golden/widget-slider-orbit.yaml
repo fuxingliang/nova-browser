@@ -1,0 +1,42 @@
+meta: {title: 和定角滑块联动, grade: 七年级, subject: 数学, minutes: 8}
+slides:
+  - title: 探究：∠1＋∠2＝90°
+    type: practice
+    cycle: 探究
+    do: 拖 ∠1，看两角此消彼长
+    minutes: 5
+    core: true
+    stem: OA 水平、OC 竖直，OB 在中间。拖 ∠1，∠2 怎么变？
+    widget:
+      kind: slider
+      label: ∠1
+      min: 10
+      max: 80
+      step: 5
+      initial: 30
+      unit: °
+      readouts:
+        - label: ∠2＝90°－∠1＝
+          expr: 90 - v
+      foot: ∠1 增大几度，∠2 就减小几度——和不变
+    geo:
+      caption: 拖动看 ∠1、∠2 此消彼长
+      objects:
+        - {id: O, type: point, x: 30, y: 70}
+        - {id: A, type: point, x: 90, y: 70}
+        - {id: C, type: point, x: 30, y: 10}
+        - {id: B, type: point, orbit: {center: O, r: 40, deg: v}}
+      shapes:
+        - {type: ray, names: [O, A], labels: [O, A], step: 1}
+        - {type: ray, names: [O, C], labels: ['', C], step: 1}
+        - {type: ray, names: [O, B], labels: ['', B], color: '#d9480f', width: 7, step: 1}
+      marks:
+        - {type: angle, at: O, from: A, to: B, label: '∠1', step: 1}
+        - {type: angle, at: O, from: B, to: C, label: '∠2', step: 1}
+    reveals:
+      - "∠1＋∠2＝∠AOC＝90°，与 OB 的位置无关"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 和定角：一增一减，和不变
+    minutes: 2

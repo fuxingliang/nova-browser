@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Nova 几何构造 DSL · 可行性原型</title>
+<style>
+  :root { --bg:#070b14; --panel:#0d1424; --line:#25324f; --text:#eaf2ff; --muted:#8fa3c7;
+          --gold:#ffd479; --cyan:#8fe3d9; --blue:#7fb4ff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  #app { display:flex; height:100%; }
+  #stage { flex:1; display:flex; align-items:center; justify-content:center; padding:16px; }
+  svg { width:100%; height:100%; max-height:92vh; }
+  #side { width:360px; border-left:1px solid var(--line); background:var(--panel);
+    padding:22px; display:flex; flex-direction:column; gap:14px; }
+  h1 { font-size:16px; margin:0; color:var(--gold); font-weight:600; letter-spacing:1px; }
+  .sub { font-size:12px; color:var(--muted); line-height:1.6; }
+  .stepbox { flex:1; border:1px solid var(--line); border-radius:10px; padding:14px;
+    background:rgba(255,255,255,.03); font-size:14px; line-height:1.75; }
+  .stepbox b { color:var(--gold); }
+  .row { display:flex; gap:8px; }
+  button { flex:1; padding:10px; border-radius:8px; border:1px solid var(--line);
+    background:#131c30; color:var(--text); font-size:13px; cursor:pointer; }
+  button:hover { border-color:var(--gold); color:var(--gold); }
+  button:disabled { opacity:.4; cursor:default; }
+  .dot { stroke:var(--gold); fill:#0a1120; stroke-width:2.4; }
+  .seg { stroke:var(--cyan); stroke-width:2.6; fill:none; stroke-linecap:round; }
+  .seg.aux { stroke:var(--gold); stroke-dasharray:7 7; }
+  .tick { stroke:var(--blue); stroke-width:2.2; }
+  .right { stroke:var(--blue); stroke-width:2; fill:none; }
+  .lbl { fill:var(--text); font-size:17px; font-weight:600;
+    paint-order:stroke; stroke:#070b14; stroke-width:5px; }
+  .auxlbl { fill:var(--gold); }
+  .hidden { opacity:0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><svg id="fig" viewBox="0 0 900 640"></svg></div>
+  <aside id="side">
+    <h1>几何构造 DSL · 原型</h1>
+    <div class="sub">对象用「点 / 线段 / 中位点 / 垂足 / 交点 / 圆 + 标注」描述，
+      渲染器按 step 逐条出现并做书写动画。LLM 只需输出这份 JSON，几何一致性由求解器负责。</div>
+    <div class="stepbox" id="note"></div>
+    <div class="row">
+      <button id="prev">上一步</button>
+      <button id="next">下一步</button>
+      <button id="replay">重播</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+
+// ===== 一份“题目几何配置” =====
+const LESSON = {
+  view: { xMin: -1, xMax: 7, yMin: -1, yMax: 5 },
+  notes: [
+    "第 0 步：先画出 △ABC。AB = AC，等腰三角形。",
+    "第 1 步：取 BC 的中点 D —— 中点不是“量出来的”，而是由 B、C 定义的构造点。",
+    "第 2 步：连 AD。辅助线出现时用虚线，落定后可以改成实线；这两条线段都只在需要时出现。",
+    "第 3 步：等长标记：AB 与 AC 各一道短杠，BD 与 DC 各两道短杠 —— 图形自己把条件说清楚。",
+    "第 4 步：结论 AD ⊥ BC，用直角符号标在 D 点，和板书结论同步出现。"
+  ],
+  objects: [
+    { id:"B", type:"point", x:0, y:0, label:"B", dx:-18, dy:20, step:0 },
+    { id:"C", type:"point", x:6, y:0, label:"C", dx:10, dy:20, step:0 },
+    { id:"A", type:"point", x:3, y:4, label:"A", dx:-6, dy:-14, step:0 },
+    { id:"AB", type:"segment", a:"A", b:"B", step:0 },
+    { id:"AC", type:"segment", a:"A", b:"C", step:0 },
+    { id:"BC", type:"segment", a:"B", b:"C", step:0 },
+
+    { id:"D", type:"midpoint", a:"B", b:"C", label:"D", dx:-4, dy:24, step:1 },
+
+    { id:"AD", type:"segment", a:"A", b:"D", aux:true, step:2 },
+
+    { type:"ticks", seg:"AB", count:1, step:3 },
+    { type:"ticks", seg:"AC", count:1, step:3 },
+    { type:"ticks", seg:"BD", count:2, step:3 },
+    { type:"ticks", seg:"DC", count:2, step:3 },
+    { id:"BD", type:"segment", a:"B", b:"D", step:2 },
+    { id:"DC", type:"segment", a:"D", b:"C", step:2 },
+
+    { type:"rightAngle", at:"D", from:"A", to:"C", size:20, step:4 }
+  ]
+};
+
+// ===== 求解：把声明式对象算成坐标 =====
+function solve(doc) {
+  const pts = {}, segs = {};
+  const P = (id) => pts[id];
+  const all = doc.objects;
+  for (let pass = 0; pass < 6; pass++) {
+    for (const o of all) {
+      if (o.type === "point") pts[o.id] = { x:o.x, y:o.y };
+      if (o.type === "midpoint" && P(o.a) && P(o.b)) {
+        pts[o.id] = { x:(P(o.a).x + P(o.b).x)/2, y:(P(o.a).y + P(o.b).y)/2 };
+      }
+      if (o.type === "segment" && P(o.a) && P(o.b)) {
+        segs[o.id] = { a:o.a, b:o.b };
+      }
+      if (o.type === "foot" && P(o.p) && P(o.line[0]) && P(o.line[1])) {
+        const A = P(o.line[0]), B = P(o.line[1]), C = P(o.p);
+        const dx = B.x - A.x, dy = B.y - A.y;
+        const t = ((C.x - A.x)*dx + (C.y - A.y)*dy) / (dx*dx + dy*dy || 1);
+        pts[o.id] = { x:A.x + t*dx, y:A.y + t*dy };
+      }
+      if (o.type === "intersection" && P(o.l1[0]) && P(o.l1[1]) && P(o.l2[0]) && P(o.l2[1])) {
+        const [a1,a2] = o.l1.map(P), [b1,b2] = o.l2.map(P);
+        const d = (a2.x-a1.x)*(b2.y-b1.y) - (a2.y-a1.y)*(b2.x-b1.x);
+        if (Math.abs(d) > 1e-9) {
+          const t = ((b1.x-a1.x)*(b2.y-b1.y) - (b1.y-a1.y)*(b2.x-b1.x)) / d;
+          pts[o.id] = { x:a1.x + t*(a2.x-a1.x), y:a1.y + t*(a2.y-a1.y) };
+        }
+      }
+      if (o.type === "circle" && P(o.center)) {
+        const r = o.r != null ? o.r
+          : P(o.through) ? Math.hypot(P(o.through).x - P(o.center).x, P(o.through).y - P(o.center).y) : 0;
+        pts["__r_" + (o.id || o.step)] = r;
+      }
+    }
+  }
+  return { pts, segs };
+}
+
+const doc = solve(LESSON);
+const svg = document.getElementById("fig");
+const W = 900, H = 640, PAD = 70;
+const v = LESSON.view;
+const sx = (x) => PAD + ((x - v.xMin) / (v.xMax - v.xMin)) * (W - 2*PAD);
+const sy = (y) => H - PAD - ((y - v.yMin) / (v.yMax - v.yMin)) * (H - 2*PAD);
+const P = (id) => doc.pts[id];
+
+function el(name, attrs = {}) {
+  const n = document.createElementNS(NS, name);
+  for (const [k, val] of Object.entries(attrs)) n.setAttribute(k, String(val));
+  return n;
+}
+function label(text, p, dx = 10, dy = -12, cls = "lbl") {
+  const t = el("text", { x: sx(p.x) + dx, y: sy(p.y) + dy, class: cls });
+  t.textContent = text;
+  return t;
+}
+
+// ===== 渲染：每个元素带 data-step =====
+function render() {
+  svg.innerHTML = "";
+  const defs = el("defs");
+  defs.innerHTML = `<marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3"
+      orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#7fb4ff"/></marker>`;
+  svg.appendChild(defs);
+
+  const layers = {};
+  for (let s = 0; s <= 8; s++) {
+    const g = el("g", { "data-step": s, class: "layer hidden" });
+    svg.appendChild(g);
+    layers[s] = g;
+  }
+
+  for (const o of LESSON.objects) {
+    if (o.hide) continue;
+    const g = layers[o.step] || layers[0];
+
+    if (o.type === "segment") {
+      const a = P(o.a), b = P(o.b);
+      if (!a || !b) continue;
+      const line = el("line", {
+        x1:sx(a.x), y1:sy(a.y), x2:sx(b.x), y2:sy(b.y),
+        class: "seg" + (o.aux ? " aux" : ""),
+      });
+      g.appendChild(line);
+      prepStroke(line);
+    }
+
+    if (o.type === "point" || o.type === "midpoint" || o.type === "foot" || o.type === "intersection") {
+      const p = P(o.id);
+      if (!p) continue;
+      g.appendChild(el("circle", { cx:sx(p.x), cy:sy(p.y), r:5.5, class:"dot" }));
+      if (o.label) g.appendChild(label(o.label, p, o.dx ?? 10, o.dy ?? -12));
+    }
+
+    if (o.type === "ticks") {
+      const seg = LESSON.objects.find((x) => x.id === o.seg);
+      if (!seg) continue;
+      const a = P(seg.a), b = P(seg.b);
+      if (!a || !b) continue;
+      g.appendChild(tickMarks(a, b, o.count || 1));
+    }
+
+    if (o.type === "rightAngle") {
+      const at = P(o.at), from = P(o.from), to = P(o.to);
+      if (!at || !from || !to) continue;
+      // 在屏幕坐标里画直角符号，避免 x/y 比例不同导致变形
+      const a = { x:sx(at.x), y:sy(at.y) };
+      const u = unit(a, { x:sx(from.x), y:sy(from.y) });
+      const w = unit(a, { x:sx(to.x), y:sy(to.y) });
+      const s = o.size || 18;
+      const p1 = { x:a.x+u.x*s, y:a.y+u.y*s };
+      const p2 = { x:a.x+w.x*s, y:a.y+w.y*s };
+      const p3 = { x:p1.x+w.x*s, y:p1.y+w.y*s };
+      g.appendChild(el("path", {
+        d: `M ${p1.x} ${p1.y} L ${p3.x} ${p3.y} L ${p2.x} ${p2.y}`, class: "right",
+      }));
+    }
+  }
+
+  // 画布底色与坐标（这里不放坐标轴：几何题通常不需要）
+  updateNote(0);
+}
+
+function scaleX() { return (W - 2*PAD) / (v.xMax - v.xMin); }
+function scaleY() { return (H - 2*PAD) / (v.yMax - v.yMin); }
+function unit(from, to) {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const L = Math.hypot(dx, dy) || 1;
+  return { x: dx / L, y: dy / L };
+}
+
+function tickMarks(a, b, count) {
+  const g = el("g");
+  const A = { x:sx(a.x), y:sy(a.y) }, B = { x:sx(b.x), y:sy(b.y) };
+  const dx = B.x - A.x, dy = B.y - A.y;
+  const L = Math.hypot(dx, dy) || 1;
+  const ux = dx / L, uy = dy / L;            // 沿线段方向
+  const nx = -uy, ny = ux;                    // 法向
+  const cx = (A.x + B.x) / 2, cy = (A.y + B.y) / 2;
+  for (let i = 0; i < count; i++) {
+    const off = (i - (count - 1) / 2) * 9;    // 两道杠之间的间距（像素）
+    const qx = cx + ux * off, qy = cy + uy * off;
+    g.appendChild(el("line", {
+      x1: qx - nx * 6, y1: qy - ny * 6,
+      x2: qx + nx * 6, y2: qy + ny * 6,
+      class: "tick",
+    }));
+  }
+  return g;
+}
+
+/** 实线：先“藏起来”，轮到该步时按路径长度逐笔画出；虚线：整段淡入。 */
+function prepStroke(node) {
+  const dashed = node.classList.contains("aux");
+  if (dashed) {
+    node.style.strokeDasharray = "7 7";
+    node.dataset.fade = "1";
+    node.style.opacity = "0";
+  } else {
+    const len = node.getTotalLength();
+    node.dataset.len = String(len);
+    node.style.strokeDasharray = String(len);
+    node.style.strokeDashoffset = String(len);
+  }
+}
+
+function playStroke(node) {
+  if (node.dataset.fade) {
+    node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, fill: "forwards" });
+    return;
+  }
+  const len = Number(node.dataset.len || 0);
+  if (!len) return;
+  const anim = node.animate(
+    [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+    { duration: 520, easing: "ease-out", fill: "forwards" }
+  );
+  anim.onfinish = () => { node.style.strokeDasharray = ""; node.style.strokeDashoffset = ""; };
+}
+
+// ===== 步进控制 =====
+let step = 0;
+const maxStep = LESSON.notes.length - 1;
+
+function apply(animate = true) {
+  svg.querySelectorAll(".layer").forEach((g) => {
+    const s = Number(g.dataset.step);
+    const on = s <= step;
+    g.classList.toggle("hidden", !on);
+    if (on && animate && s === step) g.querySelectorAll("line.seg").forEach(playStroke);
+  });
+  updateNote(step);
+  document.getElementById("prev").disabled = step === 0;
+  document.getElementById("next").disabled = step === maxStep;
+}
+
+function updateNote(i) {
+  document.getElementById("note").innerHTML =
+    `<b>进度 ${i + 1} / ${maxStep + 1}</b><br>` + LESSON.notes[i];
+}
+
+document.getElementById("prev").onclick = () => { if (step > 0) { step--; apply(false); } };
+document.getElementById("next").onclick = () => { if (step < maxStep) { step++; apply(true); } };
+document.getElementById("replay").onclick = () => { step = 0; render(); apply(true); };
+
+render();
+apply(true);
+</script>
+</body>
+</html>

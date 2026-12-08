@@ -1,0 +1,345 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-171925-f633d5",
+ "title": "不等式组的解集与整数解",
+ "subtitle": "先分别解，再取公共部分",
+ "problem": {
+  "text": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并写出它的整数解。",
+  "condition": "两个不等式同时成立，解集取公共部分",
+  "note": "一元一次不等式组 · 整数解",
+  "marks": [
+   {
+    "text": "\\(2x-1>3\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(x-3\\le 1\\)",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.6
+    }
+   },
+   {
+    "text": "整数解",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "combine",
+     "sentence": 3,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "single",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 1.0
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个不等式组要同时满足几个条件？",
+    "hint": "两个不等式都要成立",
+    "hintAfter": 3,
+    "answer": "两个条件同时满足",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们先读题：解不等式组，二x减一大于三，且x减三小于等于一，最后还要写出整数解。",
+     "show": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并写出它的整数解。"
+    },
+    {
+     "say": "这里的“且”很关键，说明两个不等式要同时成立，最后解集取公共部分。",
+     "show": "“且”表示两个不等式同时成立，解集取公共部分。"
+    },
+    {
+     "say": "我们先分别解每一个不等式，再找公共部分。",
+     "show": "先分别求解，再取公共部分。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：两个不等式同时成立"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "main",
+     "text": "先分别解，再取公共部分"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "first",
+   "label": "解第一个不等式",
+   "gap": {
+    "seconds": 10,
+    "label": "第一个不等式 \\(2x-1>3\\) 的解集是什么？",
+    "hint": "先移项，再两边除以2",
+    "hintAfter": 3,
+    "answer": "x大于二",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看第一个不等式：二x减一大于三。",
+     "show": "\\(2x-1>3\\)"
+    },
+    {
+     "say": "把负一移到右边，变成二x大于四。",
+     "show": "移项：\\(2x>4\\)"
+    },
+    {
+     "say": "两边同时除以二，不等号方向不变，得到x大于二。",
+     "show": "系数化一：\\(x>2\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "解第一个不等式：\\(2x-1>3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "移项：\\(2x>4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "系数化一：\\(x>2\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "second",
+   "label": "解第二个不等式",
+   "gap": {
+    "seconds": 8,
+    "label": "第二个不等式 \\(x-3\\le 1\\) 的解集是什么？",
+    "hint": "把负三移到右边",
+    "hintAfter": 2,
+    "answer": "x小于等于四",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "再看第二个不等式：x减三小于等于一。",
+     "show": "\\(x-3\\le 1\\)"
+    },
+    {
+     "say": "把负三移到右边，得到x小于等于四。",
+     "show": "移项：\\(x\\le 4\\)"
+    },
+    {
+     "say": "两个不等式都解完了，下面把解集合起来。",
+     "show": "两个解集：\\(x>2\\)，\\(x\\le 4\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "解第二个不等式：\\(x-3\\le 1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "移项：\\(x\\le 4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "main",
+     "text": "两个解集：\\(x>2\\)，\\(x\\le 4\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "combine",
+   "label": "取公共部分",
+   "gap": {
+    "seconds": 12,
+    "label": "同时满足 \\(x>2\\) 和 \\(x\\le 4\\) 的整数有哪些？",
+    "hint": "找两个解集重叠的部分",
+    "hintAfter": 4,
+    "answer": "整数解是三和四",
+    "answerAfter": 8
+   },
+   "sentences": [
+    {
+     "say": "x大于二，表示二右边的所有数；x小于等于四，表示四以及四左边的所有数。",
+     "show": "\\(x>2\\) 与 \\(x\\le 4\\)"
+    },
+    {
+     "say": "两个条件同时满足，公共部分是x大于二且小于等于四。",
+     "show": "公共部分：\\(2<x\\le 4\\)"
+    },
+    {
+     "say": "在这个范围里的整数，只有三和四。",
+     "show": "整数解：\\(x=3,4\\)"
+    },
+    {
+     "say": "所以原不等式组的解集是二小于x小于等于四，整数解是三和四。",
+     "show": "解集：\\(2<x\\le 4\\)；整数解：\\(x=3,4\\)"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x>2\\) 与 \\(x\\le 4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "公共部分：\\(2<x\\le 4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "整数解：\\(x=3,4\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "综上：\\(2<x\\le 4\\)，整数解是 \\(3,4\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=2 时 2x-1-3",
+   "expr": "2*2-1-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=4 时 x-3-1",
+   "expr": "4-3-1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=3 时 2x-1-3",
+   "expr": "2*3-1-3",
+   "expect": "2"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "解不等式组 \\(2x-1>5\\) 且 \\(x-3\\le 2\\)，并写出它的整数解。",
+   "hint": "先分别解两个不等式，再取公共部分。",
+   "answer": "解集为 \\(3<x\\le 5\\)，整数解是 \\(x=4,5\\)。",
+   "seconds": 30,
+   "replay": "combine",
+   "replayLabel": "回看取公共部分"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若不等式组 \\(2x-1>3\\) 且 \\(x\\le m\\) 的整数解恰好是 \\(3,4\\)，求 \\(m\\) 的取值范围。",
+   "hint": "先解出 \\(x>2\\)，再让4在解集里、5不在。",
+   "answer": "\\(4\\le m<5\\)：m要包含4，但不能包含5。",
+   "seconds": 35,
+   "replay": "combine",
+   "replayLabel": "回看整数解范围"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "解不等式组 \\(2x-1>3\\) 且 \\(x-3<1\\)，并写出它的整数解。",
+   "hint": "第二个不等式变成严格小于，公共部分还是取重叠。",
+   "answer": "解集为 \\(2<x<4\\)，整数解只有 \\(x=3\\)。",
+   "seconds": 28,
+   "replay": "second",
+   "replayLabel": "回看第二个不等式"
+  }
+ ],
+ "output": "g5-g5-20261025-171925-f633d5.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

@@ -1,0 +1,438 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-area-ordinate",
+  "title": "抛物线中的面积转高",
+  "subtitle": "先求底，再化高，最后回代检验",
+  "problem": {
+    "text": "抛物线 \\(y=x^2-2x-3\\) 与 \\(x\\) 轴交于 \\(A、B\\) 两点，点 \\(P\\) 在抛物线上，且三角形 \\(PAB\\) 的面积为 8，求点 \\(P\\) 的纵坐标。",
+    "condition": "\\(A、B\\) 在 \\(x\\) 轴上，\\(S_{\\triangle PAB}=8\\)",
+    "note": "二次函数与面积综合",
+    "marks": [
+      {
+        "text": "抛物线 \\(y=x^2-2x-3\\) 与 \\(x\\) 轴交于 \\(A、B\\) 两点",
+        "style": "wave",
+        "figure": ["curve", "A", "B"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.25}
+      },
+      {
+        "text": "点 \\(P\\) 在抛物线上",
+        "style": "mark",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.65}
+      },
+      {
+        "text": "三角形 \\(PAB\\) 的面积为 8",
+        "style": "wave",
+        "figure": ["A", "B"],
+        "at": {"section": "cond2", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "求点 \\(P\\) 的纵坐标",
+        "style": "mark",
+        "figure": ["curve"],
+        "at": {"section": "solve", "sentence": 4, "frac": 0.2}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -6, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "三角形 PAB 的底是哪条线段？",
+        "hint": "A、B 都在 x 轴上",
+        "hintAfter": 3,
+        "answer": "底是 AB，高是 P 的纵坐标绝对值",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看题目。抛物线与 x 轴交于 A、B 两点，点 P 在抛物线上，三角形 PAB 的面积是八，要求 P 的纵坐标。",
+          "show": "抛物线 \\(y=x^2-2x-3\\) 与 \\(x\\) 轴交于 \\(A、B\\) 两点，点 \\(P\\) 在抛物线上，且三角形 \\(PAB\\) 的面积为 8，求点 \\(P\\) 的纵坐标。"
+        },
+        {
+          "say": "这里最关键的是，A、B 在 x 轴上，所以 AB 可以当底，P 到 x 轴的距离就是高。",
+          "show": "把 \\(AB\\) 看作底，\\(P\\) 到 \\(x\\) 轴的距离看作高。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["A", "B"],
+          "label": "先盯住 x 轴上的两个交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "交点两个",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "底在 x 轴，高看纵坐标"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -2, "c": -3},
+        {"type": "points", "id": "A", "points": [{"x": -1, "y": 0, "label": "A(-1,0)"}]},
+        {"type": "points", "id": "B", "points": [{"x": 3, "y": 0, "label": "B(3,0)"}]}
+      ]
+    },
+    {
+      "id": "cond1",
+      "label": "求交点",
+      "gap": {
+        "seconds": 8,
+        "label": "AB 的长度是多少？",
+        "hint": "先令 y 等于零，再因式分解",
+        "hintAfter": 3,
+        "answer": "AB 等于 4",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先求 A、B 的坐标。令 y 等于零，得到 x 平方减二 x 减三等于零。",
+          "show": "令 \\(y=0\\)，得 \\(x^2-2x-3=0\\)。"
+        },
+        {
+          "say": "因式分解成 x 减三乘以 x 加一等于零，所以两个交点是横坐标负一和横坐标三。",
+          "show": "\\((x-3)(x+1)=0\\)，所以 \\(A(-1,0)\\)，\\(B(3,0)\\)。"
+        },
+        {
+          "say": "于是 AB 的长度就是三减负一，等于四。",
+          "show": "\\(AB=3-(-1)=4\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [
+        {
+          "text": "底边为四",
+          "tone": "key",
+          "at": {"section": "cond1", "sentence": 3, "frac": 0.7}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond1", "sentence": 2, "frac": 0.3},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "令 \\(y=0\\)，解 \\(x^2-2x-3=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\((x-3)(x+1)=0\\)，得 \\(A(-1,0)\\)，\\(B(3,0)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(AB=4\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "cond2",
+      "label": "面积转高",
+      "gap": {
+        "seconds": 8,
+        "label": "P 到 x 轴的距离是多少？",
+        "hint": "用面积公式，底是 AB",
+        "hintAfter": 3,
+        "answer": "距离是 4，所以纵坐标的绝对值等于 4",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "接着用面积公式。三角形 PAB 的面积等于二分之一乘 AB 再乘 P 到 x 轴的距离。",
+          "show": "\\(S_{\\triangle PAB}=\\frac12\\cdot AB\\cdot |y_P|\\)。"
+        },
+        {
+          "say": "把 AB 等于四、面积等于八代进去，得到二分之一乘四再乘纵坐标的绝对值等于八。",
+          "show": "\\(\\frac12\\times 4\\times |y_P|=8\\)。"
+        },
+        {
+          "say": "所以纵坐标的绝对值等于四，也就是 P 到 x 轴的距离是四。注意，纵坐标可以是正四，也可以是负四。",
+          "show": "\\(|y_P|=4\\)，即 \\(y_P=4\\) 或 \\(y_P=-4\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond2", "sentence": 3, "frac": 0.2},
+          "seconds": 6,
+          "figure": ["h4", "h-4"],
+          "label": "两条水平线对应高为四"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "高为四",
+          "tone": "key",
+          "at": {"section": "cond2", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S_{\\triangle PAB}=\\frac12\\cdot AB\\cdot |y_P|\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\frac12\\times 4\\times |y_P|=8\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(|y_P|=4\\)，即 P 到 x 轴距离为 4"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "别漏掉负四"
+        }
+      ],
+      "figures": [
+        {"type": "line", "id": "h4", "base": "none", "k": 0, "m": 4, "dashed": true},
+        {"type": "line", "id": "h-4", "base": "none", "k": 0, "m": -4, "dashed": true}
+      ]
+    },
+    {
+      "id": "solve",
+      "label": "分情况检验",
+      "gap": {
+        "seconds": 10,
+        "label": "纵坐标正四和负四，哪个会多出点？",
+        "hint": "看水平线与抛物线交几个点",
+        "hintAfter": 3,
+        "answer": "正四有两个点，负四有一个点，纵坐标仍是正负四",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看纵坐标等于正四。把 y 等于四代入抛物线，得到 x 平方减二 x 减七等于零。",
+          "show": "当 \\(y_P=4\\)：\\(x^2-2x-3=4\\)，即 \\(x^2-2x-7=0\\)。"
+        },
+        {
+          "say": "这个方程有两个不同的实数根，所以抛物线在 y 等于四这条水平线上有两个点。",
+          "show": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot(-7)=32>0\\)，有两个交点。"
+        },
+        {
+          "say": "再看纵坐标等于负四。代入得 x 平方减二 x 加一等于零，也就是 x 减一的平方等于零，只有一个点，正好是顶点。",
+          "show": "当 \\(y_P=-4\\)：\\(x^2-2x-3=-4\\)，即 \\((x-1)^2=0\\)，\\(x=1\\)。"
+        },
+        {
+          "say": "题目只问纵坐标，所以答案就是四或负四。",
+          "show": "所以点 \\(P\\) 的纵坐标为 \\(4\\) 或 \\(-4\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 3, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["V"],
+          "label": "负四时正好切在顶点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "正四两解",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 2, "frac": 0.5}
+        },
+        {
+          "text": "负四一解",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 3, "frac": 0.8}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "solve", "sentence": 3, "frac": 0.3},
+          "tone": "right",
+          "figure": ["V"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=4\\)：\\(x^2-2x-7=0\\)，有两解"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=-4\\)：\\((x-1)^2=0\\)，\\(x=1\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(P\\) 的纵坐标为 \\(4\\) 或 \\(-4\\)"
+        }
+      ],
+      "figures": [
+        {"type": "points", "id": "V", "points": [{"x": 1, "y": -4, "label": "顶点(1,-4)"}]}
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "面积条件第一步应该转成什么？",
+        "hint": "先找底，再化高",
+        "hintAfter": 2,
+        "answer": "先找底 AB，再把面积转成高",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后小结一下。面积条件和坐标系里的高，常常通过纵坐标的绝对值来转化。",
+          "show": "面积条件 \\(\\to\\) 高 \\(\\to\\) \\(|y_P|\\)。"
+        },
+        {
+          "say": "算出高以后，还要回到抛物线上检验，看看水平线截出几个点。纵坐标本身可以是正，也可以是负。",
+          "show": "高为 4 时，\\(y_P=\\pm4\\)，再代回抛物线检验。"
+        },
+        {
+          "say": "所以本题的纵坐标是四或负四，不要只写一个。",
+          "show": "答案：\\(y_P=4\\) 或 \\(y_P=-4\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "⑤ 小结"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "面积转高，正负都要检验"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "纵坐标：\\(4\\) 或 \\(-4\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "x=0 时 y=-3", "expr": "0**2-2*0-3", "expect": "-3"},
+    {"type": "value_at", "label": "x=1 时 y=-4", "expr": "1**2-2*1-3", "expect": "-4"},
+    {"type": "value_at", "label": "x=3 时 y=0", "expr": "3**2-2*3-3", "expect": "0"},
+    {"type": "value_at", "label": "x=-1 时 y=0", "expr": "(-1)**2-2*(-1)-3", "expect": "0"},
+    {"type": "value_at", "label": "y=4 对应方程判别式", "expr": "(-2)**2-4*1*(-7)", "expect": "32"},
+    {"type": "value_at", "label": "y=-4 对应方程判别式", "expr": "(-2)**2-4*1*1", "expect": "0"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\(y=x^2-2x-8\\) 与 \\(x\\) 轴交于 \\(A、B\\) 两点，点 \\(P\\) 在抛物线上，且三角形 \\(PAB\\) 的面积为 12，求点 \\(P\\) 的纵坐标。",
+      "hint": "先求 AB，再用面积转高。",
+      "answer": "纵坐标为 \\(4\\) 或 \\(-4\\)。先因式分解得 \\(AB=6\\)，由 \\(\\frac12\\cdot6\\cdot|y_P|=12\\) 得 \\(|y_P|=4\\)。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "看面积转高"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\(y=x^2-2x-3\\) 与 \\(x\\) 轴交于 \\(A、B\\) 两点，点 \\(P\\) 在抛物线上。若点 \\(P\\) 的纵坐标为 \\(-4\\)，求三角形 \\(PAB\\) 的面积。",
+      "hint": "先求 AB，再把 \\(-4\\) 看成高。",
+      "answer": "面积是 \\(8\\)。由 \\(A(-1,0),B(3,0)\\) 得 \\(AB=4\\)，高为 \\(|-4|=4\\)，所以面积为 \\(\\frac12\\cdot4\\cdot4=8\\)。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "看面积公式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在抛物线 \\(y=x^2-2x-3\\) 中，\\(A、B\\) 是它与 \\(x\\) 轴的两个交点，点 \\(P\\) 在抛物线上，过 \\(P\\) 作 \\(PH\\perp x\\) 轴于 \\(H\\)。若三角形 \\(PAB\\) 的面积为 8，求 \\(PH\\) 的长，并说明这样的点 \\(P\\) 有几个。",
+      "hint": "\\(PH\\) 就是高的长度，再数水平线与抛物线的交点。",
+      "answer": "\\(PH=4\\)。纵坐标为正四时有两个点，为负四时有一个点，所以共有 \\(3\\) 个点。",
+      "seconds": 24,
+      "replay": "solve",
+      "replayLabel": "看分情况检验"
+    }
+  ]
+}

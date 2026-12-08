@@ -1,0 +1,449 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "inverse-proportion-monotonicity",
+  "title": "反比例函数的增减性",
+  "subtitle": "定象限 · 看趋势 · 作差说理",
+  "problem": {
+    "text": "已知反比例函数 \\( y=\\frac{6}{x} \\)，点 \\( A(1,6) \\)、\\( B(2,3) \\) 在图象上。比较当 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大如何变化，并说明理由。",
+    "condition": "\\( k=6>0 \\)，且 \\( x>0 \\)，只看第一象限分支",
+    "note": "反比例函数 · 增减性说明",
+    "marks": [
+      {
+        "text": "反比例函数 \\( y=\\frac{6}{x} \\)",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.2}
+      },
+      {
+        "text": "点 \\( A(1,6) \\)、\\( B(2,3) \\) 在图象上",
+        "style": "wave",
+        "figure": ["A", "B"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "当 \\( x>0 \\) 时",
+        "style": "mark",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.1}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 7, "yMin": -1, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "x>0 时，我们只看图象的哪一支？",
+        "hint": "只看第一象限这一支",
+        "hintAfter": 3,
+        "answer": "第一象限的分支",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们先读题：已知反比例函数 y 等于 x 分之六，点 A 的横坐标是一、纵坐标是六，点 B 的横坐标是二、纵坐标是三，它们都在图象上。",
+          "show": "已知反比例函数 \\( y=\\frac{6}{x} \\)，点 \\( A(1,6) \\)、\\( B(2,3) \\) 在图象上。"
+        },
+        {
+          "say": "题目要我们比较：当 x 大于零时，y 随 x 增大怎样变化，并说明理由。",
+          "show": "比较当 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大如何变化，并说明理由。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["curve", "A", "B"],
+          "label": "先找到曲线上的这两个点"
+        }
+      ],
+      "figureNotes": [
+        {"text": "①反比例", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.35}},
+        {"text": "②只看正半轴", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.1}},
+        {"text": "③点在图上", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.55}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\( y=\\frac{6}{x} \\)，\\( A(1,6) \\)，\\( B(2,3) \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "\\( x>0 \\)：只看第一象限"
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "curve",
+          "points": [
+            {"x": 0.75, "y": 8},
+            {"x": 0.8, "y": 7.5},
+            {"x": 0.9, "y": 6.6667},
+            {"x": 1, "y": 6},
+            {"x": 1.1, "y": 5.4545},
+            {"x": 1.2, "y": 5},
+            {"x": 1.5, "y": 4},
+            {"x": 1.8, "y": 3.3333},
+            {"x": 2, "y": 3},
+            {"x": 2.4, "y": 2.5},
+            {"x": 3, "y": 2},
+            {"x": 3.5, "y": 1.7143},
+            {"x": 4, "y": 1.5},
+            {"x": 5, "y": 1.2},
+            {"x": 6, "y": 1},
+            {"x": 7, "y": 0.8571}
+          ]
+        },
+        {
+          "type": "points",
+          "id": "A",
+          "points": [{"x": 1, "y": 6, "label": "A(1,6)", "dx": 8, "dy": -14}]
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [{"x": 2, "y": 3, "label": "B(2,3)", "dx": 8, "dy": -14}]
+        }
+      ],
+      "tones": []
+    },
+    {
+      "id": "observe",
+      "label": "看图象",
+      "gap": {
+        "seconds": 9,
+        "label": "只看第一象限，曲线从左到右是上升还是下降？",
+        "hint": "沿着曲线向右走",
+        "hintAfter": 3,
+        "answer": "下降",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "请看图形，我们只取 x 大于零的那一支，它在第一象限。",
+          "show": "只看 \\( x>0 \\) 的分支，它在第一象限。"
+        },
+        {
+          "say": "沿着曲线从左往右走，曲线上的点越来越低，也就是 x 越大，对应的 y 越小。",
+          "show": "沿第一象限分支向右看：\\( x \\) 增大，\\( y \\) 减小。"
+        },
+        {
+          "say": "比如 A 点横坐标一、纵坐标六，B 点横坐标二、纵坐标三，x 从一增到二，y 就从六降到三。",
+          "show": "\\( A(1,6) \\)，\\( B(2,3) \\)：\\( 1<2 \\)，且 \\( 6>3 \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "observe", "sentence": 2, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["curve"],
+          "label": "沿着第一象限这一支向右看"
+        }
+      ],
+      "figureNotes": [
+        {"text": "④向右走", "tone": "key", "at": {"section": "observe", "sentence": 2, "frac": 0.2}},
+        {"text": "⑤纵坐标变小", "tone": "key", "at": {"section": "observe", "sentence": 2, "frac": 0.65}}
+      ],
+      "board": [
+        {
+          "sentence": 2,
+          "kind": "claim",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\( x>0 \\) 时，第一象限分支下降"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "右低左高：\\( x \\) 越大，\\( y \\) 越小"
+        }
+      ],
+      "figures": [],
+      "tones": [
+        {
+          "at": {"section": "observe", "sentence": 3, "frac": 0.15},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "算两点",
+      "gap": {
+        "seconds": 9,
+        "label": "x 从 1 增到 2，y 从几变到几？",
+        "hint": "分别代入 y 等于 x 分之六",
+        "hintAfter": 3,
+        "answer": "从 6 减小到 3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们再用两个点算一算：把 x 等于一代入 y 等于 x 分之六，得到 y 等于六。",
+          "show": "当 \\( x=1 \\) 时，\\( y=\\frac{6}{1}=6 \\)。"
+        },
+        {
+          "say": "把 x 等于二代入，得到 y 等于三。",
+          "show": "当 \\( x=2 \\) 时，\\( y=\\frac{6}{2}=3 \\)。"
+        },
+        {
+          "say": "所以 x 由一增大到二时，y 由六减小到三，和图象上看到的方向一致。",
+          "show": "\\( 1<2 \\)，且 \\( 6>3 \\)，所以 \\( y \\) 随 \\( x \\) 增大而减小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "verify", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["A", "B"],
+          "label": "把这两个点的坐标代进去"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "当 \\( x=1 \\) 时，\\( y=\\frac{6}{1}=6 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "当 \\( x=2 \\) 时，\\( y=\\frac{6}{2}=3 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "claim",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\( 1<2 \\)，且 \\( 6>3 \\)，所以 \\( y \\) 随 \\( x \\) 增大而减小"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "不能只看一个点，要比较两个点"
+        }
+      ],
+      "figures": [],
+      "tones": []
+    },
+    {
+      "id": "reason",
+      "label": "说理由",
+      "gap": {
+        "seconds": 10,
+        "label": "证明 y 随 x 增大而减小，关键比较哪两个式子？",
+        "hint": "比较 x 一分之六与 x 二分之六",
+        "hintAfter": 4,
+        "answer": "因为 x 一小于 x 二，所以 x 一分之六大于 x 二分之六",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "要说明理由，我们设 x 一、x 二是任意两个正数，并且 x 一小于 x 二。",
+          "show": "设 \\( 0<x_1<x_2 \\)。"
+        },
+        {
+          "say": "因为 x 一、x 二都大于零，所以 x 一乘 x 二大于零，而且 x 一小于 x 二。",
+          "show": "\\( x_1>0 \\)，\\( x_2>0 \\)，所以 \\( x_1x_2>0 \\)，且 \\( x_1<x_2 \\)。"
+        },
+        {
+          "say": "于是 x 一分之一大于 x 二分之一，两边再乘以正数六，得到 x 一分之六大于 x 二分之六，也就是 y 一大于 y 二。",
+          "show": "\\( \\frac{1}{x_1}>\\frac{1}{x_2} \\)，所以 \\( \\frac{6}{x_1}>\\frac{6}{x_2} \\)，即 \\( y_1>y_2 \\)。"
+        },
+        {
+          "say": "所以当 x 大于零时，x 增大，y 反而减小。",
+          "show": "所以 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大而减小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "reason", "sentence": 3, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["curve"],
+          "label": "整支曲线都保持这个方向"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "claim",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "设 \\( 0<x_1<x_2 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\( x_1x_2>0 \\)，且 \\( x_1<x_2 \\)，所以 \\( \\frac{1}{x_1}>\\frac{1}{x_2} \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( y_1-y_2=\\frac{6}{x_1}-\\frac{6}{x_2}=\\frac{6(x_2-x_1)}{x_1x_2}>0 \\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "结论：\\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大而减小"
+        },
+        {
+          "sentence": 4,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "作差比较：同号分母，分子看正负"
+        }
+      ],
+      "figures": [],
+      "tones": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "如果换成 x<0，还能直接和第一象限的点比大小吗？",
+        "hint": "不同象限要分开看",
+        "hintAfter": 3,
+        "answer": "不能，必须在同一象限内比较",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后总结：k 等于六大于零，反比例函数在第一象限的这一支，y 随 x 增大而减小。",
+          "show": "\\( k=6>0 \\)，在第一象限分支上，\\( y \\) 随 \\( x \\) 增大而减小。"
+        },
+        {
+          "say": "注意“在每个象限内”这个前提，不能把不同象限的点混在一起比较。",
+          "show": "前提：在同一个象限内比较。"
+        },
+        {
+          "say": "做题时先定象限，再看增减，最后用计算或作差说明理由。",
+          "show": "先定象限 → 再看增减 → 最后说理。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "再看整支第一象限分支"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "结论：\\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大而减小"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "前提：在同一象限内比较"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：定象限，看增减，再说理"
+        }
+      ],
+      "figures": [],
+      "tones": []
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "已知反比例函数 \\( y=\\frac{12}{x} \\)，点 \\( A(1,12) \\)、\\( B(3,4) \\) 在图象上。当 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大怎样变化？",
+      "hint": "先看 k 的符号，再代两个点验证",
+      "answer": "减小。因为 \\( k=12>0 \\)，第一象限分支下降；且 \\( 12>4 \\)。",
+      "seconds": 22,
+      "replay": "verify",
+      "replayLabel": "回看两点验证"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知反比例函数 \\( y=\\frac{k}{x} \\)，当 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大而减小。请判断 \\( k \\) 的符号。",
+      "hint": "想想第一象限分支下降时，k 是正还是负",
+      "answer": "\\( k>0 \\)。因为第一象限分支下降对应 \\( k>0 \\)。",
+      "seconds": 22,
+      "replay": "observe",
+      "replayLabel": "回看图象趋势"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "已知 \\( y=\\frac{6}{x} \\)，点 \\( A(1,6) \\)、\\( B(2,3) \\)、\\( C(3,2) \\) 在图象上。比较 \\( y_1,y_2,y_3 \\) 的大小。",
+      "hint": "x 越大，第一象限分支上的 y 越小",
+      "answer": "\\( y_1>y_2>y_3 \\)。因为 \\( 1<2<3 \\)，而 \\( x>0 \\) 时 y 随 x 增大而减小。",
+      "seconds": 22,
+      "replay": "reason",
+      "replayLabel": "回看说理"
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "A 点纵坐标", "expr": "6/1", "expect": "6"},
+    {"type": "value_at", "label": "B 点纵坐标", "expr": "6/2", "expect": "3"},
+    {"type": "value_at", "label": "C 点纵坐标", "expr": "6/3", "expect": "2"},
+    {"type": "value_at", "label": "x=6 时 y=1", "expr": "6/6", "expect": "1"}
+  ]
+}

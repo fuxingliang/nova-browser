@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极简测试页</title>
+<style>
+body{margin:0;background:#ffffff;color:#111111;font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:22px}
+h3{margin:0 0 10px;font-size:18px}
+.box{border:1px solid #cccccc;border-radius:10px;padding:14px;background:#ffffff}
+.ok{color:#0b7a45;font-weight:600}
+</style>
+</head>
+<body>
+<h3>极简测试页</h3>
+<div class="box">
+<p>如果你能看到这段<b>白底黑字</b>，说明域名、证书、服务器都正常，问题出在家长页 <code>/p/</code> 本身。</p>
+<p class="ok">脚本时间：<span id="t">-</span></p>
+</div>
+<script>
+document.getElementById("t").textContent = new Date().toLocaleString();
+</script>
+</body>
+</html>

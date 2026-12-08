@@ -1,0 +1,25 @@
+meta: {title: 点动成线不泄底, grade: 七年级, subject: 数学, minutes: 6}
+slides:
+  - title: 点动成线
+    type: demo
+    cycle: 探究
+    do: 看动画说点怎么变成线
+    minutes: 4
+    core: true
+    stem: 笔尖移动留下一条线
+    geo:
+      anim: point
+      objects:
+        - {id: A, type: point, x: 10, y: 50}
+        - {id: B, type: point, x: 90, y: 50}
+      shapes:
+        - {type: segment, names: [A, B], width: 7, step: 1}
+      duration: 3000
+      step: 2
+    reveals:
+      - "笔尖 = 点；笔尖移动留下一条线"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 点动成线
+    minutes: 2

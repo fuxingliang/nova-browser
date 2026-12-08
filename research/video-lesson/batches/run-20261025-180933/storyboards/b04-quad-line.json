@@ -1,0 +1,583 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-181041-6a3dd3",
+ "title": "抛物线与直线的交点及线段长度",
+ "subtitle": "联立求交点 · 两点距离定长度",
+ "problem": {
+  "text": "已知抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 A、B 两点。求 A、B 两点的坐标及线段 AB 的长度。",
+  "condition": "抛物线与直线相交于 A、B 两点",
+  "note": "函数图象交点 · 两点间距离",
+  "marks": [
+   {
+    "text": "抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\)",
+    "style": "wave",
+    "figure": [
+     "parabola",
+     "lineAB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "相交于 A、B 两点",
+    "style": "mark",
+    "figure": [
+     "A",
+     "B"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.75
+    }
+   },
+   {
+    "text": "求 A、B 两点的坐标及线段 AB 的长度",
+    "style": "wave",
+    "figure": [
+     "A",
+     "B"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.45
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 6,
+  "yMin": -6,
+  "yMax": 9
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "交点坐标要满足几个解析式？",
+    "hint": "两个解析式都要满足",
+    "hintAfter": 3,
+    "answer": "同时满足抛物线和直线的解析式",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看题目，抛物线 y 等于 x 方减二 x 减三，与直线 y 等于 x 加一相交于 A、B 两点。",
+     "show": "抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+1\\) 相交于 A、B 两点。"
+    },
+    {
+     "say": "题目要求的是 A、B 两点的坐标，以及线段 AB 的长度。",
+     "show": "目标：求 A、B 两点坐标及线段 AB 的长度。"
+    },
+    {
+     "say": "所以我们先找交点，再算距离。",
+     "show": "先找交点，再算距离。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "parabola",
+      "lineAB"
+     ],
+     "label": "先认清两条图象"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "两条图象",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 1,
+     "region": "main",
+     "text": "① 读题：求交点与长度"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "交点 ⇔ 两式相等"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "parabola",
+     "base": "none",
+     "a": 1,
+     "b": -2,
+     "c": -3
+    },
+    {
+     "type": "line",
+     "id": "lineAB",
+     "base": "none",
+     "k": 1,
+     "m": 1
+    },
+    {
+     "type": "points",
+     "id": "A",
+     "points": [
+      {
+       "x": -1,
+       "y": 0,
+       "label": "A",
+       "dx": -18,
+       "dy": 30
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "B",
+     "points": [
+      {
+       "x": 4,
+       "y": 5,
+       "label": "B",
+       "dx": 12,
+       "dy": -18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond",
+   "label": "联立",
+   "gap": {
+    "seconds": 8,
+    "label": "这个方程你能直接看出两个根吗？",
+    "hint": "看因式分解的结果",
+    "hintAfter": 3,
+    "answer": "x=4 或 x=-1",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "要求交点，就把两个解析式联立起来，让函数值相等。",
+     "show": "\\(x^2-2x-3=x+1\\)"
+    },
+    {
+     "say": "把右边移到左边，整理得到 x 方减三 x 减四等于零。",
+     "show": "\\(x^2-3x-4=0\\)"
+    },
+    {
+     "say": "这个方程可以因式分解成 x 减四乘以 x 加一等于零。",
+     "show": "\\((x-4)(x+1)=0\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "parabola",
+      "lineAB"
+     ],
+     "label": "交点处两函数值相等"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "函数值相等",
+     "tone": "key",
+     "at": {
+      "section": "cond",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "A",
+      "B"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "令 \\(x^2-2x-3=x+1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "整理：\\(x^2-3x-4=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "因式分解：\\((x-4)(x+1)=0\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "交点：两图象公共点"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "移项后符号要变"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "求坐标",
+   "gap": {
+    "seconds": 8,
+    "label": "先代哪个 x 都可以吗？",
+    "hint": "都可以，代回直线更简单",
+    "hintAfter": 3,
+    "answer": "分别得到对应的 y",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "解得 x 等于四，或者 x 等于负一。",
+     "show": "\\(x_1=4,\\ x_2=-1\\)"
+    },
+    {
+     "say": "把横坐标代回直线 y 等于 x 加一，就能求出纵坐标。",
+     "show": "代回 \\(y=x+1\\)"
+    },
+    {
+     "say": "当 x 等于负一时，y 等于零；当 x 等于四时，y 等于五。",
+     "show": "\\(x=-1 \\Rightarrow y=0;\\ x=4 \\Rightarrow y=5\\)"
+    },
+    {
+     "say": "于是得到 A 点负一逗号零，B 点四逗号五。",
+     "show": "\\(A(-1,0),\\ B(4,5)\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "solve",
+      "sentence": 4,
+      "frac": 0.3
+     },
+     "seconds": 6,
+     "figure": [
+      "A",
+      "B"
+     ],
+     "label": "两个交点坐标都定下来了"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "代回求纵坐标",
+     "tone": "key",
+     "at": {
+      "section": "solve",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=4\\) 或 \\(x=-1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "代回 \\(y=x+1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=-1\\) 时 \\(y=0\\)；\\(x=4\\) 时 \\(y=5\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(A(-1,0)\\)，\\(B(4,5)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "代回直线更简便"
+    },
+    {
+     "sentence": 4,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "坐标顺序别写反"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "length",
+   "label": "求长度",
+   "gap": {
+    "seconds": 8,
+    "label": "横、纵坐标差各是多少？",
+    "hint": "用终点减起点",
+    "hintAfter": 3,
+    "answer": "横坐标差和纵坐标差都是 5",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "现在看线段 AB，两个端点的坐标都知道了。",
+     "show": "\\(A(-1,0)\\)，\\(B(4,5)\\)"
+    },
+    {
+     "say": "用两点间距离公式，横坐标差是四减负一，等于五；纵坐标差是五减零，也等于五。",
+     "show": "\\(AB=\\sqrt{(4-(-1))^2+(5-0)^2}\\)"
+    },
+    {
+     "say": "所以 AB 等于根号下五的平方加五的平方，等于根号五十，也就是五倍根号二。",
+     "show": "\\(AB=\\sqrt{5^2+5^2}=\\sqrt{50}=5\\sqrt{2}\\)"
+    },
+    {
+     "say": "因此线段 AB 的长度是五倍根号二。",
+     "show": "\\(AB=5\\sqrt{2}\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "length",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "A",
+      "B",
+      "lineAB"
+     ],
+     "label": "沿直线看这一段"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "横纵差都是五",
+     "tone": "key",
+     "at": {
+      "section": "length",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "已知 \\(A(-1,0)\\)，\\(B(4,5)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=\\sqrt{(4+1)^2+(5-0)^2}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(=\\sqrt{50}=5\\sqrt{2}\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答：AB 的长度为 \\(5\\sqrt{2}\\)。"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "距离公式：\\(\\sqrt{\\Delta x^2+\\Delta y^2}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "根号要化到最简"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "A 在抛物线上",
+   "expr": "(-1)**2-2*(-1)-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "B 在直线上",
+   "expr": "4+1",
+   "expect": "5"
+  },
+  {
+   "type": "value_at",
+   "label": "AB 长度平方",
+   "expr": "(4-(-1))**2+(5-0)**2",
+   "expect": "50"
+  },
+  {
+   "type": "value_at",
+   "label": "整理后方程判别式",
+   "expr": "(-3)**2-4*1*(-4)",
+   "expect": "25"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "求抛物线 \\(y=x^2-5x+6\\) 与 x 轴交点的坐标。",
+   "hint": "令 \\(y=0\\)，再因式分解。",
+   "answer": "交点为 \\((2,0)\\)、\\((3,0)\\)，因为 \\(x^2-5x+6=(x-2)(x-3)\\)。",
+   "seconds": 22,
+   "replay": "solve",
+   "replayLabel": "回顾求根",
+   "card": "parabola-roots",
+   "params": {
+    "m": 2,
+    "n": 3
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=kx+1\\) 交于 \\(A(-1,0)\\)、\\(B(4,5)\\)，求 \\(k\\)。",
+   "hint": "把交点坐标代入直线解析式。",
+   "answer": "\\(k=1\\)。由 \\(0=-k+1\\) 得 \\(k=1\\)，且 \\(5=4k+1\\) 也成立。",
+   "seconds": 22,
+   "replay": "solve",
+   "replayLabel": "看交点代入"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "若抛物线 \\(y=x^2-2x-3\\) 与直线 \\(y=x+k\\) 只有一个公共点，求 \\(k\\)。",
+   "hint": "联立后令判别式等于零。",
+   "answer": "\\(k=-\\frac{21}{4}\\)。联立得 \\(x^2-3x-(3+k)=0\\)，\\(\\Delta=21+4k=0\\)。",
+   "seconds": 26,
+   "replay": "cond",
+   "replayLabel": "回到联立"
+  }
+ ],
+ "output": "g5-g5-20261025-181041-6a3dd3.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

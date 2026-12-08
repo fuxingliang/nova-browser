@@ -1,0 +1,236 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-line-intersection",
+  "title": "抛物线与直线的交点及线段长度",
+  "subtitle": "联立 → 解方程 → 代回求 y → 距离公式",
+  "problem": {
+    "text": "抛物线 \\(y=x^2-4x+3\\) 与直线 \\(y=x-1\\) 交于 A、B 两点，求 A、B 的坐标以及线段 AB 的长度。",
+    "condition": "交于 A、B 两点，求坐标与 AB 长",
+    "note": "二次函数与一次函数综合 · 交点坐标与两点间距离",
+    "marks": [
+      {"text": "抛物线 \\(y=x^2-4x+3\\)", "style": "wave", "figure": ["curve"], "at": {"section": "intro", "sentence": 1, "frac": 0.3}},
+      {"text": "直线 \\(y=x-1\\)", "style": "wave", "figure": ["m-line"], "at": {"section": "intro", "sentence": 1, "frac": 0.55}},
+      {"text": "线段 AB 的长度", "style": "mark", "figure": ["A", "B"], "at": {"section": "intro", "sentence": 1, "frac": 0.85}},
+      {"text": "交于 A、B 两点", "style": "mark", "figure": ["A", "B"], "at": {"section": "intro", "sentence": 2, "frac": 0.25}}
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 6, "yMin": -4, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 10,
+        "label": "交点 A、B 要同时满足几个解析式？",
+        "hint": "它们是两条曲线上的公共点",
+        "hintAfter": 3,
+        "answer": "两个都要满足，所以要联立",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "我们先来读题：抛物线和一条直线相交，交点是 A 和 B，题目要求两件事，两点的坐标，还有线段 AB 的长度。", "show": "抛物线 \\(y=x^2-4x+3\\) 与直线 \\(y=x-1\\) 交于 A、B，求坐标与 \\(AB\\) 长。"},
+        {"say": "这里的 A、B 是两条曲线的公共点，它们既在抛物线上，也在直线上，所以两个解析式都要满足。", "show": "A、B 是图象的公共点，同时满足两个解析式。"},
+        {"say": "请看图形，开口向上的是抛物线，斜着穿过它的是直线，两个交点就是 A 和 B。", "show": "抛物线开口向上，直线与它交于两点。"}
+      ],
+      "focus": [
+        {"at": {"section": "intro", "sentence": 3, "frac": 0.4}, "seconds": 6, "figure": ["curve", "m-line"], "label": "看这两条图象：抛物线和直线"}
+      ],
+      "figureNotes": [
+        {"text": "两个交点", "tone": "key", "at": {"section": "intro", "sentence": 3, "frac": 0.55}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：抛物线与直线求交点、求弦长"},
+        {"sentence": 2, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "交点就是两条曲线的公共点"}
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {"type": "line", "id": "m-line", "base": "none", "k": 1, "m": -1},
+        {"type": "points", "id": "A", "points": [{"x": 1, "y": 0, "label": "A", "dx": -16, "dy": 32}]},
+        {"type": "points", "id": "B", "points": [{"x": 4, "y": 3, "label": "B", "dx": 16, "dy": -14}]}
+      ]
+    },
+    {
+      "id": "setup",
+      "label": "联立",
+      "gap": {
+        "seconds": 10,
+        "label": "联立之后整理出的方程是什么？",
+        "hint": "把右边的 x 减一移到左边，再合并同类项",
+        "hintAfter": 4,
+        "answer": "x 方减 5x 加 4 等于 0",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "既然是公共点，我们就把两个解析式联立起来：让 y 等于 y，也就是 x 方减四 x 加三 等于 x 减一。", "show": "联立：\\(x^2-4x+3=x-1\\)"},
+        {"say": "把它整理成一般形式：移项，x 平方减五 x 加四等于零。", "show": "\\(x^2-4x+3=x-1\\ \\Rightarrow\\ x^2-5x+4=0\\)"},
+        {"say": "这是一个一元二次方程，解出 x，就得到交点的横坐标。", "show": "解出 \\(x\\)，即得两交点的横坐标。"}
+      ],
+      "focus": [
+        {"at": {"section": "setup", "sentence": 1, "frac": 0.3}, "seconds": 5, "figure": ["curve", "m-line"], "label": "两条图象叠在一起，公共点满足两个式子"}
+      ],
+      "figureNotes": [
+        {"text": "联立得公共解", "tone": "info", "at": {"section": "setup", "sentence": 1, "frac": 0.45}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "联立 \\(y=x^2-4x+3\\) 与 \\(y=x-1\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-4x+3=x-1\\ \\Rightarrow\\ x^2-5x+4=0\\)"},
+        {"sentence": 3, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "求交点，一律先联立消去 y"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解方程",
+      "gap": {
+        "seconds": 9,
+        "label": "这个方程的两个根分别是多少？",
+        "hint": "找两个数：乘积是 4，和是 −5",
+        "hintAfter": 3,
+        "answer": "x 等于 1，或者 x 等于 4",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "现在解 x 方减五 x 加四 等于零。找两个数，乘积是四，和是负五，那就是负一和负四。", "show": "\\(x^2-5x+4=(x-1)(x-4)\\)"},
+        {"say": "所以方程写成 x 减一 乘以 x 减四 等于零，两个根是 x 等于一，或者 x 等于四。", "show": "\\((x-1)(x-4)=0\\Rightarrow x_1=1,\\ x_2=4\\)"},
+        {"say": "这两个横坐标，就是两个交点各自的横坐标，一个靠左边，一个靠右边。", "show": "两交点的横坐标分别为 1 和 4。"}
+      ],
+      "focus": [
+        {"at": {"section": "solve", "sentence": 3, "frac": 0.3}, "seconds": 5, "figure": ["curve", "m-line"], "label": "方程的两个根对应图上的两处交点"}
+      ],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 3, "region": "main", "text": "\\(x^2-5x+4=(x-1)(x-4)\\)"},
+        {"sentence": 2, "kind": "answer", "role": "calc", "level": 3, "region": "main", "text": "\\(x_1=1,\\ x_2=4\\)"},
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "十字相乘：积 4、和 −5"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "points",
+      "label": "求坐标",
+      "gap": {
+        "seconds": 8,
+        "label": "纵坐标代回哪条式子算得最快？",
+        "hint": "一次函数比二次函数好算得多",
+        "hintAfter": 3,
+        "answer": "代回 y 等于 x 减一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "横坐标有了，纵坐标代回哪里算最省事？代回直线 y 等于 x 减一，一次函数算起来最快。", "show": "纵坐标代回 \\(y=x-1\\) 最简便。"},
+        {"say": "x 等于一的时候，y 等于零；x 等于四的时候，y 等于三。", "show": "\\(x=1\\Rightarrow y=0\\)；\\(x=4\\Rightarrow y=3\\)"},
+        {"say": "所以两个交点是 A 一逗号零，和 B 四逗号三。请看图形，这两个点正好落在曲线和直线的交点上。", "show": "\\(A(1,0)\\)，\\(B(4,3)\\)"}
+      ],
+      "focus": [
+        {"at": {"section": "points", "sentence": 3, "frac": 0.35}, "seconds": 6, "figure": ["A", "B"], "label": "两个交点就在这里"}
+      ],
+      "figureNotes": [
+        {"text": "A、B 坐标", "tone": "key", "at": {"section": "points", "sentence": 3, "frac": 0.3}}
+      ],
+      "tones": [
+        {"at": {"section": "points", "sentence": 3, "frac": 0.5}, "tone": "equal", "figure": ["A", "B"]}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "纵坐标代回直线，计算最快"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x=1\\Rightarrow y=0\\)，\\(x=4\\Rightarrow y=3\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(A(1,0)\\)，\\(B(4,3)\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "length",
+      "label": "求长度",
+      "gap": {
+        "seconds": 10,
+        "label": "线段 AB 的长度是多少？",
+        "hint": "先算横、纵坐标之差，平方相加再开方",
+        "hintAfter": 4,
+        "answer": "三倍根号二",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {"say": "最后求线段 AB 的长度，把两点的坐标代进两点间距离公式。", "show": "\\(AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}\\)"},
+        {"say": "AB 等于根号下 四减一 的平方，加上 三减零 的平方，也就是根号下 九加九。", "show": "\\(AB=\\sqrt{(4-1)^2+(3-0)^2}=\\sqrt{18}\\)"},
+        {"say": "根号十八化简成三倍根号二，这就是线段 AB 的长度。", "show": "\\(AB=3\\sqrt2\\)"}
+      ],
+      "focus": [
+        {"at": {"section": "length", "sentence": 2, "frac": 0.4}, "seconds": 6, "figure": ["A", "B"], "label": "看这两点的横、纵坐标之差"}
+      ],
+      "figureNotes": [
+        {"text": "横纵坐标差", "tone": "info", "at": {"section": "length", "sentence": 1, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "两点间距离公式"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(AB=\\sqrt{(4-1)^2+(3-0)^2}=\\sqrt{18}\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(AB=3\\sqrt{2}\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {"say": "回头看这道题，思路就是四步：联立解析式、解一元二次方程、代回求纵坐标、最后用距离公式求长度。", "show": "四步：联立 → 解方程 → 代回求 \\(y\\) → 求距离"},
+        {"say": "要提醒的是，解出的横坐标一定要代回求纵坐标，写完整坐标，只写 x 是常见失分点。", "show": "解出的 \\(x\\) 必须代回求 \\(y\\)，写完整坐标。"},
+        {"say": "还有，长度要化简，根号十八要写成三倍根号二，才算答完。", "show": "\\(\\sqrt{18}=3\\sqrt2\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "claim", "level": 1, "region": "side", "text": "流程：联立 → 解方程 → 代回 → 求距离"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 2, "region": "side", "text": "只写 \\(x\\) 不代回求 \\(y\\)，是常见失分点"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 2, "region": "side", "text": "\\(\\sqrt{18}\\) 必须化简成 \\(3\\sqrt2\\)"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "x=1 处抛物线纵坐标", "expr": "1**2-4*1+3", "expect": "0"},
+    {"type": "value_at", "label": "x=4 处抛物线纵坐标", "expr": "4**2-4*4+3", "expect": "3"},
+    {"type": "value_at", "label": "x=4 处直线纵坐标", "expr": "4-1", "expect": "3"},
+    {"type": "value_at", "label": "AB 长度平方", "expr": "(4-1)**2+(3-0)**2", "expect": "18"},
+    {"type": "value_at", "label": "联立后方程的判别式", "expr": "(-5)**2-4*1*4", "expect": "9"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "card": "parabola-roots",
+      "params": {"m": 2, "n": 5},
+      "stem": "抛物线 \\(y=x^2-7x+10\\) 与 \\(x\\) 轴交于两点，求这两个交点的坐标。",
+      "hint": "令 \\(y=0\\)，解 \\(x^2-7x+10=0\\)，找积为 10、和为 7 的两个数。",
+      "answer": "交点 \\((2,0)\\) 与 \\((5,0)\\)。思路：与 x 轴相交就是令 y=0，再因式分解解方程。",
+      "seconds": 24,
+      "replay": "solve",
+      "replayLabel": "回看解方程这一步"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\(y=x^2-4x+3\\) 与某条直线交于 \\(A(1,0)\\)、\\(B(4,3)\\) 两点，求这条直线的解析式。",
+      "hint": "设直线为 \\(y=kx+m\\)，把两个点的坐标分别代入。",
+      "answer": "直线为 \\(y=x-1\\)。思路：两点确定一条直线，代入解方程组得 \\(k=1\\)、\\(m=-1\\)。",
+      "seconds": 26,
+      "replay": "points",
+      "replayLabel": "回看两点坐标"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "抛物线 \\(y=x^2-4x+3\\) 与直线 \\(y=x+c\\) 有两个不同的交点，求 \\(c\\) 的取值范围。",
+      "hint": "联立后得到 \\(x^2-5x+(3-c)=0\\)，两个交点就是判别式大于零。",
+      "answer": "\\(c>-\\frac{13}{4}\\)。思路：联立得 \\(x^2-5x+(3-c)=0\\)，令 \\(\\Delta=25-4(3-c)=13+4c>0\\)，解得 \\(c>-\\frac{13}{4}\\)。",
+      "seconds": 28,
+      "replay": "setup",
+      "replayLabel": "回看联立这一步"
+    }
+  ]
+}

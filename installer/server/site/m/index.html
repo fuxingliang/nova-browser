@@ -1,0 +1,2606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="referrer" content="no-referrer">
+<title>Nova</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/app/icon-192.png">
+<link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nova">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<script>
+// 主题要在样式生效前定好，避免先亮后暗的闪烁
+(function(){try{
+  var m=localStorage.getItem("nova_app_theme")||"auto";
+  var d=m==="dark"||(m==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme",d?"dark":"light");
+}catch(e){}})();
+</script>
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--fg:#18202f;--muted:#6b7280;--line:#e5e8ef;--pri:#1d4ed8;--pri2:#3b82f6;--btn:#1d4ed8;--on-btn:#fff;--ok:#0b7a45;--bad:#b91c1c;--info:#1e40af;--input:#fbfcfe;--ghost:#eef2f9;--ico:#eef4ff;--soon:#eef2f9;--err-bg:#fdecec;--ok-bg:#e9f7ef;--info-bg:#eef4ff;--shadow:rgba(16,24,40,.05);--shadow2:rgba(16,24,40,.13)}
+html[data-theme="dark"]{--bg:#0e131b;--card:#161c26;--fg:#e7ebf3;--muted:#939db0;--line:#252f3d;--pri:#7aa7ff;--pri2:#93b4ff;--btn:#2563eb;--on-btn:#fff;--ok:#34d399;--bad:#f87171;--info:#93b4ff;--input:#111721;--ghost:#1d2634;--ico:#1d2a3d;--soon:#232d3b;--err-bg:#3a1d1f;--ok-bg:#123024;--info-bg:#1a2740;--shadow:rgba(0,0,0,.35);--shadow2:rgba(0,0,0,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding-bottom:env(safe-area-inset-bottom);transition:background .18s,color .18s}
+.wrap{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 34px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{width:38px;height:38px;border-radius:10px;display:block}
+.hd h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.3px}
+.hd .sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px;box-shadow:0 1px 2px var(--shadow)}
+.card h2{font-size:14px;margin:0 0 10px;font-weight:650;color:var(--fg)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--fg);font-family:inherit}
+input:focus{outline:none;border-color:var(--pri2);background:var(--card)}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:11px;background:var(--btn);color:var(--on-btn);font-size:16px;font-weight:650;margin-top:16px;font-family:inherit}
+.btn[disabled]{opacity:.55}
+.btn.ghost{background:var(--ghost);color:var(--pri);font-weight:600;margin-top:10px}
+.msg{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:10px;line-height:1.5}
+.msg.err{background:var(--err-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.info{background:var(--info-bg);color:var(--info)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted);white-space:nowrap}
+.kv .v{flex:1;min-width:0;text-align:right;font-weight:600;word-break:break-word}
+.muted{color:var(--muted);font-size:13px}
+.foot{color:var(--muted);font-size:12px;text-align:center;padding:14px 6px 8px;line-height:1.8}
+.foot a{color:inherit;text-decoration:none}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c7d2fe;border-top-color:var(--pri);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fsbtn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:13px;font-weight:650;font-family:inherit;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.hello{font-size:22px;font-weight:750;margin:2px 2px 12px;letter-spacing:.2px}
+.hello small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:4px;letter-spacing:0}
+.hello .heart{vertical-align:-2px;margin-left:5px}
+.me{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px;box-shadow:0 1px 2px var(--shadow)}
+.me .ava{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.me .name{font-size:15.5px;font-weight:650}
+.me .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.me .arrow{margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+.sec{font-size:12.5px;color:var(--muted);margin:0 2px 8px;font-weight:650}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 13px;text-align:left;font-family:inherit;color:inherit;text-decoration:none;box-shadow:0 1px 2px var(--shadow);min-height:106px;display:flex;flex-direction:column}
+.tile:active{transform:scale(.985)}
+.tile .ico{width:34px;height:34px;border-radius:10px;background:var(--ico);color:var(--pri);display:flex;align-items:center;justify-content:center}
+.tile .t{font-size:15px;font-weight:650;margin-top:10px}
+.tile .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+.tile.off{opacity:.6}
+.tile.wide{grid-column:1/-1;min-height:84px;flex-direction:row;align-items:center;gap:12px}
+.tile.wide .t{margin-top:0;display:block}
+.tile.wide .d{display:block}
+.tile.wide .go{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
+.soon{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:650;color:var(--muted);background:var(--soon);border-radius:999px;padding:2px 7px}
+.mask{position:fixed;inset:0;background:rgba(9,13,20,.52);z-index:80;display:flex;align-items:flex-end;animation:fade .18s}
+.sheet{width:100%;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .22s ease-out;max-height:86vh;overflow:auto}
+.sheet .bar{width:38px;height:4px;border-radius:999px;background:var(--line);margin:0 auto 14px}
+.sheet h3{margin:0 0 12px;font-size:16px;font-weight:700}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(24px);opacity:.7}to{transform:none;opacity:1}}
+.btn.danger{background:var(--err-bg);color:var(--bad);margin-top:16px}
+.dev{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--ghost)}
+.dev .dn{font-size:14px;font-weight:650;word-break:break-all}
+.dev .dm{font-size:12px;color:var(--muted);margin-top:2px}
+.dev .dout{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--bad);font:inherit;font-size:12.5px;font-weight:650;padding:7px 12px;border-radius:9px}
+.dev .dout:disabled{opacity:.5}
+.tagchip{display:inline-block;font-size:11px;font-weight:650;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+.tagchip.personal{background:var(--ico);color:var(--pri)}
+.tagchip.public{background:var(--soon);color:var(--muted)}
+.tagchip.none{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:600}
+.hintline{font-size:12px;color:var(--muted);line-height:1.5;margin:2px 2px 0}
+.seg{display:flex;gap:4px;background:var(--ghost);border-radius:11px;padding:4px;margin-top:2px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:650;padding:9px 4px;border-radius:8px}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px var(--shadow2)}
+.backbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:22px;line-height:1;font-family:inherit;padding:0 0 3px;margin-right:2px;flex:0 0 auto}
+.scanbox{position:relative;width:100%;aspect-ratio:3/4;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease;transform-origin:50% 50%}
+.scanbox.z1 video{transform:scale(1.45)}
+.scanbox.z1 .frm{inset:16% 15%}
+.scanbox .frm{position:absolute;inset:16% 12%;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.26)}
+.scanbox .frm:before,.scanbox .frm:after{content:"";position:absolute;width:26px;height:26px;border:3px solid #fff}
+.scanbox .frm:before{left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.scanbox .frm:after{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.scanbox .line{position:absolute;left:13%;right:13%;height:2px;background:linear-gradient(90deg,transparent,#4ade80,transparent);animation:scan 2.2s linear infinite}
+@keyframes scan{0%{top:18%}100%{top:80%}}
+.classblk{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.classblk .ch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:650;border-bottom:1px solid var(--line);font-size:14.5px}
+.classblk .ch span{color:var(--muted);font-weight:400;font-size:12.5px}
+.stu{display:flex;gap:10px;padding:9px 14px;border-bottom:1px dashed var(--line);font-size:14px}
+.stu:last-child{border-bottom:0}
+.stu .no{color:var(--muted);min-width:32px}
+.exam{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.exam .t{font-weight:650;font-size:15px}
+.exam .m{font-size:12.5px;color:var(--muted);margin-top:3px}
+.empty{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0}
+.search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:var(--input);color:var(--fg);font-family:inherit;margin-bottom:11px}
+.mini{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:var(--input);color:var(--fg);font-family:inherit;min-width:0}
+.mini:focus{outline:none;border-color:var(--pri2);background:var(--card)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13.5px;font-family:inherit;white-space:nowrap;font-weight:600}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(24,32,47,.92);color:#fff;font-size:13.5px;line-height:1.4;padding:10px 16px;border-radius:999px;z-index:99;max-width:86%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+/* 教学平台：和电脑端「教学工作台」同一套分组与模块，手机端只做能在手机上完成的动作 */
+.gtitle{display:flex;align-items:baseline;gap:8px;margin:18px 2px 9px}
+.gtitle b{font-size:14.5px;font-weight:700}
+.gtitle span{font-size:12px;color:var(--muted)}
+.tile .chip{position:absolute;top:9px;right:9px;font-size:10.5px;font-weight:650;border-radius:999px;padding:2px 7px;background:var(--soon);color:var(--muted)}
+.tile.desk .ico{background:var(--soon);color:var(--muted)}
+.big{font-size:52px;font-weight:750;letter-spacing:1px;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 2px;line-height:1.1}
+.big.name{font-size:38px;letter-spacing:2px;word-break:break-all}
+.bignum{font-size:56px;font-weight:750;letter-spacing:2px;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;line-height:1.05}
+.row{display:flex;gap:8px}
+.row .btn{margin-top:0;flex:1;min-width:0}
+.seg2{display:flex;gap:6px;margin:10px 0 0}
+.seg2 button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:13px;font-weight:650;padding:9px 4px;border-radius:10px}
+.seg2 button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.fam{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.fam:last-child{border-bottom:0}
+.fam .g{flex:1;min-width:0}
+.fam .g .s{font-size:12px;color:var(--muted);margin-top:2px}
+.fam .x{border:1px solid var(--line);background:transparent;color:var(--bad);font:inherit;font-size:12.5px;font-weight:650;padding:6px 10px;border-radius:9px;flex:0 0 auto}
+.codebox{font-size:26px;font-weight:750;letter-spacing:4px;text-align:center;padding:12px;border:1px dashed var(--pri);border-radius:12px;color:var(--pri);margin:10px 0 4px;user-select:all}
+.grp{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.grp:last-child{border-bottom:0}
+.grp .n{flex:1;min-width:0;font-size:14px}
+.grp .v{font-weight:750;min-width:30px;text-align:center;font-size:16px}
+.grp button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--ghost);color:var(--fg);font-size:17px;line-height:1;font-family:inherit;padding:0}
+.sturow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sturow:last-child{border-bottom:0}
+.sturow .g{flex:1;min-width:0}
+.sturow .s{font-size:12px;color:var(--muted);margin-top:1px}
+.tagm{display:inline-block;font-size:10.5px;font-weight:650;border-radius:999px;padding:1px 7px;background:var(--ico);color:var(--pri);margin-left:6px;vertical-align:1px}
+.fbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.fbar::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid var(--line);white-space:nowrap;font-family:inherit}
+.fchip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.fchip.lbl{background:transparent;border-color:transparent;color:var(--muted);padding-left:0;padding-right:2px}
+.tagbtn{flex:0 0 auto;font-size:12px;padding:6px 10px;border-radius:8px;background:var(--ghost);color:var(--pri);border:0;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<!-- 家长码二维码：与家长页同一套 qrcode-generator，扫码直接进 /p/?c=… -->
+<script src="qrcode.min.js"></script>
+<script>
+(function(){
+"use strict";
+var LS="nova_app_token", LS_DID="nova_app_did", LS_THEME="nova_app_theme";
+function lsGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+// 外观：auto 跟随系统 / light / dark；只改 data-theme，颜色全部走 CSS 变量
+function resolveTheme(){
+  var m=lsGet(LS_THEME)||"auto";
+  if(m==="light"||m==="dark") return m;
+  return (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+}
+function applyTheme(){
+  var t=resolveTheme();
+  document.documentElement.setAttribute("data-theme",t);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", t==="dark"?"#0e131b":"#1d4ed8");
+}
+if(window.matchMedia){
+  try{
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){
+      if((lsGet(LS_THEME)||"auto")==="auto") applyTheme();
+    });
+  }catch(e){}
+}
+
+var S={
+  token: lsGet(LS),
+  did: lsGet(LS_DID),
+  info: null,
+  busy: false,
+  msg: "",
+  msgKind: "",
+  phoneDraft: "",
+  sheet: false,
+  view: "home",        // home | scan | roster | myclass | scores | tools | parents | files
+  loading: false,
+  roster: null,
+  rosterSel: "",
+  // 班主任：我的班级（名册 / 家长绑定 / 一键发码）
+  myClass: null,
+  myClassLoading: false,
+  myClassMsg: "",
+  mcSel: "",
+  mcEdit: false,
+  mcDraft: null,
+  mcBusy: false,
+  mcCodes: null,
+  scores: null,
+  files: null,
+  filesLoading: false,
+  filesMsg: "",
+  fileGrade: "all",    // 云端资料筛选：年级 / 学期 / 学科 / 章节
+  fileTerm: "all",
+  fileSubject: "all",
+  fileChapter: "all",
+  fileEdit: "",        // 正在归类的文件 path（空 = 未打开归类面板）
+  fileTagMsg: "",
+  tagDraft: null,      // 归类草稿：grade / term / subject / chapter / chapter_name / chapter_path
+  // 共享资源（同校老师共享的课件/教案/习题）
+  sharedOpen: false,   // false = 我的资料；true = 共享资源
+  sharedFiles: null,
+  sharedLoading: false,
+  sharedMsg: "",
+  sharedGrade: "all",
+  sharedSubject: "all",
+  sharedKind: "all",
+  sharedKeyword: "",
+  sharedBusy: "",      // 正在操作哪一件（shared_id）
+  sharedGroups: {},    // 共享资源按文件夹展开状态：{ 文件夹名: true }
+  sharedGroupNames: [],// 当前分组顺序（供点击展开按序号定位）
+  // 批改图查看（一个学生可能有多页）
+  archiveOpen: false,
+  archiveExamId: "",
+  archiveKey: "",
+  archiveName: "",
+  archivePages: [],
+  examId: "",          // 正在看的成绩场次（空 = 场次列表）
+  exam: null,
+  examLoading: false,
+  examSort: "total",   // 场次明细排序：total / rate / no / name / class
+  examOrder: "desc",
+  examClass: "all",    // 场次明细的班级页签：all / __none__ / 班名
+  // 考试批次（月考/统考）总分表
+  groups: null,
+  groupsLoading: false,
+  groupId: "",         // 正在看的批次（空 = 批次列表）
+  group: null,
+  groupLoading: false,
+  groupSort: "total",  // total / subject:语文 / no / name / class
+  groupOrder: "desc",
+  groupTie: "",        // 同分按：subject:语文 / no / name / class
+  groupClass: "all",   // 总分表的班级页签：all / __none__ / 班名
+  dataMsg: "",
+  // 成绩的组织视角（学校 / 职务 / 年级 / 科目）
+  scoreScope: null,
+  scoreOverview: null,
+  scoreGrade: "all",
+  scoreSubject: "all",
+  // 计时与随机点名（手机端）
+  toolClass: "",
+  toolLeft: 180,       // 剩余秒数
+  toolTotal: 180,
+  toolRun: false,
+  toolTick: null,
+  toolName: "",
+  toolPool: null,      // 本轮还没抽到的学生
+  toolGroups: null,    // 小组计分
+  // 家长管理（老师侧）
+  bindExam: "",        // 正在看的考试（空 = 场次列表）
+  bindExamName: "",
+  bindList: null,
+  bindLoading: false,
+  parents: null,       // 「家长管理」总览（按班级名册统计，不依赖考试）
+  parentsLoading: false,
+  parentsMsg: "",
+  parentFilter: "all", // all | bound | unbound
+  famKey: "",
+  famName: "",
+  fam: null,
+  famLoading: false,
+  famCode: "",
+  famMsg: "",
+  famBusy: false,
+  devices: null,       // 已登录的设备（账号抽屉里显示电脑，可远程下线）
+  devLoading: false,
+  devMsg: "",
+  devBusy: "",
+  tagFor: "",          // 正在设置标记的设备（空 = 未打开标记面板）
+  scanMsg: "",
+  scanDone: false,
+  scanResult: "",
+  scanBusy: false,
+  scanTimer: null,
+  scanStream: null,
+  torchAvail: false,
+  torchOn: false,
+  jsqrFail: false,
+  scanMiss: 0,
+  detectorMiss: 0,
+  zoomCap: null,
+  zoomVal: 1,
+  zoomSteps: 0,
+  zoomPending: false,
+  swZoom: 0
+};
+if(!S.did){ S.did="novaapp-"+Math.random().toString(36).slice(2)+Date.now().toString(36); lsSet(LS_DID,S.did); }
+// 原生条码识别（部分安卓/鸿蒙浏览器支持）；不支持时退回 jsQR
+S.detector=null;
+if(window.BarcodeDetector){
+  try{ S.detector=new window.BarcodeDetector({formats:["qr_code"]}); }catch(e){ S.detector=null; }
+}
+
+var ERR={
+  invalid_credentials:"手机号或密码错误",
+  invalid_phone:"手机号格式不正确（11 位，1 开头）",
+  account_disabled:"该账号已被停用，请联系学校管理员",
+  login_locked:"尝试次数过多，请约 1 分钟后再试",
+  too_many_requests:"操作过于频繁，请稍后再试",
+  invalid_token:"登录已失效，请重新登录",
+  network:"网络连接失败，请检查网络后重试",
+  server_error:"服务器出错了，请稍后再试",
+  bad_response:"服务器返回异常，请稍后再试",
+  missing_credentials:"请填写手机号和密码",
+  device_not_found:"这台电脑已经不在线了",
+  cannot_revoke_self:"不能下线当前设备",
+  invalid_label:"标记无效，请重试",
+  feature_denied:"本单位还没有开通成绩云，请联系学校管理员",
+  license_expired:"授权已到期，请联系学校管理员续期",
+  exam_not_found:"这场考试的记录已被删除",
+  missing_exam:"缺少考试编号",
+  quota_exceeded:"云端空间已满，请先在电脑上清理旧课件",
+  too_many_files:"云端文件数量已达上限，请先清理旧课件",
+  too_large:"这个文件超过 16MB，暂不支持同步",
+  bad_path:"文件名或目录不合法",
+  no_org:"当前账号还没有归属学校，暂时不能共享资料，请联系学校管理员",
+  need_grade_subject:"这份资料还没标年级/科目，先在电脑上归类再共享",
+  roster_conflict:"全校名册刚被同事改过，本次没有覆盖；刷新后再改一次",
+  roster_dup_no:"学号重复了：同班不能有相同学号",
+  roster_dup_name:"有学生重名且都没填学号，请补学号",
+  roster_too_large:"这个班人数太多，请分批处理",
+  empty_roster:"名单不能为空",
+  readonly:"没有权限修改这个班的名册",
+  not_head_teacher:"只有班主任能改这个班的名册",
+  missing_class:"缺少班级",
+  invalid_roster:"名单格式不对"
+};
+function et(e){ return ERR[e] || ("操作失败（"+(e||"unknown")+"）"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function api(path,method,body){
+  var h={"Accept":"application/json"};
+  if(body) h["Content-Type"]="application/json";
+  if(S.token) h["Authorization"]="Bearer "+S.token;
+  return fetch("/api"+path,{method:method||"GET",headers:h,body:body?JSON.stringify(body):undefined})
+    .then(function(r){ return r.json().catch(function(){ return {ok:false,error:"bad_response"}; }); })
+    .catch(function(){ return {ok:false,error:"network"}; });
+}
+// 全屏在鸿蒙浏览器上的行为差异较大：把关键节点上报到服务端，便于定位
+function diag(ev,extra){
+  try{
+    var b={event:ev, v:"m1", ua:(navigator.userAgent||"").slice(0,180), ts:Date.now()};
+    if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) b[k]=extra[k]; } }
+    fetch("/api/client/log",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
+var app=document.getElementById("app");
+var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+var ua=navigator.userAgent||"";
+var isWeChat=/MicroMessenger/i.test(ua);
+var isIOS=/iPhone|iPad|iPod/i.test(ua);
+var installEvt=null;
+window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); installEvt=e; render(); });
+window.addEventListener("appinstalled",function(){ installEvt=null; render(); });
+
+function roleText(r){
+  r=String(r||"user");
+  return r==="admin"?"管理员":(r==="superadmin"?"超级管理员":(r==="parent"?"家长":"老师"));
+}
+// 问候语里的称呼后缀：家长 → “xx家长”，其余（老师/管理员）→ “xx老师”
+function roleSuffix(r){
+  return String(r||"user").toLowerCase()==="parent"?"家长":"老师";
+}
+function msgHtml(){
+  if(!S.msg) return "";
+  var pre=S.busy?'<span class="spin"></span>':"";
+  return '<div class="msg '+(S.msgKind||"err")+'">'+pre+esc(S.msg)+'</div>';
+}
+function head(){
+  return '<div class="hd"><div class="logo"><img src="/img/app/icon-192.png" alt=""><div>'+
+    '<h1>Nova</h1><div class="sub">手机端 · 添加到桌面即可当 App 用</div></div></div>'+
+    fsBtnHtml()+'</div>';
+}
+// 鸿蒙/安卓浏览器把“添加到桌面”做成网页快捷方式时，顶部仍会有地址栏。
+// 浏览器不允许网页自己隐藏地址栏，只能调用全屏 API（需用户手势）。
+var fsAvailable=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function inFullscreen(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function fsBtnHtml(){
+  if(standalone||!fsAvailable||inFullscreen()) return "";
+  // 用「向外箭头」表示放大/全屏：四角框图标和扫码图标太像，容易误导
+  return '<button class="fsbtn" onclick="__nt.fullscreen()">'+
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" '+
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<path d="M14 4h6v6"/><path d="M20 4l-7.2 7.2"/>'+
+    '<path d="M10 20H4v-6"/><path d="M4 20l7.2-7.2"/></svg><span>全屏</span></button>';
+}
+var fsAttemptAt=0;
+function enterFullscreen(src){
+  if(standalone||!fsAvailable||inFullscreen()) return;
+  // 同一次点击会依次触发 pointerdown/touchend/click：
+  // 1 秒内只调一次，避免第二次调用把刚进入的全屏又顶掉。
+  var now=Date.now();
+  if(now-fsAttemptAt<1000) return;
+  fsAttemptAt=now;
+  var el=document.documentElement;
+  var fn=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!fn) return;
+  try{
+    // 注意：不要传 {navigationUI:"hide"} —— 鸿蒙浏览器会抛 TypeError
+    var p=fn.call(el);
+    if(p&&p.then){
+      p.then(function(){ diag("fs_ok",{src:src||""}); })
+       .catch(function(err){ fsAttemptAt=0; diag("fs_fail",{src:src||"", m:String((err&&err.name)||err||"").slice(0,40)}); });
+    }
+  }catch(e){
+    fsAttemptAt=0;
+    diag("fs_fail",{src:src||"", m:String((e&&e.name)||e||"").slice(0,40)});
+  }
+}
+function onFsChange(){
+  diag("fs_state",{on:inFullscreen()?1:0});
+  render();
+}
+function toast(t){
+  try{
+    var d=document.getElementById("tip");
+    if(!d){ d=document.createElement("div"); d.id="tip"; d.className="toast"; document.body.appendChild(d); }
+    d.textContent=t;
+    d.style.opacity="1";
+    clearTimeout(d._t);
+    d._t=setTimeout(function(){ d.style.opacity="0"; },3500);
+  }catch(e){}
+}
+document.addEventListener("fullscreenchange",onFsChange);
+document.addEventListener("webkitfullscreenchange",onFsChange);
+function wxBanner(){
+  if(!isWeChat) return "";
+  return '<div class="msg info">微信内无法安装到桌面。请点右上角「···」→「在浏览器打开」，再用系统浏览器添加到主屏幕。</div>';
+}
+function authHtml(){
+  return head()+wxBanner()+
+    '<div class="card"><h2>登录 Nova 账号</h2>'+
+    '<form onsubmit="return __nt.login(event)">'+
+    '<label class="f">手机号</label>'+
+    '<input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel" enterkeyhint="next" value="'+esc(S.phoneDraft)+'">'+
+    '<label class="f">密码</label>'+
+    '<input id="pw" type="password" placeholder="密码" autocomplete="current-password" enterkeyhint="go">'+
+    '<button class="btn" type="submit" id="loginBtn" onclick="return __nt.login(event)" '+(S.busy?"disabled":"")+'>'+(S.busy?"登录中…":"登录")+'</button>'+
+    '</form>'+msgHtml()+
+    '<div class="muted" style="margin-top:12px">登录状态保留 30 天，常用手机会自动续期；忘记密码可在电脑端或老师自助页重置。</div></div>'+
+    installHtml()+
+    '<div class="foot">Nova 手机端 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">湘ICP备2026048738号-1</a> · <a href="https://beian.mps.gov.cn/#/query/webSearch?code=43012102001467" target="_blank" rel="noreferrer"><img src="data:image/png;base64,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" alt="公安备案" width="20" height="20" style="vertical-align:-4px;margin-right:4px">湘公网安备43012102001467号</a></div>';
+}
+function installHtml(){
+  if(standalone) return '<div class="card"><h2>已添加到桌面</h2><div class="muted">现在就是从桌面图标打开的，和原生 App 一样全屏运行。</div></div>';
+  var body="";
+  if(isWeChat){
+    body='<div class="muted">先点右上角「···」→「在浏览器打开」，再按下面的方法添加。</div>';
+  }
+  if(installEvt){
+    body+='<button class="btn" onclick="__nt.install()">安装到桌面</button>';
+  }else if(isIOS){
+    body+='<div class="muted" style="margin-top:8px">iPhone / iPad：用 <b>Safari</b> 打开本页 → 点底部「分享」按钮 → 选择「添加到主屏幕」。</div>';
+  }else{
+    body+='<div class="muted" style="margin-top:8px">安卓 / 鸿蒙：用系统浏览器打开本页 → 右上角菜单 → 选择「安装应用」或「添加到桌面」。</div>';
+  }
+  return '<div class="card"><h2>添加到桌面</h2>'+body+
+    '<div class="muted" style="margin-top:8px">添加后从桌面图标进入：登录状态长期保留。</div>'+
+    (fsAvailable?'<div class="muted" style="margin-top:8px">如果打开后顶部仍有网址栏：点右上角「全屏」即可隐藏；按手机返回退出全屏后，再点一次按钮即可。</div>':"")+
+    '<div class="muted" style="margin-top:8px">注意：桌面图标要建在 <b>/m/</b> 这个地址上（就是本页），不要用扫码后打开的 /t/ 页面——只有本页带应用清单，才能全屏运行。</div></div>';
+}
+function tileBtn(icon,title,desc,onclick,opt){
+  opt=opt||{};
+  return '<button class="tile'+(opt.desk?" desk":"")+'" type="button" onclick="'+onclick+'">'+
+    '<span class="ico">'+(ICO[icon]||ICO.doc)+'</span>'+
+    '<span class="t">'+esc(title)+'</span><span class="d">'+esc(desc)+'</span>'+
+    (opt.desk?'<span class="chip">电脑端</span>':'')+'</button>';
+}
+function groupHtml(title,hint,tiles){
+  return '<div class="gtitle"><b>'+esc(title)+'</b><span>'+esc(hint)+'</span></div>'+
+    '<div class="grid">'+tiles.join("")+'</div>';
+}
+function footHtml(){
+  return '<div class="foot">Nova 手机端 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">湘ICP备2026048738号-1</a> · <a href="https://beian.mps.gov.cn/#/query/webSearch?code=43012102001467" target="_blank" rel="noreferrer"><img src="data:image/png;base64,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" alt="公安备案" width="20" height="20" style="vertical-align:-4px;margin-right:4px">湘公网安备43012102001467号</a></div>';
+}
+// 家长账号：手机端只保留孩子成绩报告与扫码连接，不显示教学平台
+function parentHomeHtml(){
+  var it=S.info||{};
+  var name=it.real_name||it.phone||"我";
+  return head()+wxBanner()+
+    '<div class="hello">你好，'+esc(name)+' 家长<small>'+greet()+' · 家长账号</small></div>'+
+    '<div class="grid">'+
+      '<a class="tile wide" href="/p/"><span class="ico">'+ICO.chart+'</span>'+
+        '<span style="flex:1;min-width:0"><span class="t">孩子成绩报告</span>'+
+        '<span class="d">历次成绩、班级对比、题目得分、错题建议</span></span>'+
+        '<span class="go">›</span></a>'+
+      tileBtn("qr","扫一扫","扫电脑上的二维码登录","__nt.go('scan')")+
+      tileBtn("remote","手机连接","连接教室电脑，输入 / 遥控 / 拍照","__nt.hub()")+
+    '</div>'+msgHtml()+footHtml();
+}
+function homeHtml(){
+  var it=S.info||{};
+  if(String(it.role||"").toLowerCase()==="parent") return parentHomeHtml();
+  var name=it.real_name||it.phone||"我";
+  var helloName=it.real_name?(name+" 老师"):name;
+  var heart=it.real_name?HEART:"";
+  var ava=String(name).slice(0,1);
+  var hubKey=lsGet("nova_hub_key"), hubName=lsGet("nova_hub_name");
+  var hubDesc=hubKey
+    ? ("已连接 "+(hubName||"电脑")+" · 输入 / 遥控 / 拍照")
+    : "扫码连接教室电脑 · 输入 / 遥控 / 拍照";
+  var common=
+    '<button class="tile wide" type="button" onclick="__nt.hub()">'+
+      '<span class="ico">'+ICO.remote+'</span>'+
+      '<span style="flex:1;min-width:0"><span class="t">手机输入 · 遥控</span>'+
+      '<span class="d">'+esc(hubDesc)+'</span></span>'+
+      '<span class="go">›</span></button>'+
+    '<button class="tile wide" type="button" onclick="__nt.go(\'scan\')">'+
+      '<span class="ico">'+ICO.qr+'</span>'+
+      '<span style="flex:1;min-width:0"><span class="t">扫一扫</span>'+
+      '<span class="d">扫电脑上的二维码：登录 / 连接这台电脑</span></span>'+
+      '<span class="go">›</span></button>';
+  // 和电脑端「教学工作台」一一对应（资源嗅探只在电脑上有意义，不放手机）
+  var before=groupHtml("课前 · 备课","定目标、出课件、备练习",[
+    tileBtn("doc","讲题课件","拍题或出题，生成一道题的讲解课件","__nt.desk('讲题课件')",{desk:1}),
+    tileBtn("book","整课课件","写课题与要求，生成整堂 HTML 课件","__nt.desk('整课课件')",{desk:1}),
+    tileBtn("pen","教案设计","目标、重难点、过程、板书，可打印","__nt.desk('教案设计')",{desk:1}),
+    tileBtn("check","练习单 / 分层作业","基础 / 提高 / 拓展三层，A4 打印","__nt.desk('练习单')",{desk:1})
+  ]);
+  var during=groupHtml("课中 · 上课","投屏、讲评、互动",[
+    tileBtn("camera","课堂讲评","同一 WiFi：手机拍照，电脑投屏讲评","__nt.lan()"),
+    tileBtn("book","课件库","云端资料：课件 / 教案 / 练习单 / 题库 / 作业","__nt.go('files')"),
+    tileBtn("clock","计时与随机点名","计时、抽人、小组计分","__nt.go('tools')"),
+    tileBtn("board","白板批注","同一 WiFi：手机控制白板、保存 PNG","__nt.lan()")
+  ]);
+  var after=groupHtml("课后 · 作业与考试","批改、成绩、学情",[
+    tileBtn("check","AI 自动阅卷","按题判分，可选自动提交","__nt.desk('AI 自动阅卷')",{desk:1}),
+    tileBtn("camera","小考线","手机拍纸质答卷，电脑配准切割后判分","__nt.photo()"),
+    tileBtn("doc","作业收发","布置、收回、批改与附件","__nt.desk('作业收发')",{desk:1}),
+    tileBtn("chart","成绩与学情","平均分、及格率、分数段、学生排名","__nt.go('scores')")
+  ]);
+  var long=groupHtml("长期 · 资源与班级","题库、错题、名单",[
+    tileBtn("book","校本题库","录入与筛选题目，按难度导出练习单","__nt.desk('校本题库')",{desk:1}),
+    tileBtn("star","错题本","按班级 / 学生 / 知识点记录","__nt.desk('错题本')",{desk:1}),
+    tileBtn("users","班级名单","班级与学生名单，随机点名共用","__nt.go('roster')"),
+    tileBtn("users","班主任","名册、家长绑定、一键发家长码","__nt.go('myclass')"),
+    tileBtn("fam","家长管理","查看已绑定家长、补发绑定码、移除","__nt.go('parents')")
+  ]);
+  return head()+wxBanner()+
+    '<div class="hello">你好，'+esc(helloName)+heart+'<small>'+greet()+' · '+esc(roleText(it.role))+'</small></div>'+
+    '<div class="me" onclick="__nt.sheet(true)">'+
+      '<div class="ava">'+esc(ava)+'</div>'+
+      '<div><div class="name">'+esc(name)+'</div><div class="sub">'+esc((it.real_name?maskPhone(it.phone)+" · ":"")+roleText(it.role))+'</div></div>'+
+      '<div class="arrow">›</div>'+
+    '</div>'+
+    '<div class="sec">常用</div><div class="grid">'+common+'</div>'+
+    '<div class="gtitle" style="margin-top:22px"><b>教学平台</b><span>和电脑端教学工作台同一套模块</span></div>'+
+    before+during+after+long+
+    msgHtml()+footHtml();
+}
+function kv(k,v){ return '<div class="kv"><span class="k">'+esc(k)+'</span><span class="v">'+esc(v)+'</span></div>'; }
+function agoText(iso){
+  var t=Date.parse(iso||"");
+  if(!t||isNaN(t)) return "";
+  var s=Math.floor((Date.now()-t)/1000);
+  if(s<60) return "刚刚";
+  if(s<3600) return Math.floor(s/60)+" 分钟前";
+  if(s<86400) return Math.floor(s/3600)+" 小时前";
+  if(s<86400*30) return Math.floor(s/86400)+" 天前";
+  try{ return new Date(t).toLocaleDateString(); }catch(e){ return ""; }
+}
+var DEV_LABEL={personal:"个人电脑",public:"公共电脑"};
+function devChip(d){
+  var lb=String((d&&d.label)||"");
+  if(lb==="personal"||lb==="public")
+    return '<span class="tagchip '+lb+'">'+DEV_LABEL[lb]+'</span>';
+  return '<span class="tagchip none">标记</span>';
+}
+function devicesHtml(){
+  if(S.devLoading) return '<div class="empty" style="padding:12px 0">正在读取…</div>';
+  if(!S.devices){
+    return '<div class="empty" style="padding:12px 0">'+esc(S.devMsg||"读取失败")+
+      ' · <a href="javascript:;" onclick="__nt.devices()">重试</a></div>';
+  }
+  var pcs=S.devices.filter(function(d){ return d.kind==="pc"; });
+  if(!pcs.length) return '<div class="empty" style="padding:12px 0">当前没有已登录的电脑</div>';
+  return pcs.map(function(d){
+    var busy=S.devBusy===d.device_id;
+    var when=agoText(d.last_seen_at);
+    var ipLine="";
+    if(d.ip) ipLine="IP "+d.ip+(d.location?(" · "+d.location):"");
+    else if(d.location) ipLine=d.location;
+    var didAttr=esc(String(d.device_id||"").replace(/'/g,""));
+    return '<div class="dev"><div style="flex:1;min-width:0">'+
+      '<div class="dn" onclick="__nt.tag(\''+didAttr+'\')">'+esc(d.name||"电脑")+devChip(d)+'</div>'+
+      '<div class="dm">'+(when?("最近使用 "+esc(when)):"已登录")+'</div>'+
+      (ipLine?'<div class="dm">'+esc(ipLine)+'</div>':'')+
+      '</div>'+
+      '<button class="dout" '+(busy?"disabled":"")+' onclick="__nt.kick(\''+didAttr+'\')">'+
+      (busy?"下线中…":"下线")+'</button></div>';
+  }).join("");
+}
+function tagSheetHtml(){
+  if(!S.tagFor) return "";
+  var arr=S.devices||[], d=null;
+  for(var i=0;i<arr.length;i++){ if(arr[i].device_id===S.tagFor){ d=arr[i]; break; } }
+  var cur=d?String(d.label||""):"";
+  function opt(v,label,desc){
+    var on=cur===v;
+    return '<button class="btn ghost" style="text-align:left;'+(on?"border-color:var(--pri);color:var(--pri)":"")+
+      '" onclick="__nt.setTag(\''+v+'\')">'+label+(on?" ✓":"")+
+      (desc?'<span class="muted" style="font-weight:400;margin-left:8px">'+desc+'</span>':'')+'</button>';
+  }
+  return '<div class="mask" style="z-index:90" onclick="__nt.tag(null)">'+
+    '<div class="sheet" onclick="event.stopPropagation()">'+
+      '<div class="bar"></div><h3>标记这台电脑</h3>'+
+      '<div class="hintline" style="margin-bottom:12px">'+esc(d?d.name:"")+'</div>'+
+      opt("personal","个人电脑","自己的机器，长期使用")+
+      opt("public","公共电脑","教室 / 办公室公用，下课后记得下线")+
+      opt("","不标记","")+
+    '</div></div>';
+}
+function sheetHtml(){
+  var it=S.info||{}, lic=it.license||{};
+  var feats=it.features||[];
+  var st=String(lic.status||"").toUpperCase();
+  var stText=st==="ADMIN"?"管理员账号":
+    (st==="ACTIVE"?("授权正常"+(typeof lic.days_left==="number"?("（剩余 "+lic.days_left+" 天）"):"")):
+    (st==="EXPIRED"?"已到期":(st?"未开通":"")));
+  return '<div class="mask" onclick="__nt.sheet(false)">'+
+    '<div class="sheet" onclick="event.stopPropagation()">'+
+      '<div class="bar"></div><h3>账号信息</h3>'+
+      kv("姓名", it.real_name||"—")+
+      kv("手机号", it.phone||"—")+
+      kv("角色", roleText(it.role))+
+      (lic.org_name?kv("单位", lic.org_name):"")+
+      (stText?kv("授权", stText):"")+
+      (feats.length?kv("开通功能", feats.map(function(f){return f.name||f.code;}).join("、")):"")+
+      '<div class="sec" style="margin-top:16px">已登录的电脑</div>'+
+      '<div id="devBox">'+devicesHtml()+'</div>'+
+      '<div class="hintline">点电脑名字可标记「个人电脑 / 公共电脑」；教室公用电脑下课后点「下线」，下一位老师扫码登录自己的即可。</div>'+
+      '<div class="sec" style="margin-top:16px">外观</div>'+
+      '<div class="seg">'+themeBtn("auto","跟随系统")+themeBtn("light","浅色")+themeBtn("dark","深色")+'</div>'+
+      '<a class="btn ghost" href="/t/" style="display:block;text-align:center;text-decoration:none">老师自助 · 授权 / 续期 / 改密码</a>'+
+      '<button class="btn danger" onclick="__nt.logout()">退出登录</button>'+
+    '</div></div>';
+}
+function greet(){
+  var h=new Date().getHours();
+  if(h<6) return "夜深了";
+  if(h<9) return "早上好";
+  if(h<12) return "上午好";
+  if(h<14) return "中午好";
+  if(h<18) return "下午好";
+  return "晚上好";
+}
+function maskPhone(p){
+  p=String(p||"");
+  if(p.length<7) return p||"—";
+  return p.slice(0,3)+"****"+p.slice(-4);
+}
+var ICO={
+  qr:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>',
+  users:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.6 19c.6-3 2.8-4.7 5.4-4.7s4.8 1.7 5.4 4.7"/><path d="M16.2 5.3a3 3 0 0 1 0 5.6"/><path d="M17.4 19c-.2-1.6-.7-2.9-1.5-3.9 2.2.2 3.9 1.8 4.5 3.9"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>',
+  remote:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2.5" width="13" height="19" rx="2.6"/><path d="M10 9.4l4.6 2.6-4.6 2.6z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>',
+  board:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4"/></svg>',
+  book:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+  star:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  fam:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.6 19c.5-3 2.6-4.8 5.4-4.8s4.9 1.8 5.4 4.8"/><path d="M15 14.6c2.4.1 4.2 1.7 4.6 4.4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.2l2.6 2.6 5.2-5.4"/></svg>'
+};
+var HEART='<svg class="heart" viewBox="0 0 24 24" width="16" height="16" fill="#e11d48" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+function themeBtn(v,label){
+  var cur=lsGet(LS_THEME)||"auto";
+  return '<button class="'+(cur===v?"on":"")+'" onclick="__nt.theme(\''+v+'\')">'+label+'</button>';
+}
+function subHead(title,sub){
+  return '<div class="hd"><button class="backbtn" onclick="__nt.back()">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">'+esc(title)+'</h1>'+
+    (sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div>';
+}
+function scanHtml(){
+  if(S.scanDone){
+    return subHead("扫一扫","")+
+      '<div class="card" style="text-align:center;padding:30px 16px">'+
+        '<div style="font-size:42px;line-height:1">✅</div>'+
+        '<div style="font-size:17px;font-weight:700;margin-top:10px">已确认登录</div>'+
+        '<div class="muted" style="margin-top:6px">电脑端会在几秒内进入已登录状态。</div>'+
+      '</div>'+
+      '<button class="btn" onclick="__nt.hub()">打开课堂遥控（输入法 / 遥控 / 拍照）</button>'+
+      '<button class="btn ghost" onclick="__nt.back()">返回首页</button>';
+  }
+  if(S.scanResult){
+    var isUrl=/^https?:\/\//i.test(S.scanResult);
+    return subHead("扫一扫","识别结果")+
+      '<div class="card"><div class="muted" style="word-break:break-all">'+esc(S.scanResult)+'</div></div>'+
+      (isUrl?'<button class="btn" onclick="__nt.openUrl()">在浏览器打开</button>':'')+
+      '<button class="btn ghost" onclick="__nt.scanAgain()">重新扫描</button>';
+  }
+  return subHead("扫一扫","对准电脑上的二维码")+
+    '<div class="scanbox"><video id="cam" playsinline muted autoplay></video><div class="frm"></div><div class="line"></div></div>'+
+    '<div class="muted" id="scanTip" style="text-align:center;margin-top:12px">'+esc(S.scanMsg||"离屏幕 30 厘米~1.5 米都可以 · 让二维码完整落在框内（贴太近会失焦）")+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px">'+
+      '<button id="torchBtn" class="btn ghost" style="display:none;margin:0;flex:1" onclick="__nt.torch(this)">打开手电筒</button>'+
+      '<button class="btn ghost" style="margin:0;flex:1" onclick="__nt.scanAgain()">重新扫描</button>'+
+    '</div>'+
+    '<div class="card" style="margin-top:14px"><div class="muted" style="margin-bottom:8px">扫不到？可以把二维码里的链接粘贴到这里：</div>'+
+      '<input id="qlink" type="url" placeholder="https://www.novaxingsha.com/t/?k=...">'+
+      '<button class="btn ghost" onclick="__nt.manual()">识别链接</button></div>'+
+    '<div class="foot">相机只用于识别二维码，不上传、不保存画面。</div>';
+}
+function rosterHtml(){
+  var body;
+  if(S.loading) body='<div class="empty">正在加载…</div>';
+  else if(!S.roster||!S.roster.length) body='<div class="empty">'+esc(S.dataMsg||"名册还没有同步到云端")+'</div>';
+  else{
+    var sel=null;
+    for(var i=0;i<S.roster.length;i++){
+      if(S.roster[i].id===S.rosterSel){ sel=S.roster[i]; break; }
+    }
+    if(!sel) sel=S.roster[0];
+    S.rosterSel=sel.id;
+    var tabs=S.roster.map(function(c){
+      return '<button class="tab'+(c.id===sel.id?" on":"")+'" onclick="__nt.pickClass(\''+esc(c.id)+'\')">'+esc(c.name||"未命名班级")+'</button>';
+    }).join("");
+    var sts=sel.students||[];
+    var rows=sts.map(function(s){
+      return '<div class="stu" data-name="'+esc(s.name||"")+'">'+
+        '<span class="no">'+esc(s.no||"")+'</span><span>'+esc(s.name||"")+'</span></div>';
+    }).join("");
+    body='<div class="tabs">'+tabs+'</div>'+
+      '<input class="search" placeholder="在「'+esc(sel.name||"")+'」里搜索学生" oninput="__nt.filter(this.value)">'+
+      '<div class="classblk"><div class="ch">'+esc(sel.name||"未命名班级")+'<span>'+sts.length+' 人</span></div>'+rows+'</div>'+
+      '<div class="empty" id="noMatch" style="display:none">没有匹配的学生</div>';
+  }
+  return subHead("我的名册","来自电脑端同步的名册")+body+
+    '<div class="foot">只读：在电脑端修改后会自动同步。</div>';
+}
+
+// ── 班主任：我的班级（名册维护 + 家长绑定 + 一键发码）──
+function myClassHtml(){
+  var hd=subHead("班主任 · 我的班级","名册、家长绑定、一键发家长码");
+  if(S.myClassLoading && !S.myClass) return hd+'<div class="empty">正在加载…</div>';
+  var d=S.myClass;
+  if(!d||!d.ok){
+    return hd+'<div class="empty">'+esc(S.myClassMsg||"还不能读取班级")+'</div>'+
+      '<div class="foot">班主任由教务在「教学权限 → 班级任课」里设置；先在电脑端「班级名单」上传名册并同步到云端。</div>';
+  }
+  var cs=d.classes||[];
+  if(!cs.length){
+    return hd+'<div class="empty">还没有可管理的班级</div>'+
+      '<div class="foot">先让教务把你设为班主任（教学权限 → 班级任课），或在电脑端「班级名单」上传这个班的名册。</div>';
+  }
+  var sel=null;
+  for(var i=0;i<cs.length;i++){ if(cs[i].class_id===S.mcSel){ sel=cs[i]; break; } }
+  if(!sel){ sel=cs[0]; S.mcSel=sel.class_id; }
+  var tabs=cs.map(function(c){
+    return '<button class="tab'+(c.class_id===sel.class_id?" on":"")+'" onclick="__nt.mcPick(\''+esc(c.class_id)+'\')">'+
+      esc(c.class_name||"未命名班级")+(c.can_edit?"":" · 只读")+'</button>';
+  }).join("");
+  if(S.mcEdit && sel.can_edit) return hd+'<div class="tabs">'+tabs+'</div>'+mcEditHtml(sel);
+  var summary='<div class="card" style="padding:14px"><div style="display:flex;gap:8px;text-align:center">'+
+    pCell(sel.student_count,"学生")+pCell(sel.bound,"已绑家长")+
+    pCell(sel.unbound,"未绑定",'var(--bad)')+pCell(sel.pending,"待用码")+'</div>'+
+    '<div class="muted" style="margin-top:10px">'+
+      (sel.grade?esc(sel.grade)+" · ":"")+
+      (sel.has_roster?("全校名册 v"+esc(String(sel.version||0))):"还没有校级名册")+
+      (sel.updated_by_name?(" · 最后修改 "+esc(sel.updated_by_name)):"")+
+    '</div></div>';
+  var bar='<div class="row" style="margin-bottom:10px">'+
+    '<button class="btn'+(sel.can_edit?'':' ghost')+'"'+(sel.can_edit?'':' disabled')+' onclick="__nt.mcEditOn()">编辑名单</button>'+
+    '<button class="btn'+(sel.can_edit?'':' ghost')+'"'+(sel.can_edit?'':' disabled')+' onclick="__nt.mcCodes()">一键发家长码</button>'+
+    '</div>';
+  if(!sel.can_edit){
+    bar+='<div class="muted" style="margin:-2px 2px 10px">你不是这个班的班主任，只能查看；改名单请让班主任操作。</div>';
+  }
+  var rows=(sel.students||[]).map(function(s){
+    var tag=s.parents>0?('<span class="tagm">已绑 '+esc(String(s.parents))+' 位</span>')
+      :(s.pending_codes?'<span class="tagm">待家长绑定</span>':'<span class="tagm" style="opacity:.65">未发码</span>');
+    return '<div class="stu"><span class="no">'+esc(s.no||"")+'</span>'+
+      '<span style="flex:1;min-width:0">'+esc(s.name||"")+tag+'</span></div>';
+  }).join("")||'<div class="empty" style="padding:14px 0">这个班还没有学生</div>';
+  var list='<div class="classblk"><div class="ch">'+esc(sel.class_name||"未命名班级")+
+    '<span>'+esc(String(sel.student_count||0))+' 人</span></div>'+rows+'</div>';
+  return hd+'<div class="tabs">'+tabs+'</div>'+summary+bar+mcCodesHtml(sel)+list+
+    '<div class="foot">名册由同班各科老师共用一份；改完保存立即生效。家长码一码一人，7 天内有效。</div>';
+}
+function mcEditHtml(sel){
+  var arr=S.mcDraft||[];
+  var delStyle='flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--bad);font:inherit;font-size:12.5px;font-weight:650;padding:6px 10px;border-radius:9px';
+  var rows=arr.map(function(s,i){
+    return '<div class="stu" style="align-items:center">'+
+      '<input class="mini" style="width:70px" value="'+esc(s.no||"")+'" placeholder="学号" oninput="__nt.mcSet('+i+',\'no\',this.value)" />'+
+      '<input class="mini" style="flex:1" value="'+esc(s.name||"")+'" placeholder="姓名" oninput="__nt.mcSet('+i+',\'name\',this.value)" />'+
+      '<button style="'+delStyle+'" onclick="__nt.mcDel('+i+')">删</button></div>';
+  }).join("");
+  return '<div class="card"><h2>编辑名单 · '+esc(sel.class_name||"")+'</h2>'+
+    '<div class="muted" style="margin-bottom:8px">改完点「保存到全校名册」，同班各科老师立刻看到；同事刚改过会提示冲突，不会覆盖。</div>'+
+    rows+
+    '<button class="btn ghost" onclick="__nt.mcAdd()">＋ 添加学生</button>'+
+    '<button class="btn" onclick="__nt.mcSave()">保存到全校名册</button>'+
+    '<button class="btn ghost" onclick="__nt.mcCancel()">取消</button></div>';
+}
+function mcQrImg(code,size){
+  try{
+    var link=location.origin+"/p/?c="+encodeURIComponent(code);
+    var qr=window.qrcode(0,"M");
+    qr.addData(link); qr.make();
+    return qr.createImgTag(3,4).replace("<img",
+      '<img style="width:'+size+'px;height:'+size+'px;border-radius:6px;background:#fff;display:block"');
+  }catch(e){ return ""; }
+}
+function mcCodeItems(){
+  var r=S.mcCodes;
+  return ((r&&r.items)||[]).filter(function(x){ return x&&x.code; });
+}
+function mcCodesHtml(sel){
+  var r=S.mcCodes;
+  if(!r||r.class_id!==sel.class_id) return "";
+  var items=mcCodeItems();
+  var rows=items.map(function(x,i){
+    return '<div class="stu" style="align-items:center;gap:10px" onclick="__nt.mcQr('+i+')">'+
+      '<span class="no">'+esc(x.no||"")+'</span>'+
+      '<span style="flex:1;min-width:0">'+esc(x.name||"")+
+        '<div class="muted" style="font-family:Consolas,monospace;letter-spacing:.5px">'+esc(x.code)+'</div></span>'+
+      mcQrImg(x.code,66)+
+    '</div>';
+  }).join("");
+  var body=items.length
+    ? '<div class="muted" style="margin-bottom:8px">本次 '+items.length+' 张'+(r.denied?("，另有 "+r.denied+" 人被拒（需班主任）"):"")+
+      '；一码一人、7 天内有效。点任一行放大二维码给家长扫，或复制全部文字码。</div>'+
+      '<div style="margin-bottom:8px">'+rows+'</div>'+
+      '<div class="row"><button class="btn ghost" onclick="__nt.mcCopyCodes()">复制全部短码</button></div>'
+    : '<div class="empty" style="padding:10px 0">没有可发的码'+(r.message?("："+esc(r.message)):"")+'</div>';
+  return '<div class="card"><h2>家长码 · '+esc(sel.class_name||"")+'</h2>'+body+'</div>';
+}
+function mcSel(){
+  var d=S.myClass;
+  if(!d||!d.ok) return null;
+  var cs=d.classes||[];
+  for(var i=0;i<cs.length;i++){ if(cs[i].class_id===S.mcSel) return cs[i]; }
+  return cs[0]||null;
+}
+function mcCopy(text){
+  var t=String(text||"");
+  if(!t){ toast("没有可复制的内容"); return; }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast("已复制"); },function(){ toast(t); });
+      return;
+    }
+  }catch(e){}
+  toast(t);
+}
+function scoreChip(label, active, action){
+  return '<button onclick="'+action+'" style="border:1px solid var(--line);background:'+
+    (active?'var(--btn)':'var(--ghost)')+';color:'+(active?'#fff':'var(--fg)')+
+    ';border-radius:999px;padding:6px 11px;font-size:12.5px;font-family:inherit;margin:0 6px 6px 0">'+
+    esc(label)+'</button>';
+}
+function scoreFiltered(){
+  return (S.scores||[]).filter(function(e){
+    if(S.scoreGrade!=="all" && (e.grade||"")!==S.scoreGrade) return false;
+    if(S.scoreSubject!=="all" && (e.subject||"")!==S.scoreSubject) return false;
+    return true;
+  });
+}
+function scoreAccessText(a){
+  return a==="owner"?"我上传的 · 可改"
+    :a==="school"?"教务干事视角"
+    :a==="grade"?"年级干事视角"
+    :a==="lead"?"备课组长视角"
+    :a==="subject"?"同年级汇总 · 本人班级明细"
+    :"";
+}
+// ── 成绩按班级分页签：all = 合并；__none__ = 未分班；其它 = 班名 ──
+var SCORE_NONE_CLASS="__none__";
+function scoreClassKey(name){ return String(name||"").trim()||SCORE_NONE_CLASS; }
+function scoreClassLabel(key){ return key===SCORE_NONE_CLASS?"未分班":String(key||""); }
+function scoreClassList(classes,students){
+  var seen={}, arr=[];
+  (classes||[]).forEach(function(c){
+    var k=scoreClassKey(c.class_name);
+    if(!seen[k]){ seen[k]={key:k,name:String(c.class_name||""),count:0}; arr.push(seen[k]); }
+  });
+  (students||[]).forEach(function(s){
+    var k=scoreClassKey(s.class_name);
+    if(!seen[k]){ seen[k]={key:k,name:String(s.class_name||""),count:0}; arr.push(seen[k]); }
+    seen[k].count++;
+  });
+  return arr;
+}
+function scoreClassTabs(list,current,setter,total,unit){
+  if(list.length<=1) return "";
+  var h='<div class="card"><div class="ct">班级</div>'+
+    scoreChip("全部 "+total+(unit||" 人"),current==="all",setter+"('all')");
+  list.forEach(function(c){
+    h+=scoreChip((c.name||"未分班")+" "+c.count+(unit||" 人"),
+      current===c.key,setter+"('"+esc(c.key)+"')");
+  });
+  return h+'</div>';
+}
+function scoreInClass(row,current){
+  return current==="all" || scoreClassKey(row.class_name)===current;
+}
+function scoresHtml(){
+  if(S.archiveOpen) return archiveHtml();
+  if(S.groupId) return groupTableHtml();
+  if(S.examId) return examDetailHtml();
+  var arr=scoreFiltered();
+  var all=S.scores||[];
+  var scope=S.scoreScope||{}, ov=S.scoreOverview||{};
+  var cards="";
+  if(scope&&scope.ok){
+    cards+='<div class="card"><div class="ct">我的成绩视角</div>'+
+      '<div class="hint">'+esc(scope.access_summary||"")+'</div>'+
+      (ov&&ov.ok&&ov.total?'<div class="hint">可查看：'+esc(String(ov.total.exams||0))+' 场 · '+
+        esc(String(ov.total.students||0))+' 人次</div>':'')+
+      '</div>';
+  }
+  var grades=[], subjects=[];
+  all.forEach(function(e){
+    if(e.grade && grades.indexOf(e.grade)<0) grades.push(e.grade);
+    if(e.subject && subjects.indexOf(e.subject)<0) subjects.push(e.subject);
+  });
+  if(grades.length>1||subjects.length>1){
+    var chips="";
+    if(grades.length>1){
+      chips+=scoreChip("全部年级",S.scoreGrade==="all","__nt.setScoreGrade('all')");
+      grades.forEach(function(g){ chips+=scoreChip(g,S.scoreGrade===g,"__nt.setScoreGrade('"+esc(g)+"')"); });
+      chips+="<div style='height:4px'></div>";
+    }
+    if(subjects.length>1){
+      chips+=scoreChip("全部科目",S.scoreSubject==="all","__nt.setScoreSubject('all')");
+      subjects.forEach(function(s){ chips+=scoreChip(s,S.scoreSubject===s,"__nt.setScoreSubject('"+esc(s)+"')"); });
+    }
+    cards+='<div class="card"><div class="ct">筛选</div>'+chips+'</div>';
+  }
+  var groupCard="";
+  var gs=S.groups||[];
+  if(S.groupsLoading){
+    groupCard='<div class="card"><div class="ct">统考总分</div><div class="hint">正在加载批次…</div></div>';
+  }else if(gs.length){
+    groupCard='<div class="card"><div class="ct">统考总分</div>'+
+      gs.map(function(g){
+        var meta=[g.grade,g.date].filter(Boolean).join(" · ");
+        var subs=(g.subjects||[]).join("、");
+        return '<button class="exam" style="display:block;width:100%;text-align:left;font-family:inherit;color:inherit" '+
+          'onclick="__nt.openGroup(\''+esc(g.group_id)+'\')">'+
+          '<div class="t">'+esc(g.name||"考试批次")+'</div>'+
+          (meta?'<div class="m">'+esc(meta)+'</div>':'')+
+          '<div class="m">'+esc(String(g.exams||0))+' 场'+(subs?' · '+esc(subs):'')+'</div>'+
+          '<div class="m">各科合成总分 · 同分可按指定科目排 · 查看 ›</div></button>';
+      }).join("")+'</div>';
+  }
+  var body;
+  if(S.loading) body='<div class="empty">正在加载…</div>';
+  else if(!arr.length) body='<div class="empty">'+esc(S.dataMsg||"还没有上传过成绩")+'</div>';
+  else{
+    body=arr.map(function(e){
+      var meta=[e.grade,e.subject,e.term,e.date].filter(Boolean).join(" · ");
+      var who=e.mine?"我上传的":(e.owner_name?e.owner_name+" 老师":"同事");
+      return '<button class="exam" style="display:block;width:100%;text-align:left;font-family:inherit;color:inherit" '+
+        'onclick="__nt.openExam(\''+esc(e.exam_id)+'\')">'+
+        '<div class="t">'+esc(e.name||"未命名考试")+'</div>'+
+        (meta?'<div class="m">'+esc(meta)+'</div>':'')+
+        '<div class="m">'+esc(e.class_names||"—")+' · '+esc(String(e.student_count||0))+' 人 · '+esc(who)+'</div>'+
+        '<div class="m">'+esc(scoreAccessText(e.access))+' · 查看明细 ›</div></button>';
+    }).join("");
+  }
+  return subHead("成绩场次","本机同步到云端的考试（按职务与任教范围可见）")+cards+groupCard+body+
+    '<div class="foot">判分后电脑端会自动上传；家长绑定码在电脑端生成。</div>';
+}
+function examDetailHtml(){
+  if(S.examLoading){
+    return '<div class="hd"><button class="backbtn" onclick="__nt.closeExam()">‹</button><div style="flex:1"><h1 style="font-size:18px">成绩明细</h1></div></div>'+
+      '<div class="empty">正在加载…</div>';
+  }
+  var d=S.exam;
+  if(!d||!d.ok){
+    return '<div class="hd"><button class="backbtn" onclick="__nt.closeExam()">‹</button><div style="flex:1"><h1 style="font-size:18px">成绩明细</h1></div></div>'+
+      '<div class="empty">'+esc(S.dataMsg||"打不开这场考试")+'</div>'+
+      '<button class="btn ghost" onclick="__nt.closeExam()">返回场次列表</button>';
+  }
+  var ex=d.exam||{}, ov=d.overall||{};
+  var meta=[ex.grade,ex.subject,ex.term,ex.date].filter(Boolean).join(" · ");
+  var accessTxt=scoreAccessText(d.access);
+  var head='<div class="card"><h2>'+esc(ex.name||"考试")+'</h2>'+
+    (meta?'<div class="muted" style="margin-bottom:8px">'+esc(meta)+'</div>':'')+
+    kv("平均分",ov.avg==null?"—":String(ov.avg))+
+    kv("满分",ov.full==null?"—":String(ov.full))+
+    kv("得分率",ov.rate==null?"—":(ov.rate+"%"))+
+    kv("参考人数",String((d.students||[]).length))+
+    (ex.owner_name?kv("任课老师",ex.owner_name):"")+
+    (accessTxt?kv("我的权限",accessTxt):"")+
+    (d.detail_limited?'<div class="hint" style="margin-top:8px">同年级本科目可以看整体汇总；每生明细只显示你任教的班级。</div>':'')+
+    '</div>';
+  var allStudents=(d.students||[]);
+  var clsList=scoreClassList(d.classes,allStudents);
+  if(S.examClass!=="all" && !clsList.some(function(c){ return c.key===S.examClass; })) S.examClass="all";
+  var students=allStudents.filter(function(s){ return scoreInClass(s,S.examClass); });
+  var cls=(d.classes||[]).filter(function(c){
+    return S.examClass==="all" || scoreClassKey(c.class_name)===S.examClass;
+  }).map(function(c){
+    return '<div class="exam"><div class="t">'+esc(c.class_name||"未分班")+'</div>'+
+      '<div class="m">'+esc(String(c.count||0))+' 人 · 平均 '+esc(String(c.avg))+' · 最高 '+esc(String(c.max))+' · 最低 '+esc(String(c.min))+'</div>'+
+      '<div class="m">及格率 '+esc(String(c.pass_rate))+'% · 优秀率 '+esc(String(c.excellent_rate))+'%</div></div>';
+  }).join("");
+  var rows=students.map(function(s){
+    var rank="";
+    if(s.rank) rank="班内 "+esc(String(s.rank))+"/"+esc(String(s.class_count||""));
+    if(s.grade_rank) rank+=(rank?" · ":"")+"年级 "+esc(String(s.grade_rank))+"/"+esc(String(s.grade_count||""));
+    var key=s.score_key||s.student_key||"";
+    var pages=(s.archive_pages||[]).join(",");
+    var img=(pages&&key)?'<button class="fchip" style="margin-left:6px" '+
+      'onclick="__nt.openArchive(\''+esc(s.exam_id||ex.exam_id||"")+'\',\''+esc(key)+'\',\''+
+      esc(s.name||"")+'\',\''+pages+'\')">图</button>':'';
+    return '<div class="stu"><span class="no">'+esc(s.no||"")+'</span>'+
+      '<span style="flex:1;min-width:0">'+esc(s.name||"")+
+      (s.class_name?'<span class="muted" style="font-size:12px"> · '+esc(s.class_name)+'</span>':'')+'</span>'+
+      '<span style="font-weight:650">'+esc(String(s.total))+'</span>'+
+      '<span class="muted" style="font-size:12px;min-width:86px;text-align:right">'+rank+'</span>'+img+'</div>';
+  }).join("");
+  var sortBar='<div class="card"><div class="ct">排序</div>'+
+    scoreChip("总分↓",S.examSort==="total","__nt.setExamSort('total')")+
+    scoreChip("得分率↓",S.examSort==="rate","__nt.setExamSort('rate')")+
+    scoreChip("学号↑",S.examSort==="no","__nt.setExamSort('no')")+
+    scoreChip("姓名↑",S.examSort==="name","__nt.setExamSort('name')")+
+    scoreChip("班级↑",S.examSort==="class","__nt.setExamSort('class')")+
+    '</div>';
+  if(!rows) rows='<div class="empty">'+(S.examClass==="all"?"这场考试还没有学生成绩":scoreClassLabel(S.examClass)+"还没有学生成绩")+'</div>';
+  var classTabs=scoreClassTabs(clsList,S.examClass,"__nt.setExamClass",allStudents.length," 人");
+  var classSec=cls?'<div class="sec">'+(S.examClass==="all"?"班级统计":scoreClassLabel(S.examClass)+"统计")+'</div>'+cls:'';
+  return '<div class="hd"><button class="backbtn" onclick="__nt.closeExam()">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">成绩明细</h1>'+
+    (ex.name?'<div class="sub">'+esc(ex.name)+'</div>':'')+'</div></div>'+
+    head+classTabs+classSec+
+    sortBar+
+    '<div class="sec">学生成绩'+(S.examClass==="all"?"":" · "+esc(scoreClassLabel(S.examClass)))+'</div>'+
+    '<div class="classblk">'+rows+'</div>'+
+    '<div class="foot">点「图」看这名学生的批改图（本机没存时从云端取）；数据来自电脑端上传的成绩。</div>';
+}
+// ── 批改图（一个学生可能有多页，逐页纵向排列，长按可保存）─────────
+function archiveHtml(){
+  var pages=(S.archivePages||[]);
+  var hd='<div class="hd"><button class="backbtn" onclick="__nt.closeArchive()">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">'+esc(S.archiveName||"批改图")+'</h1>'+
+    '<div class="sub">共 '+pages.length+' 页 · 长按图片可保存到相册</div></div></div>';
+  if(!pages.length) return hd+'<div class="empty">没有可显示的批改图</div>';
+  var jump=pages.length>1?'<div class="card"><div class="ct">跳到第几页</div>'+
+    pages.map(function(p){ return scoreChip("第 "+p+" 页",false,"__nt.archiveJump("+p+")"); }).join("")+'</div>':'';
+  var imgs=pages.map(function(p){
+    var url="/api/nova/exam/archive/image?exam_id="+encodeURIComponent(S.archiveExamId)+
+      "&student_key="+encodeURIComponent(S.archiveKey)+"&page="+p+"&token="+encodeURIComponent(S.token);
+    return '<div class="card" id="arch-p'+p+'" style="padding:6px">'+
+      '<div class="muted" style="font-size:12px;padding:4px 2px">第 '+p+' 页</div>'+
+      '<img src="'+url+'" style="width:100%;border-radius:8px;display:block" loading="lazy" alt="第'+p+'页"/></div>';
+  }).join("");
+  return hd+jump+imgs+'<div class="foot">双指/双击可放大；长按图片保存到相册。</div>';
+}
+// ── 统考总分表（月考/统考：各科合成总分，同分按指定科目排）─────────────
+function groupTableHtml(){
+  if(S.groupLoading){
+    return '<div class="hd"><button class="backbtn" onclick="__nt.closeGroup()">‹</button>'+
+      '<div style="flex:1"><h1 style="font-size:18px">统考总分</h1></div></div>'+
+      '<div class="empty">正在加载…</div>';
+  }
+  var d=S.group;
+  if(!d||!d.ok){
+    return '<div class="hd"><button class="backbtn" onclick="__nt.closeGroup()">‹</button>'+
+      '<div style="flex:1"><h1 style="font-size:18px">统考总分</h1></div></div>'+
+      '<div class="empty">'+esc(S.dataMsg||"打不开这个批次")+'</div>'+
+      '<button class="btn ghost" onclick="__nt.closeGroup()">返回场次列表</button>';
+  }
+  var g=d.group||{}, ov=d.overall||{};
+  var subs=(d.subjects||[]).map(function(x){ return x.subject; });
+  var head='<div class="card"><h2>'+esc(g.name||"考试批次")+'</h2>'+
+    '<div class="muted" style="margin-bottom:8px">'+
+      esc([g.grade,g.date].filter(Boolean).join(" · "))+' · '+esc(String((d.students||[]).length))+' 人</div>'+
+    kv("均分",ov.avg==null?"—":String(ov.avg))+
+    kv("满分",ov.full==null||!ov.full?"—":String(ov.full))+
+    kv("得分率",ov.rate==null?"—":(ov.rate+"%"))+
+    (d.full_rows?'':'<div class="hint" style="margin-top:8px">总分表只显示本人班级；名次按全年级全部参考学生算。</div>')+
+    ((d.hidden_subjects&&d.hidden_subjects.length)?'<div class="hint">另有 '+esc(d.hidden_subjects.join("、"))+' 没有查看权限，总分按可见科目合计。</div>':'')+
+    '</div>';
+
+  var sortBar='<div class="card"><div class="ct">排序</div>'+
+    scoreChip("总分↓",S.groupSort==="total","__nt.setGroupSort('total')");
+  subs.forEach(function(s){
+    sortBar+=scoreChip(s+"↓",S.groupSort==="subject:"+s,"__nt.setGroupSort('subject:"+esc(s)+"')");
+  });
+  sortBar+=scoreChip("学号↑",S.groupSort==="no","__nt.setGroupSort('no')")+
+    scoreChip("姓名↑",S.groupSort==="name","__nt.setGroupSort('name')")+
+    scoreChip("班级↑",S.groupSort==="class","__nt.setGroupSort('class')")+
+    '</div>';
+
+  var tieBar="";
+  if(subs.length>1){
+    tieBar='<div class="card"><div class="ct">同分按</div>'+
+      scoreChip("不设",!S.groupTie,"__nt.setGroupTie('')");
+    subs.forEach(function(s){
+      tieBar+=scoreChip(s,S.groupTie==="subject:"+s,"__nt.setGroupTie('subject:"+esc(s)+"')");
+    });
+    tieBar+=scoreChip("学号",S.groupTie==="no","__nt.setGroupTie('no')")+
+      scoreChip("姓名",S.groupTie==="name","__nt.setGroupTie('name')")+'</div>';
+  }
+
+  var th='<th style="text-align:left">班级</th><th style="text-align:left">学号</th><th style="text-align:left">姓名</th>';
+  subs.forEach(function(s){ th+='<th style="text-align:right">'+esc(s)+'</th>'; });
+  th+='<th style="text-align:right">总分</th><th style="text-align:right">得分率</th><th style="text-align:left">名次</th>';
+  var allStudents=(d.students||[]);
+  var clsList=scoreClassList([],allStudents);
+  if(S.groupClass!=="all" && !clsList.some(function(c){ return c.key===S.groupClass; })) S.groupClass="all";
+  var shown=allStudents.filter(function(r){ return scoreInClass(r,S.groupClass); });
+  var rows=shown.map(function(r){
+    var tds='<td style="text-align:left">'+esc(r.class_name||"")+'</td>'+
+      '<td style="text-align:left">'+esc(r.no||"")+'</td>'+
+      '<td style="text-align:left">'+esc(r.name||"")+'</td>';
+    subs.forEach(function(s){
+      var v=(r.subjects||{})[s];
+      tds+='<td style="text-align:right'+(v==null?';color:var(--muted)':'')+'">'+
+        (v==null?"—":esc(String(v)))+'</td>';
+    });
+    var rank="班内 "+esc(String(r.class_rank||""))+"/"+esc(String(r.class_count||""));
+    if(r.grade_rank) rank+=" · 年级 "+esc(String(r.grade_rank))+"/"+esc(String(r.grade_count||""));
+    tds+='<td style="text-align:right;font-weight:700">'+esc(String(r.total))+'</td>'+
+      '<td style="text-align:right">'+esc(String(r.rate||0))+'%</td>'+
+      '<td style="text-align:left;font-size:11px;color:var(--muted)">'+rank+
+        (r.complete?'':' · 缺'+esc((r.missing||[]).join("、")))+'</td>';
+    return '<tr style="border-top:1px solid var(--line)">'+tds+'</tr>';
+  }).join("");
+  if(!rows){
+    rows='<tr><td colspan="'+(subs.length+6)+'" style="padding:16px;text-align:center;color:var(--muted)">'+
+      (S.groupClass==="all"?"还没有成绩：等各科老师上传后自动出现"
+        :esc(scoreClassLabel(S.groupClass))+"还没有成绩")+'</td></tr>';
+  }
+  var table='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);'+
+    'border:1px solid var(--line);border-radius:10px;padding:4px 8px">'+
+    '<table style="border-collapse:collapse;min-width:100%;font-size:12px;white-space:nowrap">'+
+    '<thead><tr style="color:var(--muted);font-size:11px">'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  var classTabs=scoreClassTabs(clsList,S.groupClass,"__nt.setGroupClass",allStudents.length," 人");
+
+  return '<div class="hd"><button class="backbtn" onclick="__nt.closeGroup()">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">统考总分</h1>'+
+    (g.name?'<div class="sub">'+esc(g.name)+'</div>':'')+'</div></div>'+
+    head+classTabs+sortBar+tieBar+
+    '<div class="sec">总分表'+(S.groupClass==="all"?"":" · "+esc(scoreClassLabel(S.groupClass)))+'</div>'+table+
+    '<div class="foot">只统计你能看到的科目与班级；名次按同年级全部参考学生算，缺考不参与平均分。</div>';
+}
+// ── 计时与随机点名（手机端，和电脑端课堂工具同一套能力）─────────────
+function mmss(s){
+  s=Math.max(0,Math.floor(s||0));
+  var m=Math.floor(s/60), r=s%60;
+  return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;
+}
+function curClass(){
+  var arr=S.roster||[];
+  if(!arr.length) return null;
+  for(var i=0;i<arr.length;i++){ if(String(arr[i].id)===String(S.toolClass)) return arr[i]; }
+  return arr[0];
+}
+function toolPool(cls){
+  var cid=String(cls.id||"");
+  if(!S.toolPool||S.toolPool.cid!==cid){
+    S.toolPool=(cls.students||[]).map(function(s){ return String(s.name||"").trim(); }).filter(Boolean);
+    S.toolPool.cid=cid;
+  }
+  return S.toolPool;
+}
+function loadGroups(){
+  try{
+    var raw=JSON.parse(localStorage.getItem("nova_groups")||"null");
+    if(raw&&raw.length) return raw;
+  }catch(e){}
+  return [{name:"第一组",score:0},{name:"第二组",score:0},{name:"第三组",score:0},{name:"第四组",score:0}];
+}
+function saveGroups(){ try{ localStorage.setItem("nova_groups",JSON.stringify(S.toolGroups||[])); }catch(e){} }
+function paintTimer(){
+  var d=document.getElementById("timerBig");
+  if(d) d.textContent=mmss(S.toolLeft);
+  var b=document.getElementById("timerBar");
+  if(b) b.style.width=(S.toolTotal>0?Math.max(0,Math.min(100,S.toolLeft/S.toolTotal*100)):0)+"%";
+  var btn=document.getElementById("timerBtn");
+  if(btn) btn.textContent=S.toolRun?"暂停":"开始";
+}
+function stopTick(){ if(S.toolTick){ clearInterval(S.toolTick); S.toolTick=null; } }
+function startTick(){
+  stopTick();
+  S.toolTick=setInterval(function(){
+    S.toolLeft--;
+    if(S.toolLeft<=0){ S.toolLeft=0; S.toolRun=false; stopTick(); paintTimer(); beep(); return; }
+    paintTimer();
+  },1000);
+  paintTimer();
+}
+function beep(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      var ac=S.audio||(S.audio=new AC());
+      var o=ac.createOscillator(), g=ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.type="sine"; o.frequency.value=880;
+      g.gain.setValueAtTime(0.001,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.22,ac.currentTime+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.85);
+      o.start(); o.stop(ac.currentTime+0.9);
+    }
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([200,110,200]); }catch(e){}
+}
+function toolsHtml(){
+  var hd=subHead("计时与随机点名","课堂计时、随机抽人、小组计分");
+  var cls=curClass();
+  if(!cls){
+    return hd+(S.loading?'<div class="empty">正在加载名册…</div>':'<div class="empty">'+esc(S.dataMsg||"名册还没有同步到云端")+'</div>')+
+      '<div class="foot">在电脑端「班级名单」维护学生后，手机会自动同步。</div>';
+  }
+  if(!S.toolClass) S.toolClass=String(cls.id);
+  if(!S.toolGroups) S.toolGroups=loadGroups();
+  var tabs=(S.roster||[]).map(function(c){
+    return '<button class="tab'+(String(c.id)===String(S.toolClass)?" on":"")+'" onclick="__nt.pickToolClass(\''+esc(c.id)+'\')">'+esc(c.name||"未命名班级")+'</button>';
+  }).join("");
+  var pool=toolPool(cls);
+  var pct=S.toolTotal>0?Math.max(0,Math.min(100,S.toolLeft/S.toolTotal*100)):0;
+  var timer='<div class="card"><h2>课堂计时</h2>'+
+    '<div class="big" id="timerBig">'+mmss(S.toolLeft)+'</div>'+
+    '<div style="height:6px;border-radius:999px;background:var(--ghost);overflow:hidden;margin:2px 0 4px">'+
+      '<div id="timerBar" style="height:100%;width:'+pct+'%;background:var(--pri);transition:width .3s"></div></div>'+
+    '<div class="seg2">'+[60,180,300,600].map(function(v){
+      return '<button class="'+(S.toolTotal===v?"on":"")+'" onclick="__nt.setTimer('+v+')">'+(v/60)+' 分</button>';
+    }).join("")+'</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" id="timerBtn" onclick="__nt.toggleTimer()">'+(S.toolRun?"暂停":"开始")+'</button>'+
+    '<button class="btn ghost" onclick="__nt.resetTimer()">重置</button></div></div>';
+  var roll='<div class="card"><h2>随机点名</h2>'+
+    '<div class="big name">'+esc(S.toolName||"—")+'</div>'+
+    '<div class="muted" style="text-align:center">本轮还剩 '+pool.length+' 人</div>'+
+    '<button class="btn" onclick="__nt.roll()">抽一个</button>'+
+    '<button class="btn ghost" onclick="__nt.rollReset()">重置本轮</button></div>';
+  var grp='<div class="card"><h2>小组计分</h2>'+
+    (S.toolGroups||[]).map(function(g,i){
+      return '<div class="grp"><span class="n">'+esc(g.name)+'</span>'+
+        '<button onclick="__nt.grp('+i+',-1)">−</button><span class="v">'+g.score+'</span>'+
+        '<button onclick="__nt.grp('+i+',1)">+</button></div>';
+    }).join("")+
+    '<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="__nt.grpNew()">加一组</button>'+
+    '<button class="btn ghost" onclick="__nt.grpReset()">全部清零</button></div></div>';
+  return hd+'<div class="tabs">'+tabs+'</div>'+timer+roll+grp+
+    '<div class="foot">计时到点会响提示音并震动；小组计分保存在这台手机上。</div>';
+}
+
+// ── 家长管理（老师侧）：直接按班级名册看注册情况，不再要求先选一场考试 ──
+function pCell(n,label,color){
+  return '<div style="flex:1"><div style="font-size:22px;font-weight:750;line-height:1.1'+
+    (color?';color:'+color:'')+'">'+esc(String(n||0))+'</div>'+
+    '<div class="muted" style="margin-top:3px">'+esc(label)+'</div></div>';
+}
+function parentRow(ci,si,it){
+  var full=it.parents>=(S.parents.parent_limit||3);
+  var state=it.parents>0
+    ? '已注册 '+esc(String(it.parents))+' 位家长'+(full?' · 已满':'')
+    : '还没有家长注册';
+  return '<div class="sturow" onclick="__nt.openFamilyIdx('+ci+','+si+')">'+
+    '<span class="no">'+esc(it.no||"")+'</span>'+
+    '<span class="g">'+esc(it.name||"")+(it.pending_codes?'<span class="tagm">待用码</span>':'')+
+      '<div class="s">'+state+(it.class_name?' · '+esc(it.class_name):'')+'</div></span>'+
+    '<span style="color:var(--muted)">›</span></div>';
+}
+function parentsHtml(){
+  if(S.famKey) return famHtml();
+  var hd=subHead("家长管理","按班级名册统计，注册与未注册一眼看完");
+  if(S.parentsLoading) return hd+'<div class="empty">正在统计家长注册情况…</div>';
+  var p=S.parents;
+  if(!p||!p.ok){
+    var why=(p&&p.error)?et(p.error):(S.parentsMsg||"还没有班级名册");
+    return hd+'<div class="empty">'+esc(why)+'</div>'+
+      '<div class="foot">先在电脑端「小考线 → 班级名册」上传名册并同步到云端，手机上就能直接查看。</div>';
+  }
+  var t=p.totals||{};
+  var chips=[["all","全部"],["unbound","未注册"],["bound","已注册"]].map(function(x){
+    return '<button class="fchip'+(S.parentFilter===x[0]?" on":"")+'" onclick="__nt.pfilter(\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join("");
+  var summary='<div class="card" style="padding:14px">'+
+    '<div style="display:flex;gap:8px;text-align:center">'+
+      pCell(t.students,"学生")+pCell(t.bound,"已有家长")+
+      pCell(t.unbound,"未注册",'var(--bad)')+pCell(t.pending,"待用码")+
+    '</div>'+
+    '<div class="muted" style="margin-top:10px">家长注册率 '+esc(String(t.rate||0))+'% · 每个学生最多 '+
+      esc(String(p.parent_limit||3))+' 个账号（老师发码 + 家长邀请合计）</div>'+
+    '<div class="fbar" style="margin-top:10px">'+chips+'</div>'+
+  '</div>';
+
+  var blocks=(p.classes||[]).map(function(c,ci){
+    var show=(c.students||[]).filter(function(it){
+      if(S.parentFilter==="bound") return it.parents>0;
+      if(S.parentFilter==="unbound") return !it.parents;
+      return true;
+    });
+    var head='<div class="row" style="justify-content:space-between;margin:0 2px 8px">'+
+      '<b>'+esc(c.class_name||"未命名班级")+'</b>'+
+      '<span class="muted">'+esc(String(c.total||0))+' 人 · 已注册 '+esc(String(c.bound||0))+
+      ' · 未注册 '+esc(String(c.unbound||0))+(c.pending?' · 待用码 '+esc(String(c.pending)):'')+'</span></div>';
+    var rows=show.map(function(it){
+      var si=(c.students||[]).indexOf(it);
+      return parentRow(ci,si,it);
+    }).join("");
+    if(!rows) rows='<div class="empty" style="padding:10px 0">这个筛选下没有学生</div>';
+    return '<div class="card">'+head+rows+'</div>';
+  }).join("");
+
+  return hd+summary+blocks+
+    '<div class="foot">点学生可查看已注册家长、补发绑定码或移除；绑定码明文只在生成时显示一次。</div>';
+}
+function bindHtml(){
+  var hd='<div class="hd"><button class="backbtn" onclick="__nt.closeBind()">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">'+esc(S.bindExamName||"家长绑定")+'</h1>'+
+    '<div class="sub">选学生查看已绑家长</div></div></div>';
+  if(S.bindLoading) return hd+'<div class="empty">正在加载…</div>';
+  var items=(S.bindList&&S.bindList.items)||[];
+  if(!items.length) return hd+'<div class="empty">'+esc(S.dataMsg||"这场考试还没有学生")+'</div>';
+  var rows=items.map(function(it,i){
+    var full=it.parents>=(S.bindList.parent_limit||3);
+    return '<div class="sturow" onclick="__nt.openFamily('+i+')">'+
+      '<span class="no">'+esc(it.no||"")+'</span>'+
+      '<span class="g">'+esc(it.name||"")+(it.pending_codes?'<span class="tagm">有待用码</span>':'')+
+        '<div class="s">'+esc(it.class_name||"")+' · 已绑定 '+esc(String(it.parents||0))+'/'+esc(String(S.bindList.parent_limit||3))+
+        (full?' · 已满':'')+'</div></span>'+
+      '<span style="color:var(--muted)">›</span></div>';
+  }).join("");
+  return hd+'<div class="card">'+rows+'</div>'+
+    '<div class="foot">点学生可以查看手机号（脱敏）、移除绑定或补发绑定码。</div>';
+}
+// ── 云端资料：课件 / 教案 / 练习单 / 题库 / 错题本 / 作业（电脑自动同步上来）──
+function fmtSize(n){
+  n=Number(n||0);
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return Math.round(n/1024)+" KB";
+  return (n/1048576).toFixed(1)+" MB";
+}
+function fileViewable(p){ return /\.(html?|pdf|png|jpe?g|gif|svg|txt|csv)$/i.test(String(p||"")); }
+function fileMeta(f){ var m=f&&f.meta; return (m&&typeof m==="object")?m:{}; }
+function fileVals(key){
+  var seen={}, out=[];
+  (S.files||[]).forEach(function(f){
+    var v=String(fileMeta(f)[key]||"");
+    if(v&&!seen[v]){ seen[v]=1; out.push(v); }
+  });
+  out.sort(function(a,b){ return a<b?-1:(a>b?1:0); });
+  return out;
+}
+function fileChapters(){
+  var seen={}, out=[];
+  (S.files||[]).forEach(function(f){
+    var m=fileMeta(f), id=String(m.chapter||"");
+    if(!id||seen[id]) return;
+    seen[id]=1;
+    out.push({id:id,name:String(m.chapter_name||id)});
+  });
+  out.sort(function(a,b){ return a.name<b.name?-1:(a.name>b.name?1:0); });
+  return out;
+}
+function fbar(label,items,cur,act){
+  if(!items.length) return "";
+  var h='<div class="fbar"><span class="fchip lbl">'+esc(label)+'</span>'+
+    '<button class="fchip'+(cur==="all"?" on":"")+'" onclick="__nt.ff(\''+act+'\',\'all\')">全部</button>';
+  items.forEach(function(it){
+    var val=typeof it==="string"?it:it.id;
+    var name=typeof it==="string"?it:it.name;
+    h+='<button class="fchip'+(cur===val?" on":"")+'" onclick="__nt.ff(\''+act+'\',\''+esc(val)+'\')">'+esc(name)+'</button>';
+  });
+  return h+'</div>';
+}
+function fileFiltered(){
+  return (S.files||[]).filter(function(f){
+    var m=fileMeta(f);
+    if(S.fileGrade!=="all" && String(m.grade||"")!==S.fileGrade) return false;
+    if(S.fileTerm!=="all" && String(m.term||"")!==S.fileTerm) return false;
+    if(S.fileSubject!=="all" && String(m.subject||"")!==S.fileSubject) return false;
+    if(S.fileChapter==="__none") return !String(m.chapter||"");
+    if(S.fileChapter!=="all"){
+      var ids=[String(m.chapter||"")].concat(m.chapter_path instanceof Array?m.chapter_path:[]);
+      if(ids.indexOf(S.fileChapter)<0) return false;
+    }
+    return true;
+  });
+}
+function fileRow(f,i){
+  var m=fileMeta(f), name=String(f.path).split("/").pop();
+  var dir=String(f.path||"").split("/").slice(0,-1).join(" / ");
+  var sub=[fmtSize(f.size), String(m.chapter_name||""), dir, agoText(f.updated_at)||"已同步"]
+    .filter(function(x){ return !!x; }).join(" · ");
+  return '<div class="sturow">'+
+    '<span class="g" style="min-width:0" onclick="__nt.openFile('+i+')">'+esc(name)+
+    '<div class="s">'+esc(sub)+'</div></span>'+
+    '<button class="tagbtn" onclick="event.stopPropagation();__nt.tagFile('+i+')">归类</button></div>';
+}
+function tagPanel(f){
+  var m=fileMeta(f), name=String(f.path).split("/").pop();
+  var d=S.tagDraft||{};
+  function bar(label,items,cur,act){
+    var h='<div class="fbar"><span class="fchip lbl">'+esc(label)+'</span>'+
+      '<button class="fchip'+(cur===""?" on":"")+'" onclick="__nt.tg(\''+act+'\',\'\')">未设置</button>';
+    items.forEach(function(it){
+      var val=typeof it==="string"?it:it.id;
+      var nm=typeof it==="string"?it:it.name;
+      h+='<button class="fchip'+(cur===val?" on":"")+'" onclick="__nt.tg(\''+act+'\',\''+esc(val)+'\')">'+esc(nm)+'</button>';
+    });
+    return h+'</div>';
+  }
+  var chaps=fileChapters();
+  return '<div class="card" id="tagpanel"><h2 style="font-size:13.5px">归类：'+esc(name)+'</h2>'+
+    bar("年级",fileVals("grade"),String(d.grade||""),"grade")+
+    bar("学期",fileVals("term"),String(d.term||""),"term")+
+    bar("学科",fileVals("subject"),String(d.subject||""),"subject")+
+    bar("章节",chaps,String(d.chapter||""),"chapter")+
+    '<div class="row" style="margin-top:10px">'+
+    '<button class="btn ghost" style="margin:0" onclick="__nt.tagClose()">取消</button>'+
+    '<button class="btn" style="margin:0" onclick="__nt.tagSave()">保存归类</button></div>'+
+    (S.fileTagMsg?('<div class="msg info">'+esc(S.fileTagMsg)+'</div>'):"")+
+    '</div>';
+}
+function filesHtml(){
+  if(S.sharedOpen) return sharedFilesHtml();
+  var hd=subHead("云端资料","按章节备课：同一章的课件、教案、练习单集中在一起");
+  var switchBar='<div class="card" style="display:flex;gap:8px">'+
+    '<button class="btn" style="margin:0;flex:1" onclick="__nt.shared(true)">共享资源</button>'+
+    '</div>';
+  if(S.filesLoading) return hd+switchBar+'<div class="empty">正在加载…</div>';
+  var all=S.files||[];
+  if(!all.length){
+    return hd+switchBar+'<div class="empty">'+esc(S.filesMsg||"云端还没有资料")+'</div>'+
+      '<div class="foot">在电脑上登录同一账号后，文档\\Nova讲题课件 里的文件会自动同步上来。</div>';
+  }
+  var editHtml="";
+  if(S.fileEdit){
+    var ef=null;
+    for(var k=0;k<all.length;k++) if(String(all[k].path)===S.fileEdit){ ef=all[k]; break; }
+    if(ef) editHtml=tagPanel(ef); else S.fileEdit="";
+  }
+  var chaps=fileChapters();
+  var untagged=all.filter(function(f){ return !String(fileMeta(f).chapter||""); }).length;
+  if(untagged) chaps=chaps.concat([{id:"__none",name:"未归类（"+untagged+"）"}]);
+  var chips=fbar("年级",fileVals("grade"),S.fileGrade,"g")+
+    fbar("学期",fileVals("term"),S.fileTerm,"t")+
+    fbar("学科",fileVals("subject"),S.fileSubject,"s")+
+    fbar("章节",chaps,S.fileChapter,"c");
+  var arr=fileFiltered();
+  var groups={}, order=[];
+  arr.forEach(function(f){
+    var g=String(fileMeta(f).chapter_name||"未归类");
+    if(!groups[g]){ groups[g]=[]; order.push(g); }
+    groups[g].push(f);
+  });
+  order.sort(function(a,b){
+    if(a==="未归类") return 1;
+    if(b==="未归类") return -1;
+    return a<b?-1:(a>b?1:0);
+  });
+  var body=order.map(function(g){
+    var rows=groups[g].map(function(f){ return fileRow(f,all.indexOf(f)); }).join("");
+    return '<div class="gtitle"><b>'+esc(g)+'</b><span>'+groups[g].length+' 项</span></div>'+
+      '<div class="card">'+rows+'</div>';
+  }).join("");
+  if(!body) body='<div class="empty">这个筛选下没有资料，换个年级或章节试试。</div>';
+  return hd+switchBar+chips+editHtml+body+
+    '<div class="foot">点文件名直接看；点「归类」可以改年级 / 学期 / 章节，电脑与手机会同步。</div>';
+}
+// ── 共享资源（同校老师共享的课件/教案/习题）───────────────────────
+function sharedFilterBar(label, values, cur, act){
+  if(!values||values.length<2) return "";
+  var h='<div class="fbar"><span class="fchip lbl">'+esc(label)+'</span>'+
+    '<button class="fchip'+(cur==="all"?" on":"")+'" onclick="__nt.sf(\''+act+'\',\'all\')">全部</button>';
+  values.forEach(function(v){
+    h+='<button class="fchip'+(cur===v?" on":"")+'" onclick="__nt.sf(\''+act+'\',\''+esc(v)+'\')">'+esc(v)+'</button>';
+  });
+  return h+'</div>';
+}
+function sharedCard(x){
+  var mine=!!x.mine, can=!!x.can_manage;
+  var meta=[x.grade,x.subject,x.kind,x.scope_label].filter(Boolean).join(" · ");
+  var who=(x.owner_name?x.owner_name+" 老师":"同事")+(x.sharers>1?" 等 "+x.sharers+" 人共享":" 共享");
+  var size=x.size>=1048576?((x.size/1048576).toFixed(1)+" MB"):(Math.max(1,Math.round(x.size/1024))+" KB");
+  var busy=S.sharedBusy===x.shared_id;
+  var act='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">';
+  if(x.viewable) act+='<button class="btn" style="margin:0;flex:1;min-width:88px" onclick="__nt.previewShared(\''+esc(x.shared_id)+'\')">预览</button>';
+  act+='<button class="btn ghost" style="margin:0;flex:1;min-width:88px" '+(busy?"disabled":"")+
+    ' onclick="__nt.saveShared(\''+esc(x.shared_id)+'\')">'+(busy?"处理中…":"存到我的库")+'</button>';
+  if(mine) act+='<button class="btn ghost" style="margin:0;min-width:96px" onclick="__nt.revokeShared(\''+esc(x.shared_id)+'\')">取消共享</button>';
+  else if(can) act+='<button class="btn ghost" style="margin:0;min-width:70px" onclick="__nt.hideShared(\''+esc(x.shared_id)+'\')">'+(x.status==="hidden"?"恢复":"下架")+'</button>';
+  act+='</div>';
+  return '<div class="card"><div class="t" style="font-weight:650;font-size:14px">'+esc(x.title||x.name||"共享资料")+
+    (x.status==="hidden"?' <span class="muted" style="font-size:11px">（已下架）</span>':'')+'</div>'+
+    (meta?'<div class="muted" style="font-size:12px;margin-top:3px">'+esc(meta)+'</div>':'')+
+    '<div class="muted" style="font-size:12px;margin-top:2px">'+esc(who)+' · '+esc(size)+
+    (x.chapter?' · 第 '+esc(String(x.chapter))+' 节':'')+'</div>'+act+'</div>';
+}
+function sharedFilesHtml(){
+  var hd='<div class="hd"><button class="backbtn" onclick="__nt.shared(false)">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">共享资源</h1>'+
+    '<div class="sub">同校老师共享的课件 / 教案 / 习题（默认备课组）</div></div></div>';
+  if(S.sharedLoading) return hd+'<div class="empty">正在加载…</div>';
+  var all=S.sharedFiles||[];
+  var grades=[],subjects=[],kinds=[];
+  all.forEach(function(x){
+    if(x.grade&&grades.indexOf(x.grade)<0) grades.push(x.grade);
+    if(x.subject&&subjects.indexOf(x.subject)<0) subjects.push(x.subject);
+    if(x.kind&&kinds.indexOf(x.kind)<0) kinds.push(x.kind);
+  });
+  var chips=sharedFilterBar("年级",grades,S.sharedGrade,"g")+
+    sharedFilterBar("科目",subjects,S.sharedSubject,"s")+
+    sharedFilterBar("类型",kinds,S.sharedKind,"k");
+  var search='<input class="search" placeholder="按标题 / 章节 / 共享人搜索（回车生效）" value="'+esc(S.sharedKeyword)+
+    '" onchange="__nt.sharedSearch(this.value)">';
+  var kw=String(S.sharedKeyword||"").toLowerCase();
+  var items=all.filter(function(x){
+    if(S.sharedGrade!=="all"&&x.grade!==S.sharedGrade) return false;
+    if(S.sharedSubject!=="all"&&x.subject!==S.sharedSubject) return false;
+    if(S.sharedKind!=="all"&&x.kind!==S.sharedKind) return false;
+    if(kw){
+      var blob=[x.title,x.name,x.chapter,x.owner_name,x.subject,x.grade].join(" ").toLowerCase();
+      if(blob.indexOf(kw)<0) return false;
+    }
+    return true;
+  });
+  var body;
+  if(!items.length){
+    body='<div class="empty">'+esc(all.length? "这个筛选下没有共享资源" : (S.sharedMsg||"还没有可见的共享资源"))+'</div>'+
+      (all.length?'':'<div class="foot">在电脑「课件库」里选一份资料，点「共享 ▾ → 备课组」，手机上就能看到。</div>');
+  }else{
+    // 有机房文件夹信息就按文件夹收成一叠（与电脑一致），点开才展开
+    var folderOf=function(x){ return String((x.meta&&x.meta.folder)||""); };
+    var hasFolder=items.some(function(x){ return folderOf(x).length>0; });
+    if(!hasFolder){
+      S.sharedGroupNames=[];
+      body=items.map(sharedCard).join("");
+    }else{
+      var groups={}, order=[];
+      items.forEach(function(x){
+        var g=folderOf(x)||"未分文件夹";
+        if(!groups[g]){ groups[g]=[]; order.push(g); }
+        groups[g].push(x);
+      });
+      order.sort(function(a,b){
+        if(a==="未分文件夹") return 1;
+        if(b==="未分文件夹") return -1;
+        return a<b?-1:(a>b?1:0);
+      });
+      S.sharedGroupNames=order;
+      body=order.map(function(g,gi){
+        var open=!!S.sharedGroups[g];
+        var head='<div class="card" style="display:flex;align-items:center;gap:8px;cursor:pointer" '+
+          'onclick="__nt.sg('+gi+')">'+
+          '<span class="muted" style="width:12px">'+(open?"▾":"▸")+'</span>'+
+          '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650">'+
+            esc(g)+'</span>'+
+          '<span class="muted" style="font-size:12px">'+groups[g].length+' 份</span></div>';
+        return open ? head+groups[g].map(sharedCard).join("") : head;
+      }).join("");
+    }
+  }
+  return hd+chips+search+body+
+    '<div class="foot">共享只在你所在学校内可见；「存到我的库」会拷一份到 共享资源 文件夹，之后可独立修改。</div>';
+}
+function loadFiles(){
+  S.filesLoading=true; S.filesMsg=""; render();
+  api("/nova/files/list","GET").then(function(r){
+    S.filesLoading=false;
+    if(r&&r.ok){
+      var items=(r.items||[]).filter(function(f){
+        // 隐藏内部文件（.nova 目录里是章节树等配置）
+        return String((f&&f.path)||"").split("/")[0].charAt(0)!==".";
+      });
+      var exists={};
+      items.forEach(function(f){ exists[String(f.path)]=1; });
+      S.files=items.filter(function(f){
+        // 课件旁边的 sidecar（同名 .json）不单独展示
+        var p=String((f&&f.path)||"");
+        if(!/\.json$/i.test(p)) return true;
+        return !exists[p.replace(/\.json$/i,".html")];
+      }).sort(function(a,b){
+        return String(b.updated_at||"").localeCompare(String(a.updated_at||""));
+      });
+    }else{ S.filesMsg=et((r&&r.error)||"server_error"); }
+    if(S.view==="files") render();
+  });
+}
+function loadShared(){
+  S.sharedLoading=true; S.sharedMsg=""; S.sharedFiles=null; render();
+  api("/nova/files/shared","GET").then(function(r){
+    S.sharedLoading=false;
+    if(r&&r.ok) S.sharedFiles=r.items||[];
+    else S.sharedMsg=et((r&&r.error)||"server_error");
+    if(S.view==="files"&&S.sharedOpen) render();
+  });
+}
+function loadParents(){
+  S.parentsLoading=true; S.parentsMsg=""; render();
+  api("/nova/scores/parent_overview","GET").then(function(r){
+    S.parentsLoading=false;
+    if(r&&r.ok){ S.parents=r; S.parentsMsg=""; }
+    else{ S.parents=null; S.parentsMsg=et((r&&r.error)||"server_error"); }
+    if(S.view==="parents") render();
+  });
+}
+function loadBindings(exam,name){
+  S.bindExam=String(exam||""); S.bindExamName=name||"";
+  S.bindList=null; S.bindLoading=true; S.dataMsg="";
+  render();
+  api("/nova/scores/bindings?exam_id="+encodeURIComponent(S.bindExam),"GET").then(function(r){
+    S.bindLoading=false;
+    if(r&&r.ok) S.bindList=r;
+    else S.dataMsg=et((r&&r.error)||"server_error");
+    if(S.bindExam) render();
+  });
+}
+function famHtml(){
+  var hd='<div class="hd"><button class="backbtn" onclick="__nt.closeFamily()">‹</button>'+
+    '<div style="flex:1"><h1 style="font-size:18px">'+esc(S.famName||"家长绑定")+'</h1>'+
+    '<div class="sub">'+(S.fam?('已绑定 '+esc(String(S.fam.used||0))+' / '+esc(String(S.fam.limit||3))):"正在读取")+'</div></div></div>';
+  if(S.famLoading) return hd+'<div class="empty">正在加载…</div>';
+  var f=S.fam;
+  if(!f||!f.ok) return hd+'<div class="empty">'+esc(S.famMsg||"读取失败")+'</div>'+
+    '<button class="btn ghost" onclick="__nt.closeFamily()">返回</button>';
+  var members=(f.members||[]).map(function(m){
+    var tag=m.invited_by_teacher?'<span class="tagm">老师发码</span>':'<span class="tagm">家长邀请</span>';
+    return '<div class="fam"><div class="g">'+esc(m.name||"未命名家长")+tag+
+      '<div class="s">'+esc(m.phone_masked||"")+'</div></div>'+
+      '<button class="x" onclick="__nt.unbind('+m.user_no+')">移除</button></div>';
+  }).join("")||'<div class="empty" style="padding:14px 0">还没有家长绑定</div>';
+  var code="";
+  if(S.famCode){
+    code='<div class="codebox">'+esc(S.famCode)+'</div>'+
+      '<div class="row"><button class="btn ghost" onclick="__nt.copyCode()">复制绑定码</button></div>'+
+      '<div class="muted" style="margin-top:8px">一码一人、7 天内有效；家长在 nova 家长页输入即可绑定。</div>';
+  }
+  var can=!!f.can_invite&&!S.famCode;
+  var act=can?'<button class="btn" onclick="__nt.newCode()">生成绑定码</button>'
+    :'<div class="muted">'+(S.famCode?'先把上面的码发给家长':'已满 '+(f.limit||3)+' 个账号，移除后才能再生成')+'</div>';
+  return hd+'<div class="card"><h2>已绑定家长</h2>'+members+'</div>'+
+    '<div class="card"><h2>补发绑定码</h2>'+act+code+'</div>'+
+    '<div class="foot">家长之间可互相邀请，但每个学生最多 3 个账号；老师随时可以移除。</div>';
+}
+function stopScan(){
+  if(S.scanTimer){ clearInterval(S.scanTimer); S.scanTimer=null; }
+  if(S.scanStream){
+    try{ S.scanStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+    S.scanStream=null;
+  }
+  S.scanBusy=false;
+}
+function loadJsQR(){
+  if(window.jsQR) return Promise.resolve(true);
+  if(S.jsqrFail) return Promise.resolve(false);
+  return new Promise(function(res){
+    var s=document.createElement("script");
+    s.src="/m/jsQR.js";
+    s.onload=function(){ res(true); };
+    s.onerror=function(){ S.jsqrFail=true; res(false); };
+    document.head.appendChild(s);
+  });
+}
+function startScan(){
+  stopScan();
+  S.scanDone=false; S.scanResult=""; S.scanMsg="";
+  S.scanMiss=0; S.detectorMiss=0;
+  S.zoomCap=null; S.zoomVal=1; S.zoomSteps=0; S.zoomPending=false; S.swZoom=0;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    S.scanMsg="这个浏览器不支持相机，请在下方粘贴二维码链接。";
+    render(); return;
+  }
+  // 尽量要 1080p：微信能在 1.5 米外秒扫，靠的就是足够高的采集分辨率。
+  // 浏览器给不到会自动降到 720p/480p，不影响使用；解码只在裁剪后的小区域跑，不会因分辨率高而卡。
+  navigator.mediaDevices.getUserMedia({audio:false,video:{
+    facingMode:{ideal:"environment"},
+    width:{ideal:1920}, height:{ideal:1080}
+  }}).then(function(stream){
+    if(S.view!=="scan"){
+      try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      return;
+    }
+    S.scanStream=stream;
+    var v=document.getElementById("cam");
+    if(!v){ stopScan(); return; }
+    v.srcObject=stream;
+    try{ v.play(); }catch(e){}
+    // 连续对焦只在设备支持时启用；手电筒同理（教室光线暗时有用，对着屏幕时一般不需要）
+    try{
+      var track=stream.getVideoTracks()[0];
+      if(track){
+        var cap=track.getCapabilities?track.getCapabilities():null;
+        // 有些浏览器默认只开 640×480，这里尽量抬到 1080p（远距离识别全靠采集分辨率）
+        try{
+          var st=track.getSettings?track.getSettings():null;
+          if(st&&st.width&&st.width<1280&&cap&&cap.width&&cap.width.max>=1280)
+            track.applyConstraints({width:{ideal:Math.min(1920,cap.width.max)},height:{ideal:Math.min(1080,cap.height.max)}});
+        }catch(e){}
+        try{
+          if(cap&&cap.focusMode&&cap.focusMode.indexOf("continuous")>=0)
+            track.applyConstraints({advanced:[{focusMode:"continuous",pointsOfInterest:[{x:0.5,y:0.5}]}]});
+        }catch(e){}
+        // 设备支持数码变焦时记下来：一直扫不到就自动逐步放大（类似微信扫一扫的取景放大）
+        var zc=cap&&cap.zoom;
+        S.zoomCap=(zc&&typeof zc.max==="number"&&zc.max>zc.min)?zc:null;
+        S.zoomVal=S.zoomCap?(typeof zc.min==="number"?zc.min:1):1;
+        S.zoomSteps=0;
+        S.torchAvail=!!(cap&&cap.torch);
+        S.torchOn=false;
+        var tb=document.getElementById("torchBtn");
+        if(tb&&S.torchAvail) tb.style.display="";
+      }
+    }catch(e){}
+    S.scanTimer=setInterval(tickScan,160);
+  }).catch(function(e){
+    S.scanMsg=(e&&e.name==="NotAllowedError")?"相机权限被拒绝：请在浏览器设置里允许后重试":"打不开相机，请在下方粘贴二维码链接";
+    if(S.view==="scan") render();
+  });
+}
+function tickScan(){
+  if(S.scanBusy||!S.scanStream) return;
+  var v=document.getElementById("cam");
+  if(!v||v.readyState<2||!v.videoWidth) return;
+  S.scanBusy=true;
+  var vw=v.videoWidth, vh=v.videoHeight;
+  // 全帧：缩到长边 ≤1120 做快速识别（近处大码、系统原生识别用）
+  var scale=Math.min(1,1120/Math.max(vw,vh));
+  var w=Math.round(vw*scale), h=Math.round(vh*scale);
+  if(!S.canvas) S.canvas=document.createElement("canvas");
+  S.canvas.width=w; S.canvas.height=h;
+  var ctx=S.canvas.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(v,0,0,w,h);
+  decodeCanvas(S.canvas,w,h).then(function(t){
+    if(t){ S.scanBusy=false; onScan(t); return; }
+    S.scanMiss=(S.scanMiss||0)+1;
+    // 中央裁剪：从相机原始帧直接裁（1:1 像素，不先缩小），远距离小码全靠这一步
+    if(S.scanMiss>=4 && S.scanMiss%2===0){
+      var cc=drawCenterRaw(v);
+      var t2=(cc&&window.jsQR)?decodeJsQR(S.canvas2,cc.w,cc.h):"";
+      if(t2){ S.scanBusy=false; onScan(t2); return; }
+    }
+    S.scanBusy=false;
+    // 一直扫不到 → 自动放大一档（仅设备支持数码变焦时），约每 2 秒一步
+    if(S.scanMiss===10||S.scanMiss===22||S.scanMiss===34) autoZoom();
+    // 约 4 秒仍没扫到：多半是贴得太近（失焦/二维码超出画面），只改提示文字，不重绘页面（重绘会重建 video）
+    if(S.scanMiss===25 && !S.zoomSteps && !S.swZoom){
+      var tip=document.getElementById("scanTip");
+      if(tip) tip.textContent="扫不到？把手机退后一点（约一臂距离），让二维码完整在画面里；也可在下方粘贴链接";
+    }
+    if(S.scanMiss===40){
+      var tip3=document.getElementById("scanTip");
+      if(tip3) tip3.textContent="还是扫不到？把手机退后一点或换个角度，也可以点「重新扫描」重置";
+    }
+  }).catch(function(){ S.scanBusy=false; });
+}
+/// 从相机原始帧裁出取景框中央那块（1:1 像素，长边超过 1280 才缩），
+/// 远距离时这是唯一还能保住二维码细节的做法——先缩到 960 再裁会把模块像素丢掉。
+function drawCenterRaw(v){
+  try{
+    var vw=v.videoWidth, vh=v.videoHeight;
+    var ratio=S.swZoom?0.70:0.60;   // 软件放大后取景框同步收窄，裁剪范围跟着变
+    var cw=Math.round(vw*ratio), ch=Math.round(vh*ratio);
+    var s=Math.min(1,1280/Math.max(cw,ch));
+    var ow=Math.round(cw*s), oh=Math.round(ch*s);
+    if(!S.canvas2) S.canvas2=document.createElement("canvas");
+    S.canvas2.width=ow; S.canvas2.height=oh;
+    var c2=S.canvas2.getContext("2d",{willReadFrequently:true});
+    c2.imageSmoothingEnabled=s<1;
+    c2.drawImage(v,(vw-cw)/2,(vh-ch)/2,cw,ch,0,0,ow,oh);
+    return {w:ow,h:oh};
+  }catch(e){ return null; }
+}
+/// 自动放大：设备支持数码变焦就直接放大相机画面；不支持则把取景框中央软件放大（画面与解码同步）。
+function autoZoom(){
+  if(S.zoomCap&&S.zoomSteps<3){
+    if(S.zoomPending) return;
+    var z=S.zoomCap, t=S.scanStream&&S.scanStream.getVideoTracks()[0];
+    if(!t) return;
+    var span=z.max-(typeof z.min==="number"?z.min:1);
+    var step=Math.max(z.step||0.1,span*0.28);
+    var next=Math.min(z.max,(S.zoomVal||z.min||1)+step);
+    if(next<=S.zoomVal+0.001){ S.zoomSteps=3; return; }
+    var p;
+    try{ p=t.applyConstraints({advanced:[{zoom:next}]}); }catch(e){ S.zoomCap=null; return; }
+    if(!p||!p.then){ S.zoomCap=null; return; }
+    S.zoomPending=true;
+    p.then(function(){
+      S.zoomPending=false; S.zoomVal=next; S.zoomSteps++;
+      var tip=document.getElementById("scanTip");
+      if(tip) tip.textContent="已自动放大 ×"+Number(next).toFixed(1)+"，把二维码放在框中央更容易识别";
+    }).catch(function(){ S.zoomPending=false; S.zoomCap=null; });
+    return;
+  }
+  if(!S.swZoom){
+    S.swZoom=1;
+    var box=document.querySelector(".scanbox");
+    if(box) box.className="scanbox z1";
+    var tip2=document.getElementById("scanTip");
+    if(tip2) tip2.textContent="已自动放大 ×1.4，把二维码放在框中央更容易识别";
+  }
+}
+function decodeCanvas(cv,w,h){
+  // 以系统 BarcodeDetector 为主：原生实现快、不拖慢取景。
+  // 只有它连续几帧都没认出来（或直接报错）才让 jsQR 兜底——
+  // 每帧都跑 jsQR 会把手机 CPU 占满、识别频率反而下降，体验比单引擎更差。
+  if(S.detector){
+    return S.detector.detect(cv).then(function(items){
+      var v=(items&&items[0]&&items[0].rawValue)||"";
+      if(v){ S.detectorMiss=0; return v; }
+      S.detectorMiss=(S.detectorMiss||0)+1;
+      return S.detectorMiss>=3?jsQrDecode(cv,w,h):"";
+    }).catch(function(){
+      S.detectorMiss=(S.detectorMiss||0)+3;
+      return jsQrDecode(cv,w,h);
+    });
+  }
+  return jsQrDecode(cv,w,h);
+}
+function jsQrDecode(cv,w,h){
+  if(window.jsQR) return Promise.resolve(decodeJsQR(cv,w,h));
+  return loadJsQR().then(function(ok){ return ok?decodeJsQR(cv,w,h):""; });
+}
+function decodeJsQR(cv,w,h){
+  try{
+    var d=cv.getContext("2d").getImageData(0,0,w,h);
+    var r=window.jsQR(d.data,w,h,{inversionAttempts:"attemptBoth"});
+    return r?r.data:"";
+  }catch(e){ return ""; }
+}
+function onScan(text){
+  stopScan();
+  var t=String(text||"");
+  // 电脑上的局域网总入口（/hub?t=…）：直接打开，里面就有手机输入法、遥控、白板、讲评、小考拍照
+  if(/^https?:\/\//i.test(t) && /\/hub\?t=/.test(t)){ location.href=t; return; }
+  var m=/[?&]k=([A-Za-z0-9_\-]{8,64})/.exec(t);
+  if(m && /\/t\/?/.test(t)){
+    var bm=/[?&]back=([^&#]+)/.exec(t);
+    var back=bm?decodeURIComponent(bm[1]):"";
+    // 顺手记住这台电脑的连接码：之后「小考拍照 / 课堂讲评 / 白板」直接跳到它，不用再扫
+    var bk=/[?&]k=([A-Za-z0-9_\-]{16,64})/.exec(back);
+    if(bk) lsSet("nova_hub_key",bk[1]);
+    S.scanMsg="正在确认登录…"; render();
+    api("/auth/qr/confirm","POST",{key:m[1]}).then(function(r){
+      if(r&&r.ok){
+        S.scanDone=true; S.scanMsg="";
+        // 跟着二维码里的 back 走（云端会按同网/跨网分流到局域网或云端总入口）。
+        // 这样和系统相机扫码是同一条路：一张码就能拿到输入法、遥控、拍照，不会停在首页。
+        if(/^https?:\/\//i.test(back)){ location.href=back; return; }
+        render();
+      }
+      else{ S.scanMsg=et((r&&r.error)||"server_error"); render(); }
+    });
+    return;
+  }
+  S.scanResult=t;
+  render();
+}
+function loadRoster(){
+  S.loading=true; S.dataMsg=""; S.roster=null; render();
+  api("/nova/roster/classes","GET").then(function(r){
+    S.loading=false;
+    if(r&&r.ok){ S.roster=r.classes||[]; if(!S.roster.length) S.dataMsg="名册还没有同步到云端"; }
+    else{ S.dataMsg=et((r&&r.error)||"server_error"); }
+    if(S.view==="roster"||S.view==="tools") render();
+  });
+}
+function loadMyClass(){
+  S.myClassLoading=true; S.myClassMsg=""; render();
+  api("/nova/roster/mine","GET").then(function(r){
+    S.myClassLoading=false;
+    if(r&&r.ok){ S.myClass=r; S.myClassMsg=""; }
+    else{ S.myClass=null; S.myClassMsg=et((r&&r.error)||"server_error"); }
+    if(S.view==="myclass") render();
+  });
+}
+function paintDevices(){
+  var box=document.getElementById("devBox");
+  if(box) box.innerHTML=devicesHtml();
+}
+function loadDevices(){
+  if(!S.token) return;
+  S.devLoading=true; S.devMsg=""; S.devices=null;
+  paintDevices();
+  api("/auth/devices","GET").then(function(r){
+    S.devLoading=false;
+    if(r&&r.ok){ S.devices=r.devices||[]; }
+    else{ S.devMsg=et((r&&r.error)||"server_error"); }
+    paintDevices();
+  });
+}
+function loadScores(){
+  S.loading=true; S.dataMsg=""; S.scores=null; S.groupsLoading=true; render();
+  api("/nova/scores/scope","GET").then(function(sc){
+    if(sc&&sc.ok){ S.scoreScope=sc; if(S.view==="scores") render(); }
+  });
+  api("/nova/scores/overview","GET").then(function(ov){
+    if(ov&&ov.ok){ S.scoreOverview=ov; if(S.view==="scores") render(); }
+  });
+  api("/nova/scores/groups","GET").then(function(gr){
+    S.groupsLoading=false;
+    if(gr&&gr.ok) S.groups=gr.groups||[];
+    else S.groups=[];
+    if(S.view==="scores") render();
+  });
+  api("/nova/scores/list","GET").then(function(r){
+    S.loading=false;
+    if(r&&r.ok){ S.scores=r.exams||[]; if(!S.scores.length) S.dataMsg="还没有上传过成绩"; }
+    else if(r&&r.error==="feature_denied"){ S.dataMsg="本单位还没有开通「成绩上云」，请联系学校管理员。"; }
+    else{ S.dataMsg=et((r&&r.error)||"server_error"); }
+    if(S.view==="scores"||S.view==="parents") render();
+  });
+}
+function render(){
+  if(!S.info){ app.innerHTML=authHtml(); window.scrollTo(0,0); return; }
+  var oldSheet=document.querySelector(".sheet");
+  var keepTop=oldSheet?oldSheet.scrollTop:0;   // 重绘抽屉时保持滚动位置（改主题/标记后不跳回顶部）
+  var body=S.view==="scan"?scanHtml():(S.view==="roster"?rosterHtml():(S.view==="myclass"?myClassHtml():(S.view==="scores"?scoresHtml():(S.view==="tools"?toolsHtml():(S.view==="parents"?parentsHtml():(S.view==="files"?filesHtml():homeHtml()))))));
+  app.innerHTML = body+(S.sheet?sheetHtml():"")+tagSheetHtml();
+  var newSheet=document.querySelector(".sheet");
+  if(newSheet&&keepTop) newSheet.scrollTop=keepTop;
+  window.scrollTo(0,0);
+}
+
+function showErr(e){ S.busy=false; S.msg=et(e); S.msgKind="err"; render(); }
+function showOk(m){ S.busy=false; S.msg=m; S.msgKind="ok"; render(); }
+
+window.__nt={
+  login:function(ev){
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    var phEl=document.getElementById("ph"), pwEl=document.getElementById("pw");
+    var phone=((phEl&&phEl.value)||"").replace(/\s+/g,"");
+    var pwd=(pwEl&&pwEl.value)||"";
+    if(S.busy) return false;
+    if(!phone||!pwd){ showErr("missing_credentials"); return false; }
+    S.phoneDraft=phone; S.busy=true; S.msg="正在登录…"; S.msgKind="info"; render();
+    api("/auth/login","POST",{phone:phone,password:pwd,device_id:S.did}).then(function(r){
+      if(r&&r.ok&&r.token){
+        S.token=r.token; lsSet(LS,r.token); S.info=r; S.busy=false; S.msg=""; S.msgKind="";
+        render(); loadInfo();
+      }else{ S.busy=false; showErr((r&&r.error)||"server_error"); }
+    });
+    return false;
+  },
+  install:function(){
+    if(!installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(function(){ installEvt=null; render(); });
+  },
+  logout:function(){
+    var tk=S.token;
+    stopScan();
+    S.token=""; lsDel(LS); S.info=null; S.msg=""; S.msgKind=""; S.sheet=false;
+    S.view="home"; S.scanDone=false; S.scanResult=""; S.scanMsg=""; S.dataMsg="";
+    document.body.style.overflow="";
+    render();
+    if(tk){ fetch("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tk},body:"{}"}).catch(function(){}); }
+  },
+  retry:function(){ loadInfo(); },
+  sheet:function(v){
+    S.sheet=!!v;
+    if(!S.sheet) S.tagFor="";
+    document.body.style.overflow=S.sheet?"hidden":"";
+    render();
+    if(S.sheet){
+      var t=document.getElementById("tip");
+      if(t) t.style.opacity="0";
+      loadDevices();
+    }
+  },
+  devices:function(){ loadDevices(); },
+  tag:function(did){
+    S.tagFor=did||"";
+    render();
+  },
+  setTag:function(label){
+    var did=S.tagFor;
+    if(!did) return;
+    api("/auth/devices/label","POST",{device_id:did,label:label||""}).then(function(r){
+      if(!r||!r.ok){ toast(et((r&&r.error)||"server_error")); return; }
+      var arr=S.devices||[];
+      for(var i=0;i<arr.length;i++){ if(arr[i].device_id===did) arr[i].label=label||""; }
+      S.tagFor="";
+      render();
+      toast(label?(label==="public"?"已标记为公共电脑":"已标记为个人电脑"):"已清除标记");
+    });
+  },
+  kick:function(did){
+    if(!did) return;
+    if(!confirm("让这台电脑退出登录？\n\n退出后那台电脑需要重新扫码，才能使用你的账号。")) return;
+    S.devBusy=did; paintDevices();
+    api("/auth/devices/revoke","POST",{device_id:did}).then(function(r){
+      S.devBusy="";
+      if(r&&r.ok){ toast("已让该电脑下线"); loadDevices(); }
+      else{ paintDevices(); toast(et((r&&r.error)||"server_error")); }
+    });
+  },
+  soon:function(){ toast("该功能正在开发中，敬请期待"); },
+  // 小考拍照：同一 WiFi 进电脑的局域页（更快）；跨网进云端兜底页的拍照卡
+  photo:function(){
+    var k=lsGet("nova_hub_key");
+    if(!k){ toast("先在电脑上打开「小考」场次，再扫电脑上的二维码"); window.__nt.go("scan"); return; }
+    api("/bridge/"+encodeURIComponent(k)+"/state","GET").then(function(r){
+      if(r&&r.ok&&r.same_net&&r.lan){ location.href=r.lan; return; }
+      location.href="/m/hub/?k="+encodeURIComponent(k)+"#photo";
+    });
+  },
+  setScoreGrade:function(g){
+    S.scoreGrade=String(g||"all"); render();
+  },
+  setScoreSubject:function(s){
+    S.scoreSubject=String(s||"all"); render();
+  },
+  openExam:function(id){
+    if(!id) return;
+    S.examId=String(id); S.exam=null; S.dataMsg=""; S.examClass="all";
+    __nt.reloadExam();
+  },
+  reloadExam:function(){
+    if(!S.examId) return;
+    var path="/nova/scores/exam_detail?exam_id="+encodeURIComponent(S.examId)+
+      "&sort="+encodeURIComponent(S.examSort)+"&order="+encodeURIComponent(S.examOrder);
+    S.examLoading=true; render();
+    api(path,"GET").then(function(r){
+      S.examLoading=false;
+      if(r&&r.ok) S.exam=r;
+      else S.dataMsg=et((r&&r.error)||"server_error");
+      if(S.examId) render();
+    });
+  },
+  setExamSort:function(k){
+    S.examSort=String(k||"total");
+    S.examOrder=(S.examSort==="total"||S.examSort==="rate")?"desc":"asc";
+    __nt.reloadExam();
+  },
+  setExamClass:function(k){
+    S.examClass=String(k||"all");
+    try{ window.scrollTo(0,0); }catch(e){}
+    render();
+  },
+  // 看某个学生的批改图（云端存档；多页一次列出，可跳页）
+  openArchive:function(examId,key,name,pages){
+    if(!key||!S.token) return;
+    S.archiveOpen=true;
+    S.archiveExamId=String(examId||S.examId||"");
+    S.archiveKey=String(key||"");
+    S.archiveName=String(name||"")||"批改图";
+    S.archivePages=String(pages||"").split(",")
+      .map(function(x){ return parseInt(x,10); })
+      .filter(function(x){ return x>0; });
+    if(!S.archivePages.length) S.archivePages=[1];
+    try{ window.scrollTo(0,0); }catch(e){}
+    render();
+  },
+  closeArchive:function(){
+    S.archiveOpen=false; S.archivePages=[]; S.archiveKey=""; S.archiveExamId="";
+    render();
+  },
+  archiveJump:function(p){
+    var el=document.getElementById("arch-p"+p);
+    if(el&&el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"});
+  },
+  closeExam:function(){
+    S.examId=""; S.exam=null; S.examLoading=false; S.dataMsg=""; S.examClass="all";
+    S.archiveOpen=false; S.archivePages=[];
+    render();
+  },
+  // 考试批次（统考总分表）
+  openGroup:function(id){
+    if(!id) return;
+    S.groupId=String(id); S.group=null; S.dataMsg=""; S.groupClass="all";
+    __nt.reloadGroup();
+  },
+  reloadGroup:function(){
+    if(!S.groupId) return;
+    var path="/nova/scores/groups/table?group_id="+encodeURIComponent(S.groupId)+
+      "&sort="+encodeURIComponent(S.groupSort)+"&order="+encodeURIComponent(S.groupOrder)+
+      (S.groupTie?"&tie="+encodeURIComponent(S.groupTie):"");
+    S.groupLoading=true; render();
+    api(path,"GET").then(function(r){
+      S.groupLoading=false;
+      if(r&&r.ok) S.group=r;
+      else S.dataMsg=et((r&&r.error)||"server_error");
+      if(S.groupId) render();
+    });
+  },
+  closeGroup:function(){
+    S.groupId=""; S.group=null; S.groupLoading=false; S.dataMsg=""; S.groupClass="all";
+    render();
+  },
+  setGroupSort:function(k){
+    S.groupSort=String(k||"total");
+    S.groupOrder=(S.groupSort==="total"||S.groupSort.indexOf("subject:")===0)?"desc":"asc";
+    __nt.reloadGroup();
+  },
+  setGroupTie:function(k){
+    S.groupTie=String(k||"");
+    __nt.reloadGroup();
+  },
+  setGroupClass:function(k){
+    S.groupClass=String(k||"all");
+    render();
+  },
+  hub:function(){
+    var k=lsGet("nova_hub_key");
+    if(k){ location.href="/m/hub/?k="+encodeURIComponent(k); return; }
+    toast("先扫描电脑上的二维码，扫描后这里会记住那台电脑");
+    window.__nt.go("scan");
+  },
+  // 电脑端专属：模型密钥、本机文件、打印都在电脑上；成品会自动上云，手机在「课件库」里看
+  desk:function(name){
+    toast("「"+name+"」在电脑上生成；成品会自动同步到云端，手机在「课件库」里就能看");
+  },
+  // 打开云端文件：能直接看的用浏览器打开，Word/PPT 走下载
+  openFile:function(i){
+    var f=(S.files||[])[i];
+    if(!f||!S.token) return;
+    var url="/api/nova/files/raw?path="+encodeURIComponent(f.path)+"&token="+encodeURIComponent(S.token);
+    if(!fileViewable(f.path)) url+="&dl=1";
+    window.open(url,"_blank");
+  },
+  // 共享资源（同校老师彼此可见）
+  shared:function(on){
+    S.sharedOpen=!!on;
+    S.sharedKeyword=""; S.sharedGrade="all"; S.sharedSubject="all"; S.sharedKind="all";
+    render();
+    if(S.sharedOpen) loadShared();
+  },
+  sf:function(act,v){
+    if(act==="g") S.sharedGrade=String(v||"all");
+    else if(act==="s") S.sharedSubject=String(v||"all");
+    else if(act==="k") S.sharedKind=String(v||"all");
+    render();
+  },
+  // 展开 / 收起共享资源里的某个文件夹（gi = 当前分组序号）
+  sg:function(gi){
+    var g=(S.sharedGroupNames||[])[gi]||"";
+    S.sharedGroups[g]=!S.sharedGroups[g];
+    render();
+  },
+  sharedSearch:function(v){ S.sharedKeyword=String(v||"").trim(); render(); },
+  previewShared:function(id){
+    if(!id||!S.token) return;
+    window.open("/api/nova/files/shared/raw?shared_id="+encodeURIComponent(id)+
+      "&token="+encodeURIComponent(S.token),"_blank");
+  },
+  saveShared:function(id){
+    if(!id||S.sharedBusy) return;
+    S.sharedBusy=id; render();
+    api("/nova/files/shared/save","POST",{shared_id:id}).then(function(r){
+      S.sharedBusy="";
+      if(r&&r.ok) toast("已存到我的库："+(r.path||""));
+      else toast("取用失败："+et((r&&r.error)||"server_error"));
+      render();
+    });
+  },
+  revokeShared:function(id){
+    if(!id) return;
+    if(!confirm("取消你的共享？如果别的老师还共享着同一份内容，资源会继续保留。")) return;
+    api("/nova/files/share/revoke","POST",{shared_id:id}).then(function(r){
+      if(r&&r.ok){ toast("已取消共享"); loadShared(); }
+      else toast("取消失败："+et((r&&r.error)||"server_error"));
+    });
+  },
+  hideShared:function(id){
+    if(!id) return;
+    var it=null;
+    (S.sharedFiles||[]).forEach(function(x){ if(x.shared_id===id) it=x; });
+    var act=(it&&it.status==="hidden")?"show":"hide";
+    if(act==="hide"&&!confirm("下架后其他老师在共享库看不到（已存到各自库里的副本不受影响），可随时恢复。")) return;
+    api("/nova/files/share/manage","POST",{shared_id:id,action:act}).then(function(r){
+      if(r&&r.ok){ toast(act==="hide"?"已下架":"已恢复"); loadShared(); }
+      else toast("操作失败："+et((r&&r.error)||"server_error"));
+    });
+  },
+  // 云端资料筛选与归类（按章节备课）
+  ff:function(act,val){
+    if(act==="g") S.fileGrade=val;
+    else if(act==="t") S.fileTerm=val;
+    else if(act==="s") S.fileSubject=val;
+    else if(act==="c") S.fileChapter=val;
+    render();
+  },
+  tagFile:function(i){
+    var f=(S.files||[])[i];
+    if(!f) return;
+    var m=fileMeta(f);
+    S.fileEdit=String(f.path);
+    S.tagDraft={
+      grade:String(m.grade||""), term:String(m.term||""), subject:String(m.subject||""),
+      chapter:String(m.chapter||""), chapter_name:String(m.chapter_name||""),
+      chapter_path:(m.chapter_path instanceof Array)?m.chapter_path.slice():[]
+    };
+    S.fileTagMsg="";
+    render();
+    var el=document.getElementById("tagpanel");
+    if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"});
+  },
+  tagClose:function(){ S.fileEdit=""; S.tagDraft=null; S.fileTagMsg=""; render(); },
+  tg:function(key,val){
+    var d=S.tagDraft;
+    if(!d) return;
+    d[key]=val;
+    if(key==="chapter"){
+      var name="", path=[], arr=S.files||[];
+      if(val){
+        var chaps=fileChapters();
+        for(var i=0;i<chaps.length;i++) if(chaps[i].id===val) name=chaps[i].name;
+        for(var j=0;j<arr.length;j++){
+          var m=fileMeta(arr[j]);
+          if(String(m.chapter||"")===val && m.chapter_path instanceof Array){ path=m.chapter_path.slice(); break; }
+        }
+        if(!path.length) path=[val];
+      }
+      d.chapter_name=name;
+      d.chapter_path=path;
+    }
+    render();
+  },
+  tagSave:function(){
+    var f=null, arr=S.files||[];
+    for(var i=0;i<arr.length;i++) if(String(arr[i].path)===S.fileEdit){ f=arr[i]; break; }
+    if(!f||!S.tagDraft||!S.token) return;
+    var old=fileMeta(f), out={};
+    for(var k in old) if(Object.prototype.hasOwnProperty.call(old,k)) out[k]=old[k];
+    out.grade=S.tagDraft.grade||"";
+    out.term=S.tagDraft.term||"";
+    out.subject=S.tagDraft.subject||"";
+    out.chapter=S.tagDraft.chapter||"";
+    out.chapter_name=S.tagDraft.chapter_name||"";
+    if(S.tagDraft.chapter_path&&S.tagDraft.chapter_path.length) out.chapter_path=S.tagDraft.chapter_path;
+    else delete out.chapter_path;
+    S.fileTagMsg="正在保存…"; render();
+    api("/nova/files/meta","POST",{path:f.path,meta:JSON.stringify(out)}).then(function(r){
+      if(r&&r.ok){
+        f.meta=(r.meta||out);
+        S.fileEdit=""; S.tagDraft=null; S.fileTagMsg="";
+        toast("已归类");
+      }else{
+        S.fileTagMsg="保存失败："+et((r&&r.error)||"server_error");
+      }
+      render();
+    });
+  },
+  // 课堂讲评 / 白板：只有电脑的局域网页能做（要读本机文件、投屏到教室屏幕）
+  lan:function(){
+    var k=lsGet("nova_hub_key");
+    if(!k){ toast("先在电脑上打开「手机连接」或课堂工具，用「扫一扫」连一次"); window.__nt.go("scan"); return; }
+    toast("正在找这台电脑…");
+    api("/bridge/"+encodeURIComponent(k)+"/state","GET").then(function(r){
+      if(r&&r.ok&&r.same_net&&r.lan){
+        location.href=r.lan;   // 局域网总入口按电脑当前状态列出讲评 / 白板 / 遥控
+        return;
+      }
+      if(r&&r.ok&&r.online){ location.href="/m/hub/?k="+encodeURIComponent(k); return; }
+      toast("电脑不在线，或手机不在同一个 WiFi");
+    });
+  },
+  pickToolClass:function(id){ S.toolClass=String(id||""); S.toolPool=null; S.toolName=""; render(); },
+  setTimer:function(v){ stopTick(); S.toolTotal=Number(v)||180; S.toolLeft=S.toolTotal; S.toolRun=false; render(); },
+  toggleTimer:function(){
+    if(S.toolRun){ stopTick(); S.toolRun=false; render(); return; }
+    if(S.toolLeft<=0) S.toolLeft=S.toolTotal;
+    S.toolRun=true; startTick(); render();
+  },
+  resetTimer:function(){ stopTick(); S.toolRun=false; S.toolLeft=S.toolTotal; render(); },
+  roll:function(){
+    var cls=curClass();
+    if(!cls) return;
+    var pool=toolPool(cls);
+    if(!pool.length){ S.toolPool=null; pool=toolPool(cls); }
+    if(!pool.length){ toast("这个班还没有学生"); return; }
+    var i=Math.floor(Math.random()*pool.length);
+    S.toolName=pool.splice(i,1)[0];
+    render();
+    try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+  },
+  rollReset:function(){ S.toolPool=null; S.toolName=""; render(); },
+  grp:function(i,d){
+    if(!S.toolGroups||!S.toolGroups[i]) return;
+    S.toolGroups[i].score=Number(S.toolGroups[i].score||0)+Number(d||0);
+    saveGroups(); render();
+  },
+  grpNew:function(){
+    if(!S.toolGroups) S.toolGroups=loadGroups();
+    S.toolGroups.push({name:"第"+(S.toolGroups.length+1)+"组",score:0});
+    saveGroups(); render();
+  },
+  grpReset:function(){
+    (S.toolGroups||[]).forEach(function(g){ g.score=0; });
+    saveGroups(); render();
+  },
+  openBind:function(i){
+    var e=(S.scores||[])[i];
+    if(!e) return;
+    loadBindings(e.exam_id,e.name);
+  },
+  closeBind:function(){ S.bindExam=""; S.bindExamName=""; S.bindList=null; S.bindLoading=false; render(); },
+  openFamily:function(i){
+    var it=((S.bindList&&S.bindList.items)||[])[i];
+    if(!it) return;
+    this.openFamilyKey(it.student_key,it.name||"");
+  },
+  openFamilyIdx:function(ci,si){
+    var c=((S.parents&&S.parents.classes)||[])[ci];
+    var it=c&&(c.students||[])[si];
+    if(!it) return;
+    this.openFamilyKey(it.student_key,it.name||"");
+  },
+  openFamilyKey:function(key,name){
+    S.famKey=key; S.famName=name||"";
+    S.fam=null; S.famLoading=true; S.famCode=""; S.famMsg="";
+    render();
+    api("/nova/scores/family?student_key="+encodeURIComponent(S.famKey),"GET").then(function(r){
+      S.famLoading=false;
+      if(r&&r.ok) S.fam=r;
+      else S.famMsg=et((r&&r.error)||"server_error");
+      render();
+    });
+  },
+  pfilter:function(v){ S.parentFilter=v||"all"; render(); },
+  closeFamily:function(){
+    var ex=S.bindExam, nm=S.bindExamName;
+    S.famKey=""; S.famName=""; S.fam=null; S.famLoading=false; S.famCode=""; S.famMsg="";
+    render();
+    // 绑定人数 / 待用码可能变了，回到列表时重新拉一次
+    if(ex) loadBindings(ex,nm);
+    else if(S.view==="parents") loadParents();
+  },
+  newCode:function(){
+    if(!S.famKey||S.famBusy) return;
+    S.famBusy=true;
+    api("/nova/scores/bindcode","POST",{student_key:S.famKey}).then(function(r){
+      S.famBusy=false;
+      if(r&&r.ok) S.famCode=r.code||"";
+      else toast(et((r&&r.error)||"server_error"));
+      api("/nova/scores/family?student_key="+encodeURIComponent(S.famKey),"GET").then(function(x){
+        if(x&&x.ok) S.fam=x;
+        render();
+      });
+    });
+  },
+  copyCode:function(){
+    var t=S.famCode;
+    if(!t) return;
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){ toast("已复制绑定码"); },function(){ toast(t); });
+        return;
+      }
+    }catch(e){}
+    toast(t);
+  },
+  unbind:function(no){
+    if(!S.famKey||!no) return;
+    if(!confirm("让这位家长不再查看该学生的成绩？")) return;
+    api("/nova/scores/unbind","POST",{student_key:S.famKey,parent_user_no:no}).then(function(r){
+      if(r&&r.ok){ S.fam=r; S.famCode=""; toast("已移除"); render(); }
+      else toast(et((r&&r.error)||"server_error"));
+    });
+  },
+  theme:function(v){ lsSet(LS_THEME,v); applyTheme(); render(); },
+  go:function(v){
+    S.view=v; S.sheet=false; S.scanDone=false; S.scanResult=""; S.scanMsg="";
+    S.dataMsg=""; S.roster=null; S.scores=null;
+    S.examId=""; S.exam=null; S.examLoading=false;
+    S.groupId=""; S.group=null; S.groupLoading=false;
+    S.archiveOpen=false; S.archivePages=[]; S.archiveKey=""; S.archiveExamId="";
+    S.bindExam=""; S.bindExamName=""; S.bindList=null; S.bindLoading=false;
+    S.parents=null; S.parentsLoading=false; S.parentsMsg=""; S.parentFilter="all";
+    S.famKey=""; S.famName=""; S.fam=null; S.famLoading=false; S.famCode=""; S.famMsg="";
+    S.files=null; S.filesLoading=false; S.filesMsg="";
+    S.sharedOpen=false; S.sharedFiles=null; S.sharedLoading=false; S.sharedMsg=""; S.sharedBusy="";
+    S.myClass=null; S.myClassLoading=false; S.myClassMsg=""; S.mcSel=""; S.mcEdit=false;
+    S.mcDraft=null; S.mcBusy=false; S.mcCodes=null;
+    stopTick(); S.toolRun=false;
+    document.body.style.overflow="";
+    render();
+    if(v==="scan") startScan();
+    else if(v==="roster"||v==="tools") loadRoster();
+    else if(v==="myclass") loadMyClass();
+    else if(v==="scores") loadScores();
+    else if(v==="parents") loadParents();
+    else if(v==="files") loadFiles();
+  },
+  back:function(){
+    stopScan(); stopTick(); S.toolRun=false;
+    S.view="home"; S.scanDone=false; S.scanResult=""; S.scanMsg=""; S.dataMsg="";
+    S.examId=""; S.exam=null; S.examLoading=false;
+    S.groupId=""; S.group=null; S.groupLoading=false;
+    S.sharedOpen=false;
+    S.bindExam=""; S.bindExamName=""; S.bindList=null;
+    S.parents=null; S.parentsLoading=false; S.parentsMsg=""; S.parentFilter="all";
+    S.famKey=""; S.famName=""; S.fam=null; S.famCode="";
+    render();
+  },
+  scanAgain:function(){
+    S.scanDone=false; S.scanResult=""; S.scanMsg="";
+    render();
+    startScan();
+  },
+  manual:function(){
+    var el=document.getElementById("qlink");
+    var t=((el&&el.value)||"").trim();
+    if(!t){ toast("先粘贴二维码里的链接"); return; }
+    onScan(t);
+  },
+  openUrl:function(){
+    if(/^https?:\/\//i.test(S.scanResult)) location.href=S.scanResult;
+  },
+  filter:function(q){
+    q=String(q||"").trim().toLowerCase();
+    var items=document.querySelectorAll(".stu");
+    var shown=0;
+    for(var i=0;i<items.length;i++){
+      var el=items[i];
+      var name=String(el.getAttribute("data-name")||"").toLowerCase();
+      var hit=!q||name.indexOf(q)>=0;
+      el.style.display=hit?"":"none";
+      if(hit) shown++;
+    }
+    var nm=document.getElementById("noMatch");
+    if(nm) nm.style.display=(q&&shown===0)?"":"none";
+  },
+  pickClass:function(id){ S.rosterSel=String(id||""); render(); },
+  // ── 班主任：我的班级（名册维护 + 一键发码）──
+  mcPick:function(id){
+    S.mcSel=String(id||""); S.mcEdit=false; S.mcDraft=null; S.mcCodes=null;
+    render();
+  },
+  mcEditOn:function(){
+    var sel=mcSel();
+    if(!sel||!sel.can_edit) return;
+    S.mcDraft=(sel.students||[]).map(function(s){ return { no:String(s.no||""), name:String(s.name||"") }; });
+    if(!S.mcDraft.length) S.mcDraft=[{ no:"", name:"" }];
+    S.mcEdit=true; S.mcCodes=null;
+    render();
+  },
+  mcSet:function(i,f,v){ if(S.mcDraft&&S.mcDraft[i]) S.mcDraft[i][f]=String(v||""); },
+  mcDel:function(i){ if(!S.mcDraft) return; S.mcDraft.splice(i,1); render(); },
+  mcAdd:function(){ if(!S.mcDraft) S.mcDraft=[]; S.mcDraft.push({ no:"", name:"" }); render(); },
+  mcCancel:function(){ S.mcEdit=false; S.mcDraft=null; render(); },
+  mcSave:function(){
+    var sel=mcSel();
+    if(!sel||S.mcBusy) return;
+    var students=(S.mcDraft||[]).map(function(s){
+      return { no:String(s.no||"").trim(), name:String(s.name||"").trim() };
+    }).filter(function(s){ return s.no||s.name; });
+    if(!students.length){ toast("名单不能为空"); return; }
+    S.mcBusy=true;
+    api("/nova/roster/class/save","POST",{
+      class_id:(sel.class_ids&&sel.class_ids[0])||sel.class_id,
+      class_name:sel.class_name||"", grade:sel.grade||"",
+      base_version:sel.version||0, students:students
+    }).then(function(r){
+      S.mcBusy=false;
+      if(r&&r.ok){
+        S.mcEdit=false; S.mcDraft=null;
+        toast("已保存："+(r.student_count||0)+" 人 · 版本 "+(r.version||0));
+        loadMyClass();
+      }else toast(et((r&&r.error)||"server_error"));
+    });
+  },
+  mcCodes:function(){
+    var sel=mcSel();
+    if(!sel||S.mcBusy) return;
+    if(!sel.can_edit){ toast("只有班主任能发全班家长码"); return; }
+    S.mcBusy=true; toast("正在准备家长码…");
+    api("/nova/roster/mine/codes","POST",{ class_id:sel.class_id, class_name:sel.class_name||"" }).then(function(r){
+      S.mcBusy=false;
+      if(r&&r.ok){
+        S.mcCodes=r;
+        toast("已准备 "+(r.count||0)+" 张家长码");
+        loadMyClass();
+      }else toast(et((r&&r.error)||"server_error"));
+    });
+  },
+  mcCopyCodes:function(){
+    var r=S.mcCodes;
+    if(!r) return;
+    var lines=(r.items||[]).filter(function(x){ return x&&x.code; }).map(function(x){
+      return ((x.no?x.no+" ":"")+(x.name||"")).trim()+" "+x.code;
+    });
+    mcCopy(lines.join("\n"));
+  },
+  mcQr:function(i){
+    var it=mcCodeItems()[i];
+    if(!it) return;
+    var name=((it.no?it.no+" ":"")+(it.name||"")).trim();
+    var m=document.createElement("div");
+    m.className="mask"; m.style.zIndex="95";
+    m.onclick=function(){ m.remove(); };
+    m.innerHTML='<div class="sheet" onclick="event.stopPropagation()" style="text-align:center">'+
+      '<div class="bar"></div><h3>'+esc(name||"家长码")+'</h3>'+
+      '<div style="display:inline-block;background:#fff;padding:10px;border-radius:12px">'+mcQrImg(it.code,240)+'</div>'+
+      '<div style="font-family:Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:2px;margin-top:12px">'+esc(it.code)+'</div>'+
+      '<div class="muted" style="margin-top:8px;line-height:1.7">家长用手机扫码 → 填手机号与密码即可绑定这个孩子<br>一码一人，7 天内有效；只发给该生家长，别发班级群</div>'+
+      '<div class="row" style="justify-content:center;margin-top:14px">'+
+        '<button class="btn ghost" onclick="__nt.mcCopyQr('+i+')">复制短码</button>'+
+        '<button class="btn ghost" onclick="__nt.mcCopyQrLink('+i+')">复制链接</button>'+
+        '<button class="btn" onclick="this.closest(\'.mask\').remove()">关闭</button>'+
+      '</div></div>';
+    document.body.appendChild(m);
+  },
+  mcCopyQr:function(i){
+    var it=mcCodeItems()[i];
+    if(it) mcCopy(it.code);
+  },
+  mcCopyQrLink:function(i){
+    var it=mcCodeItems()[i];
+    if(it) mcCopy(location.origin+"/p/?c="+encodeURIComponent(it.code));
+  },
+  torch:function(btn){
+    if(!S.scanStream) return;
+    var track=S.scanStream.getVideoTracks()[0];
+    if(!track) return;
+    var next=!S.torchOn;
+    var p=track.applyConstraints({advanced:[{torch:next}]});
+    if(p&&p.then){
+      p.then(function(){
+        S.torchOn=next;
+        if(btn) btn.textContent=next?"关闭手电筒":"打开手电筒";
+      }).catch(function(){ toast("这台手机不支持手电筒"); });
+    }else{
+      S.torchOn=next;
+      if(btn) btn.textContent=next?"关闭手电筒":"打开手电筒";
+    }
+  },
+  fullscreen:function(){ lsSet("nova_app_fs","1"); diag("fs_tap",{src:"btn"}); enterFullscreen("btn"); }
+};
+
+function loadInfo(){
+  if(!S.token){ render(); return; }
+  api("/auth/info","GET").then(function(r){
+    if(r&&r.ok){ S.info=r; render(); maybeDeepLink(); return; }
+    if(r&&r.error==="network"){ showErr("network"); return; }
+    lsDel(LS); S.token=""; S.info=null;
+    S.view="home"; S.scanDone=false; S.scanResult=""; S.scanMsg="";
+    S.msg=et((r&&r.error)||"invalid_token"); S.msgKind="err"; render();
+  });
+}
+// 长按桌面图标里的快捷方式（manifest shortcuts）带 ?v=scan / ?v=roster 进来
+function maybeDeepLink(){
+  var m=/[?&]v=(scan|roster|scores)\b/.exec(location.search||"");
+  if(!m) return;
+  try{ history.replaceState(null,"","/m/"); }catch(e){}
+  if(S.view==="home" && S.info) window.__nt.go(m[1]);
+}
+// 切到后台时关掉相机，回来再扫描时自动重开
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ stopScan(); return; }
+  if(S.info && S.view==="scan" && !S.scanDone && !S.scanResult && !S.scanStream){
+    startScan();
+  }
+});
+
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  window.addEventListener("load",function(){
+    // 以前把 Service Worker 注册在整个站点（scope "/"），会连家长端 /p/ 一起接管，
+    // 同一个手机里老师端和家长端就会互相打架。这里收回到 /m/，并注销旧的整站注册。
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.map(function(r){
+        return r.scope === location.origin + "/" ? r.unregister() : null;
+      }));
+    }).catch(function(){}).then(function(){
+      navigator.serviceWorker.register("/sw.js",{scope:"/m/"}).catch(function(){});
+    });
+  });
+}
+// 全屏只在用户主动点右上角按钮时进入，不做“点页面自动全屏”，避免打扰。
+if(!standalone && fsAvailable && !inFullscreen() && lsGet("nova_app_fs")!=="1"){
+  setTimeout(function(){ toast("点右上角「全屏」可隐藏网址栏"); }, 900);
+}
+applyTheme();
+render();
+loadInfo();
+})();
+</script>
+</body>
+</html>

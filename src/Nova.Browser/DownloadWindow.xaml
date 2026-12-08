@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Nova.Browser"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="下载" Width="560" Height="460" MinWidth="480" MinHeight="280"
+        Title="下载" Width="640" Height="460" MinWidth="560" MinHeight="280"
         WindowStartupLocation="CenterScreen" WindowStyle="None"
         Background="{DynamicResource Theme.PanelAlt}" Foreground="{DynamicResource Theme.TextSecondary}"
         FontFamily="Segoe UI">
@@ -90,32 +90,88 @@
         </DockPanel>
 
         <ListBox x:Name="DownloadList" Margin="14,6,14,8"
-                 ItemsSource="{x:Static local:DownloadManager.Items}">
+                 ItemsSource="{x:Static local:DownloadManager.SortedItems}">
+            <!-- 行容器强制 Stretch：默认 ListBoxItem 内容不铺满，导致各行宽度随文件名长短变化、按钮列错位 -->
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
+                    <!-- 显式 Stretch：行宽统一占满列表，按钮列各行对齐（默认 SizeToContent 会随文件名长短变窄导致错位） -->
                     <Border Background="{DynamicResource Theme.Panel}" CornerRadius="8"
                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
-                            Padding="12,10" Margin="0,0,0,8">
+                            Padding="12,10" Margin="0,0,0,8" HorizontalAlignment="Stretch">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="150"/>
-                                <ColumnDefinition Width="Auto"/>
+                                <!-- 固定宽按钮列：所有行按钮右缘对齐；窄窗口时由下方最小宽度约束自动挤到滚动区 -->
+                                <ColumnDefinition Width="230" MinWidth="158"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding FileName}" FontSize="13"
-                                           Foreground="{DynamicResource Theme.TextPrimary}"
-                                           TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                <!-- 文件名行：WSL 路径前置彩色角标（Windows 本地不显示），文件名保持省略号 -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Margin="0,0,8,0" Padding="6,1" CornerRadius="4"
+                                            BorderBrush="{DynamicResource Theme.Accent}" BorderThickness="1"
+                                            VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsWsl}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Border.ToolTip>
+                                            <TextBlock MaxWidth="380" LineHeight="19">
+                                                <Run FontWeight="SemiBold" Text="WSL 路径（\\wsl.localhost\...）"/><LineBreak/>
+                                                <Run Text="· 文件在 Linux 文件系统内，需对应发行版运行中才可访问"/><LineBreak/>
+                                                <Run Text="· 跨系统读取走 SMB/CIFS，速度比本地慢"/><LineBreak/>
+                                                <Run Text="· 常用于存放 AI / llama.cpp / Ollama 模型"/>
+                                            </TextBlock>
+                                        </Border.ToolTip>
+                                        <TextBlock Text="WSL" FontSize="9" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Theme.Accent}"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{Binding FileName}" FontSize="13"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Theme.TextPrimary}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
                                 <TextBlock Margin="0,3,0,0" FontSize="11">
                                     <Run Text="{Binding State, Mode=OneWay}" Foreground="{DynamicResource Theme.TextMuted}"/>
-                                    <Run Text="{Binding ProgressText, Mode=OneWay}" Foreground="{DynamicResource Theme.TextFaint}"/>
+                                    <Run Text="{Binding DetailText, Mode=OneWay}" Foreground="{DynamicResource Theme.TextFaint}"/>
+                                    <!-- 已完成/已取消：附下载日期（其余状态 DateText 为空串，不占位） -->
+                                    <Run Text="{Binding DateText, Mode=OneWay}" Foreground="{DynamicResource Theme.TextFaint}"/>
                                     <Run Text="{Binding SpeedText, Mode=OneWay}" Foreground="{DynamicResource Theme.Link}"/>
                                 </TextBlock>
+                                <!-- ProgressPercent 是只读计算属性，必须显式 OneWay（Value 默认 TwoWay 会抛 XamlParseException）
+                                     下载完成后不再显示进度条 -->
+                                <ProgressBar Height="3" Width="180" Margin="0,5,0,0" HorizontalAlignment="Left"
+                                             Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}">
+                                    <ProgressBar.Style>
+                                        <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="已完成">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ProgressBar.Style>
+                                </ProgressBar>
                             </StackPanel>
-                            <!-- ProgressPercent 是只读计算属性，必须显式 OneWay（Value 默认 TwoWay 会抛 XamlParseException） -->
-                            <ProgressBar Grid.Column="1" VerticalAlignment="Center"
-                                         Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"/>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0">
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right">
                                 <Button Content="暂停" Tag="{Binding}" Click="PauseButton_Click">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -133,9 +189,20 @@
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
+                                                <!-- 仅"暂停"显示（失败走下方"重试"） -->
                                                 <DataTrigger Binding="{Binding State}" Value="暂停">
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <!-- 失败断点续传（引擎支持从 .part + 元数据恢复） -->
+                                <Button Content="重试" Tag="{Binding}" Click="ResumeButton_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
                                                 <DataTrigger Binding="{Binding State}" Value="失败">
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </DataTrigger>
@@ -163,7 +230,31 @@
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
+                                                <!-- 仅"已完成且文件在磁盘上"时显示（文件被手动删除后隐藏，避免点了没反应） -->
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding State}" Value="已完成"/>
+                                                        <Condition Binding="{Binding FileMissing}" Value="False"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                        Tag="{Binding}" Click="DeleteButton_Click" ToolTip="删除到回收站">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
                                                 <DataTrigger Binding="{Binding State}" Value="已完成">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="已取消">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="失败">
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </DataTrigger>
                                             </Style.Triggers>

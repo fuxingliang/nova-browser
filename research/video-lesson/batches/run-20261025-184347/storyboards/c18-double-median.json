@@ -1,0 +1,873 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184957-c7501a",
+ "title": "中线 AD 的取值范围",
+ "subtitle": "倍长中线 · 造全等 · 三边关系",
+ "problem": {
+  "text": "如图，在 \\(\\triangle ABC\\) 中，\\(AB=5\\)，\\(AC=3\\)，\\(AD\\) 是 \\(BC\\) 边上的中线，求 \\(AD\\) 的取值范围。",
+  "condition": "AB=5，AC=3，AD 为 BC 边上的中线",
+  "note": "几何 · 中线 · 取值范围",
+  "marks": [
+   {
+    "text": "\\(AB=5\\)",
+    "style": "wave",
+    "figure": [
+     "AB"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "\\(AC=3\\)",
+    "style": "wave",
+    "figure": [
+     "AC"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.45
+    }
+   },
+   {
+    "text": "\\(AD\\) 是 \\(BC\\) 边上的中线",
+    "style": "mark",
+    "figure": [
+     "AD",
+     "D"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.7
+    }
+   },
+   {
+    "text": "\\(AD\\) 的取值范围",
+    "style": "mark",
+    "figure": [
+     "AD"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 3,
+     "frac": 0.6
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -4,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 10,
+    "label": "AB=5，AC=3，这个三角形定死了吗？",
+    "hint": "没有给夹角，形状还可以变",
+    "hintAfter": 3,
+    "answer": "定不死，所以 AD 只能求范围",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "先读题：在三角形 ABC 中，AB 等于 5，AC 等于 3，AD 是 BC 边上的中线，要求的是 AD 的取值范围。",
+     "show": "在 \\(\\triangle ABC\\) 中，\\(AB=5\\)，\\(AC=3\\)，\\(AD\\) 是 \\(BC\\) 边上的中线，求 \\(AD\\) 的取值范围"
+    },
+    {
+     "say": "读题要抓住中线这两个字。中线连着顶点和对边的中点，所以 D 一定是 BC 的中点，BD 和 DC 一样长。",
+     "show": "\\(D\\) 是 \\(BC\\) 的中点，\\(BD=DC\\)"
+    },
+    {
+     "say": "两条边加一条中线，这三个条件能不能把三角形定死？定不死，所以 AD 不是一个确定的值，而是一个范围。",
+     "show": "三个条件定不住三角形，\\(AD\\) 只能求范围"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.75
+     },
+     "seconds": 5,
+     "figure": [
+      "AD",
+      "D"
+     ],
+     "label": "这条就是中线 AD"
+    },
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 4,
+     "figure": [
+      "BD",
+      "DC"
+     ],
+     "label": "BD 和 DC 相等"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 中线",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.7
+     }
+    },
+    {
+     "text": "② 中点 D",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(D\\) 为 \\(BC\\) 中点，\\(BD=DC\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "B",
+       "type": "point",
+       "x": -3,
+       "y": 0,
+       "label": "B",
+       "sentence": 1
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "C",
+       "sentence": 1
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 1.3333333333,
+       "y": 2.4944382578,
+       "label": "A",
+       "sentence": 1
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B",
+       "sentence": 1
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C",
+       "sentence": 1
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C",
+       "sentence": 1
+      },
+      {
+       "id": "D",
+       "type": "midpoint",
+       "a": "B",
+       "b": "C",
+       "label": "D",
+       "sentence": 2
+      },
+      {
+       "id": "BD",
+       "type": "segment",
+       "a": "B",
+       "b": "D",
+       "sentence": 2
+      },
+      {
+       "id": "DC",
+       "type": "segment",
+       "a": "D",
+       "b": "C",
+       "sentence": 2
+      },
+      {
+       "id": "AD",
+       "type": "segment",
+       "a": "A",
+       "b": "D",
+       "sentence": 2
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.55
+     },
+     "tone": "equal",
+     "figure": [
+      "BD",
+      "DC"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "double",
+   "label": "倍长中线",
+   "gap": {
+    "seconds": 10,
+    "label": "倍长之后，哪两个三角形可能全等？",
+    "hint": "看三角形 BDE 和三角形 CDA",
+    "hintAfter": 3,
+    "answer": "△BDE 与 △CDA 全等",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "AD 夹在三角形里面，一头连着 A，一头落在 BC 的中点，两边的 5 和 3 都用不上它。",
+     "show": "\\(AD\\) 夹在三角形内部，用不上三边关系"
+    },
+    {
+     "say": "遇到中线有个常用招数，叫倍长中线。我们试着把 AD 延长到点 E，让 DE 等于 AD。",
+     "show": "延长 \\(AD\\) 到 \\(E\\)，使 \\(DE=AD\\)"
+    },
+    {
+     "say": "再把 BE 连起来。注意，这一步只是延长和连线，还没有证明任何结论。",
+     "show": "连接 \\(BE\\)"
+    },
+    {
+     "say": "现在图上 A、D、E 三点共线，DE 和 DA 一样长。",
+     "show": "\\(A、D、E\\) 共线，\\(DE=DA\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "double",
+      "sentence": 2,
+      "frac": 0.75
+     },
+     "seconds": 6,
+     "figure": [
+      "E",
+      "DE"
+     ],
+     "label": "延长到 E，让 DE 等于 AD"
+    },
+    {
+     "at": {
+      "section": "double",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "BE"
+     ],
+     "label": "再把 BE 连起来"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 倍长",
+     "tone": "key",
+     "at": {
+      "section": "double",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "② 延长 \\(AD\\) 至 \\(E\\)，使 \\(DE=AD\\)，连接 \\(BE\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：遇中线，倍长之"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "E",
+       "type": "point",
+       "x": -1.3333333333,
+       "y": -2.4944382578,
+       "label": "E",
+       "sentence": 2
+      },
+      {
+       "id": "DE",
+       "type": "segment",
+       "a": "D",
+       "b": "E",
+       "aux": true,
+       "sentence": 2
+      },
+      {
+       "id": "BE",
+       "type": "segment",
+       "a": "B",
+       "b": "E",
+       "aux": true,
+       "sentence": 3
+      }
+     ]
+    },
+    {
+     "id": "tick-de",
+     "type": "ticks",
+     "from": "D",
+     "to": "E",
+     "count": 1,
+     "sentence": 4
+    },
+    {
+     "id": "tick-da",
+     "type": "ticks",
+     "from": "A",
+     "to": "D",
+     "count": 1,
+     "sentence": 4
+    }
+   ],
+   "tones": []
+  },
+  {
+   "id": "congruent",
+   "label": "证全等",
+   "gap": {
+    "seconds": 10,
+    "label": "由全等能得到哪条线段等于 AC？",
+    "hint": "全等三角形的对应边相等",
+    "hintAfter": 3,
+    "answer": "BE = AC = 3",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "为什么倍长有用？先看 BD 和 DC：D 是 BC 的中点，所以它们相等。",
+     "show": "\\(D\\) 是 \\(BC\\) 中点，\\(BD=DC\\)"
+    },
+    {
+     "say": "再看 DE 和 DA，这是我们自己作出的相等；还有一对对顶角，角 BDE 和角 CDA 也相等。",
+     "show": "\\(DE=DA\\)，\\(\\angle BDE=\\angle CDA\\)"
+    },
+    {
+     "say": "边角边，所以三角形 BDE 全等于三角形 CDA。",
+     "show": "\\(\\triangle BDE\\cong\\triangle CDA\\,(SAS)\\)"
+    },
+    {
+     "say": "全等之后对应边相等，BE 就等于 AC，也就是 3。",
+     "show": "\\(BE=AC=3\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "congruent",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "BD",
+      "DC",
+      "DE",
+      "AD"
+     ],
+     "label": "两边夹角都对应上了"
+    },
+    {
+     "at": {
+      "section": "congruent",
+      "sentence": 4,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "BE",
+      "AC"
+     ],
+     "label": "BE 和 AC 是对应边"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 全等",
+     "tone": "key",
+     "at": {
+      "section": "congruent",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "reason",
+     "level": 3,
+     "region": "main",
+     "text": "\\(BD=DC\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "reason",
+     "level": 3,
+     "region": "main",
+     "text": "\\(DE=DA\\)，\\(\\angle BDE=\\angle CDA\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\triangle BDE\\cong\\triangle CDA\\,(SAS)\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(BE=AC=3\\)"
+    }
+   ],
+   "figures": [
+    {
+     "id": "tick-bd",
+     "type": "ticks",
+     "from": "B",
+     "to": "D",
+     "count": 2,
+     "sentence": 1
+    },
+    {
+     "id": "tick-dc",
+     "type": "ticks",
+     "from": "D",
+     "to": "C",
+     "count": 2,
+     "sentence": 1
+    },
+    {
+     "id": "ang-bde",
+     "type": "angle",
+     "atPoint": "D",
+     "from": "B",
+     "to": "E",
+     "radius": 1.1,
+     "count": 1,
+     "label": "",
+     "sentence": 2
+    },
+    {
+     "id": "ang-cda",
+     "type": "angle",
+     "atPoint": "D",
+     "from": "C",
+     "to": "A",
+     "radius": 1.1,
+     "count": 1,
+     "label": "",
+     "sentence": 2
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "congruent",
+      "sentence": 1,
+      "frac": 0.55
+     },
+     "tone": "equal",
+     "figure": [
+      "BD",
+      "DC",
+      "tick-bd",
+      "tick-dc"
+     ]
+    },
+    {
+     "at": {
+      "section": "congruent",
+      "sentence": 2,
+      "frac": 0.25
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "tick-de",
+      "tick-da"
+     ]
+    },
+    {
+     "at": {
+      "section": "congruent",
+      "sentence": 2,
+      "frac": 0.75
+     },
+     "tone": "angle",
+     "figure": [
+      "ang-bde",
+      "ang-cda"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "range",
+   "label": "三边关系",
+   "gap": {
+    "seconds": 12,
+    "label": "AD 的上限和下限分别是多少？",
+    "hint": "把 2 < AE < 8 两边同时除以 2",
+    "hintAfter": 4,
+    "answer": "1 < AD < 4",
+    "answerAfter": 8
+   },
+   "sentences": [
+    {
+     "say": "现在把目光放到三角形 ABE 上：AB 是 5，BE 是 3，AE 等于 AD 的两倍。",
+     "show": "在 \\(\\triangle ABE\\) 中：\\(AB=5\\)，\\(BE=3\\)，\\(AE=2AD\\)"
+    },
+    {
+     "say": "三角形任意两边之和大于第三边，任意两边之差小于第三边，所以 5 减 3 小于 AE，AE 又小于 5 加 3，也就是 AE 大于 2、小于 8。",
+     "show": "\\(5-3<AE<5+3\\)，即 \\(2<AE<8\\)"
+    },
+    {
+     "say": "AE 是 AD 的两倍，把不等式两边同时除以 2，就得到 AD 大于 1、小于 4。",
+     "show": "\\(2<2AD<8\\)，所以 \\(1<AD<4\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "range",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "BE",
+      "AE"
+     ],
+     "label": "看三角形 ABE 的三条边"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 三边关系",
+     "tone": "key",
+     "at": {
+      "section": "range",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "在 \\(\\triangle ABE\\) 中：\\(AB-BE<AE<AB+BE\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(5-3<AE<5+3\\)，即 \\(2<AE<8\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(2<2AD<8\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(1<AD<4\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "AE",
+       "type": "segment",
+       "a": "A",
+       "b": "E",
+       "aux": true,
+       "sentence": 1
+      }
+     ]
+    }
+   ],
+   "tones": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "端点为什么取不到？",
+    "hint": "想一想三点共线的情形",
+    "hintAfter": 3,
+    "answer": "共线时三角形退化，三边关系不成立",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "最后再想一个问题：为什么是大于 1、小于 4，而不是大于等于？",
+     "show": "为什么不能取等号？"
+    },
+    {
+     "say": "因为当 AE 正好等于 2 或者正好等于 8 时，A、B、E 三点落在同一条直线上，三角形 ABE 就退化了，不再是三角形，三边关系也就不成立。",
+     "show": "端点处 \\(A、B、E\\) 共线，三角形退化"
+    },
+    {
+     "say": "所以记住这条路线：遇到中线先倍长，构造一对全等三角形，把分散的边搬到同一个三角形里，最后用三边关系求范围。",
+     "show": "倍长中线 → 证全等 → 用三边关系"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.55
+     },
+     "seconds": 5,
+     "figure": [
+      "A",
+      "B",
+      "E"
+     ],
+     "label": "三点成一条线时就没有三角形了"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "边界取不到",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "question",
+     "role": "question",
+     "level": 3,
+     "region": "side",
+     "text": "端点为什么取不到？"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "取等号时 \\(A、B、E\\) 共线，三角形不存在"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 1,
+     "region": "side",
+     "text": "三步：倍长中线 → 证全等 → 用三边关系"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在 \\(\\triangle ABC\\) 中，\\(AB=7\\)，\\(AC=3\\)，\\(AD\\) 是 \\(BC\\) 边上的中线，求 \\(AD\\) 的取值范围。",
+   "hint": "先倍长中线，得到 \\(BE=AC=3\\)，再看 \\(\\triangle ABE\\)",
+   "answer": "\\(2<AD<5\\)：倍长后 \\(BE=3\\)，\\(4<2AD<10\\)，两边除以 2",
+   "seconds": 25,
+   "replay": "double",
+   "replayLabel": "看倍长中线"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在 \\(\\triangle ABC\\) 中，\\(AB=5\\)，\\(AD\\) 是 \\(BC\\) 边上的中线，且 \\(2<AD<3\\)，求 \\(AC\\) 的取值范围。",
+   "hint": "倍长后 \\(4<2AD<6\\)，它同时要满足 \\(|5-AC|<2AD<5+AC\\)",
+   "answer": "\\(1<AC<9\\)：需 \\(|5-AC|\\le 4\\) 且 \\(5+AC\\ge 6\\)",
+   "seconds": 35,
+   "replay": "range",
+   "replayLabel": "看三边关系"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "在 \\(\\triangle ABC\\) 中，\\(AB=c\\)，\\(AC=b\\)（\\(c>b\\)），\\(AD\\) 是 \\(BC\\) 边上的中线，用 \\(b、c\\) 表示 \\(AD\\) 的取值范围。",
+   "hint": "倍长后 \\(BE=AC=b\\)，\\(AE=2AD\\)",
+   "answer": "\\(\\dfrac{c-b}{2}<AD<\\dfrac{c+b}{2}\\)，因为 \\(c-b<2AD<c+b\\)",
+   "seconds": 30,
+   "replay": "summary",
+   "replayLabel": "回顾三步走"
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "D 是 BC 中点",
+   "point": "D",
+   "a": "B",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、D、E 共线",
+   "points": [
+    "A",
+    "D",
+    "E"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "DE = AD",
+   "a": "D",
+   "b": "E",
+   "c": "A",
+   "d": "D"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "BE = AC",
+   "a": "B",
+   "b": "E",
+   "c": "A",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、E 不共线",
+   "points": [
+    "A",
+    "B",
+    "E"
+   ]
+  }
+ ],
+ "output": "g5-g5-20261025-184957-c7501a.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

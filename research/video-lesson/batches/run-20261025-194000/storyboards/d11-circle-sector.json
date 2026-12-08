@@ -1,0 +1,727 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-194357-ec9510",
+ "title": "扇形的弧长与面积",
+ "subtitle": "先求占比，再乘整圆",
+ "problem": {
+  "text": "扇形的半径为 4，圆心角为 90°，求它的弧长和面积（结果保留 π）。",
+  "condition": "半径 4，圆心角 90°",
+  "note": "扇形弧长与面积",
+  "marks": [
+   {
+    "text": "半径为 4",
+    "style": "wave",
+    "figure": [
+     "OA",
+     "OB",
+     "tick-oa",
+     "tick-ob"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "圆心角为 90°",
+    "style": "wave",
+    "figure": [
+     "right-o"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.25
+    }
+   },
+   {
+    "text": "弧长和面积",
+    "style": "mark",
+    "figure": [
+     "arc-ab"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.75
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 5,
+  "yMin": -1,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "九十度扇形占整圆的几分之几？",
+    "hint": "整圆是三百六十度",
+    "hintAfter": 3,
+    "answer": "四分之一",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看题目：一个扇形的半径是四，圆心角是九十度，要求它的弧长和面积。",
+     "show": "扇形的半径为 \\(4\\)，圆心角为 \\(90^\\circ\\)，求弧长和面积。"
+    },
+    {
+     "say": "请把目光放到图上，点 O 是圆心，OA 和 OB 是两条半径，所以它们都等于四。",
+     "show": "\\(OA=OB=4\\)，它们都是半径。"
+    },
+    {
+     "say": "两条半径之间的角就是圆心角，这里是九十度；而 A 到 B 的这一段曲线，就是扇形的弧。",
+     "show": "圆心角 \\(\\angle AOB=90^\\circ\\)，弧为 \\(\\widehat{AB}\\)。"
+    },
+    {
+     "say": "先想一个关键问题：这个九十度的扇形，占整个圆的几分之几？",
+     "show": "九十度扇形占整圆的几分之几？"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "OA",
+      "OB",
+      "tick-oa",
+      "tick-ob"
+     ],
+     "label": "这两条都是半径"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "半径4",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "圆心角90°",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "弧AB",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.7
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：扇形"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "半径 \\(r=4\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "圆心角 \\(n=90^\\circ\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "先看占比：\\(\\frac{n}{360}\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "O",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "O"
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 4,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "B"
+      },
+      {
+       "id": "OA",
+       "type": "segment",
+       "a": "O",
+       "b": "A",
+       "label": "4"
+      },
+      {
+       "id": "OB",
+       "type": "segment",
+       "a": "O",
+       "b": "B",
+       "label": "4"
+      },
+      {
+       "id": "arc-ab",
+       "type": "arc",
+       "center": "O",
+       "from": "A",
+       "to": "B",
+       "label": "弧AB"
+      },
+      {
+       "id": "tick-oa",
+       "type": "ticks",
+       "from": "O",
+       "to": "A",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "id": "tick-ob",
+       "type": "ticks",
+       "from": "O",
+       "to": "B",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "id": "right-o",
+       "type": "rightAngle",
+       "atPoint": "O",
+       "from": "A",
+       "to": "B",
+       "sentence": 3
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "OA",
+      "OB",
+      "tick-oa",
+      "tick-ob"
+     ]
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "right-o"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "formula",
+   "label": "公式",
+   "gap": {
+    "seconds": 7,
+    "label": "弧长公式和面积公式分别是什么？",
+    "hint": "都和圆心角、半径有关",
+    "hintAfter": 2,
+    "answer": "弧长等于一百八十分之 n 派 r，面积等于三百六十分之 n 派 r 平方",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "扇形是圆的一部分，所以先算它占整圆的比例，再乘整圆的弧长或面积。",
+     "show": "扇形占整圆的比例：\\(\\frac{n}{360}\\)。"
+    },
+    {
+     "say": "弧长公式是 l 等于一百八十分之 n 派 r；面积公式是 S 等于三百六十分之 n 派 r 平方。",
+     "show": "\\(l=\\frac{n\\pi r}{180}\\)，\\(S=\\frac{n\\pi r^2}{360}\\)。"
+    },
+    {
+     "say": "也可以把面积看成扇形弧长乘半径再除以二，不过本题直接用圆心角比例最稳。",
+     "show": "\\(S=\\frac12 lr\\)。"
+    },
+    {
+     "say": "把 n 等于九十，r 等于四代进去，注意面积里半径要平方。",
+     "show": "代入 \\(n=90^\\circ,\\ r=4\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "formula",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "arc-ab"
+     ],
+     "label": "弧长看这段弧"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 公式"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "弧长 \\(l=\\frac{n\\pi r}{180}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "面积 \\(S=\\frac{n\\pi r^2}{360}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "也可用 \\(S=\\frac12 lr\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "面积中 \\(r\\) 要平方"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "calc-length",
+   "label": "算弧长",
+   "gap": {
+    "seconds": 6,
+    "label": "代入后弧长等于多少？",
+    "hint": "九十比一百八十等于二分之一",
+    "hintAfter": 2,
+    "answer": "二派",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "先算弧长：把 n 等于九十，r 等于四代入弧长公式。",
+     "show": "\\(l=\\frac{90\\pi\\cdot4}{180}\\)。"
+    },
+    {
+     "say": "九十和一百八十约分得二分之一，四乘二分之一等于二，所以弧长是二派。",
+     "show": "\\(l=2\\pi\\)。"
+    },
+    {
+     "say": "检查一下单位：弧长是长度，结果带派，题目要求保留派，正好。",
+     "show": "弧长 \\(l=2\\pi\\)。"
+    },
+    {
+     "say": "所以弧长这一问已经拿下，记作二派。",
+     "show": "弧长 \\(l=2\\pi\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc-length",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 4,
+     "figure": [
+      "arc-ab"
+     ],
+     "label": "弧长就是这段弧"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "弧长2π",
+     "tone": "key",
+     "at": {
+      "section": "calc-length",
+      "sentence": 2,
+      "frac": 0.8
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 求弧长"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(l=\\frac{90\\pi\\cdot4}{180}=2\\pi\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "弧长 \\(l=2\\pi\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "长度不带平方"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "calc-area",
+   "label": "算面积",
+   "gap": {
+    "seconds": 6,
+    "label": "面积计算时最容易错在哪里？",
+    "hint": "半径有没有平方？",
+    "hintAfter": 2,
+    "answer": "半径要平方，结果是四派",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "再算面积：代入面积公式，n 还是九十，r 等于四，注意四要平方。",
+     "show": "\\(S=\\frac{90\\pi\\cdot4^2}{360}\\)。"
+    },
+    {
+     "say": "四的平方是十六，九十乘十六再除以三百六十，约分后得四。",
+     "show": "\\(S=\\frac{90\\pi\\cdot16}{360}=4\\pi\\)。"
+    },
+    {
+     "say": "所以这个扇形的面积是四派。面积单位是平方单位，别写成四派平方。",
+     "show": "面积 \\(S=4\\pi\\)。"
+    },
+    {
+     "say": "把弧长和面积比一比：弧长二派，面积四派，面积正好是弧长的两倍再乘半径的一半。",
+     "show": "\\(S=\\frac12 lr\\)，\\(l=2\\pi\\)，\\(S=4\\pi\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc-area",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "OA",
+      "OB",
+      "arc-ab"
+     ],
+     "label": "整个扇形区域"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "面积4π",
+     "tone": "key",
+     "at": {
+      "section": "calc-area",
+      "sentence": 2,
+      "frac": 0.8
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "④ 求面积"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(S=\\frac{90\\pi\\cdot4^2}{360}=4\\pi\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "面积 \\(S=4\\pi\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "别写成 \\(4\\pi^2\\)"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "你能用一句话说出扇形弧长和面积的区别吗？",
+    "hint": "一个是一次，一个是二次",
+    "hintAfter": 3,
+    "answer": "弧长含 r 的一次，面积含 r 的平方",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "最后把两个结果放在一起：弧长是二派，面积是四派。",
+     "show": "弧长 \\(2\\pi\\)，面积 \\(4\\pi\\)。"
+    },
+    {
+     "say": "这类题的关键就是先找比例：圆心角占三百六十度的几分之几，再分别乘整圆的周长和面积。",
+     "show": "先求比例 \\(\\frac{n}{360}\\)，再乘整圆。"
+    },
+    {
+     "say": "记住口诀：长度不平方，面积要平方；结果保留派，步骤写清楚。",
+     "show": "长度不平方，面积要平方；结果保留 \\(\\pi\\)。"
+    },
+    {
+     "say": "当堂小测有三道：换数、逆问、还有把扇形卷成圆锥，做完再对答案。",
+     "show": "小测：换数 · 逆问 · 转化"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "⑤ 小结"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答：弧长 \\(2\\pi\\)，面积 \\(4\\pi\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "先比例，再乘整圆"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "长度不平方，面积要平方"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "弧长",
+   "expr": "2*pi*4*(90/360)",
+   "expect": "2*pi"
+  },
+  {
+   "type": "value_at",
+   "label": "面积",
+   "expr": "pi*4**2*(90/360)",
+   "expect": "4*pi"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OA = OB",
+   "a": "O",
+   "b": "A",
+   "c": "O",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠AOB = 90°",
+   "at": "O",
+   "from": "A",
+   "to": "B",
+   "expect": 90
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠OAB = 45°",
+   "at": "A",
+   "from": "O",
+   "to": "B",
+   "expect": 45
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠OBA = 45°",
+   "at": "B",
+   "from": "O",
+   "to": "A",
+   "expect": 45
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "O、A、B 不共线",
+   "points": [
+    "O",
+    "A",
+    "B"
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "半径为 \\(6\\)，圆心角为 \\(120^\\circ\\) 的扇形，求它的弧长和面积（结果保留 \\(\\pi\\)）。",
+   "hint": "先算圆心角占整圆的几分之几。",
+   "answer": "弧长 \\(4\\pi\\)，面积 \\(12\\pi\\)。因为 \\(\\frac{120}{360}=\\frac13\\)，再乘整圆的周长和面积。",
+   "seconds": 22,
+   "replay": "formula",
+   "replayLabel": "回看公式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知扇形的半径为 \\(4\\)，弧长为 \\(2\\pi\\)，求它的圆心角。",
+   "hint": "把弧长公式反过来解圆心角。",
+   "answer": "\\(90^\\circ\\)。由 \\(l=\\frac{n\\pi r}{180}\\) 得 \\(n=\\frac{180l}{\\pi r}\\)。",
+   "seconds": 20,
+   "replay": "calc-length",
+   "replayLabel": "看弧长计算"
+  },
+  {
+   "kind": "extend",
+   "operator": "representation",
+   "stem": "把本题中的扇形卷成一个圆锥，求圆锥的底面半径。",
+   "hint": "扇形的弧长就是圆锥底面的周长。",
+   "answer": "底面半径是 \\(1\\)。弧长 \\(2\\pi\\) 等于底面周长 \\(2\\pi r\\)，所以 \\(r=1\\)。",
+   "seconds": 24,
+   "replay": "calc-length",
+   "replayLabel": "再看弧长"
+  }
+ ],
+ "output": "g5-g5-20261025-194357-ec9510.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

@@ -1,0 +1,196 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-vertex-axis-roots",
+  "title": "二次函数的顶点、对称轴与 x 轴交点",
+  "subtitle": "配方定顶点，令零求交点",
+  "problem": {
+    "text": "已知二次函数 \\( y=x^2-2x-3 \\)。求它的顶点坐标、对称轴，以及图象与 \\( x \\) 轴的交点坐标。",
+    "condition": "二次函数 \\( y=x^2-2x-3 \\)",
+    "note": "二次函数图象性质 · 求顶点、对称轴、与 x 轴交点",
+    "marks": [
+      {"text": "\\( y=x^2-2x-3 \\)", "style": "wave", "figure": ["curve"], "at": {"section": "intro", "sentence": 1, "frac": 0.5}},
+      {"text": "顶点坐标", "style": "mark", "figure": ["vertex"], "at": {"section": "intro", "sentence": 2, "frac": 0.2}},
+      {"text": "对称轴", "style": "wave", "at": {"section": "intro", "sentence": 2, "frac": 0.5}},
+      {"text": "图象与 \\( x \\) 轴的交点坐标", "style": "wave", "figure": ["roots"], "at": {"section": "intro", "sentence": 2, "frac": 0.8}}
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -6, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这道题要我们求哪几样东西？",
+        "hint": "看题目最后一句，一共问了三样",
+        "hintAfter": 3,
+        "answer": "顶点坐标、对称轴、与 x 轴的交点坐标",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "先读题。已知二次函数 y 等于 x 平方减二 x 减三。", "show": "已知二次函数 \\( y=x^2-2x-3 \\)。"},
+        {"say": "题目要我们求三样：顶点坐标、对称轴，还有图象与 x 轴的交点坐标。", "show": "求：顶点坐标、对称轴、图象与 \\( x \\) 轴的交点坐标。"},
+        {"say": "这三样其实都藏在同一条抛物线上，我们一样一样来。", "show": "三问同源：都在这条抛物线上。"}
+      ],
+      "focus": [
+        {"at": {"section": "intro", "sentence": 3, "frac": 0.3}, "seconds": 5, "figure": ["curve"], "label": "整条抛物线就是它的图象"}
+      ],
+      "figureNotes": [
+        {"text": "① 开口向上", "tone": "key", "at": {"section": "intro", "sentence": 3, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 1, "region": "main", "text": "① 读题：求顶点、对称轴、与 \\( x \\) 轴交点"},
+        {"sentence": 3, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "三问一图：都在同一条抛物线上"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "vertex",
+      "label": "配方求顶点",
+      "gap": {
+        "seconds": 10,
+        "label": "配方后括号里为什么是 x 减一？",
+        "hint": "看一次项系数负二的一半",
+        "hintAfter": 3,
+        "answer": "负二的一半是负一，所以配成 x 减一的平方",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "先求顶点，办法是配方。y 等于 x 平方减二 x 减三，前两项配成 x 减一的平方，再减四。", "show": "\\( y=x^2-2x-3=(x-1)^2-4 \\)"},
+        {"say": "写成顶点式就看出来了：顶点是一逗号负四，对称轴是直线 x 等于一。", "show": "顶点 \\( (1,-4) \\)，对称轴 \\( x=1 \\)"},
+        {"say": "看图，抛物线开口向上，顶点正好是最低点，它就落在对称轴上。", "show": "开口向上，顶点是最低点，且在对称轴上。"}
+      ],
+      "focus": [
+        {"at": {"section": "vertex", "sentence": 3, "frac": 0.2}, "seconds": 6, "figure": ["curve", "vertex"], "label": "最低点就是顶点"}
+      ],
+      "figureNotes": [
+        {"text": "② 顶点最低", "tone": "key", "at": {"section": "vertex", "sentence": 3, "frac": 0.4}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\( y=x^2-2x-3=(x-1)^2-4 \\)", "figure": ["curve"]},
+        {"sentence": 2, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "顶点 \\( (1,-4) \\)，对称轴 \\( x=1 \\)", "figure": ["vertex"]},
+        {"sentence": 1, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "配方：加上一次项系数一半的平方"}
+      ],
+      "tones": [
+        {"at": {"section": "vertex", "sentence": 2, "frac": 0.6}, "tone": "right", "figure": ["vertex"]}
+      ],
+      "figures": []
+    },
+    {
+      "id": "roots",
+      "label": "令零求交点",
+      "gap": {
+        "seconds": 12,
+        "label": "为什么令 y 等于零就能求与 x 轴的交点？",
+        "hint": "x 轴上每个点的纵坐标是多少？",
+        "hintAfter": 3,
+        "answer": "x 轴上点的纵坐标都是 0",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "接着求与 x 轴的交点。x 轴上的点纵坐标都是零，所以令 y 等于零。", "show": "令 \\( y=0 \\)：\\( x^2-2x-3=0 \\)"},
+        {"say": "左边因式分解，x 减三乘 x 加一等于零，解得 x 等于三或 x 等于负一。", "show": "\\( (x-3)(x+1)=0 \\)，\\( x_1=3 \\)，\\( x_2=-1 \\)"},
+        {"say": "所以图象与 x 轴交于负一逗号零和三逗号零这两点。", "show": "交点 \\( (-1,0) \\)、\\( (3,0) \\)"}
+      ],
+      "focus": [
+        {"at": {"section": "roots", "sentence": 3, "frac": 0.2}, "seconds": 6, "figure": ["curve", "roots"], "label": "这两点就是交点"}
+      ],
+      "figureNotes": [
+        {"text": "③ 两个交点", "tone": "key", "at": {"section": "roots", "sentence": 3, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "令 \\( y=0 \\)：\\( x^2-2x-3=0 \\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\( (x-3)(x+1)=0 \\)，\\( x_1=3 \\)，\\( x_2=-1 \\)"},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "交点 \\( (-1,0) \\)、\\( (3,0) \\)", "figure": ["roots"]},
+        {"sentence": 1, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "x 轴上的点纵坐标恒为 0"}
+      ],
+      "tones": [
+        {"at": {"section": "roots", "sentence": 3, "frac": 0.3}, "tone": "equal", "figure": ["roots"]}
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验与小结",
+      "gap": {
+        "seconds": 8,
+        "label": "对称轴为什么是直线 x 等于一？",
+        "hint": "对称轴过顶点，并且与 x 轴垂直",
+        "hintAfter": 3,
+        "answer": "因为顶点的横坐标是 1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "最后回头检验。把 x 等于一代进去，y 等于一减二减三，等于负四，顶点没错。", "show": "\\( x=1 \\) 时，\\( y=1-2-3=-4 \\)"},
+        {"say": "把负一和三分别代进去，y 都等于零，交点也对。", "show": "\\( x=-1,3 \\) 时，\\( y=0 \\)"},
+        {"say": "记住这个口诀：配方定顶点，令零求交点，对称轴就是顶点横坐标那条竖线。", "show": "口诀：配方定顶点，令零求交点。"}
+      ],
+      "focus": [
+        {"at": {"section": "check", "sentence": 1, "frac": 0.3}, "seconds": 5, "figure": ["vertex"], "label": "先回看顶点"}
+      ],
+      "figureNotes": [
+        {"text": "④ 代回检验", "tone": "key", "at": {"section": "check", "sentence": 2, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "检验：\\( x=1 \\) 时，\\( y=1-2-3=-4 \\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "检验：\\( x=-1,3 \\) 时，\\( y=0 \\)"},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "顶点 \\( (1,-4) \\)，对称轴 \\( x=1 \\)，交点 \\( (-1,0) \\)、\\( (3,0) \\)"},
+        {"sentence": 3, "kind": "tip", "role": "tip", "level": 3, "region": "side", "text": "口诀：配方定顶点，令零求交点"}
+      ],
+      "figures": []
+    }
+  ],
+  "figures": [
+    {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -2, "c": -3},
+    {"type": "points", "id": "vertex", "points": [{"x": 1, "y": -4, "label": "V(1,-4)", "dx": 12, "dy": -16}]},
+    {"type": "points", "id": "roots", "points": [{"x": -1, "y": 0, "label": "A(-1,0)", "dx": -14, "dy": 30}, {"x": 3, "y": 0, "label": "B(3,0)", "dx": 12, "dy": 30}]}
+  ],
+  "checks": [
+    {"type": "value_at", "label": "顶点纵坐标 y=-4", "expr": "1**2-2*1-3", "expect": "-4"},
+    {"type": "value_at", "label": "x=-1 时 y=0", "expr": "(-1)**2-2*(-1)-3", "expect": "0"},
+    {"type": "value_at", "label": "x=3 时 y=0", "expr": "3**2-2*3-3", "expect": "0"},
+    {"type": "value_at", "label": "对称轴 x=1", "expr": "2/(2*1)", "expect": "1"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "求二次函数 \\( y=x^2-6x+8 \\) 的顶点坐标和对称轴。",
+      "hint": "先配方，或用对称轴公式",
+      "answer": "顶点 \\( (3,-1) \\)，对称轴 \\( x=3 \\)。配成 \\( y=(x-3)^2-1 \\)",
+      "seconds": 24,
+      "replay": "vertex",
+      "replayLabel": "看配方",
+      "card": "parabola-vertex",
+      "params": {"m": 4, "n": 2}
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\( y=x^2+bx+c \\) 与 \\( x \\) 轴交于点 \\( (-1,0) \\) 和 \\( (3,0) \\)，求 \\( b \\)、\\( c \\) 的值。",
+      "hint": "交点就是对应方程的两个根，可以反过来写因式",
+      "answer": "\\( b=-2 \\)，\\( c=-3 \\)。由 \\( (x+1)(x-3)=x^2-2x-3 \\) 对照系数",
+      "seconds": 26,
+      "replay": "roots",
+      "replayLabel": "看交点"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "直线 \\( y=-3 \\) 与抛物线 \\( y=x^2-2x-3 \\) 交于 \\( P \\)、\\( Q \\) 两点，求线段 \\( PQ \\) 的长。",
+      "hint": "先联立，求出两个交点的横坐标",
+      "answer": "\\( PQ=2 \\)。令 \\( x^2-2x-3=-3 \\) 得 \\( x=0 \\) 或 \\( x=2 \\)，两点为 \\( (0,-3) \\)、\\( (2,-3) \\)",
+      "seconds": 28,
+      "replay": "roots",
+      "replayLabel": "看令零求交点"
+    }
+  ]
+}

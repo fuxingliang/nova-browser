@@ -37,10 +37,23 @@
     <sys:String x:Key="Str.Bookmarks">书签</sys:String>
     <sys:String x:Key="Str.Capture">截图：左键全屏框选 / 右键整页</sys:String>
     <sys:String x:Key="Str.Sniffer">资源嗅探：媒体/图片一键下载</sys:String>
+    <sys:String x:Key="Str.AutoMark">自动阅卷：调用本地大模型对当前阅卷页判分并（可选）提交</sys:String>
+    <sys:String x:Key="Str.SmallExam">小考线：手机拍纸质答卷 → 配准切割 → 逐题判分</sys:String>
     <sys:String x:Key="Str.Reader">阅读模式：提取正文干净排版 (F9)</sys:String>
     <sys:String x:Key="Str.Tv">在线电视：央视/卫视/国际直播</sys:String>
     <sys:String x:Key="Str.Split">分屏：左右两窗格同时浏览 (F10)</sys:String>
     <sys:String x:Key="Str.Zoom">缩放比例，点击重置 100%（Ctrl+滚轮 / Ctrl++ / Ctrl+- 缩放）</sys:String>
+    <sys:String x:Key="Str.ZoomIn">放大页面 (Ctrl++)</sys:String>
+    <sys:String x:Key="Str.ZoomOut">缩小页面 (Ctrl+-)</sys:String>
+    <sys:String x:Key="Str.Teaching">教学</sys:String>
+    <sys:String x:Key="Str.TeachingTip">教学工具：自动阅卷 / 小考线 / 资源嗅探</sys:String>
+    <sys:String x:Key="Str.AutoMarkMenu">自动阅卷（当前阅卷页）</sys:String>
+    <sys:String x:Key="Str.SmallExamMenu">小考线（手机拍纸质答卷）</sys:String>
+    <sys:String x:Key="Str.SnifferMenu">资源嗅探（媒体 / 图片下载）</sys:String>
+    <sys:String x:Key="Str.NotLoggedIn">未登录</sys:String>
+    <sys:String x:Key="Str.AdminRole">管理员</sys:String>
+    <sys:String x:Key="Str.AccountTooltip">校园账号：{0}&#10;绿点 已登录 · 橙点 管理员 · 灰点 未登录&#10;点击：登录 / 续期 / 修改密码 / 退出</sys:String>
+    <sys:String x:Key="Str.RecordStatus">录制中 {0}，点击结束并保存</sys:String>
     <sys:String x:Key="Str.AddressPlaceholder">搜索或输入网址</sys:String>
     <sys:String x:Key="Str.FocusLeftPane">点击聚焦左窗格（地址栏/前进后退随之切换）</sys:String>
     <sys:String x:Key="Str.FocusRightPane">点击聚焦右窗格（地址栏/前进后退随之切换）</sys:String>
@@ -70,6 +83,50 @@
     <sys:String x:Key="Str.OcrEmpty">未识别到文字（图片可能没有文本或文字太小）。</sys:String>
     <sys:String x:Key="Str.OcrDone">已识别 {0} 行 {1} 个字符，增强报告（布局+颜色+坐标）已复制到剪贴板，可直接粘贴给 AI。</sys:String>
 
+    <!-- 录屏（F2） -->
+    <sys:String x:Key="Str.Record">录屏（F2）：框选屏幕区域开始录制，结束后保存为 MP4</sys:String>
+    <sys:String x:Key="Str.RecordStart">开始录制</sys:String>
+    <sys:String x:Key="Str.RecordStartTip">开始录制所选区域</sys:String>
+    <sys:String x:Key="Str.RecordCancelShort">取消</sys:String>
+    <sys:String x:Key="Str.RecordCancelTip">取消本次录屏 (Esc)</sys:String>
+    <sys:String x:Key="Str.RecordSelectHint">按住左键框选录制区域 · 右键重新框选 · Enter 开始录制 · Esc 取消</sys:String>
+    <sys:String x:Key="Str.RecordRecording">录制中</sys:String>
+    <sys:String x:Key="Str.RecordPaused">已暂停</sys:String>
+    <sys:String x:Key="Str.RecordPause">暂停</sys:String>
+    <sys:String x:Key="Str.RecordResume">继续</sys:String>
+    <sys:String x:Key="Str.RecordPauseTip">暂停 / 继续录制（暂停期间不产生画面）</sys:String>
+    <sys:String x:Key="Str.RecordStop">停止</sys:String>
+    <sys:String x:Key="Str.RecordStopTip">结束录制并保存 (F2)</sys:String>
+    <sys:String x:Key="Str.RecordDiscard">放弃</sys:String>
+    <sys:String x:Key="Str.RecordDiscardTip">放弃本次录制（不保存）</sys:String>
+    <sys:String x:Key="Str.RecordSaving">正在保存…</sys:String>
+    <sys:String x:Key="Str.RecordHotkeyHint">F2 结束</sys:String>
+    <sys:String x:Key="Str.RecordDragTip">按住空白处可拖动控制条</sys:String>
+    <sys:String x:Key="Str.RecordSaveTitle">保存录屏</sys:String>
+    <sys:String x:Key="Str.Mp4Filter">MP4 视频 (*.mp4)|*.mp4</sys:String>
+    <sys:String x:Key="Str.RecordFilePrefix">Nova录屏-</sys:String>
+    <sys:String x:Key="Str.RecordSaved">录屏已保存</sys:String>
+    <sys:String x:Key="Str.RecordSavedAuto">录屏已自动保存到默认目录</sys:String>
+    <sys:String x:Key="Str.RecordDetailFormat">时长 {0} · {1} · {2} · {3}</sys:String>
+    <sys:String x:Key="Str.RecordAudioSystem">含系统声音</sys:String>
+    <sys:String x:Key="Str.RecordAudioMic">含麦克风</sys:String>
+    <sys:String x:Key="Str.RecordAudioBoth">含系统声音 + 麦克风</sys:String>
+    <sys:String x:Key="Str.RecordAudioNone">无音轨</sys:String>
+    <sys:String x:Key="Str.RecordSavedTo">位置：{0}</sys:String>
+    <sys:String x:Key="Str.RecordOpenVideo">打开视频</sys:String>
+    <sys:String x:Key="Str.RecordOpenFolder">打开所在文件夹</sys:String>
+    <sys:String x:Key="Str.RecordDiscarded">已放弃本次录屏</sys:String>
+    <sys:String x:Key="Str.RecordDiscardedDetail">录像未保存，临时文件已清理。</sys:String>
+    <sys:String x:Key="Str.RecordFailed">录屏失败</sys:String>
+    <sys:String x:Key="Str.RecordFailedDetail">错误信息：{0}</sys:String>
+    <sys:String x:Key="Str.RecordTempFailed">无法创建临时录像文件，请检查系统临时目录是否可写。</sys:String>
+    <sys:String x:Key="Str.RecordNotSaved">录像尚未保存</sys:String>
+    <sys:String x:Key="Str.RecordNotSavedDetail">未选择保存位置，录像暂存在：{0}</sys:String>
+
+    <!-- 画圈快速退出登录 -->
+    <sys:String x:Key="Str.QuickLogoutDone">已退出登录</sys:String>
+    <sys:String x:Key="Str.QuickLogoutNone">当前未登录</sys:String>
+
     <!-- 标签右键菜单 -->
     <sys:String x:Key="Str.MenuNewTab">新建标签 (Ctrl+T)</sys:String>
     <sys:String x:Key="Str.MenuReopenClosed">重新打开已关闭标签 (Ctrl+Shift+T)</sys:String>
@@ -78,6 +135,7 @@
     <sys:String x:Key="Str.MenuDuplicate">复制标签页</sys:String>
     <sys:String x:Key="Str.MenuPrint">打印… (Ctrl+P)</sys:String>
     <sys:String x:Key="Str.MenuDevTools">开发者工具 (F12)</sys:String>
+    <sys:String x:Key="Str.MenuTextbookDownload">下载本页教材（明文 PDF）</sys:String>
     <sys:String x:Key="Str.MenuMoveToNewWindow">移动到新窗口</sys:String>
     <sys:String x:Key="Str.MenuCloseTab">关闭标签 (Ctrl+W)</sys:String>
     <sys:String x:Key="Str.MenuCloseOthers">关闭其他标签</sys:String>
@@ -107,6 +165,35 @@
     <sys:String x:Key="Str.Split2">分屏</sys:String>
     <sys:String x:Key="Str.ShortcutNote">可设为禁用；保存后立即生效（网页聚焦时也响应）</sys:String>
     <sys:String x:Key="Str.CaptureGlobalNote">截图热键全局生效：Nova 最小化/后台运行时，在任意软件里按它也能唤起截图（Snipaste 式，会占用该按键）</sys:String>
+    <sys:String x:Key="Str.Record2">录屏</sys:String>
+    <sys:String x:Key="Str.RecordGlobalNote">录屏热键同样全局生效：任意软件里按它都能唤起选区录屏；录制中再按一次即结束并保存（控制条上也有停止按钮）</sys:String>
+    <sys:String x:Key="Str.RecordFolder">录屏保存目录</sys:String>
+    <sys:String x:Key="Str.BrowseRecordFolder">浏览…</sys:String>
+    <sys:String x:Key="Str.RecordFolderTip">录屏的默认保存目录</sys:String>
+    <sys:String x:Key="Str.RecordFolderNote">留空 = 每次录完询问保存位置（首次选定后自动记住该目录，之后静默保存并弹出明细提示）</sys:String>
+    <sys:String x:Key="Str.RecordFps">录屏帧率</sys:String>
+    <sys:String x:Key="Str.RecordFpsNote">15fps 足够录制屏幕操作，体积与 CPU 开销约为 30fps 的一半；录制高动态画面可调到 30fps</sys:String>
+    <sys:String x:Key="Str.RecordAudio">录制系统声音</sys:String>
+    <sys:String x:Key="Str.RecordAudioNote">录制电脑正在播放的声音（网页视频 / 音乐 / 游戏），即你从音箱耳机里听到的内容；跟随系统音量与静音。与麦克风都关闭时录成无声视频</sys:String>
+    <sys:String x:Key="Str.RecordMic">录制麦克风</sys:String>
+    <sys:String x:Key="Str.RecordMicNote">录入你的讲课声音，与系统声音混在同一条音轨里；没有可用麦克风时自动只录系统声音</sys:String>
+    <sys:String x:Key="Str.RecordMicMissing">本次未录入麦克风</sys:String>
+    <sys:String x:Key="Str.RecordMicNoise">麦克风降噪</sys:String>
+    <sys:String x:Key="Str.RecordMicNoiseNote">滤掉空调、电流、桌面震动等低频轰鸣，并在说话间隙自动压低底噪；试音回放与录屏效果一致。录制乐器或音乐时建议关闭</sys:String>
+    <sys:String x:Key="Str.RecordMicDevice">麦克风设备</sys:String>
+    <sys:String x:Key="Str.RecordMicDefault">跟随系统默认</sys:String>
+    <sys:String x:Key="Str.RecordMicDefaultName">跟随系统默认（{0}）</sys:String>
+    <sys:String x:Key="Str.RecordMicTest">测试麦克风</sys:String>
+    <sys:String x:Key="Str.RecordMicPlayTest">播放试音</sys:String>
+    <sys:String x:Key="Str.RecordMicTesting">正在测试，请对着麦克风说话…</sys:String>
+    <sys:String x:Key="Str.RecordMicTestOk">已收到声音，峰值 {0}%</sys:String>
+    <sys:String x:Key="Str.RecordMicTestSilent">没有收到声音：请确认麦克风未静音、已插好，或换一个设备再试</sys:String>
+    <sys:String x:Key="Str.RecordMicTestFail">无法打开麦克风：{0}</sys:String>
+    <sys:String x:Key="Str.RecordMicMissingDevice">上次选择的麦克风已不可用，已改为跟随系统默认</sys:String>
+    <sys:String x:Key="Str.RecordMicNoDevice">没有检测到麦克风：录屏将只录系统声音。插好麦克风后点「测试麦克风」重新检查</sys:String>
+    <sys:String x:Key="Str.RecordMicBlocked">Windows 已关闭「让桌面应用访问你的麦克风」，任何桌面程序都录不到声音。点下方按钮，把「麦克风访问权限」与「让桌面应用访问你的麦克风」都打开</sys:String>
+    <sys:String x:Key="Str.RecordMicOpenPrivacy">打开麦克风权限设置</sys:String>
+    <sys:String x:Key="Str.RecordFormatNote">保存格式：MP4（H.264，兼容所有播放器与视频网站）</sys:String>
     <sys:String x:Key="Str.History">历史记录</sys:String>
     <sys:String x:Key="Str.OpenHistory">打开历史记录… (Ctrl+H)</sys:String>
     <sys:String x:Key="Str.HistoryNote">按日期分组的访问记录，双击在浏览器打开</sys:String>
@@ -132,10 +219,24 @@
     <!-- 设置 · 本地 AI -->
     <sys:String x:Key="Str.LocalModelService">本地模型服务</sys:String>
     <sys:String x:Key="Str.LocalModelServiceNote">网页翻译由本机大模型提供（OpenAI 兼容接口，如 llama.cpp / vLLM / sglang）</sys:String>
+    <sys:String x:Key="Str.LlmPreset">选择服务（本地 / 云端免费）</sys:String>
+    <sys:String x:Key="Str.LlmCustom">自定义（手动填写下方地址）</sys:String>
+    <sys:String x:Key="Str.LlmPresetNote">选云端预设会自动填好地址和模型名；需到对应官网免费注册并填写 API Key。网页正文会发送到所选云服务，敏感页面建议用本地模型</sys:String>
     <sys:String x:Key="Str.LlmServiceAddr">服务地址</sys:String>
     <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI 兼容接口基础地址，例如 http://localhost:8000/v1</sys:String>
-    <sys:String x:Key="Str.LlmModelName">模型名（留空用服务端默认）</sys:String>
+    <sys:String x:Key="Str.LlmModelName">模型名（点选下拉或手填）</sys:String>
     <sys:String x:Key="Str.LlmModelNameTip">例如 Hy-MT2-1.8B；留空则使用服务端默认模型</sys:String>
+    <sys:String x:Key="Str.LlmModelManualNote">生效的模型名：点选上方下拉会自动填入，也可手填列表外的名称（保存以此框为准）</sys:String>
+    <sys:String x:Key="Str.LlmApiKey">API Key（可选）</sys:String>
+    <sys:String x:Key="Str.LlmApiKeyTip">服务需要鉴权时填写；以 Bearer 方式发送。按服务地址独立保存（各厂商互不覆盖），DPAPI 加密存储在本机</sys:String>
+    <sys:String x:Key="Str.LlmTestConn">测试连接</sys:String>
+    <sys:String x:Key="Str.LlmTesting">正在探测服务…</sys:String>
+    <sys:String x:Key="Str.LlmRefreshModels">刷新模型</sys:String>
+    <sys:String x:Key="Str.LlmRefreshingModels">正在获取模型列表…</sys:String>
+    <sys:String x:Key="Str.LlmRefreshNeedUrl">请先填写服务地址，再点"刷新模型"</sys:String>
+    <sys:String x:Key="Str.LlmRefreshEmpty">该服务未列出可用模型（可手动输入名称）</sys:String>
+    <sys:String x:Key="Str.LlmRefreshOk">已获取 {0} 个可用模型，下拉选择即可</sys:String>
+    <sys:String x:Key="Str.LlmRefreshFail">获取模型列表失败（地址/Key 有误或服务未启动），可手动输入名称</sys:String>
     <sys:String x:Key="Str.WebTranslate">网页翻译</sys:String>
     <sys:String x:Key="Str.WebTranslateNote">开启后网页右侧出现「译」悬浮窗：整页双语对照 / 只看中文 / 纯英还原（改动后需刷新页面生效）</sys:String>
     <sys:String x:Key="Str.TranslateCacheNote">翻译缓存保存在本机，同一段文本只翻译一次</sys:String>
@@ -154,12 +255,21 @@
     <sys:String x:Key="Str.MinFontSize">最小字号</sys:String>
     <sys:String x:Key="Str.MinFontSizeNote">防止网页文字过小（对依赖小字号的图标元素影响较大）</sys:String>
     <sys:String x:Key="Str.PageFont">页面字体</sys:String>
+    <sys:String x:Key="Str.PageBgTint">页面背景色调</sys:String>
+    <sys:String x:Key="Str.PageBgTintNote">降低纯白刺眼感（只染底色，站点自己设计的配色不受影响）</sys:String>
+
+    <!-- 设置 · 阅读模式（标题复用快捷键区段的 Str.ReaderMode） -->
+    <sys:String x:Key="Str.ReaderModeNote">F9 快速进入；小说/长文可单独定制，与网页自身互不影响（阅读页顶栏也有快捷按钮）</sys:String>
+    <sys:String x:Key="Str.ReaderTheme">阅读配色</sys:String>
+    <sys:String x:Key="Str.ReaderThemeNote">护眼绿 / 泛黄纸适合长时间看小说；跟随主题则与浏览器界面一致</sys:String>
+    <sys:String x:Key="Str.ReaderWidth">阅读栏宽</sys:String>
+    <sys:String x:Key="Str.ReaderFontSize">字号缩放</sys:String>
 
     <!-- 设置 · 下载 -->
     <sys:String x:Key="Str.DownloadDir">默认下载目录</sys:String>
     <sys:String x:Key="Str.Browse">浏览…</sys:String>
     <sys:String x:Key="Str.WslBrowse">WSL 浏览…</sys:String>
-    <sys:String x:Key="Str.WslBrowseTip">选择 WSL 里的下载目录（\\wsl.localhost\&lt;发行版&gt;\...），模型文件可被 Ubuntu 里的 llama.cpp 直接读取</sys:String>
+    <sys:String x:Key="Str.WslBrowseTip">用 Windows 目录选择器进入 WSL 下载目录（\\wsl.localhost\&lt;发行版&gt;\...），可直接浏览/新建文件夹；模型文件可被 Ubuntu 里的 llama.cpp 直接读取</sys:String>
     <sys:String x:Key="Str.NewSubDir">新建子目录</sys:String>
     <sys:String x:Key="Str.NewSubDirTip">在当前路径下新建子目录（Windows / WSL 路径均可）</sys:String>
     <sys:String x:Key="Str.DownloadDirNote">下载的文件默认保存到这里；留空使用系统「下载」文件夹，不存在会自动创建</sys:String>
@@ -200,6 +310,6 @@
 
     <!-- 设置 · 关于 -->
     <sys:String x:Key="Str.AboutName">Nova 浏览器</sys:String>
-    <sys:String x:Key="Str.AboutTagline">外壳自研（WPF + WebView2）—— 模仿 Maxthon，超越 Maxthon</sys:String>
+    <sys:String x:Key="Str.AboutTagline">外壳自研（WPF + WebView2）</sys:String>
     <sys:String x:Key="Str.DataFolder">数据目录</sys:String>
 </ResourceDictionary>

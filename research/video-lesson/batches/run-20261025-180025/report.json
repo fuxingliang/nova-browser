@@ -1,0 +1,53 @@
+{
+ "meta": {
+  "model": "deepseek-flash",
+  "base": "https://api.deepseek.com",
+  "set": "G:\\Nova\\research\\video-lesson\\batches\\problems-20.json",
+  "run_dir": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-180025",
+  "started": "2026-10-25 18:00:25"
+ },
+ "records": [
+  {
+   "id": "b16-geo-isosceles",
+   "type": "几何",
+   "grade": "八年级",
+   "problem": "在三角形 ABC 中，AB=AC，AD 是底边 BC 上的中线。求证：AD 垂直 BC，且角 BAD 等于角 CAD。",
+   "known_answer": "用 SSS 证三角形 ABD 全等于 ACD，得 AD⊥BC，且两角相等。",
+   "json_ok_first": true,
+   "repair_used": false,
+   "normalize_ok": true,
+   "checks_total": 9,
+   "checks_failed": 0,
+   "lint_ok": true,
+   "lint_errors": [],
+   "lint_warnings": [],
+   "warnings": [],
+   "first_pass": true,
+   "final_pass": true,
+   "retry_used": false,
+   "retry_ok": false,
+   "llm_sec": 76.0,
+   "raw": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-180025\\raw\\b16-geo-isosceles.txt",
+   "lesson_id": "g5-20261025-180141-a80be7",
+   "failed_checks": [],
+   "skeleton": "",
+   "metrics": {
+    "sections": 5,
+    "sentences": 12,
+    "marks": 2,
+    "focus": 7,
+    "gaps": 5,
+    "tones": 6,
+    "figures": 17,
+    "boardMain": 11,
+    "boardSide": 5,
+    "checks": 6,
+    "geomChecks": 6,
+    "quiz": 3
+   },
+   "first_issues": [],
+   "storyboard": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-180025\\storyboards\\b16-geo-isosceles.json",
+   "total_sec": 76.0
+  }
+ ]
+}

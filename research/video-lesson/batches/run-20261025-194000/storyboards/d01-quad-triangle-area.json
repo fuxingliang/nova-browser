@@ -1,0 +1,597 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-194109-4289a9",
+ "title": "抛物线与 x 轴交点、顶点及三角形面积",
+ "subtitle": "交点 → 顶点 → 面积",
+ "problem": {
+  "text": "抛物线 \\(y=x^2-2x-3\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点（\\(A\\) 在 \\(B\\) 左侧），顶点为 \\(D\\)。求三角形 \\(ABD\\) 的面积。",
+  "condition": "抛物线与 x 轴交于 A、B，D 为顶点",
+  "note": "二次函数图象与三角形面积综合",
+  "marks": [
+   {
+    "text": "与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "顶点为 \\(D\\)",
+    "style": "mark",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.65
+    }
+   },
+   {
+    "text": "求三角形 \\(ABD\\) 的面积",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.88
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -6,
+  "yMax": 4
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "要求 △ABD 的面积，底和高分别是谁？",
+    "hint": "底选 AB，高是 D 到 x 轴的距离",
+    "hintAfter": 3,
+    "answer": "底 AB，高 |y_D|",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看题目：抛物线 y 等于 x 平方减二 x 减三，与 x 轴交于 A、B 两点，A 在 B 的左边，顶点是 D，要求三角形 ABD 的面积。",
+     "show": "抛物线 \\(y=x^2-2x-3\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点（\\(A\\) 在 \\(B\\) 左侧），顶点为 \\(D\\)。求 \\(\\triangle ABD\\) 的面积。"
+    },
+    {
+     "say": "求三角形的面积，先想公式：底乘高除以二。这里的底可以选 AB，高就是顶点 D 到 x 轴的距离。",
+     "show": "\\(S_{\\triangle ABD}=\\frac{1}{2}\\cdot AB\\cdot |y_D|\\)"
+    },
+    {
+     "say": "所以整道题分三步：先求 A、B 的坐标，再求顶点 D 的坐标，最后算面积。",
+     "show": "先求交点，再求顶点，最后算面积。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "curve"
+     ],
+     "label": "先看这条抛物线与 x 轴的交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "找交点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(S_{\\triangle ABD}=\\frac{1}{2}\\cdot AB\\cdot |y_D|\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "交点 → 顶点 → 面积"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": 1,
+     "b": -2,
+     "c": -3
+    }
+   ]
+  },
+  {
+   "id": "roots",
+   "label": "求交点",
+   "gap": {
+    "seconds": 5,
+    "label": "AB 的长度是多少？",
+    "hint": "用右边的横坐标减左边的横坐标",
+    "hintAfter": 2,
+    "answer": "4",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "先求 A、B。抛物线与 x 轴相交，就是令 y 等于零。",
+     "show": "令 \\(y=0\\)：\\(x^2-2x-3=0\\)"
+    },
+    {
+     "say": "左边因式分解，x 平方减二 x 减三，可以分解成 x 减三乘以 x 加一。",
+     "show": "\\((x-3)(x+1)=0\\)"
+    },
+    {
+     "say": "所以 x 等于三或 x 等于负一。A 在左边，A 的横坐标是负一，B 的横坐标是三。",
+     "show": "\\(x_1=-1,\\ x_2=3\\)，所以 \\(A(-1,0)\\)，\\(B(3,0)\\)"
+    },
+    {
+     "say": "这样底 AB 的长度就是三减负一，等于四。",
+     "show": "\\(AB=3-(-1)=4\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "roots",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "roots"
+     ],
+     "label": "这两个点就是 A 和 B"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "令 y=0",
+     "tone": "key",
+     "at": {
+      "section": "roots",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "AB=4",
+     "tone": "key",
+     "at": {
+      "section": "roots",
+      "sentence": 4,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "令 \\(y=0\\)：\\(x^2-2x-3=0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\((x-3)(x+1)=0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(A(-1,0)\\)，\\(B(3,0)\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(AB=3-(-1)=4\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "roots",
+     "points": [
+      {
+       "x": -1,
+       "y": 0,
+       "label": "A(−1,0)",
+       "dx": -14,
+       "dy": 34
+      },
+      {
+       "x": 3,
+       "y": 0,
+       "label": "B(3,0)",
+       "dx": 10,
+       "dy": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vertex",
+   "label": "求顶点",
+   "gap": {
+    "seconds": 5,
+    "label": "顶点 D 到 x 轴的距离是多少？",
+    "hint": "看 D 的纵坐标",
+    "hintAfter": 2,
+    "answer": "4",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "再求顶点 D。把一般式配方：y 等于 x 平方减二 x 减三，等于 x 减一的平方再减四。",
+     "show": "\\(y=x^2-2x-3=(x-1)^2-4\\)"
+    },
+    {
+     "say": "所以顶点 D 的坐标是一逗号负四。",
+     "show": "\\(D(1,-4)\\)"
+    },
+    {
+     "say": "三角形的高，就是 D 到 x 轴的距离，也就是纵坐标的绝对值，等于四。",
+     "show": "高 \\(h=|y_D|=4\\)"
+    },
+    {
+     "say": "我们连一下 DA、DB，三角形 ABD 就清楚了。",
+     "show": "连接 \\(DA\\)、\\(DB\\)，得到 \\(\\triangle ABD\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "vertex"
+     ],
+     "label": "顶点 D 在这里"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "配方",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "高为四",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=(x-1)^2-4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(D(1,-4)\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "高 \\(h=|y_D|=4\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 1,
+       "y": -4,
+       "label": "D(1,−4)",
+       "dx": 10,
+       "dy": -10
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "id": "ad",
+     "base": "none",
+     "k": -2,
+     "m": -2
+    },
+    {
+     "type": "line",
+     "id": "bd",
+     "base": "none",
+     "k": 2,
+     "m": -6
+    }
+   ]
+  },
+  {
+   "id": "area",
+   "label": "算面积",
+   "gap": {
+    "seconds": 5,
+    "label": "面积算出来是多少？",
+    "hint": "二分之一乘底乘高",
+    "hintAfter": 2,
+    "answer": "8",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "现在底是四，高也是四，面积等于二分之一乘四乘四。",
+     "show": "\\(S_{\\triangle ABD}=\\frac{1}{2}\\times4\\times4\\)"
+    },
+    {
+     "say": "算出来等于八。所以三角形 ABD 的面积是八。",
+     "show": "\\(S_{\\triangle ABD}=8\\)"
+    },
+    {
+     "say": "检查一下：底 AB 在 x 轴上，高是顶点到 x 轴的竖直距离，没有用错。",
+     "show": "底 \\(AB=4\\)，高 \\(h=4\\)，面积 \\(8\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "area",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "roots",
+      "vertex",
+      "ad",
+      "bd"
+     ],
+     "label": "看三角形 ABD 的底和高"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "面积八",
+     "tone": "key",
+     "at": {
+      "section": "area",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(S=\\frac{1}{2}\\times4\\times4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(S_{\\triangle ABD}=8\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "底在高在，高取绝对值"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 5,
+    "label": "如果顶点纵坐标是负六，高是多少？",
+    "hint": "高是到 x 轴的距离",
+    "hintAfter": 2,
+    "answer": "6",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "回顾一下，这类题先令 y 等于零求与 x 轴的交点，再用配方求顶点。",
+     "show": "交点 \\(\\to\\) 顶点 \\(\\to\\) 面积"
+    },
+    {
+     "say": "面积公式里，底是两交点间的水平距离，高是顶点纵坐标的绝对值。",
+     "show": "\\(S=\\frac{1}{2}\\cdot AB\\cdot |y_D|\\)"
+    },
+    {
+     "say": "如果顶点在 x 轴下方，高仍然是正的，取绝对值就不会错。",
+     "show": "高取 \\(|y_D|\\)，面积恒正"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "交点 → 顶点 → 面积"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "高取 \\(|y_D|\\)，面积恒正"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "抛物线 \\(y=x^2-5x+6\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点（\\(A\\) 在 \\(B\\) 左侧），求 \\(A\\)、\\(B\\) 的坐标。",
+   "hint": "令 y=0，把二次三项式因式分解。",
+   "answer": "A(2,0)，B(3,0)；令 y=0 得 (x-2)(x-3)=0。",
+   "seconds": 20,
+   "replay": "roots",
+   "replayLabel": "回看求交点",
+   "card": "parabola-roots",
+   "params": {
+    "m": 2,
+    "n": 3
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知抛物线 \\(y=x^2-2x+c\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，顶点为 \\(D\\)，且 \\(\\triangle ABD\\) 的面积为 8，求 \\(c\\) 的值。",
+   "hint": "先表示 AB 和顶点纵坐标，再列面积方程。",
+   "answer": "c=-3；顶点纵坐标为 c-1，AB=2√(1-c)，由面积 8 得 (1-c)^{3/2}=8，所以 c=-3。",
+   "seconds": 30,
+   "replay": "area",
+   "replayLabel": "回看面积公式"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在抛物线 \\(y=x^2-2x-3\\) 上取一点 \\(P\\)（异于 \\(A\\)、\\(B\\)），若 \\(\\triangle ABP\\) 的面积为 10，求点 \\(P\\) 的坐标。",
+   "hint": "先由面积反求 P 的纵坐标，再代回抛物线。",
+   "answer": "P(4,5) 或 P(-2,5)；AB=4，高为 5，纵坐标为 -5 时无实根。",
+   "seconds": 30,
+   "replay": "area",
+   "replayLabel": "回看面积公式"
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "A 的横坐标",
+   "expr": "(2 - sqrt((-2)**2 - 4*1*(-3)))/(2*1)",
+   "expect": "-1"
+  },
+  {
+   "type": "value_at",
+   "label": "B 的横坐标",
+   "expr": "(2 + sqrt((-2)**2 - 4*1*(-3)))/(2*1)",
+   "expect": "3"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点 D 的纵坐标",
+   "expr": "-3 - (-2)**2/(4*1)",
+   "expect": "-4"
+  },
+  {
+   "type": "value_at",
+   "label": "△ABD 的面积",
+   "expr": "((3 - (-1)) * (0 - (-4))) / 2",
+   "expect": "8"
+  }
+ ],
+ "output": "g5-g5-20261025-194109-4289a9.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

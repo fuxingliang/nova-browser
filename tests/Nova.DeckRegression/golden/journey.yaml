@@ -1,0 +1,26 @@
+meta: {title: 行程图测试, minutes: 6}
+slides:
+  - title: 王家庄到绿水
+    type: practice
+    minutes: 4
+    do: 读图说出三段路程
+    stem: 汽车从王家庄出发，途经青山、翠湖到绿水，先看清线段图再回答。
+    journey:
+      caption: 图 5.2-1　汽车途经各地
+      points: [王家庄, 青山, 翠湖, 绿水]
+      lengths: [180, 50, 70]
+      focus: 3
+      spans:
+        - { from: 1, to: 3, label: x km, tone: unk, level: 1, beat: 1 }
+        - { from: 2, to: 3, label: 50 km, beat: 2 }
+        - { from: 3, to: 4, label: 70 km, beat: 2 }
+      bands:
+        - { from: 1, to: 2, eq: 王家庄到青山 = x − 50, note: 用时 3 h, beat: 3 }
+        - { from: 1, to: 4, eq: 王家庄到绿水 = x + 70, note: 用时 5 h, beat: 4 }
+  - title: 脏数据要兜底
+    type: demo
+    minutes: 2
+    do: 看这张坏图
+    stem: 这一页只有一个点，插件要降级成纯文本而不是白屏。
+    journey:
+      points: [只有1个点]

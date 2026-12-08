@@ -1,0 +1,683 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-182149-ff7e42",
+ "title": "直角三角形斜边上的高",
+ "subtitle": "用相似三角形证明 \\(CD^2=AD\\cdot BD\\)",
+ "problem": {
+  "text": "在直角三角形 \\(ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。求证：\\(CD^2=AD\\cdot BD\\)。",
+  "condition": "\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)",
+  "note": "相似三角形 · 斜边上的高（射影定理）",
+  "marks": [
+   {
+    "text": "\\(\\angle ACB=90^\\circ\\)",
+    "style": "wave",
+    "figure": [
+     "CA",
+     "BC",
+     "right-C"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "\\(CD\\perp AB\\) 于 \\(D\\)",
+    "style": "wave",
+    "figure": [
+     "CD",
+     "AB"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(CD^2=AD\\cdot BD\\)",
+    "style": "mark",
+    "figure": [
+     "CD",
+     "AD",
+     "BD"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.8
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 10,
+  "yMin": -3,
+  "yMax": 7
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路与易错",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "CD 是大三角形里的哪条线？",
+    "hint": "它垂直于斜边 AB",
+    "hintAfter": 3,
+    "answer": "斜边 AB 上的高",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先来读题。这是一个直角三角形，角 A C B 等于九十度，也就是直角在顶点 C。",
+     "show": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，直角在顶点 \\(C\\)。"
+    },
+    {
+     "say": "题目还告诉我们，C D 垂直于 A B，垂足是 D。要证明的是，C D 的平方等于 A D 乘 B D。",
+     "show": "\\(CD\\perp AB\\) 于 \\(D\\)，要求证 \\(CD^2=AD\\cdot BD\\)。"
+    },
+    {
+     "say": "请看图形。A B 是斜边，C D 是斜边上的高，它把直角顶点和斜边连在了一起。",
+     "show": "\\(AB\\) 是斜边，\\(CD\\) 是斜边上的高。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "CD",
+      "AB",
+      "D"
+     ],
+     "label": "这条就是斜边上的高"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "斜边上的高",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 3,
+      "frac": 0.45
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(Rt\\triangle ABC\\)，\\(\\angle ACB=90^\\circ\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "已知：\\(CD\\perp AB\\) 于 \\(D\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "求证：\\(CD^2=AD\\cdot BD\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": -2,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 8,
+       "y": 0,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 4,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "CA",
+       "type": "segment",
+       "a": "C",
+       "b": "A"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      },
+      {
+       "id": "AD",
+       "type": "segment",
+       "a": "A",
+       "b": "D"
+      },
+      {
+       "id": "BD",
+       "type": "segment",
+       "a": "B",
+       "b": "D"
+      },
+      {
+       "id": "right-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "id": "right-D",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "C",
+       "to": "B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "label": "分三角形找等角",
+   "gap": {
+    "seconds": 10,
+    "label": "这两个小三角形有哪两对角相等？",
+    "hint": "一对是直角，一对是同角的余角",
+    "hintAfter": 3,
+    "answer": "角 A D C 等于角 C D B 等于九十度，角 A C D 等于角 B",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "要证明这个结论，我们盯住线段 C D 看。它把大三角形切成了两个小三角形，一个是三角形 A C D，一个是三角形 C B D。",
+     "show": "\\(CD\\) 把 \\(\\triangle ABC\\) 分成 \\(\\triangle ACD\\) 和 \\(\\triangle CBD\\)。"
+    },
+    {
+     "say": "先看角。因为 C D 垂直于 A B，所以这两个小三角形在 D 处都是直角，角 A D C 和角 C D B 都是九十度。",
+     "show": "\\(\\angle ADC=\\angle CDB=90^\\circ\\)。"
+    },
+    {
+     "say": "再看另一对。在三角形 A C D 里，角 A C D 和角 A 互余；在大三角形 A B C 里，角 B 和角 A 也互余。同角的余角相等，所以角 A C D 等于角 B。",
+     "show": "\\(\\angle ACD=90^\\circ-\\angle A=\\angle B\\)（同角的余角相等）。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "split",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "CD",
+      "AD",
+      "BD",
+      "D"
+     ],
+     "label": "高把大三角形切成两块"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "切成两块",
+     "tone": "key",
+     "at": {
+      "section": "split",
+      "sentence": 1,
+      "frac": 0.55
+     }
+    },
+    {
+     "text": "同角的余角",
+     "tone": "key",
+     "at": {
+      "section": "split",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "side",
+     "text": "\\(CD\\) 把 \\(\\triangle ABC\\) 分成两个直角三角形"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\angle ADC=\\angle CDB=90^\\circ\\)（\\(CD\\perp AB\\)）",
+     "figure": [
+      "right-D"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\angle ACD=90^\\circ-\\angle A=\\angle B\\)（同角的余角相等）"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "ang-acd",
+       "type": "angle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "D",
+       "radius": 1.2,
+       "count": 1,
+       "label": "∠ACD"
+      },
+      {
+       "id": "ang-cbd",
+       "type": "angle",
+       "atPoint": "B",
+       "from": "C",
+       "to": "D",
+       "radius": 1.2,
+       "count": 1,
+       "label": "∠B"
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "split",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "right",
+     "figure": [
+      "right-D",
+      "CD",
+      "AB"
+     ]
+    },
+    {
+     "at": {
+      "section": "split",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "tone": "angle",
+     "figure": [
+      "ang-acd",
+      "ang-cbd"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sim",
+   "label": "相似与比例",
+   "gap": {
+    "seconds": 10,
+    "label": "相似写出来以后，比例式该怎么列？",
+    "hint": "对应顶点要对齐，找夹 C D 的那两个比",
+    "hintAfter": 3,
+    "answer": "CD 比 BD 等于 AD 比 CD，交叉相乘就得结论",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "两对角分别相等，所以三角形 A C D 相似于三角形 C B D。注意顶点要一一对应：A 对应 C，C 对应 B，D 还是对应 D。",
+     "show": "\\(\\triangle ACD\\sim\\triangle CBD\\)，对应顶点 \\(A\\leftrightarrow C\\)，\\(C\\leftrightarrow B\\)，\\(D\\leftrightarrow D\\)。"
+    },
+    {
+     "say": "写出对应边的比：A C 比 C B，等于 C D 比 B D，也等于 A D 比 C D。",
+     "show": "\\(\\dfrac{AC}{CB}=\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\)。"
+    },
+    {
+     "say": "取后面两个比，交叉相乘，就得到 C D 的平方等于 A D 乘 B D。这就证完了。",
+     "show": "\\(\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\Rightarrow CD^2=AD\\cdot BD\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "sim",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "CD",
+      "BD",
+      "AD"
+     ],
+     "label": "公共边 CD 既是前项又是后项"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "顶点要对齐",
+     "tone": "warn",
+     "at": {
+      "section": "sim",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "交叉相乘",
+     "tone": "key",
+     "at": {
+      "section": "sim",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\triangle ACD\\sim\\triangle CBD\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\dfrac{AC}{CB}=\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\Rightarrow CD^2=AD\\cdot BD\\)"
+    }
+   ],
+   "figures": [],
+   "tones": [
+    {
+     "at": {
+      "section": "sim",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "CA",
+      "CD",
+      "AD"
+     ],
+     "fill": [
+      "A",
+      "C",
+      "D"
+     ]
+    },
+    {
+     "at": {
+      "section": "sim",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "BC",
+      "BD",
+      "CD"
+     ],
+     "fill": [
+      "C",
+      "B",
+      "D"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wrap",
+   "label": "小结",
+   "gap": {
+    "seconds": 10,
+    "label": "射影定理还有哪两个结论？",
+    "hint": "用两条直角边分别去乘斜边",
+    "hintAfter": 3,
+    "answer": "A C 的平方等于 A D 乘 A B，B C 的平方等于 B D 乘 A B",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "回头再看这道题：关键就是把斜边上的高看成两个相似三角形的公共边，再用两对相等的角把相似找出来。",
+     "show": "关键：高的两侧构成两个相似三角形，\\(CD\\) 是公共的对应边。"
+    },
+    {
+     "say": "这个结论有个名字，叫射影定理。它还有两个兄弟：A C 的平方等于 A D 乘 A B，B C 的平方等于 B D 乘 A B。",
+     "show": "\\(AC^2=AD\\cdot AB\\)，\\(BC^2=BD\\cdot AB\\)。"
+    },
+    {
+     "say": "最后提醒一句：写相似式时顶点顺序一定要对齐，比例式里的对应边写反了，结论就会跟着错。",
+     "show": "易错：相似式顶点不对应，比例式就会写反。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "wrap",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "CD",
+      "AD",
+      "BD"
+     ],
+     "label": "整道题都绕着这条高转"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "射影定理",
+     "tone": "key",
+     "at": {
+      "section": "wrap",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "思路：高的两侧 → 两个直角三角形 → 找等角 → 相似"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "射影定理：\\(AC^2=AD\\cdot AB\\)，\\(BC^2=BD\\cdot AB\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：相似式顶点不对应，比例式就写反"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "CD ⊥ AB",
+   "a": "C",
+   "b": "D",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、D、B 共线",
+   "points": [
+    "A",
+    "D",
+    "B"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ACB = 90°",
+   "at": "C",
+   "from": "A",
+   "to": "B",
+   "expect": 90
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠CDB = 90°",
+   "at": "D",
+   "from": "C",
+   "to": "B",
+   "expect": 90
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在直角三角形 \\(ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。若 \\(AC=3\\)，\\(BC=4\\)，求 \\(CD\\) 的长。",
+   "hint": "先求斜边 \\(AB\\)，再用 \\(CD\\cdot AB=AC\\cdot BC\\)。",
+   "answer": "\\(AB=5\\)，\\(CD=\\dfrac{3\\times 4}{5}=\\dfrac{12}{5}\\)。用面积法最快，也可以用 \\(CD^2=AD\\cdot BD\\)。",
+   "seconds": 25,
+   "replay": "sim",
+   "replayLabel": "回看相似与比例"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在 \\(\\triangle ABC\\) 中，\\(CD\\perp AB\\) 于 \\(D\\)，且 \\(CD^2=AD\\cdot BD\\)。求证：\\(\\angle ACB=90^\\circ\\)。",
+   "hint": "由 \\(\\dfrac{CD}{BD}=\\dfrac{AD}{CD}\\) 加上 \\(D\\) 处两个直角，先证 \\(\\triangle ACD\\sim\\triangle CBD\\)。",
+   "answer": "两边成比例且夹角都是 \\(90^\\circ\\)，得 \\(\\triangle ACD\\sim\\triangle CBD\\)，所以 \\(\\angle ACD=\\angle B\\)，于是 \\(\\angle ACB=\\angle ACD+\\angle BCD=\\angle B+\\angle BCD=90^\\circ\\)。",
+   "seconds": 25,
+   "replay": "sim",
+   "replayLabel": "回看相似式"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle ACB=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)。过 \\(D\\) 分别作 \\(DE\\perp AC\\) 于 \\(E\\)，\\(DF\\perp BC\\) 于 \\(F\\)。求证：四边形 \\(CEDF\\) 是矩形。",
+   "hint": "数一数这个四边形有几个直角。",
+   "answer": "\\(\\angle C=90^\\circ\\)，\\(\\angle CED=90^\\circ\\)，\\(\\angle CFD=90^\\circ\\)，三个角是直角的四边形是矩形，所以 \\(CEDF\\) 是矩形。",
+   "seconds": 25,
+   "replay": "read",
+   "replayLabel": "回看直角条件"
+  }
+ ],
+ "output": "g5-g5-20261025-182149-ff7e42.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

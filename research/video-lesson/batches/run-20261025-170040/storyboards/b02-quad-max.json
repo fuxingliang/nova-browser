@@ -1,0 +1,471 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-170139-9fa616",
+ "title": "二次函数的最大值",
+ "subtitle": "开口向下 · 顶点横坐标负二a分之b",
+ "problem": {
+  "text": "已知二次函数 \\( y=-x^2+4x+5 \\)。求它的最大值，并说明此时 \\( x \\) 的值。",
+  "condition": "二次项系数 a=-1<0，开口向下",
+  "note": "二次函数最值",
+  "marks": [
+   {
+    "text": "y=-x^2+4x+5",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "最大值",
+    "style": "mark",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.65
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 7,
+  "yMin": -5,
+  "yMax": 11
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个函数有最大值还是最小值？",
+    "hint": "看二次项系数的正负",
+    "hintAfter": 3,
+    "answer": "有最大值，因为开口向下",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "题目给了二次函数 y 等于负 x 平方加四 x 加五，要求它的最大值，以及取得最大值时 x 的值。",
+     "show": "题目：\\( y=-x^2+4x+5 \\)，求最大值及此时 \\( x \\) 的值。"
+    },
+    {
+     "say": "先看二次项系数，它是负一，小于零，所以抛物线开口向下。",
+     "show": "二次项系数 \\( a=-1<0 \\)，开口向下。"
+    },
+    {
+     "say": "开口向下的抛物线有最高点，这个最高点的纵坐标就是最大值，横坐标就是对应的 x。",
+     "show": "最高点的纵坐标 = 最大值；横坐标 = 取最大值时的 \\( x \\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "curve"
+     ],
+     "label": "请看这条抛物线，开口向下"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 开口向下",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\( y=-x^2+4x+5 \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "\\(a=-1<0\\)，开口向下，有最大值"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "angle",
+     "figure": [
+      "curve"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": -1,
+     "b": 4,
+     "c": 5
+    }
+   ]
+  },
+  {
+   "id": "vertex",
+   "label": "求顶点",
+   "gap": {
+    "seconds": 8,
+    "label": "顶点的横坐标怎么求？",
+    "hint": "用公式 x 等于负二 a 分之 b",
+    "hintAfter": 3,
+    "answer": "x=2",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "求顶点，可以套用顶点横坐标公式：x 等于负的二 a 分之 b。",
+     "show": "顶点横坐标：\\(x=-\\frac{b}{2a}\\)。"
+    },
+    {
+     "say": "这里 a 等于负一，b 等于四，代入得到 x 等于负的二乘负一 分之四，算出来是二。",
+     "show": "\\(x=-\\frac{4}{2\\times(-1)}=2\\)。"
+    },
+    {
+     "say": "把 x 等于二代回原函数，y 等于负四加八加五，等于九。",
+     "show": "\\(y=-2^2+4\\times2+5=9\\)。"
+    },
+    {
+     "say": "所以顶点是二逗号九，函数的最大值就是九，此时 x 等于二。",
+     "show": "顶点 \\((2,9)\\)，最大值 \\(9\\)，此时 \\(x=2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.2
+     },
+     "seconds": 6,
+     "figure": [
+      "vertex"
+     ],
+     "label": "顶点在这里，是最高点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 最高点",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.2
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "顶点横坐标：\\(x=-\\frac{b}{2a}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=-\\frac{4}{2\\times(-1)}=2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-2^2+4\\times2+5=9\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "最大值是 \\(9\\)，此时 \\(x=2\\)"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.1
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 2,
+       "y": 9,
+       "label": "顶点(2,9)",
+       "dx": -30,
+       "dy": -18
+      }
+     ],
+     "sentence": 4
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "label": "配方验证",
+   "gap": {
+    "seconds": 8,
+    "label": "配方后也能看出最大值吗？",
+    "hint": "把式子配成完全平方",
+    "hintAfter": 3,
+    "answer": "y 等于负的 x 减二的平方加九",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们再用配方法核对一遍：y 等于负的 x 平方减四 x，再加五。",
+     "show": "\\(y=-(x^2-4x)+5\\)。"
+    },
+    {
+     "say": "配方得到 y 等于负的 x 减二的平方，加九。",
+     "show": "\\(y=-(x-2)^2+9\\)。"
+    },
+    {
+     "say": "因为负的 x 减二的平方小于等于零，所以 y 小于等于九，最大值确实是九。",
+     "show": "\\(-(x-2)^2\\le0\\)，所以 \\(y\\le9\\)。"
+    },
+    {
+     "say": "当 x 等于二时，取到等号，最大值九。",
+     "show": "当 \\(x=2\\) 时，\\(y_{\\max}=9\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [
+    {
+     "text": "③ 配方验证",
+     "tone": "key",
+     "at": {
+      "section": "verify",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "配方：\\(y=-(x^2-4x)+5\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=-(x-2)^2+9\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(-(x-2)^2\\le0\\)，所以 \\(y\\le9\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "最大值 \\(9\\)，此时 \\(x=2\\)"
+    }
+   ],
+   "tones": [],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 6,
+    "label": "二次函数求最值的关键是什么？",
+    "hint": "先看开口方向，再找顶点",
+    "hintAfter": 2,
+    "answer": "开口向下时，最大值在顶点处取得",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "总结一下：二次函数求最值，先看开口方向，a 小于零有最大值，a 大于零有最小值。",
+     "show": "\\(a<0\\) 有最大值；\\(a>0\\) 有最小值。"
+    },
+    {
+     "say": "开口向下时，最大值在顶点处取得，横坐标用负二 a 分之 b，纵坐标代回原式。",
+     "show": "顶点横坐标 \\(x=-\\frac{b}{2a}\\)，纵坐标代回原式。"
+    },
+    {
+     "say": "本题答案：最大值九，此时 x 等于二。",
+     "show": "答案：最大值 \\(9\\)，此时 \\(x=2\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [
+    {
+     "text": "④ 答案九",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "口诀：开口向下，最大值在顶点"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先看开口，再求顶点"
+    }
+   ],
+   "tones": [],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "顶点横坐标",
+   "expr": "-4/(2*(-1))",
+   "expect": "2"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标",
+   "expr": "-2**2+4*2+5",
+   "expect": "9"
+  },
+  {
+   "type": "value_at",
+   "label": "x=1时函数值",
+   "expr": "-1**2+4*1+5",
+   "expect": "8"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "求二次函数 \\( y=-x^2+4x+12 \\) 的最大值，并写出此时 \\( x \\) 的值。",
+   "hint": "先找它与 x 轴的两个交点，顶点横坐标是两根的平均数。",
+   "answer": "最大值为 \\(16\\)，此时 \\(x=2\\)。",
+   "seconds": 22,
+   "replay": "vertex",
+   "replayLabel": "回看顶点公式",
+   "card": "parabola-vertex",
+   "params": {
+    "m": 6,
+    "n": -2
+   }
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知二次函数 \\( y=-x^2+4x+k \\) 的最大值是 \\(7\\)，求 \\( k \\) 的值。",
+   "hint": "先用顶点横坐标公式找到顶点，再把最大值代入。",
+   "answer": "\\(k=3\\)。顶点横坐标仍为 \\(2\\)，代入得 \\(-4+8+k=7\\)，所以 \\(k=3\\)。",
+   "seconds": 25,
+   "replay": "vertex",
+   "replayLabel": "回看顶点代入"
+  },
+  {
+   "kind": "extend",
+   "operator": "representation",
+   "stem": "将抛物线 \\( y=-x^2+4x+5 \\) 向右平移 \\(1\\) 个单位，得到新抛物线。求新抛物线的最大值和顶点坐标。",
+   "hint": "平移不改变开口方向和最大值，只移动顶点。",
+   "answer": "最大值仍为 \\(9\\)，新顶点为 \\((3,9)\\)。",
+   "seconds": 25,
+   "replay": "summary",
+   "replayLabel": "回看顶点平移"
+  }
+ ],
+ "output": "g5-g5-20261025-170139-9fa616.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

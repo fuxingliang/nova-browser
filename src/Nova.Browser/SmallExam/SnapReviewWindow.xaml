@@ -1,0 +1,285 @@
+<Window x:Class="Nova.Browser.SnapReviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="题框确认与微调" Width="1240" Height="820" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI" UseLayoutRounding="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="WinBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+        </Style>
+        <Style x:Key="QuestionRow" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="4" Padding="0,1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#1F4C8DFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock x:Name="TitleText" Margin="14,0,150,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource WinBtn}" Content="&#xE921;"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="MinimizeButton_Click" ToolTip="最小化"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource WinBtn}" Content="&#xE922;"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="MaximizeButton_Click" ToolTip="最大化 / 还原"/>
+                    <Button Style="{StaticResource WinBtn}" Content="&#xE8BB;"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="CloseButton_Click" ToolTip="关闭">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bg" Background="Transparent" Width="46">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 说明条 -->
+        <Border Grid.Row="1" Background="{DynamicResource Theme.PanelAlt}" Padding="14,8"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                           Text="拖动框内移动、拖角改大小、方向键微调；Ctrl+滚轮缩放。"/>
+                <TextBlock x:Name="HintText" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                           Text="橙色 = 自动切框存疑；确认无误或微调后，警告会立即消失。"/>
+            </DockPanel>
+        </Border>
+
+        <!-- 主体：左整页 / 右题目与预览 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="348"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Background="#12161C" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,1,0">
+                <ScrollViewer x:Name="PageScroll" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="PageScroll_PreviewMouseWheel">
+                    <Grid x:Name="Host" Background="#12161C" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          ClipToBounds="True" Focusable="True"
+                          MouseLeftButtonDown="Host_MouseLeftButtonDown"
+                          MouseMove="Host_MouseMove"
+                          MouseLeftButtonUp="Host_MouseLeftButtonUp"
+                          MouseRightButtonDown="Host_MouseRightButtonDown">
+                        <Image x:Name="PageImage" Stretch="Fill"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Canvas x:Name="BoxLayer" IsHitTestVisible="False"/>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="1" Background="{DynamicResource Theme.Panel}" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="176"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="题目" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,0,0,6"/>
+
+                    <ListBox x:Name="QuestionList" Grid.Row="1" Background="Transparent" BorderThickness="1"
+                             BorderBrush="{DynamicResource Theme.Border}"
+                             ItemContainerStyle="{StaticResource QuestionRow}"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             SelectionChanged="QuestionList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="34" Margin="2,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="46"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding NoText}" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="Status" Text="{Binding StatusText}" FontSize="11.5"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                        <TextBlock Text="{Binding NoteText}" FontSize="10"
+                                                   Foreground="{DynamicResource Theme.TextMuted}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="Conf" Grid.Column="2" Text="{Binding ConfText}" FontSize="11.5"
+                                               VerticalAlignment="Center" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource Theme.TextMuted}"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="warn">
+                                        <Setter TargetName="Status" Property="Foreground" Value="#E0913A"/>
+                                        <Setter TargetName="Conf" Property="Foreground" Value="#E0913A"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="ok">
+                                        <Setter TargetName="Status" Property="Foreground" Value="#2FA96F"/>
+                                        <Setter TargetName="Conf" Property="Foreground" Value="#2FA96F"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Grid.Row="2" Text="当前切图（保存并重切后模型看到的就是这一张）"
+                               Style="{StaticResource Hint}" Margin="0,10,0,5"/>
+
+                    <Border Grid.Row="3" Background="#12161C" CornerRadius="4" ClipToBounds="True">
+                        <Image x:Name="PreviewImage" Stretch="Uniform" Margin="4"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+
+                    <TextBlock x:Name="BoxInfo" Grid.Row="4" Style="{StaticResource Hint}"
+                               TextWrapping="Wrap" Margin="0,8,0,8"/>
+
+                    <StackPanel Grid.Row="5">
+                        <Button x:Name="ConfirmButton" Content="确认无误" Style="{StaticResource ActBtn}"
+                                Click="ConfirmButton_Click"
+                                ToolTip="题框位置正确，标记人工确认（不重新切图）"/>
+                        <Button x:Name="SaveButton" Content="保存并重切该题" Style="{StaticResource ActBtn}"
+                                Margin="0,6,0,0" Click="SaveButton_Click"
+                                ToolTip="按当前框重新裁切该题，其他题不受影响"/>
+                        <Button x:Name="RegradeButton" Content="AI 重阅该题" Style="{StaticResource ActBtn}"
+                                Margin="0,6,0,0" Click="RegradeButton_Click"
+                                ToolTip="用新切图重新送大模型判这一题（会覆盖本题得分）"/>
+                        <Button x:Name="ResetButton" Content="撤销未存改动" Style="{StaticResource ActBtn}"
+                                Margin="0,6,0,0" Click="ResetButton_Click"/>
+                        <Button x:Name="ConfirmAllButton" Content="全部确认本页存疑" Style="{StaticResource PrimaryBtn}"
+                                Margin="0,6,0,0" Click="ConfirmAllButton_Click"
+                                ToolTip="本页所有橙色存疑题一次确认（不移动框）；先手动改好个别切歪的，再用它收尾"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 底部状态 -->
+        <Border Grid.Row="3" Background="{DynamicResource Theme.PanelAlt}" Padding="14,7"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="关闭" Style="{StaticResource ActBtn}"
+                        Margin="12,0,0,0" Click="CloseButton_Click"/>
+                <!-- 存疑队列：改完一份直接跳到下一份，不用关窗再找下一行 -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0"
+                            VerticalAlignment="Center">
+                    <Button x:Name="PrevSuspectButton" Content="‹ 上一名存疑" Style="{StaticResource ActBtn}"
+                            Padding="8,3" Click="PrevSuspect_Click" Visibility="Collapsed"
+                            ToolTip="跳到上一份仍有存疑题框的答卷（改动会自动保存）"/>
+                    <TextBlock x:Name="NavText" Style="{StaticResource Hint}" Margin="8,0"
+                               VerticalAlignment="Center" Visibility="Collapsed"/>
+                    <Button x:Name="NextSuspectButton" Content="下一名存疑 ›" Style="{StaticResource ActBtn}"
+                            Padding="8,3" Click="NextSuspect_Click" Visibility="Collapsed"
+                            ToolTip="跳到下一份仍有存疑题框的答卷（改动会自动保存）"/>
+                </StackPanel>
+                <TextBlock x:Name="StatusText" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

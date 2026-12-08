@@ -1,0 +1,39 @@
+meta: {title: 立体展开图, grade: 七年级, subject: 数学, minutes: 10}
+slides:
+  - title: 正方体展开图折起来
+    type: demo
+    cycle: 探究
+    do: 看展开图折成正方体
+    minutes: 4
+    core: true
+    stem: 把正方体的展开图沿折痕折起来
+    geo:
+      anim: net
+      net: cube
+      which: 0
+      mode: fold
+      step: 2
+      caption: 第 1 种正方体展开图
+    reveals:
+      - "六个面两两沿公共边折 90°，正好围成正方体"
+  - title: 长方体拆开
+    type: demo
+    cycle: 探究
+    do: 看长方体拆成展开图
+    minutes: 4
+    stem: 把长方体沿棱剪开摊平
+    geo:
+      anim: net
+      net: cuboid
+      dims: [3, 2, 1]
+      which: 5
+      mode: unfold
+      step: 2
+      caption: 长方体的一种展开图
+    reveals:
+      - "相对的面完全相同，展开后不重叠"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 正方体展开图 11 种，长方体 54 种
+    minutes: 2

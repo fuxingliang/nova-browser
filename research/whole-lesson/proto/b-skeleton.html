@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>样张 B · 骨架版</title>
+<style>
+  :root{
+    --paper:#fbfaf6;--ink:#171a1f;--ink2:#3d444d;--muted:#7b838d;--line:#e2ded2;
+    --accent:#1f4e79;--accent-soft:#eaf0f6;--warm:#a2472c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--paper);color:var(--ink);
+       font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+       display:flex;flex-direction:column;overflow:hidden}
+  /* ── 顶栏：这节课 + 环节导航 + 剩余时间 ── */
+  header{flex:none;display:flex;align-items:center;gap:20px;padding:14px 28px;
+         border-bottom:1px solid var(--line);background:#fffdf8}
+  .lesson{font-size:16px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+  .lesson small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;letter-spacing:0;margin-top:2px}
+  .cycles{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .cycle{padding:6px 12px;border-radius:999px;font-size:13px;color:var(--ink2);border:1px solid transparent;white-space:nowrap}
+  .cycle.done{color:var(--muted)}
+  .cycle.now{background:var(--accent);color:#fff;font-weight:700}
+  .cycle em{font-style:normal;color:inherit;opacity:.65;font-size:12px;margin-right:4px}
+  .clock{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);
+         border-radius:999px;background:#fff;font-size:13.5px;color:var(--ink2)}
+  .clock b{font-family:Consolas,monospace;font-size:15px;color:var(--accent)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3f9c6b}
+  /* ── 主体 ── */
+  main{flex:1;min-height:0;display:flex;padding:3.2vh 4vw;gap:3vw}
+  .slide{flex:1;min-width:0;display:flex;flex-direction:column}
+  .kick{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:14px;font-weight:700;letter-spacing:1.5px}
+  .kick .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+            background:var(--accent-soft);color:var(--accent);font-size:13px;letter-spacing:0}
+  .kick .min{color:var(--muted);font-weight:400;letter-spacing:0}
+  h1{font-size:clamp(26px,4.2vmin,44px);line-height:1.22;margin:1.6vh 0 .8vh;font-weight:800;letter-spacing:.5px}
+  .goal{font-size:clamp(15px,2.1vmin,21px);color:var(--ink2);line-height:1.6;margin-bottom:2.4vh;
+        padding-left:14px;border-left:3px solid var(--accent-soft)}
+  .goal b{color:var(--accent)}
+  ol.points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1.8vh}
+  ol.points li{display:flex;gap:14px;font-size:clamp(17px,2.5vmin,27px);line-height:1.6}
+  ol.points li i{flex:none;font-style:normal;width:30px;height:30px;border-radius:8px;background:var(--accent-soft);
+                 color:var(--accent);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;
+                 margin-top:.35em}
+  .formula{margin-top:auto;padding:1.8vh 2vw;border:1px solid var(--line);border-radius:12px;background:#fff;
+           font-family:Consolas,"Cascadia Code",monospace;font-size:clamp(19px,3.1vmin,34px);
+           text-align:center;color:#12324f;letter-spacing:1px}
+  /* ── 右栏：教师备注 ── */
+  aside{flex:none;width:31%;min-width:280px;display:flex;flex-direction:column;gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h3{margin:0 0 8px;font-size:13px;letter-spacing:1.5px;color:var(--muted);font-weight:700}
+  .card p{margin:0;font-size:clamp(13px,1.55vmin,16px);line-height:1.75;color:var(--ink2)}
+  .card .k{color:var(--warm);font-weight:700}
+  .ask{margin-top:auto;border-left:3px solid var(--warm);background:#fdf7f3}
+  /* ── 底栏 ── */
+  footer{flex:none;display:flex;align-items:center;gap:10px;padding:12px 28px;border-top:1px solid var(--line);
+         background:#fffdf8;color:var(--muted);font-size:13px}
+  footer button{min-height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--line);
+                background:#fff;color:var(--ink2);font-family:inherit;font-size:14px;font-weight:600}
+  footer button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .page{margin-left:auto;font-family:Consolas,monospace}
+  @media (max-width:900px){aside{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="lesson">三角形的内角<small>人教版 2024 · 八年级上册 · 13.3.1</small></div>
+  <nav class="cycles">
+    <span class="cycle done"><em>①</em>情境导入</span>
+    <span class="cycle done"><em>②</em>操作探究</span>
+    <span class="cycle now"><em>③</em>演绎证明</span>
+    <span class="cycle"><em>④</em>例题精讲</span>
+    <span class="cycle"><em>⑤</em>当堂练习</span>
+    <span class="cycle"><em>⑥</em>小结作业</span>
+  </nav>
+  <div class="clock"><span class="dot"></span>本环节剩余 <b>09:12</b></div>
+</header>
+
+<main>
+  <section class="slide">
+    <div class="kick"><span class="no">3</span>演绎证明 <span class="min">· 12 分钟 · 难点</span></div>
+    <h1>为什么三角形内角和是 180°？</h1>
+    <div class="goal">本环节目标：<b>会作平行线</b>，用平行线性质把三个角“搬到一起”。</div>
+
+    <ol class="points">
+      <li><i>1</i><span>过顶点 C 作 CE ∥ AB，把 ∠A 与 ∠B 搬到顶点 C。</span></li>
+      <li><i>2</i><span>由两直线平行，内错角相等：∠A = ∠ACE，∠B = ∠ECD。</span></li>
+      <li><i>3</i><span>三个角拼成平角 ∠BCD，所以 ∠A + ∠B + ∠ACB = 180°。</span></li>
+    </ol>
+
+    <div class="formula">∠A + ∠B + ∠ACB = 180°</div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h3>教师备注</h3>
+      <p>辅助线是本节课的难点。先问“为什么想到作平行线”，再给证明；<span class="k">不要直接给图</span>，让学生自己试。</p>
+    </div>
+    <div class="card ask">
+      <h3>设问 · 停 8 秒</h3>
+      <p>“要证明三个角的和是 180°，我们见过哪个图形正好是 180°？”</p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <button>上一页</button>
+  <button class="primary">下一页</button>
+  <button>看步骤</button>
+  <button>显示答案</button>
+  <span class="page">3 / 12</span>
+</footer>
+</body>
+</html>

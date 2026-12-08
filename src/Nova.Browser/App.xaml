@@ -31,15 +31,27 @@
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
                                     <Grid>
-                                        <Path x:Name="Arrow" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                              Margin="0,0,10,0" Width="9" Height="6"
-                                              Data="M 0 0 L 4.5 5 L 9 0 Z"
-                                              Fill="{DynamicResource Theme.TextMuted}"/>
-                                        <ContentPresenter x:Name="ContentSite" Margin="10,0,26,0"
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="26"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="10,0,2,0"
                                                           VerticalAlignment="Center" IsHitTestVisible="False"
                                                           Content="{TemplateBinding SelectionBoxItem}"
                                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+                                        <!-- 可编辑下拉（如教学上下文的章节框）必须有这个 TextBox，否则输入内容不显示 -->
+                                        <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Visibility="Collapsed"
+                                                 Margin="8,0,2,0" Padding="0" BorderThickness="0"
+                                                 VerticalContentAlignment="Center"
+                                                 Background="Transparent"
+                                                 Foreground="{DynamicResource Theme.TextPrimary}"
+                                                 CaretBrush="{DynamicResource Theme.TextPrimary}"
+                                                 FontSize="{TemplateBinding FontSize}"/>
+                                        <Path x:Name="Arrow" Grid.Column="1" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" Width="9" Height="6"
+                                              Data="M 0 0 L 4.5 5 L 9 0 Z"
+                                              Fill="{DynamicResource Theme.TextMuted}"/>
                                     </Grid>
                                 </Border>
                                 <Popup x:Name="PART_Popup" Placement="Bottom"
@@ -57,7 +69,7 @@
                                     </Border>
                                 </Popup>
                                 <!-- 透明 ToggleButton 铺满整框：点击开合下拉（标准模板依赖它展开） -->
-                                <ToggleButton Focusable="False" ClickMode="Press"
+                                <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press"
                                               IsChecked="{Binding IsDropDownOpen, Mode=TwoWay,
                                                             RelativeSource={RelativeSource TemplatedParent}}">
                                     <ToggleButton.Template>
@@ -70,6 +82,13 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="HasItems" Value="False">
                                     <Setter TargetName="DropDown" Property="MinHeight" Value="80"/>
+                                </Trigger>
+                                <Trigger Property="IsEditable" Value="True">
+                                    <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+                                    <!-- 可编辑时只让右侧箭头开合下拉，左侧留给输入框 -->
+                                    <Setter TargetName="Toggle" Property="HorizontalAlignment" Value="Right"/>
+                                    <Setter TargetName="Toggle" Property="Width" Value="26"/>
                                 </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="Main" Property="BorderBrush"
@@ -120,10 +139,10 @@
                 </Setter>
             </Style>
 
-            <!-- ScrollBar：下拉列表 / 列表滚动条深色 -->
+            <!-- ScrollBar：下拉列表 / 列表滚动条深色。宽度 16、滑块最短 40，
+                 教室一体机上手指 / 触控笔也能拖动（原来是 10，几乎点不中）。 -->
             <Style TargetType="ScrollBar">
                 <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="Width" Value="10"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">
@@ -136,21 +155,188 @@
                                         <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/>
                                     </Track.IncreaseRepeatButton>
                                     <Track.Thumb>
-                                        <Thumb>
+                                        <Thumb x:Name="ThumbEl">
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="Thumb">
                                                     <Border Background="{DynamicResource Theme.Border}"
-                                                            CornerRadius="4" Margin="2,1"/>
+                                                            CornerRadius="5" Margin="3,2"/>
                                                 </ControlTemplate>
                                             </Thumb.Template>
                                         </Thumb>
                                     </Track.Thumb>
                                 </Track>
                             </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Orientation" Value="Vertical">
+                                    <Setter TargetName="ThumbEl" Property="MinHeight" Value="40"/>
+                                </Trigger>
+                                <Trigger Property="Orientation" Value="Horizontal">
+                                    <Setter TargetName="ThumbEl" Property="MinWidth" Value="40"/>
+                                    <Setter TargetName="PART_Track" Property="Orientation" Value="Horizontal"/>
+                                    <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="Orientation" Value="Vertical">
+                        <Setter Property="Width" Value="16"/>
+                    </Trigger>
+                    <Trigger Property="Orientation" Value="Horizontal">
+                        <Setter Property="Height" Value="16"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        <!-- Button：全局模板。WPF 默认模板在悬停时会把背景硬编码成浅蓝（忽略声明的 Background），
+             深色主题下配白字/主题色按钮会变成"白字浅蓝底"看不清。这里改为在按钮自身背景上叠一层
+             主题化的高光/压暗（Theme.HoverOverlay/PressedOverlay），文字颜色永不改变。 -->
+            <Style TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Padding" Value="14,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <Grid>
+                                    <Border x:Name="Overlay" Background="{DynamicResource Theme.HoverOverlay}"
+                                            Opacity="0" IsHitTestVisible="False"/>
+                                    <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      RecognizesAccessKey="True"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Overlay" Property="Opacity" Value="1"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Overlay" Property="Background"
+                                            Value="{DynamicResource Theme.PressedOverlay}"/>
+                                    <Setter TargetName="Overlay" Property="Opacity" Value="1"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
+        <!-- ================================================================
+             右键菜单（ContextMenu / MenuItem / Separator）
+             默认模板是系统白底 + 系统高亮色，深色主题下与整个界面割裂；
+             这里统一改成 Theme.* 主题色，随主题切换实时生效。
+             ================================================================ -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{DynamicResource Theme.Panel}"
+                                BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1"
+                                CornerRadius="8" Padding="5" MinWidth="150">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.35"/>
+                            </Border.Effect>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 菜单项：30px 行高、圆角悬停、支持图标 / 快捷键文字 / 子菜单箭头 -->
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="5"
+                                    Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter x:Name="IconHost" Grid.Column="0" ContentSource="Icon"
+                                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ContentPresenter Grid.Column="1" ContentSource="Header"
+                                                      RecognizesAccessKey="True" VerticalAlignment="Center"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                    <TextBlock x:Name="Gesture" Grid.Column="2"
+                                               Text="{TemplateBinding InputGestureText}"
+                                               Margin="24,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Theme.TextMuted}"/>
+                                    <Path x:Name="Arrow" Grid.Column="2" Data="M 0 0 L 4 4 L 0 8"
+                                          Stroke="{DynamicResource Theme.TextMuted}" StrokeThickness="1.4"
+                                          Margin="20,0,2,0" VerticalAlignment="Center"
+                                          Visibility="Collapsed"/>
+                                </Grid>
+                            </Border>
+                            <!-- 子菜单（当前菜单都是单层，保留以便后续扩展） -->
+                            <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="-4" VerticalOffset="-6"
+                                   IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True"
+                                   Focusable="False" PopupAnimation="Fade">
+                                <Border Background="{DynamicResource Theme.Panel}"
+                                        BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1"
+                                        CornerRadius="8" Padding="5" MinWidth="150">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="Icon" Value="{x:Null}">
+                                <Setter TargetName="IconHost" Property="Margin" Value="0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 菜单分隔线 -->
+        <Style TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Margin="8,4" Background="{DynamicResource Theme.Border}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>

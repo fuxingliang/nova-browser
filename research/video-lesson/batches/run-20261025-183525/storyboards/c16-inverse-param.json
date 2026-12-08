@@ -1,0 +1,355 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184000-d53bfb",
+ "title": "反比例函数增减性 · 求 k 的取值范围",
+ "subtitle": "先定系数符号，再解不等式",
+ "problem": {
+  "text": "反比例函数 \\(y=\\dfrac{k-1}{x}\\) 的图象在每个象限内，\\(y\\) 随 \\(x\\) 的增大而减小，求 \\(k\\) 的取值范围。",
+  "condition": "每个象限内 \\(y\\) 随 \\(x\\) 的增大而减小",
+  "note": "反比例函数图象性质 · 求参数范围",
+  "marks": [
+   {
+    "text": "在每个象限内",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.6
+    }
+   },
+   {
+    "text": "\\(y\\) 随 \\(x\\) 的增大而减小",
+    "style": "wave",
+    "at": {
+     "section": "cond",
+     "sentence": 2,
+     "frac": 0.5
+    }
+   },
+   {
+    "text": "\\(k\\) 的取值范围",
+    "style": "mark",
+    "at": {
+     "section": "solve",
+     "sentence": 3,
+     "frac": 0.3
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路与易错",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个反比例函数的比例系数到底是几？",
+    "hint": "看分子整体，不要只看 k",
+    "hintAfter": 3,
+    "answer": "系数是 k 减一",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们先读题。已知反比例函数 y 等于 x 分之 k 减一，它的图象在每个象限内，y 随 x 的增大而减小，要求 k 的取值范围。",
+     "show": "已知反比例函数 \\(y=\\dfrac{k-1}{x}\\)，在每个象限内 \\(y\\) 随 \\(x\\) 的增大而减小，求 \\(k\\) 的取值范围。"
+    },
+    {
+     "say": "请注意分子，这里是 k 减一，它才是这个反比例函数的比例系数，相当于我们熟悉的那个字母 a。",
+     "show": "比例系数是 \\(k-1\\)，不是单独的 \\(k\\)。"
+    },
+    {
+     "say": "所以要盯住的是 k 减一这个整体的正负，而不是 k 本身的正负，这一步看错，后面全错。",
+     "show": "要判断的是整体 \\(k-1\\) 的符号。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：认清函数与系数"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "比例系数是 \\(k-1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：把 \\(k-1\\) 当成 \\(k\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "cond",
+   "label": "用性质",
+   "gap": {
+    "seconds": 10,
+    "label": "要满足“每个象限内 y 随 x 增大而减小”，系数 k 减一该是什么符号？",
+    "hint": "想想 a 大于零时图象在哪两个象限",
+    "hintAfter": 4,
+    "answer": "k 减一大于零，也就是 k 大于一",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "回忆反比例函数 y 等于 x 分之 a 的图象：当 a 大于零时，两个分支分别在第一、第三象限。",
+     "show": "\\(y=\\dfrac{a}{x}\\)（\\(a>0\\)）的图象在第一、三象限。"
+    },
+    {
+     "say": "在这样的图象上沿着曲线走，x 变大时 y 反而变小，也就是每个象限内 y 随 x 的增大而减小，这正是题目要的性质。",
+     "show": "\\(a>0\\) 时，每个象限内 \\(y\\) 随 \\(x\\) 的增大而减小。"
+    },
+    {
+     "say": "反过来，如果 a 小于零，图象落在第二、第四象限，每个象限内 y 随 x 的增大而增大，和题目要求正好相反。",
+     "show": "\\(a<0\\) 时，每个象限内 \\(y\\) 随 \\(x\\) 的增大而增大。"
+    },
+    {
+     "say": "把题目条件和这条性质对上去，就知道这里的系数 k 减一必须大于零。",
+     "show": "所以 \\(k-1>0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 用性质：定系数符号"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(y=\\dfrac{a}{x}\\) 中，\\(a>0\\) 时每个象限内 \\(y\\) 随 \\(x\\) 增大而减小"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "reason",
+     "level": 3,
+     "region": "side",
+     "text": "\\(a<0\\) 时相反：每个象限内 \\(y\\) 随 \\(x\\) 增大而增大"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "故 \\(k-1>0\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "求解",
+   "gap": {
+    "seconds": 8,
+    "label": "由 k 减一大于零，你能直接说出 k 的范围吗？",
+    "hint": "不等式两边同时加一",
+    "hintAfter": 3,
+    "answer": "k 大于一",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "接下来只是解一个最简单的不等式：k 减一大于零。",
+     "show": "\\(k-1>0\\)"
+    },
+    {
+     "say": "两边同时加一，得到 k 大于一。",
+     "show": "\\(k>1\\)"
+    },
+    {
+     "say": "最后再检查一下：k 大于一时，k 减一不等于零，函数确实是反比例函数，所以答案就是 k 大于一。",
+     "show": "\\(k>1\\) 时 \\(k-1\\ne 0\\)，函数仍是反比例函数，故 \\(k>1\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(k-1>0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(k>1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(k\\) 的取值范围是 \\(k>1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "reason",
+     "level": 3,
+     "region": "side",
+     "text": "\\(k>1\\) 时 \\(k-1\\ne 0\\)，仍是反比例函数"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "变式小结",
+   "sentences": [
+    {
+     "say": "我们再看一个变式：如果把条件改成在每个象限内 y 随 x 的增大而增大，那么系数 k 减一就小于零，解出来是 k 小于一。",
+     "show": "变式：每个象限内 \\(y\\) 随 \\(x\\) 的增大而增大 \\(\\Rightarrow k-1<0\\)，即 \\(k<1\\)。"
+    },
+    {
+     "say": "这类题最容易错的地方有两个：把分子 k 减一当成 k，以及忘记系数不能等于零。",
+     "show": "易错：系数是 \\(k-1\\)；且必须 \\(k-1\\ne 0\\)。"
+    },
+    {
+     "say": "记住一句口诀：每个象限内减小，系数为正；每个象限内增大，系数为负。",
+     "show": "口诀：象限内减小 → 系数为正；象限内增大 → 系数为负。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "tip",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "反向条件：\\(k-1<0\\)，即 \\(k<1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "别忘了 \\(k-1\\ne 0\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "口诀：象限内减小→系数正；增大→系数负"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "k=3 时系数 k-1 为正",
+   "expr": "3-1",
+   "expect": "2"
+  },
+  {
+   "type": "value_at",
+   "label": "k=1 时系数 k-1 为零（边界）",
+   "expr": "1-1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "k=1/2 时系数 k-1 为负",
+   "expr": "1/2-1",
+   "expect": "-1/2"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "反比例函数 \\(y=\\dfrac{k-3}{x}\\) 的图象在每个象限内，\\(y\\) 随 \\(x\\) 的增大而减小，求 \\(k\\) 的取值范围。",
+   "hint": "比例系数是 k 减三，它要大于零。",
+   "answer": "\\(k>3\\)。系数 \\(k-3>0\\)，解得 \\(k>3\\)。",
+   "seconds": 22,
+   "replay": "cond",
+   "replayLabel": "回看性质"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知反比例函数 \\(y=\\dfrac{k-1}{x}\\) 的图象在每个象限内，\\(y\\) 随 \\(x\\) 的增大而增大，求 \\(k\\) 的取值范围。",
+   "hint": "增减性反过来了，系数的符号也跟着反过来。",
+   "answer": "\\(k<1\\)。此时系数 \\(k-1<0\\)，解得 \\(k<1\\)。",
+   "seconds": 25,
+   "replay": "solve",
+   "replayLabel": "回看求解"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "若 \\(k>1\\)，点 \\(A(1,y_1)\\)、\\(B(3,y_2)\\) 都在反比例函数 \\(y=\\dfrac{k-1}{x}\\) 的图象上，比较 \\(y_1\\) 与 \\(y_2\\) 的大小。",
+   "hint": "先判断这两点是否在同一分支上，再用增减性。",
+   "answer": "\\(y_1>y_2\\)。\\(k-1>0\\)，两点同在第三象限那一支以外的同一分支上，且该分支内 \\(y\\) 随 \\(x\\) 增大而减小，由 \\(1<3\\) 得 \\(y_1>y_2\\)。",
+   "seconds": 30,
+   "replay": "summary",
+   "replayLabel": "回看结论"
+  }
+ ],
+ "output": "g5-g5-20261025-184000-d53bfb.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

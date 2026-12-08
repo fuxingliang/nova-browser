@@ -13,13 +13,103 @@
          HWND 托管下网页渲染全部在 WebView2 独立进程，主进程零 D3D。 -->
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\Nova.ico</ApplicationIcon>
+    <!-- 显式声明 Per-Monitor V2 DPI 感知：一体机 4K/150% 下 WPF 与 WebView2 都按真实 DPI 排版，
+         改分辨率后也不会被 Windows 位图放大。WPF 只能通过清单声明，故压掉 WinForms 分析器的
+         "改用 ApplicationHighDpiMode" 提示（本项目没走 WinForms Application）。 -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <AssemblyName>Nova</AssemblyName>
     <Product>Nova Browser</Product>
+    <!-- 单一版本源：关于页 / 更新检查 / 安装包 AppVersion 均由此派生（安装脚本用 /DAppVersion= 注入） -->
+    <Version>1.9.208</Version>
+    <!-- 构建日期：编译时烘焙进 InformationalVersion，关于页显示为 “1.0.8 (build 2026-10-15)”。
+         注意：仅用于展示，不参与版本比较（比较仍用 <Version>）。 -->
+    <InformationalVersion>$(Version) (build $([System.DateTime]::Now.ToString('yyyy-MM-dd')))</InformationalVersion>
+    <!-- 不要再自动追加 “+git提交” 后缀（否则关于页会变成 1.0.8 (build …)+abc123） -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- 小考线引入 OpenCvSharp4，其原生库（OpenCvSharpExtern.dll）在单文件发布时需一并打包并在运行时解压；
+         否则「单文件」发布下 DllImport 找不到原生库。仅影响 publish 行为。 -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- 一体机（教学白板）开启 Windows「硬件强制堆栈保护 / CET」后，.NET 9 默认给 apphost 打上 CET 兼容标记，
+         启动会直接失败（安装完打不开、无提示崩溃）。显式关掉 CET 影子栈兼容标记，保证在 CET 开启的机器上也能运行。 -->
+    <CETCompat>false</CETCompat>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="Assets\Nova.png" />
+    <!-- 更新日志单一来源：客户端内嵌这份 JSON，官网 /#updates 读服务端同一份文件。
+         dll 瘦身（1.9.178）：内嵌的是构建时压出来的 .gz（下面 NovaPackEmbeddedAssets），明文留在仓库里便于发版与官网比对。 -->
   </ItemGroup>
+
+  <!-- dll 瘦身（1.9.178）：嵌入资源在构建时 gzip 压一遍再嵌进去（MathJax 2.1MB → 约 0.67MB，更新日志 243KB → 约 0.1MB），
+       运行时用 GZipStream 解压。源文件仍是唯一真源，升级 MathJax / 发版改日志都不用额外打包步骤。 -->
+  <UsingTask TaskName="NovaGzipFile" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Target ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var dir = Path.GetDirectoryName(Target);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        using (var input = File.OpenRead(Source))
+        using (var output = File.Create(Target))
+        using (var gz = new GZipStream(output, CompressionLevel.Optimal))
+          input.CopyTo(gz);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- 这两项必须在求值期就挂成 EmbeddedResource（编译前由下面的 target 生成 .gz），
+       放进 target 里再加会赶不上 AssignTargetPaths / CreateManifestResourceNames，资源进不了程序集。 -->
+  <ItemGroup>
+    <!-- 整课课件的公式渲染：讲题课件用的同一份 MathJax（离线自包含，字体已转路径） -->
+    <EmbeddedResource Include="$(IntermediateOutputPath)tex-svg.js.gz" LogicalName="Nova.tex-svg.js.gz" />
+    <!-- 更新日志单一来源：仓库里的明文 Changelog.json（发版改它，官网读服务端同一份） -->
+    <EmbeddedResource Include="$(IntermediateOutputPath)Changelog.json.gz" LogicalName="Nova.Browser.Changelog.json.gz" />
+  </ItemGroup>
+
+  <!-- 渲染器插件（renderers/*.js + *.editor.json + _manifest.json）：构建时内联进课件单文件 HTML。
+       新增插件只在 renderers/ 放文件 + 登记 _manifest.json，C# 侧不用改（见 docs/element-onboarding.zh-CN.md §6）。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="renderers\*.js;renderers\*.json"
+                      LogicalName="Nova.Browser.renderers.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- 写作规范包随包示例：直接链接回归金标准（单一真源，示例 rot 了回归就红）。
+       ContractPack.ExampleNames 挑选装配 0 issue 的那几份进发行包。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\tests\Nova.DeckRegression\golden\*.yaml"
+                      Link="Contract\examples\%(Filename)%(Extension)"
+                      LogicalName="Nova.Contract.examples.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- 回归工程要断言提示词单源化（internal  builders），开 internals 可见 -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nova.DeckRegression" />
+  </ItemGroup>
+
+  <!-- 整课播放模板（Web/WholeLesson/）：面积大、改动频繁，从 C# 原始字符串外置成资源文件。
+       构建时嵌进程序集，生成课件时拼装；部署仍是单文件，运行时不需要模板目录。
+       js/ 下按 01-… 命名控制拼接顺序，新增模块只放文件，不用改 C#。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Web\WholeLesson\template.html"
+                      LogicalName="Nova.WholeLesson.template.html" />
+    <EmbeddedResource Include="Web\WholeLesson\css\*.css"
+                      LogicalName="Nova.WholeLesson.css.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Web\WholeLesson\js\*.js"
+                      LogicalName="Nova.WholeLesson.js.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Target Name="NovaPackEmbeddedAssets" BeforeTargets="CoreCompile">
+    <NovaGzipFile Source="$(MSBuildThisFileDirectory)..\..\research\video-lesson\player\vendor\tex-svg.js"
+                  Target="$(IntermediateOutputPath)tex-svg.js.gz" />
+    <NovaGzipFile Source="$(MSBuildThisFileDirectory)Changelog.json"
+                  Target="$(IntermediateOutputPath)Changelog.json.gz" />
+  </Target>
 
   <ItemGroup>
     <Content Include="Assets\ntp.html">
@@ -40,8 +130,19 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 小考线：U²-Net 纸张检测模型（约 4.4MB）。随发布包分发；删掉它即自动回退启发式检测。 -->
+    <Content Include="SmallExam\models\*.onnx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
     <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260627" />
+    <!-- 小考线：生成手机扫码连接用的二维码（纯托管实现，输出 PNG 字节，不依赖 System.Drawing） -->
+    <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
     <!-- DPAPI（ProtectedData）：密码库整库加密，本机当前用户可解密，无需主密码 -->
@@ -56,3 +157,6 @@
   </ItemGroup>
 
 </Project>
+
+
+

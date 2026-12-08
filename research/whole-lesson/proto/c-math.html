@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>样张 C · 骨架 + 数学表达</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: true }
+  };
+</script>
+<script src="../../video-lesson/player/vendor/tex-svg.js" id="MathJax-script" async></script>
+<style>
+  :root{
+    --paper:#fbfaf6;--ink:#171a1f;--ink2:#3d444d;--muted:#7b838d;--line:#e2ded2;
+    --accent:#1f4e79;--accent-soft:#eaf0f6;--warm:#a2472c;
+    --board:#1c2a2a;--chalk:#eef3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--paper);color:var(--ink);
+       font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+       display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;gap:18px;padding:12px 26px;
+         border-bottom:1px solid var(--line);background:#fffdf8}
+  .lesson{font-size:16px;font-weight:700;white-space:nowrap}
+  .lesson small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .cycles{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .cycle{padding:5px 11px;border-radius:999px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+  .cycle.done{color:var(--muted)}
+  .cycle.now{background:var(--accent);color:#fff;font-weight:700}
+  .cycle em{font-style:normal;opacity:.65;font-size:11.5px;margin-right:3px}
+  .clock{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);
+         border-radius:999px;background:#fff;font-size:13px;color:var(--ink2)}
+  .clock b{font-family:Consolas,monospace;font-size:15px;color:var(--accent)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3f9c6b}
+
+  main{flex:1;min-height:0;display:flex;gap:2.2vw;padding:2.6vh 3vw}
+  .col-main{flex:1.55;min-width:0;display:flex;flex-direction:column}
+  .col-fig{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+  .col-board{flex:.62;min-width:190px;display:flex;flex-direction:column;gap:12px}
+
+  .kick{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13.5px;font-weight:700;letter-spacing:1.4px}
+  .kick .no{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;
+            background:var(--accent-soft);color:var(--accent);font-size:12.5px;letter-spacing:0}
+  .kick .min{color:var(--muted);font-weight:400;letter-spacing:0}
+  h1{font-size:clamp(24px,3.6vmin,40px);line-height:1.22;margin:1.4vh 0 .7vh;font-weight:800}
+  .goal{font-size:clamp(14px,1.85vmin,19px);color:var(--ink2);line-height:1.6;margin-bottom:1.8vh;
+        padding-left:13px;border-left:3px solid var(--accent-soft)}
+  .goal b{color:var(--accent)}
+  .ask-line{display:flex;gap:10px;align-items:baseline;background:#fdf7f3;border:1px solid #f0dfd4;
+            border-radius:10px;padding:9px 12px;margin-bottom:1.6vh;font-size:clamp(14px,1.8vmin,18px);color:#7a3a22}
+  .ask-line b{font-size:12px;letter-spacing:1px;color:var(--warm);white-space:nowrap}
+  ol.points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1.5vh}
+  ol.points li{display:flex;gap:12px;font-size:clamp(16px,2.15vmin,24px);line-height:1.62}
+  ol.points li i{flex:none;font-style:normal;width:27px;height:27px;border-radius:8px;background:var(--accent-soft);
+                 color:var(--accent);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;
+                 margin-top:.3em}
+  .formula{margin-top:auto;padding:1.4vh 1.6vw;border:1px solid var(--line);border-radius:12px;background:#fff;
+           text-align:center;color:#12324f;font-size:clamp(17px,2.6vmin,30px)}
+  .formula mjx-container{font-size:118% !important}
+
+  .fig-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px 6px;display:flex;
+            flex-direction:column;min-height:0}
+  .fig-card h3{margin:0 0 4px;font-size:12px;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+  .fig-card svg{width:100%;height:auto;flex:1;min-height:0}
+  .cap{font-size:12px;color:var(--muted);text-align:center;padding-bottom:2px}
+  .cap code{font-family:Consolas,monospace;color:var(--accent);background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+
+  .board{flex:1;min-height:0;background:var(--board);border-radius:12px;padding:12px 14px;color:var(--chalk);
+         font-family:KaiTi,"Kaiti SC",STKaiti,"Microsoft YaHei",serif;display:flex;flex-direction:column;gap:8px;
+         box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .board h3{margin:0;font-size:11.5px;letter-spacing:2px;color:#9fb3a9;font-family:"Microsoft YaHei UI",sans-serif;font-weight:700}
+  .row{font-size:clamp(13px,1.55vmin,17px);line-height:1.55;border-left:2px solid rgba(238,243,238,.25);padding-left:9px}
+  .row b{color:#ffd79a;font-weight:400}
+  .row.small{color:#c3d2c7;font-size:clamp(12px,1.35vmin,15px)}
+  .hint{margin-top:auto;font-family:"Microsoft YaHei UI",sans-serif;font-size:11.5px;color:#8fa39a;line-height:1.5}
+
+  footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 26px 11px;border-top:1px solid var(--line);
+         background:#fffdf8}
+  footer button{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);
+                background:#fff;color:var(--ink2);font-family:inherit;font-size:13.5px;font-weight:600}
+  footer button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  footer .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+  footer .tool{color:var(--muted)}
+  footer .clock2{margin-left:auto;font-family:Consolas,monospace;font-size:14px;color:var(--accent);
+                 border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
+  @media (max-width:1100px){.col-board{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="lesson">三角形的内角<small>人教版 2024 · 八年级上册 · 13.3.1</small></div>
+  <nav class="cycles">
+    <span class="cycle done"><em>①</em>情境导入</span>
+    <span class="cycle done"><em>②</em>操作探究</span>
+    <span class="cycle now"><em>③</em>演绎证明</span>
+    <span class="cycle"><em>④</em>例题精讲</span>
+    <span class="cycle"><em>⑤</em>当堂练习</span>
+    <span class="cycle"><em>⑥</em>小结作业</span>
+  </nav>
+  <div class="clock"><span class="dot"></span>本环节剩余 <b>09:12</b></div>
+</header>
+
+<main>
+  <section class="col-main">
+    <div class="kick"><span class="no">3</span>演绎证明 <span class="min">· 12 分钟 · 难点</span></div>
+    <h1>为什么三角形内角和是 180°？</h1>
+    <div class="goal">本环节目标：<b>会作平行线</b>，用平行线性质把三个角“搬到同一个顶点”。</div>
+
+    <div class="ask-line"><b>设问 · 停 8 秒</b>“要证明三个角的和是 180°，我们见过哪个图形正好是 180°？”</div>
+
+    <ol class="points">
+      <li><i>1</i><span>过顶点 \(C\) 作 \(LR \parallel AB\)，把 \(\angle A\)、\(\angle B\) 搬到顶点 \(C\)。</span></li>
+      <li><i>2</i><span>两直线平行，内错角相等：\(\angle A=\angle ACL\)，\(\angle B=\angle BCR\)。</span></li>
+      <li><i>3</i><span>三部分拼成平角：\(\angle ACL+\angle ACB+\angle BCR=180^\circ\)，故 \(\angle A+\angle B+\angle ACB=180^\circ\)。</span></li>
+    </ol>
+
+    <div class="formula">\(\angle A+\angle B+\angle ACB=180^\circ\)</div>
+  </section>
+
+  <section class="col-fig">
+    <div class="fig-card">
+      <h3>图形 · 辅助线</h3>
+      <svg viewBox="0 0 400 300" role="img" aria-label="过点 C 作 AB 的平行线">
+        <!-- 平行线 LR -->
+        <line x1="20" y1="80" x2="322" y2="80" stroke="#1f4e79" stroke-width="2.4" stroke-dasharray="7 5" opacity=".85"/>
+        <!-- 三角形 -->
+        <polygon points="60,250 282,250 152,80" fill="#eaf0f6" fill-opacity=".55" stroke="#171a1f" stroke-width="2.6"
+                 stroke-linejoin="round"/>
+        <!-- 角弧 -->
+        <path d="M 92 250 A 32 32 0 0 0 74 222" fill="none" stroke="#a2472c" stroke-width="2.2"/>
+        <path d="M 250 250 A 32 32 0 0 1 268 222" fill="none" stroke="#a2472c" stroke-width="2.2"/>
+        <path d="M 122 80 A 30 30 0 0 0 107 106" fill="none" stroke="#a2472c" stroke-width="2.2"/>
+        <path d="M 182 80 A 30 30 0 0 1 197 106" fill="none" stroke="#a2472c" stroke-width="2.2"/>
+        <path d="M 152 110 A 30 30 0 0 1 175 109" fill="none" stroke="#3f9c6b" stroke-width="2.2"/>
+        <!-- 顶点标注 -->
+        <circle cx="60" cy="250" r="3.4" fill="#171a1f"/><text x="40" y="268" font-size="17" font-weight="700">A</text>
+        <circle cx="282" cy="250" r="3.4" fill="#171a1f"/><text x="288" y="268" font-size="17" font-weight="700">B</text>
+        <circle cx="152" cy="80" r="3.4" fill="#171a1f"/><text x="140" y="64" font-size="17" font-weight="700">C</text>
+        <circle cx="20" cy="80" r="3" fill="#1f4e79"/><text x="8" y="68" font-size="15" fill="#1f4e79" font-weight="700">L</text>
+        <circle cx="322" cy="80" r="3" fill="#1f4e79"/><text x="330" y="68" font-size="15" fill="#1f4e79" font-weight="700">R</text>
+        <!-- 角标 -->
+        <text x="82" y="238" font-size="15" fill="#a2472c">α</text>
+        <text x="252" y="238" font-size="15" fill="#a2472c">β</text>
+        <text x="116" y="104" font-size="14" fill="#a2472c">α</text>
+        <text x="188" y="104" font-size="14" fill="#a2472c">β</text>
+        <text x="156" y="128" font-size="15" fill="#3f9c6b" font-weight="700">γ</text>
+      </svg>
+      <div class="cap">作 <code>LR ∥ AB</code>，把 α、β 搬到 C 点，与 γ 拼成平角</div>
+    </div>
+    <div class="fig-card" style="flex:none">
+      <h3>学生可能卡在哪</h3>
+      <div style="font-size:13.5px;line-height:1.7;color:var(--ink2)">
+        ① 想不到“过 C 作平行线”；<br>
+        ② 内错角找错，把 α 标到 β 的位置；<br>
+        ③ 忘记写“∵ LR∥AB ∴ …”的依据。
+      </div>
+    </div>
+  </section>
+
+  <aside class="col-board">
+    <div class="board">
+      <h3>B O A R D · 板书</h3>
+      <div class="row"><b>结论</b><br>∠A+∠B+∠ACB=180°</div>
+      <div class="row small"><b>依据</b><br>两直线平行，内错角相等；平角 180°</div>
+      <div class="row small"><b>演算</b><br>α+γ+β=180°<br>∴ ∠A+∠B+∠C=180°</div>
+      <div class="hint">板书区可在课堂上手写、擦除；翻页时保留到本节结束。</div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <button>上一页</button>
+  <button class="primary">下一页</button>
+  <span class="sep"></span>
+  <button class="tool">看步骤</button>
+  <button class="tool">显示答案</button>
+  <span class="sep"></span>
+  <button class="tool">随机点名</button>
+  <button class="tool">拍照上屏</button>
+  <button class="tool">计时</button>
+  <span class="clock2">09:12</span>
+</footer>
+</body>
+</html>

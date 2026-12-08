@@ -1,0 +1,312 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180232-c46654",
+ "title": "一元二次方程根的判别式",
+ "subtitle": "把“两个不相等实根”翻译成 Δ>0",
+ "problem": {
+  "text": "已知关于 \\(x\\) 的一元二次方程 \\(x^2-2x+k=0\\) 有两个不相等的实数根。求 \\(k\\) 的取值范围。",
+  "condition": "方程有两个不相等的实数根",
+  "note": "一元二次方程 · 求参数范围",
+  "marks": [
+   {
+    "text": "一元二次方程",
+    "style": "mark",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.1
+    }
+   },
+   {
+    "text": "两个不相等的实数根",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "“两个不相等的实数根”对应判别式怎样？",
+    "hint": "判别式大于零",
+    "hintAfter": 3,
+    "answer": "Δ > 0",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看题目：这是关于 x 的一元二次方程，条件是它有两个不相等的实数根。",
+     "show": "已知关于 \\(x\\) 的一元二次方程 \\(x^2-2x+k=0\\) 有两个不相等的实数根。"
+    },
+    {
+     "say": "要求的是 k 的取值范围，所以我们先把这句话翻译成判别式的条件。",
+     "show": "求 \\(k\\) 的取值范围。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：方程有两个不相等的实数根"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "delta",
+   "label": "转条件",
+   "gap": {
+    "seconds": 8,
+    "label": "判别式 Δ 的公式是什么？",
+    "hint": "b 方减四 a c",
+    "hintAfter": 2,
+    "answer": "Δ = b² - 4ac",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "对于一元二次方程，根的情况由判别式决定；有两个不相等的实数根，就等价于判别式大于零。",
+     "show": "有两个不相等的实数根 \\(\\iff \\Delta>0\\)。"
+    },
+    {
+     "say": "这里 a 等于一，b 等于负二，c 等于 k，先写出判别式。",
+     "show": "\\(a=1,\\ b=-2,\\ c=k\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "有两个不相等的实数根 \\(\\iff \\Delta>0\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：不相等 → Δ>0"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(a=1,\\ b=-2,\\ c=k\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "calc",
+   "label": "算判别式",
+   "gap": {
+    "seconds": 10,
+    "label": "怎样解 4-4k>0？",
+    "hint": "移项后两边同除以 -4",
+    "hintAfter": 3,
+    "answer": "k < 1",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "代入计算：判别式等于负二的平方，减去四乘一乘 k。",
+     "show": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot k=4-4k\\)。"
+    },
+    {
+     "say": "因为要有两个不相等的实数根，所以得到不等式：四减四 k 大于零。",
+     "show": "\\(4-4k>0\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot k=4-4k\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "由 \\(\\Delta>0\\)，得 \\(4-4k>0\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先算 Δ，再列不等式"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "conclude",
+   "label": "得结论",
+   "gap": {
+    "seconds": 8,
+    "label": "两边同除以负数，不等号方向怎样？",
+    "hint": "不等号要改变方向",
+    "hintAfter": 2,
+    "answer": "k < 1",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "解这个不等式：四减四 k 大于零，移项得负四 k 大于负四。",
+     "show": "\\(4-4k>0 \\Rightarrow -4k>-4\\)。"
+    },
+    {
+     "say": "两边同除以负四，不等号要改变方向，所以 k 小于一。",
+     "show": "\\(k<1\\)。"
+    },
+    {
+     "say": "因此 k 的取值范围是 k 小于一，也可以写成区间负无穷到一。",
+     "show": "\\(k<1\\)，即 \\(k\\in(-\\infty,1)\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(4-4k>0 \\Rightarrow -4k>-4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(k<1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "取值范围：\\(k\\in(-\\infty,1)\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：除以负数，不等号变向"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "k=0 时判别式",
+   "expr": "(-2)**2-4*1*0",
+   "expect": "4"
+  },
+  {
+   "type": "value_at",
+   "label": "k=1 时判别式",
+   "expr": "(-2)**2-4*1*1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "k=2 时判别式",
+   "expr": "(-2)**2-4*1*2",
+   "expect": "-4"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "若方程 \\(x^2-4x+k=0\\) 有两个不相等的实数根，求 \\(k\\) 的取值范围。",
+   "hint": "先算判别式，再令它大于零。",
+   "answer": "k<4；Δ=16-4k>0，解得 k<4。",
+   "seconds": 22,
+   "replay": "calc",
+   "replayLabel": "回看判别式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若方程 \\(x^2-2x+k=0\\) 有实数根，求 \\(k\\) 的取值范围。",
+   "hint": "有实数根包括两个相等和两个不相等两种情况。",
+   "answer": "k≤1；Δ=4-4k≥0，解得 k≤1。",
+   "seconds": 22,
+   "replay": "delta",
+   "replayLabel": "回看根的条件"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "若关于 \\(x\\) 的方程 \\(kx^2-2x+1=0\\) 有两个不相等的实数根，求 \\(k\\) 的取值范围。",
+   "hint": "先保证二次项系数不为零，再令判别式大于零。",
+   "answer": "k<1 且 k≠0；需 k≠0，且 Δ=4-4k>0。",
+   "seconds": 24
+  }
+ ],
+ "output": "g5-g5-20261025-180232-c46654.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

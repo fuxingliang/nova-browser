@@ -1,0 +1,24 @@
+{
+  "schema": "nova.skeleton/0",
+  "id": "exam-review",
+  "label": "试卷讲评",
+  "summary": "错因归类 → 主路径示范 → 变式 → 当堂复测",
+  "beats": [
+    "① 错因归类：先说是哪一类错，不急着讲题",
+    "② 主路径：一条正确路径走一遍，关键节点不超过 4 个",
+    "③ 设问：在当年的错点处停一下，问'这里为什么会错'",
+    "④ 变式：换一个条件，看学生是不是真会了",
+    "⑤ 当堂复测：同构 / 变式 / 拓展各一道（错的题型优先）",
+    "⑥ 收束：一句口诀，带走这张卷子的一个教训"
+  ],
+  "requires": {
+    "sections": { "min": 5, "max": 12 },
+    "gaps": { "min": 2 },
+    "boardMain": { "min": 3 },
+    "boardSide": { "min": 1 },
+    "checks": { "min": 1 },
+    "quizKinds": ["same", "variant", "extend"]
+  },
+  "order": [],
+  "voice": { "rate": "-12%" }
+}

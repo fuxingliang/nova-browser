@@ -1,0 +1,439 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "inverse-proportion-compare",
+  "title": "反比例函数 \\( y=\\frac{6}{x} \\) 的增减性",
+  "subtitle": "先看具体点，再用作差说明",
+  "problem": {
+    "text": "已知反比例函数 \\( y=\\frac{6}{x} \\)，点 \\( A(1,6) \\)、\\( B(2,3) \\) 在图象上。比较当 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大如何变化，并说明理由。",
+    "condition": "\\( x>0 \\)，且 \\( k=6>0 \\)",
+    "note": "反比例函数图象与性质",
+    "marks": [
+      {
+        "text": "反比例函数 \\( y=\\frac{6}{x} \\)",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.2}
+      },
+      {
+        "text": "点 \\( A(1,6) \\)、\\( B(2,3) \\) 在图象上",
+        "style": "wave",
+        "figure": ["A", "B"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      },
+      {
+        "text": "当 \\( x>0 \\) 时",
+        "style": "mark",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+      },
+      {
+        "text": "\\( y \\) 随 \\( x \\) 增大如何变化",
+        "style": "wave",
+        "figure": ["A", "B"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.4}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 8, "yMin": -2, "yMax": 9},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "\\( x>0 \\) 时我们只看哪一支图象？",
+        "hint": "只看第一象限那一支",
+        "hintAfter": 3,
+        "answer": "右支（第一象限）",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目给的是反比例函数 y 等于 x 分之六，并且告诉我们 A 点是一逗号六，B 点是二逗号三。",
+          "show": "题目给的是反比例函数 \\( y=\\frac{6}{x} \\)，并且告诉我们 \\( A(1,6) \\)、\\( B(2,3) \\)。"
+        },
+        {
+          "say": "因为题目只研究 x 大于零，所以我们只看第一象限里的那一支图象。",
+          "show": "因为题目只研究 \\( x>0 \\)，所以我们只看第一象限里的那一支图象。"
+        },
+        {
+          "say": "要回答的是：x 增大时，y 是跟着增大，还是反而减小？",
+          "show": "要回答的是：\\( x \\) 增大时，\\( y \\) 是跟着增大，还是反而减小？"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.65},
+          "seconds": 5,
+          "figure": ["A", "B"],
+          "label": "先找到 A、B 两点"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "只看右支"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "只看右支",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\( y=\\frac{6}{x} \\)，\\( x>0 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "只研究第一象限的一支"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "question",
+          "level": 3,
+          "region": "side",
+          "text": "\\( x \\) 增大，\\( y \\) 怎样变？"
+        }
+      ],
+      "figures": [
+        {
+          "type": "hyperbola",
+          "id": "curve",
+          "base": "none",
+          "k": 6,
+          "sentence": 1
+        },
+        {
+          "type": "points",
+          "id": "A",
+          "points": [
+            {"x": 1, "y": 6, "label": "A(1,6)", "dx": 8, "dy": -10}
+          ],
+          "sentence": 1
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [
+            {"x": 2, "y": 3, "label": "B(2,3)", "dx": 8, "dy": -10}
+          ],
+          "sentence": 1
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "label": "观察",
+      "gap": {
+        "seconds": 8,
+        "label": "从 A 到 B，x 和 y 分别怎样变？",
+        "hint": "看横、纵坐标",
+        "hintAfter": 3,
+        "answer": "x 变大，y 变小",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看 A 点，横坐标是一，纵坐标是六；再看 B 点，横坐标是二，纵坐标是三。",
+          "show": "先看 \\( A(1,6) \\)，再看 \\( B(2,3) \\)。"
+        },
+        {
+          "say": "从 A 到 B，x 从一增大到二，而 y 从六减小到三。",
+          "show": "从 \\( A \\) 到 \\( B \\)，\\( x \\) 从 \\( 1 \\) 增大到 \\( 2 \\)，而 \\( y \\) 从 \\( 6 \\) 减小到 \\( 3 \\)。"
+        },
+        {
+          "say": "所以在 x 大于零的这一支上，直观看到的是 y 随 x 增大而减小。",
+          "show": "所以在 \\( x>0 \\) 的这一支上，直观看到的是 \\( y \\) 随 \\( x \\) 增大而减小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "observe", "sentence": 1, "frac": 0.2},
+          "seconds": 4,
+          "figure": ["A"],
+          "label": "先看 A 点"
+        },
+        {
+          "at": {"section": "observe", "sentence": 1, "frac": 0.7},
+          "seconds": 4,
+          "figure": ["B"],
+          "label": "再看 B 点"
+        },
+        {
+          "at": {"section": "observe", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["A", "B"],
+          "label": "比较横纵坐标"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "observe", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "x 增大",
+          "tone": "key",
+          "at": {"section": "observe", "sentence": 2, "frac": 0.15}
+        },
+        {
+          "text": "y 减小",
+          "tone": "key",
+          "at": {"section": "observe", "sentence": 2, "frac": 0.65}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( A(1,6)\\to B(2,3) \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\( x:1\\to2 \\) 增大，\\( y:6\\to3 \\) 减小"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "在 \\( x>0 \\) 的一支上，\\( y \\) 随 \\( x \\) 增大而减小"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先看具体点，再找规律"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "reason",
+      "label": "说理",
+      "gap": {
+        "seconds": 10,
+        "label": "怎样用式子说明 y 一定减小？",
+        "hint": "设 x 一小于 x 二，作差比较 y 一与 y 二",
+        "hintAfter": 4,
+        "answer": "\\( y_1-y_2>0 \\)，所以 \\( y_1>y_2 \\)",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "光看两个点还不够，我们设 x 一小于 x 二，而且都大于零。",
+          "show": "设 \\( 0<x_1<x_2 \\)。"
+        },
+        {
+          "say": "对应的 y 一等于 x 一分之六，y 二等于 x 二分之六。",
+          "show": "\\( y_1=\\frac{6}{x_1} \\)，\\( y_2=\\frac{6}{x_2} \\)。"
+        },
+        {
+          "say": "作差得到 y 一减 y 二等于 x 一 x 二 分之六倍 x 二减 x 一，因为 x 二大于 x 一，所以这个差大于零。",
+          "show": "\\( y_1-y_2=\\frac{6}{x_1}-\\frac{6}{x_2}=\\frac{6(x_2-x_1)}{x_1x_2}>0 \\)。"
+        },
+        {
+          "say": "因此 y 一大于 y 二，也就是 x 增大时 y 反而减小。",
+          "show": "因此 \\( y_1>y_2 \\)，即 \\( x \\) 增大时 \\( y \\) 减小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "reason", "sentence": 3, "frac": 0.7},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "整支右支都下降"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "作差比较",
+          "tone": "key",
+          "at": {"section": "reason", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "设 \\( 0<x_1<x_2 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( y_1=\\frac{6}{x_1},\\ y_2=\\frac{6}{x_2} \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( y_1-y_2=\\frac{6(x_2-x_1)}{x_1x_2}>0 \\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "所以 \\( y_1>y_2 \\)，即 \\( y \\) 随 \\( x \\) 增大而减小"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "分母 \\( x_1x_2>0 \\)，作差符号看分子"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "k 大于零时，反比例函数在每一支上怎样变化？",
+        "hint": "看 k 的符号",
+        "hintAfter": 2,
+        "answer": "每一支上 y 随 x 增大而减小",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "把结论记成一句话：k 大于零时，反比例函数在每一个象限的一支上，y 随 x 增大而减小。",
+          "show": "记成一句话：\\( k>0 \\) 时，反比例函数在每一支上，\\( y \\) 随 \\( x \\) 增大而减小。"
+        },
+        {
+          "say": "但要注意，不能把两支连起来比较，因为 x 不能等于零。",
+          "show": "但要注意，不能把两支连起来比较，因为 \\( x\\neq0 \\)。"
+        },
+        {
+          "say": "本题中六大于零，所以 A 到 B 的变化正符合这个规律。",
+          "show": "本题中 \\( 6>0 \\)，所以从 \\( A \\) 到 \\( B \\) 的变化正符合这个规律。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "每一支都下降"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "每一支",
+          "tone": "warn",
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\( k>0 \\)：每一支上 \\( y \\) 随 \\( x \\) 增大而减小"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "不能跨两支比较；\\( x\\neq0 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "本题 \\( k=6>0 \\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "A 点纵坐标", "expr": "6/1", "expect": "6"},
+    {"type": "value_at", "label": "B 点纵坐标", "expr": "6/2", "expect": "3"},
+    {"type": "value_at", "label": "作差示例", "expr": "6/1-6/2", "expect": "3"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "已知反比例函数 \\( y=\\frac{8}{x} \\)，点 \\( A(1,8) \\)、\\( B(4,2) \\) 在图象上。当 \\( x>0 \\) 时，\\( y \\) 随 \\( x \\) 增大怎样变化？",
+      "hint": "先看 k 的符号，再比较 A、B 的纵坐标。",
+      "answer": "y 随 x 增大而减小；8>0，且 8÷1=8，8÷4=2。",
+      "seconds": 22,
+      "replay": "observe",
+      "replayLabel": "再看观察"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知反比例函数 \\( y=\\frac{k}{x} \\) 的图象在第一象限，且在 \\( x>0 \\) 时 \\( y \\) 随 \\( x \\) 增大而减小，判断 \\( k \\) 的符号。",
+      "hint": "想想 \\( k>0 \\) 时右支的增减性。",
+      "answer": "k>0；第一象限且右支递减对应 k 为正。",
+      "seconds": 24,
+      "replay": "summary",
+      "replayLabel": "看小结"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "已知反比例函数 \\( y=\\frac{k}{x} \\)（\\( k<0 \\)），在 \\( x>0 \\) 时取点 \\( A(1,k) \\)、\\( C(3,\\frac{k}{3}) \\)。比较 \\( y \\) 随 \\( x \\) 增大的变化。",
+      "hint": "取 \\( k=-6 \\)，先算 A、C 的纵坐标。",
+      "answer": "y 随 x 增大而增大；如 k=-6 时 A(1,-6)、C(3,-2)，-2>-6。",
+      "seconds": 26,
+      "replay": "reason",
+      "replayLabel": "看说理"
+    }
+  ]
+}

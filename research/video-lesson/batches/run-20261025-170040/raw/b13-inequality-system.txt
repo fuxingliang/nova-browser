@@ -1,0 +1,191 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "linear-inequality-system-integer-solutions",
+  "title": "一元一次不等式组的解法",
+  "subtitle": "分别求解，再取公共部分",
+  "problem": {
+    "text": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并写出它的整数解。",
+    "condition": "两个不等式用“且”连接，需要分别求解后取公共部分",
+    "note": "一元一次不等式组 · 求整数解",
+    "marks": [
+      {"text": "\\(2x-1>3\\)", "style": "wave", "at": {"section": "intro", "sentence": 1, "frac": 0.55}},
+      {"text": "\\(x-3\\le 1\\)", "style": "wave", "at": {"section": "intro", "sentence": 1, "frac": 0.85}},
+      {"text": "整数解", "style": "mark", "at": {"section": "intro", "sentence": 2, "frac": 0.4}}
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "不等式组应该怎么解？",
+        "hint": "先一个、再一个",
+        "hintAfter": 3,
+        "answer": "先分别求解，再取公共部分",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "先读题，这是一个不等式组，两个不等式用“且”连在一起，最后还要写出整数解。", "show": "解不等式组 \\(2x-1>3\\) 且 \\(x-3\\le 1\\)，并写出它的整数解。"},
+        {"say": "解不等式组不能一步到位，要先把每个不等式单独解出来。", "show": "先把每个不等式单独解出来"},
+        {"say": "再把两个解集合起来，找出它们都成立的公共部分。", "show": "再取两个解集的公共部分"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 解不等式组"},
+        {"sentence": 2, "kind": "step", "role": "tip", "level": 3, "region": "side", "text": "思路：分别求解 → 取公共部分"},
+        {"sentence": 3, "kind": "question", "role": "tip", "level": 3, "region": "side", "text": "最后别忘：挑出整数解"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve-first",
+      "label": "解第一个不等式",
+      "gap": {
+        "seconds": 8,
+        "label": "这里两边除以二，不等号要反过来吗？",
+        "hint": "除数是正数还是负数？",
+        "hintAfter": 3,
+        "answer": "除数是正二，不变号，得 \\(x>2\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "先看第一个不等式，二x减一大于三。", "show": "\\(2x-1>3\\)"},
+        {"say": "两边同时加一，左边变成二x，右边变成四。", "show": "\\(2x>4\\)"},
+        {"say": "两边再同时除以二，除数是正二，不等号方向不变，得到x大于二。", "show": "\\(x>2\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(2x-1>3\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(2x>3+1=4\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x>2\\)"},
+        {"sentence": 3, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "两边同除以正数 2，不等号方向不变"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve-second",
+      "label": "解第二个不等式",
+      "gap": {
+        "seconds": 8,
+        "label": "两个解集分别是 \\(x>2\\) 和 \\(x\\le 4\\)，合起来怎么说？",
+        "hint": "比二大，同时不超过四",
+        "hintAfter": 3,
+        "answer": "\\(2<x\\le 4\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "再看第二个不等式，x减三小于等于一。", "show": "\\(x-3\\le 1\\)"},
+        {"say": "两边同时加三，右边一加三得四，所以x小于等于四。", "show": "\\(x\\le 4\\)"},
+        {"say": "这一步只做了加减，不等号当然不变。", "show": "加减不变号，乘除负数才变号"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x-3\\le 1\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x\\le 1+3=4\\)"},
+        {"sentence": 3, "kind": "step", "role": "tip", "level": 3, "region": "side", "text": "加减不变号；乘除负数才变号"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "combine",
+      "label": "取公共部分",
+      "gap": {
+        "seconds": 9,
+        "label": "这个范围内的整数解到底有几个？",
+        "hint": "四能不能取到？",
+        "hintAfter": 3,
+        "answer": "两个：\\(x=3\\) 和 \\(x=4\\)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "把两个条件叠在一起，x要大于二，又要小于等于四。", "show": "\\(x>2\\) 且 \\(x\\le 4\\)"},
+        {"say": "同时满足就是二小于x小于等于四，这就是不等式组的解集。", "show": "\\(2<x\\le 4\\)"},
+        {"say": "在这个范围里挑整数，只有三和四；四能取到，因为带着等于号。", "show": "整数解：\\(x=3,4\\)"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "\\(x>2\\) 且 \\(x\\le 4\\)"},
+        {"sentence": 2, "kind": "step", "role": "answer", "level": 1, "region": "main", "text": "解集：\\(2<x\\le 4\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "整数解：\\(x=3,4\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "易错提醒",
+      "gap": {
+        "seconds": 7,
+        "label": "把答案写成 \\(2<x\\le 4\\) 的整数解时，最容易多写哪个数？",
+        "hint": "端点二能不能取？",
+        "hintAfter": 3,
+        "answer": "多写 2；2 取不到，不能算整数解",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "最后强调两个易错点：这题除的是正二，不用变号，只有除以负数才变号。", "show": "易错①：除以正数不变号"},
+        {"say": "端点四能取到，画数轴时是实心点；二取不到，是空心点。", "show": "易错②：4 实心，2 空心"},
+        {"say": "所以整数解是三和四，千万别把二写进去。", "show": "答：整数解为 3、4"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "易错①：除以正数不变号"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "易错②：4 可取（实心），2 不可取（空心）"},
+        {"sentence": 3, "kind": "small", "role": "answer", "level": 1, "region": "main", "text": "答：整数解为 \\(3,4\\)"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "x=3 时 2x-1 应大于 3", "expr": "2*3-1", "expect": "5"},
+    {"type": "value_at", "label": "x=4 时 x-3 应不超过 1", "expr": "4-3", "expect": "1"},
+    {"type": "value_at", "label": "x=2 时 2x-1 恰好为 3，不满足大于 3", "expr": "2*2-1", "expect": "3"},
+    {"type": "value_at", "label": "x=5 时 x-3 已超过 1，应排除", "expr": "5-3", "expect": "2"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "解不等式组 \\(3x-1>5\\) 且 \\(x-4\\le 2\\)，并写出它的整数解。",
+      "hint": "先把两个不等式分别解出来，再取公共部分",
+      "answer": "解集 \\(2<x\\le 6\\)，整数解 3、4、5、6；分别解得 \\(x>2\\) 与 \\(x\\le 6\\)，再取公共部分。",
+      "seconds": 22,
+      "replay": "solve-first",
+      "replayLabel": "分别解每个不等式"
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "把第二个不等式改成 \\(x-3<1\\)，其余不变：解不等式组 \\(2x-1>3\\) 且 \\(x-3<1\\)，并写出整数解。",
+      "hint": "小于等于变成小于，端点四还能取吗？",
+      "answer": "解集 \\(2<x<4\\)，整数解只有 3；因为 4 取不到，要排除。",
+      "seconds": 24,
+      "replay": "combine",
+      "replayLabel": "回看取公共部分"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "把解集 \\(2<x\\le 4\\) 表示在数轴上：哪个端点画空心圆圈，哪个画实心圆点？再读出整数解。",
+      "hint": "取不到用空心，能取到用实心",
+      "answer": "2 处空心、4 处实心，从 2 向右画到 4 停住；整数解为 3、4。",
+      "seconds": 25,
+      "replay": "summary",
+      "replayLabel": "看端点取舍"
+    }
+  ]
+}

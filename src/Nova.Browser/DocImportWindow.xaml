@@ -1,0 +1,67 @@
+<Window x:Class="Nova.Browser.DocImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="导入 Word / PDF" Width="470" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Window.Resources>
+        <Style x:Key="DlgBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="OptionBtn" TargetType="Button" BasedOn="{StaticResource DlgBtn}">
+            <Setter Property="Padding" Value="14,11"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+            MouseLeftButtonDown="Window_MouseLeftButtonDown">
+        <StackPanel Margin="20,18,20,16">
+            <TextBlock Text="Word / PDF 转成哪种资料？" FontSize="15" FontWeight="SemiBold"
+                       Foreground="{DynamicResource Theme.TextPrimary}"/>
+            <TextBlock x:Name="HintText" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                       Foreground="{DynamicResource Theme.TextMuted}"/>
+
+            <Button x:Name="PlanButton" Style="{StaticResource OptionBtn}" Click="Plan_Click">
+                <StackPanel>
+                    <TextBlock Text="教案" FontSize="13.5" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="A4 打印版，放进「课件库 → 教案」" FontSize="11.5" Margin="0,3,0,0"
+                               Foreground="{DynamicResource Theme.TextMuted}"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="SheetButton" Style="{StaticResource OptionBtn}" Click="Sheet_Click">
+                <StackPanel>
+                    <TextBlock Text="练习单" FontSize="13.5" Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    <TextBlock Text="A4 打印版，带班级 / 姓名 / 得分栏，放进「课件库 → 练习单」"
+                               FontSize="11.5" Margin="0,3,0,0" Foreground="{DynamicResource Theme.TextMuted}"/>
+                </StackPanel>
+            </Button>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="取消" Style="{StaticResource DlgBtn}" Click="Cancel_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

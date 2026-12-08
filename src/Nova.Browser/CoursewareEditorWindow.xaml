@@ -1,0 +1,19 @@
+<Window x:Class="Nova.Browser.CoursewareEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+        Title="课件编辑" Height="920" Width="1560" MinHeight="680" MinWidth="1120"
+        WindowStartupLocation="CenterScreen" Background="#FF0B0E14">
+    <Grid Background="#FF0B0E14">
+        <wfi:WindowsFormsHost x:Name="WebViewHost"/>
+        <Border x:Name="LoadingMask" Background="#FF0B0E14">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="正在打开课件编辑器…" Foreground="#FFE8ECF4" FontSize="20"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="左栏选页 · 点正文即可改字 · 右栏改页属性 · Ctrl+S 保存"
+                           Foreground="#FF8A93A6" FontSize="13"
+                           Margin="0,12,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,612 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184030-c68bb3",
+ "title": "一次函数图象过一二四象限求参数",
+ "subtitle": "看 k、b 的符号定范围",
+ "problem": {
+  "text": "一次函数 \\( y=(2m-3)x+m-1 \\) 的图象经过第一、二、四象限，求 \\( m \\) 的取值范围。",
+  "condition": "图象经过第一、二、四象限",
+  "note": "一次函数 · 图象性质",
+  "marks": [
+   {
+    "text": "一次函数",
+    "style": "mark",
+    "figure": [
+     "demo-line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.2
+    }
+   },
+   {
+    "text": "经过第一、二、四象限",
+    "style": "wave",
+    "figure": [
+     "demo-line",
+     "intercepts"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.5
+    }
+   },
+   {
+    "text": "求 \\( m \\) 的取值范围",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.6
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这条直线从左到右是上升还是下降？",
+    "hint": "看它经过的象限",
+    "hintAfter": 3,
+    "answer": "下降，所以 k 小于 0",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先把这个一次函数写成标准形式，y 等于 kx 加 b，其中 k 是 2m 减 3，b 是 m 减 1。",
+     "show": "一次函数 \\( y=kx+b \\)，其中 \\( k=2m-3 \\)，\\( b=m-1 \\)。"
+    },
+    {
+     "say": "题目说图象经过第一、二、四象限，我们先把这几个字在题干上画出来。",
+     "show": "关键条件：图象经过第一、二、四象限。"
+    },
+    {
+     "say": "请看图形，这条直线从左到右下降，并且与 y 轴交在正半轴。",
+     "show": "示意：直线下降，且在 \\( y \\) 轴正半轴相交。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "seconds": 6,
+     "figure": [
+      "demo-line",
+      "intercepts"
+     ],
+     "label": "请看这条下降的直线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "过一二四",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "交正半轴",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.7
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.3
+     },
+     "tone": "equal",
+     "figure": [
+      "intercepts"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 2,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "设 \\( k=2m-3 \\)，\\( b=m-1 \\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先看 k，再看 b"
+    }
+   ],
+   "figures": [
+    {
+     "type": "line",
+     "id": "demo-line",
+     "base": "none",
+     "k": -1,
+     "m": 1
+    },
+    {
+     "type": "points",
+     "id": "intercepts",
+     "points": [
+      {
+       "x": 0,
+       "y": 1,
+       "label": "P(0,1)",
+       "dx": -12,
+       "dy": 34
+      },
+      {
+       "x": 1,
+       "y": 0,
+       "label": "Q(1,0)",
+       "dx": 8,
+       "dy": -18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond1",
+   "label": "定 k",
+   "gap": {
+    "seconds": 8,
+    "label": "直线下降，k 应该满足什么？",
+    "hint": "下降的直线 k 小于 0",
+    "hintAfter": 3,
+    "answer": "k 小于 0，即 2m 减 3 小于 0",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先从倾斜方向看，直线经过第二、四象限，从左到右下降，所以 k 小于 0。",
+     "show": "直线下降 \\(\\Rightarrow k<0\\)，即 \\( 2m-3<0 \\)。"
+    },
+    {
+     "say": "解这个不等式，2m 小于 3，m 小于二分之三。",
+     "show": "\\( 2m-3<0 \\Rightarrow m<\\frac{3}{2} \\)。"
+    },
+    {
+     "say": "这只是第一个条件，先记下来，还不能急着下结论。",
+     "show": "得到第一段范围：\\( m<\\frac{3}{2} \\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "demo-line"
+     ],
+     "label": "看直线的下降方向"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "直线下降",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "由过一、二、四象限，直线下降，得 \\( k<0 \\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "即 \\( 2m-3<0 \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( m<\\frac{3}{2} \\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先定 k 的符号"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "cond2",
+   "label": "定 b",
+   "gap": {
+    "seconds": 8,
+    "label": "直线与 y 轴的交点应该在什么位置？",
+    "hint": "看截距 b 的符号",
+    "hintAfter": 3,
+    "answer": "在 y 轴正半轴，所以 b 大于 0",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "再看与 y 轴的交点，图象经过第一、二象限，说明交点在 y 轴正半轴，所以 b 大于 0。",
+     "show": "与 \\( y \\) 轴交于正半轴 \\(\\Rightarrow b>0\\)，即 \\( m-1>0 \\)。"
+    },
+    {
+     "say": "解出来，m 大于 1。",
+     "show": "\\( m-1>0 \\Rightarrow m>1 \\)。"
+    },
+    {
+     "say": "这样我们又得到第二段范围，m 大于 1。",
+     "show": "第二段范围：\\( m>1 \\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "intercepts"
+     ],
+     "label": "看与 y 轴的交点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "截距为正",
+     "tone": "key",
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "图象与 \\( y \\) 轴交于正半轴，得 \\( b>0 \\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "即 \\( m-1>0 \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( m>1 \\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "b 管上下位置"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "combine",
+   "label": "取交集",
+   "gap": {
+    "seconds": 10,
+    "label": "两个范围要同时满足，最后 m 在哪一段？",
+    "hint": "画数轴取公共部分",
+    "hintAfter": 4,
+    "answer": "1 小于 m 小于二分之三",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "两个条件必须同时满足，所以把 m 小于二分之三和 m 大于 1 取交集。",
+     "show": "同时满足：\\( m<\\frac{3}{2} \\) 且 \\( m>1 \\)。"
+    },
+    {
+     "say": "交集就是 1 小于 m 小于二分之三。",
+     "show": "\\( 1<m<\\frac{3}{2} \\)。"
+    },
+    {
+     "say": "注意两个端点都不能取，m 等于 1 时截距为 0，m 等于二分之三时斜率变成 0，都不符合。",
+     "show": "端点检验：\\( m=1 \\) 时 \\( b=0 \\)；\\( m=\\frac{3}{2} \\) 时 \\( k=0 \\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "combine",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "seconds": 6,
+     "figure": [
+      "demo-line"
+     ],
+     "label": "看这条直线同时满足两个条件"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "取交集",
+     "tone": "key",
+     "at": {
+      "section": "combine",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "端点不取",
+     "tone": "warn",
+     "at": {
+      "section": "combine",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "两个条件同时成立"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\( m<\\frac{3}{2} \\) 且 \\( m>1 \\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\( 1<m<\\frac{3}{2} \\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "端点 1、\\(\\frac{3}{2}\\) 不取"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "以后遇到一次函数过哪些象限，第一步先看什么？",
+    "hint": "先看 k 和 b 的符号",
+    "hintAfter": 3,
+    "answer": "先看 k 定倾斜，再看 b 定 y 轴交点",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后小结一下，一次函数过哪些象限，关键看 k 和 b 的符号。",
+     "show": "口诀：看倾斜定 k，看截距定 b。"
+    },
+    {
+     "say": "k 小于 0 直线下降，b 大于 0 交 y 轴正半轴，合起来就是经过第一、二、四象限。",
+     "show": "\\( k<0,\\ b>0 \\Leftrightarrow \\) 过第一、二、四象限。"
+    },
+    {
+     "say": "做题时先翻译象限信息，再列不等式，最后取交集。",
+     "show": "步骤：翻译象限 \\(\\rightarrow\\) 列不等式 \\(\\rightarrow\\) 取交集。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "demo-line",
+      "intercepts"
+     ],
+     "label": "再看一眼这条直线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "看 k 与 b",
+     "tone": "tip",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：看倾斜定 k，看截距定 b"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\( k<0,\\ b>0 \\Leftrightarrow \\) 过一、二、四象限"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先翻译，再列式，后交集"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "m=3/2 时斜率 2m-3",
+   "expr": "2*Rational(3,2)-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "m=1 时截距 m-1",
+   "expr": "1-1",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "m=5/4 时斜率",
+   "expr": "2*Rational(5,4)-3",
+   "expect": "-1/2"
+  },
+  {
+   "type": "value_at",
+   "label": "m=5/4 时截距",
+   "expr": "Rational(5,4)-1",
+   "expect": "1/4"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "一次函数 \\( y=(3m-4)x+m+2 \\) 的图象经过第一、二、四象限，求 \\( m \\) 的取值范围。",
+   "hint": "先看 k 和 b 的符号",
+   "answer": "\\(-2<m<\\frac{4}{3}\\)；由 \\(3m-4<0\\) 且 \\(m+2>0\\) 得。",
+   "seconds": 22,
+   "replay": "cond1",
+   "replayLabel": "看 k<0"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "一次函数 \\( y=(2m-3)x+m-1 \\) 的图象经过第一、二、三象限，求 \\( m \\) 的取值范围。",
+   "hint": "一、二、三象限对应 k、b 都为正",
+   "answer": "\\(m>\\frac{3}{2}\\)；由 \\(2m-3>0\\) 且 \\(m-1>0\\) 得。",
+   "seconds": 22,
+   "replay": "cond2",
+   "replayLabel": "看 b>0"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "一次函数 \\( y=(2m-3)x+m-1 \\) 的图象与 y 轴交于点 P，若 OP=2，求 m 的值。",
+   "hint": "P 的纵坐标就是 b",
+   "answer": "\\(m=3\\) 或 \\(m=-1\\)；由 \\(|m-1|=2\\) 得。",
+   "seconds": 24,
+   "replay": "combine",
+   "replayLabel": "回看截距"
+  }
+ ],
+ "output": "g5-g5-20261025-184030-c68bb3.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

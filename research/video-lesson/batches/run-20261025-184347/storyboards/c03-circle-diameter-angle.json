@@ -1,0 +1,673 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184510-8acb97",
+ "title": "直径所对的圆周角",
+ "subtitle": "见直径，想直角：先定直角，再算锐角",
+ "problem": {
+  "text": "AB 是 ⊙O 的直径，点 C 在 ⊙O 上，\\(\\angle ABC=35^\\circ\\)，求 \\(\\angle BAC\\) 的度数。",
+  "condition": "AB 是直径，C 在圆上，∠ABC=35°",
+  "note": "圆中直径所对圆周角 · 求角",
+  "marks": [
+   {
+    "text": "AB 是 ⊙O 的直径",
+    "style": "wave",
+    "figure": [
+     "AB",
+     "O"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(\\angle ABC=35^\\circ\\)",
+    "style": "wave",
+    "figure": [
+     "angle-B",
+     "AB",
+     "BC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.45
+    }
+   },
+   {
+    "text": "求 \\(\\angle BAC\\) 的度数",
+    "style": "mark",
+    "figure": [
+     "AB",
+     "AC",
+     "C"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.5
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 9,
+    "label": "直径 AB 所对的圆周角是多少度？",
+    "hint": "想想直径所对的圆周角有什么特殊度数",
+    "hintAfter": 3,
+    "answer": "角ACB等于90度",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们先读题。AB 是圆 O 的直径，点 C 在圆上，角 A B C 等于三十五度，要求角 B A C 的度数。",
+     "show": "AB 是 \\(\\odot O\\) 的直径，点 C 在 \\(\\odot O\\) 上，\\(\\angle ABC=35^\\circ\\)，求 \\(\\angle BAC\\)。"
+    },
+    {
+     "say": "看到直径，先想它对着的圆周角。图中直径 AB 对着的圆周角是角 A C B。",
+     "show": "直径 \\(AB\\) 所对的圆周角是 \\(\\angle ACB\\)。"
+    },
+    {
+     "say": "所以第一步，我们要判断角 A C B 的度数。",
+     "show": "先判断 \\(\\angle ACB\\) 的度数。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "O"
+     ],
+     "label": "先看直径 AB 和圆心 O"
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.55
+     },
+     "seconds": 5,
+     "figure": [
+      "angle-B",
+      "BC",
+      "AB"
+     ],
+     "label": "已知角在这里"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "直径AB",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "已知35度",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(AB\\) 为 \\(\\odot O\\) 的直径，\\(C\\) 在 \\(\\odot O\\) 上，\\(\\angle ABC=35^\\circ\\)。",
+     "figure": [
+      "AB",
+      "O",
+      "C"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "见直径，想直角。"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": -3,
+       "y": 0,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 3,
+       "y": 0,
+       "label": "B"
+      },
+      {
+       "id": "O",
+       "type": "midpoint",
+       "a": "A",
+       "b": "B",
+       "label": "O"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": -1.02606,
+       "y": 2.81908,
+       "label": "C"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AO",
+       "type": "segment",
+       "a": "A",
+       "b": "O"
+      },
+      {
+       "id": "OB",
+       "type": "segment",
+       "a": "O",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "tick-AO",
+       "type": "ticks",
+       "from": "A",
+       "to": "O",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "id": "tick-OB",
+       "type": "ticks",
+       "from": "O",
+       "to": "B",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "id": "angle-B",
+       "type": "angle",
+       "atPoint": "B",
+       "from": "A",
+       "to": "C",
+       "radius": 0.8,
+       "label": "35°",
+       "sentence": 2
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "equal",
+     "figure": [
+      "AO",
+      "OB",
+      "tick-AO",
+      "tick-OB"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond",
+   "label": "找直角",
+   "gap": {
+    "seconds": 10,
+    "label": "知道 ∠ACB=90° 后，怎样求 ∠BAC？",
+    "hint": "用三角形内角和，或者直角三角形两锐角互余",
+    "hintAfter": 3,
+    "answer": "角BAC等于180度减90度减35度，等于55度",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "请看图形。直径 AB 是圆 O 的直径，点 C 在圆上，所以角 A C B 是直径所对的圆周角。",
+     "show": "因为 \\(AB\\) 是直径，\\(\\angle ACB\\) 是直径所对的圆周角。"
+    },
+    {
+     "say": "根据直径所对的圆周角是直角，角 A C B 等于九十度。",
+     "show": "\\(\\angle ACB=90^\\circ\\)。"
+    },
+    {
+     "say": "现在三角形 A B C 是直角三角形，已知角 A B C 是三十五度。",
+     "show": "在直角三角形 \\(ABC\\) 中，\\(\\angle ABC=35^\\circ\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond",
+      "sentence": 2,
+      "frac": 0.45
+     },
+     "seconds": 6,
+     "figure": [
+      "AC",
+      "BC",
+      "right-C"
+     ],
+     "label": "直径所对的角是直角"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "直径对直角",
+     "tone": "key",
+     "at": {
+      "section": "cond",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(AB\\) 是直径，所以 \\(\\angle ACB\\) 是直径所对的圆周角。",
+     "figure": [
+      "AB",
+      "AC",
+      "BC"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "直径所对的圆周角是直角，所以 \\(\\angle ACB=90^\\circ\\)。",
+     "figure": [
+      "right-C"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "right-C",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B",
+       "sentence": 2
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "tone": "right",
+     "figure": [
+      "AC",
+      "BC",
+      "right-C"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "calc",
+   "label": "算角度",
+   "gap": {
+    "seconds": 8,
+    "label": "∠BAC 的度数是多少？",
+    "hint": "三角形内角和是 180°",
+    "hintAfter": 2,
+    "answer": "55度",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "在三角形 A B C 中，三个内角的和是一百八十度。",
+     "show": "\\(\\angle BAC+\\angle ABC+\\angle ACB=180^\\circ\\)。"
+    },
+    {
+     "say": "把九十度和三十五度代入，角 B A C 等于一百八十度减九十度减三十五度。",
+     "show": "\\(\\angle BAC=180^\\circ-90^\\circ-35^\\circ\\)。"
+    },
+    {
+     "say": "计算得到五十五度。",
+     "show": "\\(\\angle BAC=55^\\circ\\)。"
+    },
+    {
+     "say": "也可以直接用直角三角形两锐角互余，九十度减三十五度等于五十五度。",
+     "show": "两锐角互余：\\(90^\\circ-35^\\circ=55^\\circ\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 3,
+      "frac": 0.35
+     },
+     "seconds": 5,
+     "figure": [
+      "angle-A",
+      "AB",
+      "AC"
+     ],
+     "label": "所求角在这里"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "所求55度",
+     "tone": "key",
+     "at": {
+      "section": "calc",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "在 \\(\\triangle ABC\\) 中，\\(\\angle BAC=180^\\circ-90^\\circ-35^\\circ=55^\\circ\\)。"
+    },
+    {
+     "sentence": 4,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "直角三角形两锐角互余：\\(90^\\circ-35^\\circ=55^\\circ\\)。"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "angle-A",
+       "type": "angle",
+       "atPoint": "A",
+       "from": "B",
+       "to": "C",
+       "radius": 0.8,
+       "label": "55°",
+       "sentence": 3
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 3,
+      "frac": 0.3
+     },
+     "tone": "angle",
+     "figure": [
+      "angle-A",
+      "AB",
+      "AC"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wrap",
+   "label": "规范作答",
+   "gap": {
+    "seconds": 8,
+    "label": "这道题最关键的一步是什么？",
+    "hint": "是由直径推出哪个角是直角",
+    "hintAfter": 2,
+    "answer": "由直径得到角ACB等于90度",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后把过程写规范：因为 AB 是直径，所以角 A C B 等于九十度。",
+     "show": "因为 \\(AB\\) 是直径，所以 \\(\\angle ACB=90^\\circ\\)。"
+    },
+    {
+     "say": "在三角形 A B C 中，角 B A C 等于一百八十度减九十度减三十五度，等于五十五度。",
+     "show": "\\(\\angle BAC=180^\\circ-90^\\circ-35^\\circ=55^\\circ\\)。"
+    },
+    {
+     "say": "所以所求角 B A C 的度数是五十五度。记住口诀：见直径，想直角。",
+     "show": "答：\\(\\angle BAC=55^\\circ\\)。口诀：见直径，想直角。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "wrap",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "angle-A"
+     ],
+     "label": "最后确认答案"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "因为 \\(AB\\) 是直径，所以 \\(\\angle ACB=90^\\circ\\)。"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答：\\(\\angle BAC=55^\\circ\\)。"
+    },
+    {
+     "sentence": 3,
+     "kind": "warn",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：不要把 \\(35^\\circ\\) 当所求。"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "O 是 AB 中点",
+   "point": "O",
+   "a": "A",
+   "b": "B"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、O、B 共线",
+   "points": [
+    "A",
+    "O",
+    "B"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OA = OB",
+   "a": "O",
+   "b": "A",
+   "c": "O",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ACB = 90°",
+   "at": "C",
+   "from": "A",
+   "to": "B",
+   "expect": 90
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ABC = 35°",
+   "at": "B",
+   "from": "A",
+   "to": "C",
+   "expect": 35
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠BAC = 55°",
+   "at": "A",
+   "from": "B",
+   "to": "C",
+   "expect": 55
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "AB 是 ⊙O 的直径，点 C 在 ⊙O 上，∠ABC=40°，求 ∠BAC 的度数。",
+   "hint": "先想直径所对的圆周角",
+   "answer": "50°。先得 ∠ACB=90°，再用内角和 180°-90°-40°=50°。",
+   "seconds": 22,
+   "replay": "cond",
+   "replayLabel": "看直径对直角"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "AB 是 ⊙O 的直径，点 C 在 ⊙O 上，∠BAC=55°，求 ∠ABC 的度数。",
+   "hint": "先找直径所对的直角",
+   "answer": "35°。∠ACB=90°，所以 ∠ABC=180°-90°-55°=35°。",
+   "seconds": 22,
+   "replay": "calc",
+   "replayLabel": "用内角和反推"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "AB 是 ⊙O 的直径，点 C 在 ⊙O 上，∠ABC=35°，过点 C 作 CD⊥AB 于 D，求 ∠ACD 的度数。",
+   "hint": "先求 ∠BAC，再看直角三角形 ACD",
+   "answer": "35°。∠ACB=90°，∠BAC=55°；在 Rt△ACD 中，∠ACD=90°-55°=35°。",
+   "seconds": 30,
+   "replay": "calc",
+   "replayLabel": "回到直角三角形"
+  }
+ ],
+ "output": "g5-g5-20261025-184510-8acb97.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

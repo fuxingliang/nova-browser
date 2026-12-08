@@ -1,0 +1,628 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "trapezoid-midline",
+  "title": "梯形中位线",
+  "subtitle": "用三角形中位线求 EF",
+  "problem": {
+    "text": "梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(BC=10\\)，\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，求 \\(EF\\) 的长。",
+    "condition": "\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(BC=10\\)，\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点",
+    "note": "几何 · 梯形中位线",
+    "marks": [
+      {
+        "text": "\\(AD\\parallel BC\\)",
+        "style": "wave",
+        "figure": ["AD", "BC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.25}
+      },
+      {
+        "text": "\\(AD=4\\)",
+        "style": "wave",
+        "figure": ["AD"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+      },
+      {
+        "text": "\\(BC=10\\)",
+        "style": "wave",
+        "figure": ["BC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      },
+      {
+        "text": "\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点",
+        "style": "wave",
+        "figure": ["E", "F", "AB", "CD"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.35}
+      },
+      {
+        "text": "求 \\(EF\\) 的长",
+        "style": "wave",
+        "figure": ["EF"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.75}
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -2,
+    "xMax": 12,
+    "yMin": -2,
+    "yMax": 7
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "EF 和两底长度有什么关系？",
+        "hint": "先看 E、F 都是中点",
+        "hintAfter": 3,
+        "answer": "EF 等于两底和的一半",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看梯形 ABCD，已知 AD 平行于 BC，上底 AD 是 4，下底 BC 是 10。",
+          "show": "先看梯形 \\(ABCD\\)，已知 \\(AD\\parallel BC\\)，上底 \\(AD=4\\)，下底 \\(BC=10\\)。"
+        },
+        {
+          "say": "E、F 分别是 AB、CD 的中点，要求的是线段 EF 的长。",
+          "show": "\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，要求的是线段 \\(EF\\) 的长。"
+        },
+        {
+          "say": "这是一道求梯形中位线长的问题，关键看中点和两条底边。",
+          "show": "这是一道求梯形中位线长的问题，关键看中点和两条底边。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.4},
+          "seconds": 4,
+          "figure": ["AD", "BC"],
+          "label": "上底 AD 和下底 BC"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["E", "F", "EF"],
+          "label": "E、F 是中点，EF 是要求的线段"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "① 上底4",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "② 下底10",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+        },
+        {
+          "text": "③ E、F中点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.35}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["tick-ae", "tick-eb"]
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.2},
+          "tone": "equal-alt",
+          "figure": ["tick-df", "tick-fc"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(E\\)、\\(F\\) 分别为 \\(AB\\)、\\(CD\\) 的中点"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "看到中点 → 想中位线"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 10, "y": 0, "label": "C", "sentence": 1},
+            {"id": "A", "type": "point", "x": 3, "y": 4, "label": "A", "sentence": 1},
+            {"id": "D", "type": "point", "x": 7, "y": 4, "label": "D", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 1},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "B", "label": "E", "sentence": 2},
+            {"id": "F", "type": "midpoint", "a": "C", "b": "D", "label": "F", "sentence": 2},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "sentence": 2},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 1, "sentence": 2},
+            {"id": "tick-eb", "type": "ticks", "from": "E", "to": "B", "count": 1, "sentence": 2},
+            {"id": "tick-df", "type": "ticks", "from": "D", "to": "F", "count": 2, "sentence": 2},
+            {"id": "tick-fc", "type": "ticks", "from": "F", "to": "C", "count": 2, "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aux",
+      "label": "连辅助线",
+      "gap": {
+        "seconds": 8,
+        "label": "为什么要取 AC 的中点 G？",
+        "hint": "三角形中位线要两个中点",
+        "hintAfter": 3,
+        "answer": "这样 EG、FG 分别是两个三角形的中位线",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "要求 EF，单看梯形不好下手，我们试着连一下对角线 AC。",
+          "show": "要求 \\(EF\\)，单看梯形不好下手，我们试着连一下对角线 \\(AC\\)。"
+        },
+        {
+          "say": "取 AC 的中点 G。",
+          "show": "取 \\(AC\\) 的中点 \\(G\\)。"
+        },
+        {
+          "say": "连接 EG，在三角形 ABC 里找中位线。",
+          "show": "连接 \\(EG\\)，在 \\(\\triangle ABC\\) 里找中位线。"
+        },
+        {
+          "say": "再连接 FG，在三角形 ACD 里也找中位线。",
+          "show": "再连接 \\(FG\\)，在 \\(\\triangle ACD\\) 里也找中位线。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "aux", "sentence": 1, "frac": 0.5},
+          "seconds": 4,
+          "figure": ["A", "C", "AC"],
+          "label": "连对角线 AC"
+        },
+        {
+          "at": {"section": "aux", "sentence": 2, "frac": 0.5},
+          "seconds": 4,
+          "figure": ["G"],
+          "label": "G 是 AC 的中点"
+        },
+        {
+          "at": {"section": "aux", "sentence": 3, "frac": 0.5},
+          "seconds": 4,
+          "figure": ["E", "G", "EG"],
+          "label": "EG 是三角形 ABC 的中位线"
+        },
+        {
+          "at": {"section": "aux", "sentence": 4, "frac": 0.5},
+          "seconds": 4,
+          "figure": ["F", "G", "FG"],
+          "label": "FG 是三角形 ACD 的中位线"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "④ 连AC",
+          "tone": "key",
+          "at": {"section": "aux", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "⑤ 取G",
+          "tone": "key",
+          "at": {"section": "aux", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "连接 \\(AC\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "取 \\(AC\\) 的中点 \\(G\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(EG\\) 是 \\(\\triangle ABC\\) 的中位线"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(FG\\) 是 \\(\\triangle ACD\\) 的中位线"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "一个中点不够，找另一个中点"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 10, "y": 0, "label": "C", "sentence": 1},
+            {"id": "A", "type": "point", "x": 3, "y": 4, "label": "A", "sentence": 1},
+            {"id": "D", "type": "point", "x": 7, "y": 4, "label": "D", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 1},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "B", "label": "E", "sentence": 1},
+            {"id": "F", "type": "midpoint", "a": "C", "b": "D", "label": "F", "sentence": 1},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "sentence": 1},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-eb", "type": "ticks", "from": "E", "to": "B", "count": 1, "sentence": 1},
+            {"id": "tick-df", "type": "ticks", "from": "D", "to": "F", "count": 2, "sentence": 1},
+            {"id": "tick-fc", "type": "ticks", "from": "F", "to": "C", "count": 2, "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 1},
+            {"id": "G", "type": "midpoint", "a": "A", "b": "C", "label": "G", "sentence": 2},
+            {"id": "EG", "type": "segment", "a": "E", "b": "G", "aux": true, "sentence": 3},
+            {"id": "FG", "type": "segment", "a": "F", "b": "G", "aux": true, "sentence": 4}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calc",
+      "label": "算中位线",
+      "gap": {
+        "seconds": 8,
+        "label": "EG 和 FG 分别是多少？",
+        "hint": "用三角形中位线定理",
+        "hintAfter": 3,
+        "answer": "EG=5，FG=2",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "在三角形 ABC 中，E 是 AB 的中点，G 是 AC 的中点，所以 EG 是三角形 ABC 的中位线。",
+          "show": "在 \\(\\triangle ABC\\) 中，\\(E\\) 是 \\(AB\\) 的中点，\\(G\\) 是 \\(AC\\) 的中点，所以 \\(EG\\) 是 \\(\\triangle ABC\\) 的中位线。"
+        },
+        {
+          "say": "由三角形中位线定理，EG 等于 BC 的一半，也就是 10 除以 2，得 5。",
+          "show": "由三角形中位线定理，\\(EG=\\frac{1}{2}BC=\\frac{10}{2}=5\\)。"
+        },
+        {
+          "say": "在三角形 ACD 中，F 是 CD 的中点，G 是 AC 的中点，所以 FG 是三角形 ACD 的中位线。",
+          "show": "在 \\(\\triangle ACD\\) 中，\\(F\\) 是 \\(CD\\) 的中点，\\(G\\) 是 \\(AC\\) 的中点，所以 \\(FG\\) 是 \\(\\triangle ACD\\) 的中位线。"
+        },
+        {
+          "say": "于是 FG 等于 AD 的一半，也就是 4 除以 2，得 2。",
+          "show": "于是 \\(FG=\\frac{1}{2}AD=\\frac{4}{2}=2\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "calc", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["EG", "BC"],
+          "label": "EG 是 BC 的一半"
+        },
+        {
+          "at": {"section": "calc", "sentence": 4, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["FG", "AD"],
+          "label": "FG 是 AD 的一半"
+        }
+      ],
+      "figureNotes": [],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(EG\\) 是 \\(\\triangle ABC\\) 的中位线"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(EG=\\frac{1}{2}BC=\\frac{10}{2}=5\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(FG\\) 是 \\(\\triangle ACD\\) 的中位线"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(FG=\\frac{1}{2}AD=\\frac{4}{2}=2\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "中位线：平行且等于底边一半"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 10, "y": 0, "label": "C", "sentence": 1},
+            {"id": "A", "type": "point", "x": 3, "y": 4, "label": "A", "sentence": 1},
+            {"id": "D", "type": "point", "x": 7, "y": 4, "label": "D", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 1},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "B", "label": "E", "sentence": 1},
+            {"id": "F", "type": "midpoint", "a": "C", "b": "D", "label": "F", "sentence": 1},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "sentence": 1},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-eb", "type": "ticks", "from": "E", "to": "B", "count": 1, "sentence": 1},
+            {"id": "tick-df", "type": "ticks", "from": "D", "to": "F", "count": 2, "sentence": 1},
+            {"id": "tick-fc", "type": "ticks", "from": "F", "to": "C", "count": 2, "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 1},
+            {"id": "G", "type": "midpoint", "a": "A", "b": "C", "label": "G", "sentence": 1},
+            {"id": "EG", "type": "segment", "a": "E", "b": "G", "aux": true, "sentence": 1},
+            {"id": "FG", "type": "segment", "a": "F", "b": "G", "aux": true, "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "label": "合成答案",
+      "gap": {
+        "seconds": 8,
+        "label": "EF 为什么等于 EG 加 GF？",
+        "hint": "E、G、F 在同一条直线上",
+        "hintAfter": 3,
+        "answer": "EF=EG+GF=7",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "因为 AD 平行于 BC，而 FG 平行于 AD，EG 平行于 BC，所以 EG、FG 都平行于 BC。",
+          "show": "因为 \\(AD\\parallel BC\\)，而 \\(FG\\parallel AD\\)，\\(EG\\parallel BC\\)，所以 \\(EG\\)、\\(FG\\) 都平行于 \\(BC\\)。"
+        },
+        {
+          "say": "它们又都经过点 G，所以 E、G、F 三点共线，EF 就是 EG 加 GF。",
+          "show": "它们又都经过点 \\(G\\)，所以 \\(E\\)、\\(G\\)、\\(F\\) 三点共线，\\(EF=EG+GF\\)。"
+        },
+        {
+          "say": "因此 EF 等于 5 加 2，答案是 7。",
+          "show": "因此 \\(EF=5+2=7\\)。"
+        },
+        {
+          "say": "所以梯形中位线 EF 的长，就是两底和的一半。",
+          "show": "所以梯形中位线 \\(EF\\) 的长，就是两底和的一半，即 \\(EF=\\frac{AD+BC}{2}\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "combine", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AD", "BC", "EG", "FG"],
+          "label": "三组平行关系"
+        },
+        {
+          "at": {"section": "combine", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["E", "G", "F", "EF"],
+          "label": "E、G、F 共线，EF 是整段"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "⑥ E、G、F共线",
+          "tone": "key",
+          "at": {"section": "combine", "sentence": 2, "frac": 0.5}
+        },
+        {
+          "text": "⑦ EF=7",
+          "tone": "key",
+          "at": {"section": "combine", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(AD\\parallel BC\\)，\\(FG\\parallel AD\\)，\\(EG\\parallel BC\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(EG\\)、\\(FG\\) 过同一点 \\(G\\)，所以 \\(E\\)、\\(G\\)、\\(F\\) 共线"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(EF=EG+GF=5+2=7\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(EF=\\frac{AD+BC}{2}=7\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "梯形中位线 = 两底和的一半"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 10, "y": 0, "label": "C", "sentence": 1},
+            {"id": "A", "type": "point", "x": 3, "y": 4, "label": "A", "sentence": 1},
+            {"id": "D", "type": "point", "x": 7, "y": 4, "label": "D", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 1},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "B", "label": "E", "sentence": 1},
+            {"id": "F", "type": "midpoint", "a": "C", "b": "D", "label": "F", "sentence": 1},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "sentence": 1},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 1, "sentence": 1},
+            {"id": "tick-eb", "type": "ticks", "from": "E", "to": "B", "count": 1, "sentence": 1},
+            {"id": "tick-df", "type": "ticks", "from": "D", "to": "F", "count": 2, "sentence": 1},
+            {"id": "tick-fc", "type": "ticks", "from": "F", "to": "C", "count": 2, "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "aux": true, "sentence": 1},
+            {"id": "G", "type": "midpoint", "a": "A", "b": "C", "label": "G", "sentence": 1},
+            {"id": "EG", "type": "segment", "a": "E", "b": "G", "aux": true, "sentence": 1},
+            {"id": "FG", "type": "segment", "a": "F", "b": "G", "aux": true, "sentence": 1}
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "type": "geom",
+      "op": "midpoint",
+      "label": "E 是 AB 中点",
+      "point": "E",
+      "a": "A",
+      "b": "B"
+    },
+    {
+      "type": "geom",
+      "op": "midpoint",
+      "label": "F 是 CD 中点",
+      "point": "F",
+      "a": "C",
+      "b": "D"
+    },
+    {
+      "type": "geom",
+      "op": "midpoint",
+      "label": "G 是 AC 中点",
+      "point": "G",
+      "a": "A",
+      "b": "C"
+    },
+    {
+      "type": "geom",
+      "op": "collinear",
+      "label": "E、G、F 共线",
+      "points": ["E", "G", "F"]
+    },
+    {
+      "type": "geom",
+      "op": "nondegenerate",
+      "label": "A、B、C 不共线",
+      "points": ["A", "B", "C"]
+    },
+    {
+      "type": "geom",
+      "op": "nondegenerate",
+      "label": "A、C、D 不共线",
+      "points": ["A", "C", "D"]
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)，\\(AD=6\\)，\\(BC=14\\)，\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，求 \\(EF\\) 的长。",
+      "hint": "还是梯形中位线，先求两底和。",
+      "answer": "10；\\(EF=(6+14)\\div 2=10\\)。",
+      "seconds": 22,
+      "replay": "aux",
+      "replayLabel": "连对角线看中位线"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，若 \\(EF=7\\)，求 \\(BC\\) 的长。",
+      "hint": "把中位线公式反着用。",
+      "answer": "10；由 \\(EF=\\frac{AD+BC}{2}\\)，得 \\(BC=2EF-AD=14-4=10\\)。",
+      "seconds": 24,
+      "replay": "calc",
+      "replayLabel": "回看中位线计算"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在梯形 \\(ABCD\\) 中，\\(AD\\parallel BC\\)，\\(AD=4\\)，\\(BC=10\\)，\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(CD\\) 的中点，连接 \\(AC\\) 交 \\(EF\\) 于 \\(G\\)，求 \\(FG\\) 的长。",
+      "hint": "先求整条中位线，再看 \\(EG\\) 是哪个三角形的中位线。",
+      "answer": "2；\\(EF=7\\)，\\(EG=\\frac{1}{2}BC=5\\)，所以 \\(FG=EF-EG=2\\)。",
+      "seconds": 30,
+      "replay": "combine",
+      "replayLabel": "回看 E、G、F 共线"
+    }
+  ]
+}

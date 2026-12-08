@@ -1,0 +1,16 @@
+# 复制 / 粘贴回归：第 1 页有整件元素（并列条目），第 2 页是空白页，用来验「整件复制」
+meta: {title: 复制粘贴测试, minutes: 6}
+slides:
+  - title: 有并列条目
+    type: demo
+    minutes: 3
+    do: 读条目
+    stem: 下面这些是待判断的对象。
+    items:
+      - "必做｜第一个对象"
+      - "选做｜第二个对象"
+  - title: 空白页
+    type: demo
+    minutes: 3
+    do: 读题干
+    stem: 这一页没有其它元素，可从上一页复制条目粘到这里。

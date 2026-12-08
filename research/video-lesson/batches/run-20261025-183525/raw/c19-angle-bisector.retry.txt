@@ -1,0 +1,559 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "g5-20261025-184223-0922bc",
+  "title": "角平分线交点求角",
+  "subtitle": "设半角，大小三角形各用一次内角和",
+  "problem": {
+    "text": "在 \\(\\triangle ABC\\) 中，\\(\\angle ABC\\) 与 \\(\\angle ACB\\) 的平分线交于点 \\(I\\)，\\(\\angle A=80^\\circ\\)，求 \\(\\angle BIC\\) 的度数。",
+    "condition": "\\(\\angle A=80^\\circ\\)，\\(BI\\)、\\(CI\\) 分别平分 \\(\\angle ABC\\)、\\(\\angle ACB\\)",
+    "note": "角平分线模型求角",
+    "marks": [
+      {
+        "text": "\\(\\angle ABC\\) 与 \\(\\angle ACB\\) 的平分线",
+        "style": "wave",
+        "figure": ["BI", "CI"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "\\(\\angle A=80^\\circ\\)",
+        "style": "mark",
+        "figure": ["A", "AB", "AC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "求 \\(\\angle BIC\\) 的度数",
+        "style": "wave",
+        "figure": ["I", "BI", "CI"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.8}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 11, "yMin": -1, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "I 点是怎么来的？",
+        "hint": "看两条角平分线",
+        "hintAfter": 3,
+        "answer": "两条角平分线的交点",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目说，在三角形 ABC 中，角 ABC 和角 ACB 的平分线交于点 I，还知道角 A 是八十度，要求角 BIC。",
+          "show": "在 \\(\\triangle ABC\\) 中，\\(\\angle ABC\\) 与 \\(\\angle ACB\\) 的平分线交于点 \\(I\\)，\\(\\angle A=80^\\circ\\)，求 \\(\\angle BIC\\)。"
+        },
+        {
+          "say": "先抓住两条角平分线，它们把原来的两个角分别分成了相等的两份。",
+          "show": "\\(BI\\) 平分 \\(\\angle ABC\\)，\\(CI\\) 平分 \\(\\angle ACB\\)。"
+        },
+        {
+          "say": "我们把图形画出来，点 I 就是这两条平分线的交点。",
+          "show": "点 \\(I\\) 是 \\(BI\\) 与 \\(CI\\) 的交点。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["BI", "CI", "I"],
+          "label": "两条角平分线交于 I"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两条平分线",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(\\angle A=80^\\circ\\)，\\(BI\\)、\\(CI\\) 为角平分线",
+          "figure": ["BI", "CI"]
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "角平分线 \\(\\Rightarrow\\) 两角相等",
+          "figure": ["BI", "CI"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "点 \\(I\\) 为两条角平分线的交点",
+          "figure": ["I"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "B", "type": "point", "x": 0, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 10, "y": 0, "label": "C", "sentence": 1},
+            {"id": "A", "type": "point", "x": 1.7364817766693033, "y": 4.770944470693574, "label": "A", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "I", "type": "point", "x": 2.767902787, "y": 1.938106397, "label": "I", "sentence": 1},
+            {"id": "BI", "type": "segment", "a": "B", "b": "I", "sentence": 1},
+            {"id": "CI", "type": "segment", "a": "C", "b": "I", "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond1",
+      "label": "看 B 角",
+      "gap": {
+        "seconds": 10,
+        "label": "角 ABC 与 x 有什么关系？",
+        "hint": "BI 把角 ABC 分成两半",
+        "hintAfter": 3,
+        "answer": "∠ABC=2x",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看顶点 B。因为 BI 平分角 ABC，所以角 ABI 和角 IBC 相等。",
+          "show": "因为 \\(BI\\) 平分 \\(\\angle ABC\\)，所以 \\(\\angle ABI=\\angle IBC\\)。"
+        },
+        {
+          "say": "我们设角 ABI 等于角 IBC，都等于 x。",
+          "show": "设 \\(\\angle ABI=\\angle IBC=x\\)。"
+        },
+        {
+          "say": "那么整个角 ABC 就是二 x。",
+          "show": "\\(\\angle ABC=2x\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["BI", "ang-abi", "ang-ibc"],
+          "label": "BI 把角 ABC 分成两个相等的角"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "设半角x",
+          "tone": "key",
+          "at": {"section": "cond1", "sentence": 2, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "∵ \\(BI\\) 平分 \\(\\angle ABC\\)，∴ \\(\\angle ABI=\\angle IBC\\)",
+          "figure": ["BI"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "设 \\(\\angle ABI=\\angle IBC=x\\)",
+          "figure": ["ang-abi", "ang-ibc"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "则 \\(\\angle ABC=2x\\)",
+          "figure": ["BI"]
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "见到角平分线，先设半角",
+          "figure": ["BI"]
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond1", "sentence": 2, "frac": 0.2},
+          "tone": "angle",
+          "figure": ["ang-abi", "ang-ibc"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "ang-abi", "type": "angle", "atPoint": "B", "from": "A", "to": "I", "radius": 1.2, "count": 1, "label": "x", "sentence": 2},
+            {"id": "ang-ibc", "type": "angle", "atPoint": "B", "from": "I", "to": "C", "radius": 1.6, "count": 1, "label": "x", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond2",
+      "label": "看 C 角",
+      "gap": {
+        "seconds": 10,
+        "label": "x 加 y 等于多少度？",
+        "hint": "用三角形 ABC 的内角和",
+        "hintAfter": 3,
+        "answer": "50°",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "再看顶点 C。因为 CI 平分角 ACB，所以角 ACI 和角 ICB 也相等。",
+          "show": "因为 \\(CI\\) 平分 \\(\\angle ACB\\)，所以 \\(\\angle ACI=\\angle ICB\\)。"
+        },
+        {
+          "say": "设它们都等于 y，那么角 ACB 就是二 y。",
+          "show": "设 \\(\\angle ACI=\\angle ICB=y\\)，则 \\(\\angle ACB=2y\\)。"
+        },
+        {
+          "say": "在三角形 ABC 中，三个内角和是一百八十度，所以二 x 加二 y 加八十度等于一百八十度。",
+          "show": "在 \\(\\triangle ABC\\) 中，\\(2x+2y+80^\\circ=180^\\circ\\)。"
+        },
+        {
+          "say": "两边减去八十度再除以二，就得到 x 加 y 等于五十度。",
+          "show": "化简得 \\(x+y=50^\\circ\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond2", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["CI", "ang-aci", "ang-icb"],
+          "label": "CI 把角 ACB 分成两个相等的角"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "设半角y",
+          "tone": "key",
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "∵ \\(CI\\) 平分 \\(\\angle ACB\\)，∴ \\(\\angle ACI=\\angle ICB\\)",
+          "figure": ["CI"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "设 \\(\\angle ACI=\\angle ICB=y\\)，则 \\(\\angle ACB=2y\\)",
+          "figure": ["ang-aci", "ang-icb"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(2x+2y+80^\\circ=180^\\circ\\)",
+          "figure": ["A", "B", "C"]
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x+y=50^\\circ\\)",
+          "figure": ["A", "B", "C"]
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "把未知角都设成半角",
+          "figure": ["CI"]
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.2},
+          "tone": "angle",
+          "figure": ["ang-aci", "ang-icb"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "ang-aci", "type": "angle", "atPoint": "C", "from": "A", "to": "I", "radius": 1.2, "count": 1, "label": "y", "sentence": 2},
+            {"id": "ang-icb", "type": "angle", "atPoint": "C", "from": "I", "to": "B", "radius": 1.6, "count": 1, "label": "y", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calc",
+      "label": "求 ∠BIC",
+      "gap": {
+        "seconds": 10,
+        "label": "∠BIC 等于多少度？",
+        "hint": "看三角形 BIC 的内角和",
+        "hintAfter": 3,
+        "answer": "130°",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "现在把目光放到小三角形 BIC 上。",
+          "show": "看 \\(\\triangle BIC\\)。"
+        },
+        {
+          "say": "在三角形 BIC 中，角 IBC 就是 x，角 ICB 就是 y，所以两个底角之和是 x 加 y。",
+          "show": "在 \\(\\triangle BIC\\) 中，\\(\\angle IBC=x\\)，\\(\\angle ICB=y\\)。"
+        },
+        {
+          "say": "三角形内角和是一百八十度，因此角 BIC 等于一百八十度减去 x 加 y。",
+          "show": "\\(\\angle BIC=180^\\circ-(x+y)\\)。"
+        },
+        {
+          "say": "把 x 加 y 等于五十度代进去，角 BIC 就等于一百三十度。",
+          "show": "\\(\\angle BIC=180^\\circ-50^\\circ=130^\\circ\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "calc", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["B", "I", "C", "BI", "CI", "ang-bic"],
+          "label": "只看三角形 BIC，两个底角分别是 x 和 y"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "看小三角形",
+          "tone": "key",
+          "at": {"section": "calc", "sentence": 1, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 看 \\(\\triangle BIC\\)",
+          "figure": ["B", "I", "C"]
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(\\angle IBC=x\\)，\\(\\angle ICB=y\\)",
+          "figure": ["BI", "CI"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\angle BIC=180^\\circ-(x+y)\\)",
+          "figure": ["I"]
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\angle BIC=130^\\circ\\)",
+          "figure": ["I", "ang-bic"]
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "小三角形里只剩两个半角",
+          "figure": ["BI", "CI"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "ang-bic", "type": "angle", "atPoint": "I", "from": "B", "to": "C", "radius": 1.4, "count": 1, "label": "∠BIC", "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrap",
+      "label": "小结",
+      "gap": {
+        "seconds": 10,
+        "label": "如果角 A 变成一百度，角 BIC 是多少？",
+        "hint": "用结论 90°+∠A/2",
+        "hintAfter": 3,
+        "answer": "140°",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "回顾一下：两条角平分线把角 ABC 和角 ACB 各分成两半，我们设成 x、y。",
+          "show": "\\(BI\\)、\\(CI\\) 分别平分 \\(\\angle ABC\\)、\\(\\angle ACB\\)。"
+        },
+        {
+          "say": "由大三角形得到 x 加 y 等于五十度，再由小三角形得到角 BIC 等于一百三十度。",
+          "show": "由 \\(x+y=50^\\circ\\)，得 \\(\\angle BIC=130^\\circ\\)。"
+        },
+        {
+          "say": "这类题有一个常用结论：角 BIC 等于九十度加上角 A 的一半。",
+          "show": "\\(\\angle BIC=90^\\circ+\\dfrac{\\angle A}{2}\\)。"
+        },
+        {
+          "say": "把角 A 等于八十度代入，九十度加四十度，正好是一百三十度。",
+          "show": "\\(90^\\circ+\\dfrac{80^\\circ}{2}=130^\\circ\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "wrap", "sentence": 3, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["I", "ang-bic"],
+          "label": "记住这个角平分线模型"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "结果130°",
+          "tone": "key",
+          "at": {"section": "wrap", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：先设半角，再找两个三角形",
+          "figure": ["BI", "CI"]
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\angle BIC=130^\\circ\\)",
+          "figure": ["I", "ang-bic"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "模型：\\(\\angle BIC=90^\\circ+\\dfrac{\\angle A}{2}\\)",
+          "figure": ["I"]
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(90^\\circ+\\dfrac{80^\\circ}{2}=130^\\circ\\)",
+          "figure": ["A", "I"]
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]},
+    {"type": "geom", "op": "angle", "label": "∠ABI=35°", "at": "B", "from": "A", "to": "I", "expect": 35},
+    {"type": "geom", "op": "angle", "label": "∠IBC=35°", "at": "B", "from": "I", "to": "C", "expect": 35},
+    {"type": "geom", "op": "angle", "label": "∠ACI=15°", "at": "C", "from": "A", "to": "I", "expect": 15},
+    {"type": "geom", "op": "angle", "label": "∠ICB=15°", "at": "C", "from": "I", "to": "B", "expect": 15},
+    {"type": "geom", "op": "angle", "label": "∠BIC=130°", "at": "I", "from": "B", "to": "C", "expect": 130}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "在 △ABC 中，∠ABC 与 ∠ACB 的平分线交于点 I，若 ∠A=100°，求 ∠BIC 的度数。",
+      "hint": "先想 x+y 与 ∠A 的关系",
+      "answer": "140°。因为 ∠BIC=90°+∠A/2=90°+50°。",
+      "seconds": 22,
+      "replay": "calc",
+      "replayLabel": "回看小三角形"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "在 △ABC 中，∠ABC 与 ∠ACB 的平分线交于点 I，若 ∠BIC=130°，求 ∠A 的度数。",
+      "hint": "把公式反着用",
+      "answer": "80°。由 130°=90°+∠A/2，得 ∠A=80°。",
+      "seconds": 22,
+      "replay": "wrap",
+      "replayLabel": "看结论公式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在 △ABC 中，∠ABC 与 ∠ACB 的平分线交于点 I，∠A=80°。作 ∠BIC 的平分线 ID 交 BC 于点 D，求 ∠BID 的度数。",
+      "hint": "先求 ∠BIC，再取一半",
+      "answer": "65°。∠BIC=130°，ID 平分它，所以 ∠BID=65°。",
+      "seconds": 22,
+      "replay": "calc",
+      "replayLabel": "回看 ∠BIC"
+    }
+  ],
+  "output": "g5-g5-20261025-184223-0922bc.html",
+  "kicker": "NOVA · 讲题课件",
+  "gapSeconds": 10,
+  "voice": {"name": "zh-CN-XiaoxiaoNeural", "rate": "-5%"}
+}

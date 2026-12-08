@@ -1,0 +1,511 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-triangle-area",
+  "title": "抛物线与 x 轴构成的三角形面积",
+  "subtitle": "交点 → 顶点 → 底乘高的一半",
+  "problem": {
+    "text": "抛物线 \\(y=-x^2+2x+3\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，顶点为 \\(C\\)，求 \\(\\triangle ABC\\) 的面积。",
+    "condition": "\\(a=-1<0\\)，开口向下；\\(A\\)、\\(B\\) 是与 \\(x\\) 轴的交点，\\(C\\) 是顶点",
+    "note": "二次函数与图形面积",
+    "marks": [
+      {
+        "text": "与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点",
+        "style": "wave",
+        "figure": ["ptA", "ptB"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.4}
+      },
+      {
+        "text": "顶点为 \\(C\\)",
+        "style": "mark",
+        "figure": ["ptC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.78}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -3, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 9,
+        "label": "要求三角形面积，先要找到哪几个点？",
+        "hint": "底在 x 轴上，高要从顶点往下看",
+        "hintAfter": 3,
+        "answer": "先求 A、B 两个交点，再求顶点 C 的坐标",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先读题。抛物线的解析式是 y 等于负 x 平方加二 x 加三，它与 x 轴交于 A、B 两点，顶点是 C，要求三角形 ABC 的面积。",
+          "show": "抛物线 \\(y=-x^2+2x+3\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，顶点为 \\(C\\)，求 \\(\\triangle ABC\\) 的面积。"
+        },
+        {
+          "say": "二次项系数是负一，小于零，所以抛物线开口向下。我们先把图象画出来。",
+          "show": "\\(a=-1<0\\)，抛物线开口向下"
+        },
+        {
+          "say": "再在图上把 A、B、C 三个点标出来，看清它们各自的位置。",
+          "show": "在图上标出 \\(A\\)、\\(B\\)、\\(C\\)"
+        },
+        {
+          "say": "要求面积，就得有底和高。所以整道题分三步走：先求交点，再求顶点，最后算面积。",
+          "show": "三步：求交点 → 求顶点 → 算面积"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 3, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["ptA", "ptB", "ptC"],
+          "label": "先看清这三个点的位置"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "开口向下",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.6}
+        },
+        {
+          "text": "顶点 C",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 3, "frac": 0.75}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "tone": "angle",
+          "figure": ["curve"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(y=-x^2+2x+3\\)，\\(A\\)、\\(B\\) 是与 \\(x\\) 轴的交点，\\(C\\) 是顶点"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "phase",
+          "level": 3,
+          "region": "side",
+          "text": "三步：求交点 → 求顶点 → 算面积"
+        }
+      ],
+      "figures": [
+        {
+          "type": "parabola",
+          "id": "curve",
+          "base": "none",
+          "a": -1,
+          "b": 2,
+          "c": 3,
+          "sentence": 2
+        },
+        {
+          "type": "points",
+          "id": "ptA",
+          "points": [{"x": -1, "y": 0, "label": "A(-1,0)", "dx": -16, "dy": 26}],
+          "sentence": 3
+        },
+        {
+          "type": "points",
+          "id": "ptB",
+          "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dx": 14, "dy": 26}],
+          "sentence": 3
+        },
+        {
+          "type": "points",
+          "id": "ptC",
+          "points": [{"x": 1, "y": 4, "label": "C(1,4)", "dx": 10, "dy": -14}],
+          "sentence": 3
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "label": "求交点",
+      "gap": {
+        "seconds": 11,
+        "label": "令 y 等于 0 以后，这个方程怎么解？",
+        "hint": "把二次项系数化正，再因式分解：找乘积是负三、和是负二的两个数",
+        "hintAfter": 4,
+        "answer": "x 等于三或负一，所以 A 是负一逗号零，B 是三逗号零",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "先求 A、B 两点。抛物线与 x 轴相交，意思就是 y 等于零。",
+          "show": "抛物线与 \\(x\\) 轴相交 \\(\\Rightarrow y=0\\)"
+        },
+        {
+          "say": "令 y 等于零，得到负 x 平方加二 x 加三等于零。",
+          "show": "\\(-x^2+2x+3=0\\)"
+        },
+        {
+          "say": "两边同时乘负一，变成 x 平方减二 x 减三等于零，再分解成 x 减三乘以 x 加一等于零。",
+          "show": "\\(x^2-2x-3=0\\Rightarrow (x-3)(x+1)=0\\)"
+        },
+        {
+          "say": "所以 x 等于三或者 x 等于负一。A 点坐标是负一逗号零，B 点坐标是三逗号零。",
+          "show": "\\(x_1=-1,\\ x_2=3\\)，即 \\(A(-1,0)\\)，\\(B(3,0)\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "roots", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["ptA", "ptB"],
+          "label": "这两个点就是与 x 轴的交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两交点",
+          "tone": "key",
+          "at": {"section": "roots", "sentence": 4, "frac": 0.7}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "roots", "sentence": 4, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["ptA", "ptB"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "令 \\(y=0\\)，求抛物线与 \\(x\\) 轴的交点"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x^2-2x-3=0\\Rightarrow (x-3)(x+1)=0\\)",
+          "figure": ["ptA", "ptB"]
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(A(-1,0)\\)，\\(B(3,0)\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "vertex",
+      "label": "求顶点",
+      "gap": {
+        "seconds": 9,
+        "label": "顶点的纵坐标 4，在图上表示什么？",
+        "hint": "看 C 到 x 轴的距离",
+        "hintAfter": 3,
+        "answer": "C 到 x 轴的距离是 4，它就是三角形的高",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "接着求顶点 C。顶点横坐标可以用公式，x 等于负二 a 分之 b。",
+          "show": "\\(x=-\\dfrac{b}{2a}\\)"
+        },
+        {
+          "say": "这里 a 是负一，b 是二，代进去算得 x 等于一。",
+          "show": "\\(x=-\\dfrac{2}{2\\times(-1)}=1\\)"
+        },
+        {
+          "say": "把 x 等于一代回解析式，y 等于负一加二加三，等于四，所以顶点是 C 一逗号四。",
+          "show": "\\(y=-(1)^2+2\\times1+3=4\\)，\\(C(1,4)\\)"
+        },
+        {
+          "say": "也可以用配方法：y 等于负的 x 减一的平方加四，顶点一眼就能看出来。",
+          "show": "\\(y=-(x-1)^2+4\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "vertex", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["ptC"],
+          "label": "顶点就是图象的最高点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "最高点",
+          "tone": "key",
+          "at": {"section": "vertex", "sentence": 3, "frac": 0.8}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "vertex", "sentence": 3, "frac": 0.3},
+          "tone": "right",
+          "figure": ["ptC"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "顶点横坐标 \\(x=-\\dfrac{b}{2a}\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x=-\\dfrac{2}{2\\times(-1)}=1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=-(1)^2+2\\times1+3=4\\)",
+          "figure": ["ptC"]
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "顶点 \\(C(1,4)\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "配方法：\\(y=-(x-1)^2+4\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "area",
+      "label": "算面积",
+      "gap": {
+        "seconds": 8,
+        "label": "为什么高取 4，而不是别的数？",
+        "hint": "三角形的底在 x 轴上，高就是顶点的纵坐标",
+        "hintAfter": 3,
+        "answer": "因为底 AB 在 x 轴上，高就是 C 到 x 轴的距离，正好是 4",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "底和高都齐了。底是 AB，长度是三减负一，等于四。",
+          "show": "\\(AB=3-(-1)=4\\)"
+        },
+        {
+          "say": "高是顶点 C 到 x 轴的距离。我们过 C 作 x 轴的垂线，垂足记作 D，坐标是一逗号零，CD 就是高，长度是四。",
+          "show": "过 \\(C\\) 作 \\(CD\\perp x\\) 轴于 \\(D(1,0)\\)，\\(CD=4\\)"
+        },
+        {
+          "say": "所以三角形 ABC 的面积等于二分之一乘四乘四，结果是八。",
+          "show": "\\(S_{\\triangle ABC}=\\dfrac12\\times AB\\times CD=\\dfrac12\\times4\\times4=8\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "area", "sentence": 2, "frac": 0.2},
+          "seconds": 5,
+          "figure": ["ptC", "ptD"],
+          "label": "这条竖线就是三角形的高"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "底 AB=4",
+          "tone": "key",
+          "at": {"section": "area", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "高 CD=4",
+          "tone": "key",
+          "at": {"section": "area", "sentence": 2, "frac": 0.6}
+        },
+        {
+          "text": "面积 8",
+          "tone": "key",
+          "at": {"section": "area", "sentence": 3, "frac": 0.6}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "area", "sentence": 2, "frac": 0.3},
+          "tone": "right",
+          "figure": ["ptC", "ptD"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "底 \\(AB=3-(-1)=4\\)",
+          "figure": ["ptA", "ptB"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "高 \\(h=CD=4\\)",
+          "figure": ["ptC", "ptD"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(S=\\dfrac12\\times AB\\times h=\\dfrac12\\times4\\times4=8\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\triangle ABC\\) 的面积为 8"
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "ptD",
+          "points": [{"x": 1, "y": 0, "label": "D(1,0)", "dx": 14, "dy": 28}],
+          "sentence": 2
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "回顾一下整道题：先令 y 等于零求交点，再求顶点，最后用底乘高的一半。",
+          "show": "交点 → 顶点 → 面积"
+        },
+        {
+          "say": "要提醒的是，高是顶点到 x 轴的距离，别把它和顶点坐标的符号搞混。",
+          "show": "高 = 顶点到 \\(x\\) 轴的距离"
+        },
+        {
+          "say": "只要抛物线开口向下、顶点在 x 轴上方，面积就是二分之一乘两交点间的距离，再乘顶点的纵坐标。",
+          "show": "\\(S=\\dfrac12\\,|x_B-x_A|\\cdot y_C\\)（顶点在 \\(x\\) 轴上方）"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["ptA", "ptB", "ptC"],
+          "label": "底是两交点间的距离，高是顶点纵坐标"
+        }
+      ],
+      "figureNotes": [],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：交点 → 顶点 → 底乘高的一半"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "高是到 \\(x\\) 轴的距离，别和纵坐标的符号混为一谈"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "side",
+          "text": "\\(S=\\dfrac12|x_B-x_A|\\cdot y_C\\)（顶点在 \\(x\\) 轴上方）"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "顶点纵坐标", "expr": "-(1)**2+2*1+3", "expect": "4"},
+    {"type": "value_at", "label": "左交点代入方程", "expr": "-(-1)**2+2*(-1)+3", "expect": "0"},
+    {"type": "value_at", "label": "底 AB 长度", "expr": "3-(-1)", "expect": "4"},
+    {"type": "value_at", "label": "三角形面积", "expr": "1/2*(3-(-1))*4", "expect": "8"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\(y=-x^2+4x+5\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，顶点为 \\(C\\)，求 \\(\\triangle ABC\\) 的面积。",
+      "hint": "先令 \\(y=0\\) 求两个交点，再求顶点纵坐标。",
+      "answer": "\\(A(-1,0)\\)、\\(B(5,0)\\)，\\(AB=6\\)；顶点 \\(C(2,9)\\)，高为 9，面积 \\(=\\frac12\\times6\\times9=27\\)。",
+      "seconds": 25,
+      "replay": "roots",
+      "replayLabel": "回看求交点"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\(y=-x^2+2x+3\\) 与 \\(x\\) 轴交于 \\(A(-1,0)\\)、\\(B(3,0)\\)，顶点 \\(C\\) 在 \\(x\\) 轴上方，且 \\(\\triangle ABC\\) 的面积为 8，求顶点 \\(C\\) 的纵坐标。",
+      "hint": "底 \\(AB\\) 的长度先算出来，再由面积反求高。",
+      "answer": "\\(AB=4\\)，由 \\(\\frac12\\times4\\times h=8\\) 得 \\(h=4\\)，所以顶点纵坐标为 4。",
+      "seconds": 22,
+      "replay": "area",
+      "replayLabel": "回看面积计算"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "抛物线 \\(y=-x^2+2x+3\\) 与 \\(x\\) 轴交于 \\(A(-1,0)\\)、\\(B(3,0)\\)，点 \\(D(2,3)\\) 也在抛物线上，求 \\(\\triangle ABD\\) 的面积。",
+      "hint": "底仍然是 \\(AB\\)，高换成 \\(D\\) 到 \\(x\\) 轴的距离。",
+      "answer": "\\(AB=4\\)，\\(D\\) 到 \\(x\\) 轴的距离是 3，面积 \\(=\\frac12\\times4\\times3=6\\)。",
+      "seconds": 25,
+      "replay": "area",
+      "replayLabel": "回看底与高"
+    }
+  ]
+}

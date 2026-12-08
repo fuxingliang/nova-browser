@@ -1,0 +1,638 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-191619-3ba6f5",
+ "title": "切线连半径，勾股求半径",
+ "subtitle": "见切线 → 连半径 → 得直角 → 用勾股",
+ "problem": {
+  "text": "\\(PA\\) 切 \\(\\odot O\\) 于点 \\(A\\)，\\(PA=4\\)，\\(PO=5\\)，求 \\(\\odot O\\) 的半径。",
+  "condition": "\\(PA\\) 切 \\(\\odot O\\) 于 \\(A\\)，\\(PA=4\\)，\\(PO=5\\)",
+  "note": "圆的切线 · 直角三角形",
+  "marks": [
+   {
+    "text": "\\(PA\\) 切 \\(\\odot O\\) 于点 \\(A\\)",
+    "style": "wave",
+    "figure": [
+     "PA",
+     "A"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(PA=4\\)，\\(PO=5\\)",
+    "style": "mark",
+    "figure": [
+     "PA",
+     "PO"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.72
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 6,
+  "yMin": -5,
+  "yMax": 6
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 9,
+    "label": "切线与过切点的半径有什么关系？",
+    "hint": "切线垂直于过切点的半径",
+    "hintAfter": 4,
+    "answer": "\\(OA\\perp PA\\)",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "我们先来读题。已知 PA 切圆 O 于点 A，PA 等于四，PO 等于五，要求的是圆 O 的半径。",
+     "show": "已知：\\(PA\\) 切 \\(\\odot O\\) 于点 \\(A\\)，\\(PA=4\\)，\\(PO=5\\)，求 \\(\\odot O\\) 的半径。"
+    },
+    {
+     "say": "看到切线，先别急着算。想一想：切线与过切点的半径有什么关系？",
+     "show": "切线与过切点的半径有什么关系？"
+    },
+    {
+     "say": "对，切线垂直于过切点的半径。我们试着连一下半径 OA，那么 OA 就垂直于 PA。",
+     "show": "切线垂直于过切点的半径，即 \\(OA\\perp PA\\)。"
+    },
+    {
+     "say": "这样一来，半径 OA 就和 PA、PO 组成了一个直角三角形。",
+     "show": "\\(\\triangle OAP\\) 是直角三角形。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "PA",
+      "PO",
+      "A"
+     ],
+     "label": "已知切线 PA 和圆心距 PO"
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "OA",
+      "PA",
+      "right-angle"
+     ],
+     "label": "切点 A 处出现直角"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 切线垂直",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.55
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "已知：\\(PA\\) 切 \\(\\odot O\\) 于 \\(A\\)，\\(PA=4\\)，\\(PO=5\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(PA\\) 切 \\(\\odot O\\) 于 \\(A \\Rightarrow OA\\perp PA\\)",
+     "figure": [
+      "PA",
+      "A"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "切线垂直于过切点的半径"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：见切线，连半径"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "O",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "O",
+       "sentence": 1
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 0,
+       "y": 3,
+       "label": "A",
+       "sentence": 1
+      },
+      {
+       "id": "P",
+       "type": "point",
+       "x": 4,
+       "y": 3,
+       "label": "P",
+       "sentence": 1
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": -3,
+       "y": 0,
+       "label": "",
+       "sentence": 1
+      },
+      {
+       "id": "circle-O",
+       "type": "circle",
+       "center": "O",
+       "through": "A",
+       "sentence": 1
+      },
+      {
+       "id": "PA",
+       "type": "segment",
+       "a": "P",
+       "b": "A",
+       "sentence": 1
+      },
+      {
+       "id": "PO",
+       "type": "segment",
+       "a": "P",
+       "b": "O",
+       "sentence": 1
+      },
+      {
+       "id": "OA",
+       "type": "segment",
+       "a": "O",
+       "b": "A",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "right-angle",
+       "type": "rightAngle",
+       "atPoint": "A",
+       "from": "O",
+       "to": "P",
+       "sentence": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "right-triangle",
+   "label": "找直角",
+   "gap": {
+    "seconds": 8,
+    "label": "直角三角形中，已知斜边和一条直角边，怎样求另一条直角边？",
+    "hint": "用勾股定理",
+    "hintAfter": 3,
+    "answer": "\\(OA^2+PA^2=PO^2\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "现在我们只看三角形 OAP。因为 OA 垂直于 PA，所以角 OAP 等于九十度，它是一个直角三角形。",
+     "show": "\\(OA\\perp PA\\)，所以 \\(\\angle OAP=90^\\circ\\)，\\(\\triangle OAP\\) 为直角三角形。"
+    },
+    {
+     "say": "在这个直角三角形里，三条边分别是谁？OA 是半径，PA 是切线长，PO 是圆心到点 P 的距离，也就是斜边。",
+     "show": "\\(OA\\) 为半径，\\(PA\\) 为切线长，\\(PO\\) 为斜边。"
+    },
+    {
+     "say": "斜边 PO 等于五，直角边 PA 等于四，要求的半径 OA 就是另一条直角边。",
+     "show": "\\(PO=5\\)，\\(PA=4\\)，求 \\(OA\\)。"
+    },
+    {
+     "say": "直角三角形中，已知斜边和一条直角边，怎样求另一条直角边？",
+     "show": "已知斜边和一条直角边，怎样求另一条直角边？"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "right-triangle",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "OA",
+      "PA",
+      "right-angle"
+     ],
+     "label": "直角在切点 A"
+    },
+    {
+     "at": {
+      "section": "right-triangle",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "OA",
+      "PA",
+      "PO"
+     ],
+     "label": "斜边是 PO"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "right-triangle",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "tone": "right",
+     "figure": [
+      "PA",
+      "right-angle"
+     ]
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 得直角",
+     "tone": "key",
+     "at": {
+      "section": "right-triangle",
+      "sentence": 1,
+      "frac": 0.55
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\angle OAP=90^\\circ\\)，\\(\\triangle OAP\\) 为直角三角形",
+     "figure": [
+      "OA",
+      "PA",
+      "right-angle"
+     ]
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "由 \\(OA\\perp PA\\) 得直角"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(OA\\) 为半径，\\(PA\\) 为切线长，\\(PO\\) 为斜边"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "斜边是圆心到 \\(P\\) 的线段"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "calc",
+   "label": "勾股计算",
+   "sentences": [
+    {
+     "say": "在直角三角形 OAP 中，由勾股定理，OA 的平方加 PA 的平方等于 PO 的平方。",
+     "show": "在 Rt\\(\\triangle OAP\\) 中，\\(OA^2+PA^2=PO^2\\)。"
+    },
+    {
+     "say": "把 PA 等于四，PO 等于五代进去，得到 OA 的平方加十六等于二十五。",
+     "show": "\\(OA^2+4^2=5^2\\)。"
+    },
+    {
+     "say": "所以 OA 的平方等于九，开平方得 OA 等于三，半径取正值。",
+     "show": "\\(OA^2=25-16=9\\)，\\(OA=3\\)。"
+    },
+    {
+     "say": "因此，圆 O 的半径是三。",
+     "show": "\\(\\odot O\\) 的半径为 3。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.45
+     },
+     "seconds": 5,
+     "figure": [
+      "OA",
+      "PA",
+      "PO"
+     ],
+     "label": "斜边是 PO"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 勾股",
+     "tone": "key",
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.55
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "在 Rt\\(\\triangle OAP\\) 中，\\(OA^2+PA^2=PO^2\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "勾股定理"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(OA^2+4^2=5^2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(OA^2=25-16=9\\)，\\(OA=3\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\odot O\\) 的半径为 3",
+     "figure": [
+      "OA"
+     ]
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "检验小结",
+   "sentences": [
+    {
+     "say": "回头检验：三、四、五正好是一组勾股数，OA 的平方加 PA 的平方等于九加十六，等于二十五，也就是 PO 的平方，结果合理。",
+     "show": "检验：\\(3^2+4^2=9+16=25=5^2\\)。"
+    },
+    {
+     "say": "这道题的关键只有一句话：见切线，连半径，得直角。",
+     "show": "口诀：见切线，连半径，得直角。"
+    },
+    {
+     "say": "有了直角三角形，已知两边就能用勾股定理求第三边。",
+     "show": "直角三角形 → 勾股定理。"
+    },
+    {
+     "say": "注意半径是长度，只能取正数。",
+     "show": "半径取正值。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.45
+     },
+     "seconds": 5,
+     "figure": [
+      "OA",
+      "PA",
+      "PO"
+     ],
+     "label": "3、4、5 勾股数"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 3-4-5",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.55
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "检验：\\(3^2+4^2=5^2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "见切线，连半径，得直角"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "直角三角形 → 勾股定理"
+    },
+    {
+     "sentence": 4,
+     "kind": "warn",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "半径只能取正值，不能写 \\(\\pm3\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "OA ⊥ PA",
+   "a": "O",
+   "b": "A",
+   "c": "P",
+   "d": "A"
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠OAP = 90°",
+   "at": "A",
+   "from": "O",
+   "to": "P",
+   "expect": 90
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "O、A、P 不共线",
+   "points": [
+    "O",
+    "A",
+    "P"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OA = OB（同圆半径）",
+   "a": "O",
+   "b": "A",
+   "c": "O",
+   "d": "B"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "已知 \\(PA\\) 切 \\(\\odot O\\) 于 \\(A\\)，\\(PA=6\\)，\\(PO=10\\)，求 \\(\\odot O\\) 的半径。",
+   "hint": "还是连半径，得到直角三角形。",
+   "answer": "半径 \\(OA=8\\)。由 \\(OA^2+6^2=10^2\\)，得 \\(OA^2=64\\)。",
+   "seconds": 22,
+   "replay": "calc",
+   "replayLabel": "连半径用勾股"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知 \\(PA\\) 切 \\(\\odot O\\) 于 \\(A\\)，\\(\\odot O\\) 的半径为 5，\\(PO=13\\)，求切线长 \\(PA\\)。",
+   "hint": "先连 \\(OA\\)，则 \\(OA\\perp PA\\)。",
+   "answer": "\\(PA=12\\)。由 \\(PA^2+5^2=13^2\\)，得 \\(PA^2=144\\)。",
+   "seconds": 25,
+   "replay": "right-triangle",
+   "replayLabel": "找直角"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "过点 \\(P\\) 再作 \\(\\odot O\\) 的另一条切线 \\(PB\\)，切点为 \\(B\\)。已知 \\(PA=4\\)，\\(PO=5\\)，求 \\(PB\\) 的长，并说明理由。",
+   "hint": "连 \\(OA\\)、\\(OB\\)，看两个直角三角形。",
+   "answer": "\\(PB=4\\)。连 \\(OB\\)，则 \\(OA=OB\\)，\\(OP\\) 公共，\\(\\angle OAP=\\angle OBP=90^\\circ\\)，所以 Rt\\(\\triangle OAP\\cong\\)Rt\\(\\triangle OBP\\)，故 \\(PB=PA=4\\)。",
+   "seconds": 35,
+   "replay": "intro",
+   "replayLabel": "连半径得直角"
+  }
+ ],
+ "output": "g5-g5-20261025-191619-3ba6f5.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

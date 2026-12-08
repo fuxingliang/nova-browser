@@ -1,0 +1,30 @@
+meta: {title: 余角补角滑块探究, grade: 七年级, subject: 数学, minutes: 8}
+slides:
+  - title: 拖滑块看余角补角
+    type: practice
+    cycle: 探究
+    do: 拖滑块观察读数
+    minutes: 5
+    core: true
+    stem: 拖动滑块改变 ∠α，观察它的余角与补角
+    widget:
+      kind: slider
+      label: 角 α
+      min: 10
+      max: 80
+      step: 5
+      initial: 30
+      unit: °
+      readouts:
+        - label: ∠α 的余角
+          expr: 90 - v
+        - label: ∠α 的补角
+          expr: 180 - v
+      foot: α 怎么变，余角与 α 的和都是 90°，补角与 α 的和都是 180°
+    reveals:
+      - "余角 = 90° − α，补角 = 180° − α"
+  - title: 小结
+    type: summary
+    cycle: 小结
+    stem: 变中求不变
+    minutes: 2

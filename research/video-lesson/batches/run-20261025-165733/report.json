@@ -1,0 +1,49 @@
+{
+ "meta": {
+  "model": "deepseek-flash",
+  "base": "https://api.deepseek.com",
+  "set": "G:\\Nova\\research\\video-lesson\\batches\\problems-20.json",
+  "run_dir": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-165733",
+  "started": "2026-10-25 16:57:33"
+ },
+ "records": [
+  {
+   "id": "b01-quad-vertex",
+   "type": "函数",
+   "grade": "九年级",
+   "problem": "已知二次函数 y=x^2-2x-3。求它的顶点坐标、对称轴，以及图象与 x 轴的交点坐标。",
+   "known_answer": "顶点 (1,-4)；对称轴 x=1；与 x 轴交于 (-1,0) 和 (3,0)。",
+   "json_ok_first": true,
+   "repair_used": false,
+   "normalize_ok": true,
+   "checks_total": 3,
+   "checks_failed": 0,
+   "lint_ok": true,
+   "lint_errors": [],
+   "lint_warnings": [],
+   "warnings": [],
+   "first_pass": true,
+   "llm_sec": 96.8,
+   "raw": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-165733\\raw\\b01-quad-vertex.txt",
+   "lesson_id": "g5-20261025-165910-1cbd1a",
+   "failed_checks": [],
+   "skeleton": "",
+   "metrics": {
+    "sections": 4,
+    "sentences": 12,
+    "marks": 4,
+    "focus": 4,
+    "gaps": 4,
+    "tones": 2,
+    "figures": 6,
+    "boardMain": 8,
+    "boardSide": 5,
+    "checks": 3,
+    "geomChecks": 0,
+    "quiz": 3
+   },
+   "storyboard": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-165733\\storyboards\\b01-quad-vertex.json",
+   "total_sec": 96.8
+  }
+ ]
+}

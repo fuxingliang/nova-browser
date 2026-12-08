@@ -1,0 +1,246 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "positive-roots-range",
+  "title": "两根都是正数，m 怎么取？",
+  "subtitle": "判别式与韦达定理联手",
+  "problem": {
+    "text": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。",
+    "condition": "两个实数根都是正数",
+    "note": "一元二次方程根的分布（代数题）",
+    "marks": [
+      {
+        "text": "\\(x^2-2x+m=0\\)",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "两个实数根",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "都是正数",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.75}
+      },
+      {
+        "text": "求 \\(m\\) 的取值范围",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "single",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 1.0}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "两根都是正数，要同时满足哪些条件？",
+        "hint": "从判别式、两根和、两根积三方面想",
+        "hintAfter": 3,
+        "answer": "Δ≥0，且两根和、两根积都大于 0",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们先读题。关于 x 的方程 x 平方减 2x 加 m 等于 0，它的两个实数根都是正数，要求 m 的取值范围。",
+          "show": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。"
+        },
+        {
+          "say": "关键词有两个：一是两个实数根，二是都是正数。前者管判别式，后者管根的正负。",
+          "show": "关键词：两个实数根；都是正数。"
+        },
+        {
+          "say": "先别急着算，想一想：两根都是正数，需要同时满足哪些条件？",
+          "show": "两根都是正数，需要哪些条件？"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：两根都正"},
+        {"sentence": 2, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "关键：Δ≥0；和>0；积>0"},
+        {"sentence": 3, "kind": "question", "role": "tip", "level": 3, "region": "main", "text": "先判别式，再韦达"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "cond1",
+      "label": "判别式",
+      "gap": {
+        "seconds": 6,
+        "label": "判别式算出来是多少？",
+        "hint": "b²-4ac，注意 c 是 m",
+        "hintAfter": 2,
+        "answer": "Δ=4-4m",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看两个实数根这个条件。一元二次方程有两个实数根，判别式 Δ 必须大于或等于 0。",
+          "show": "两个实数根 \\(\\Rightarrow \\Delta \\ge 0\\)。"
+        },
+        {
+          "say": "这里的 a 等于 1，b 等于负 2，c 等于 m，所以 Δ 等于 b 平方减 4ac，也就是 4 减 4m。",
+          "show": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot m=4-4m\\)。"
+        },
+        {
+          "say": "令 4 减 4m 大于或等于 0，解得 m 小于或等于 1。这是第一个限制。",
+          "show": "\\(4-4m\\ge0\\Rightarrow m\\le1\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "claim", "role": "claim", "level": 2, "region": "main", "text": "有两个实数根 ⇒ Δ≥0"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "Δ=(-2)²-4m=4-4m"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "4-4m≥0 ⇒ m≤1"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "cond2",
+      "label": "正根条件",
+      "gap": {
+        "seconds": 8,
+        "label": "两根和等于多少？两根积等于多少？",
+        "hint": "用韦达定理",
+        "hintAfter": 3,
+        "answer": "和是 2，积是 m",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "再看都是正数。设两根为 x1、x2，那么 x1 加 x2 要大于 0，x1 乘 x2 也要大于 0。",
+          "show": "\\(x_1+x_2>0,\\ x_1x_2>0\\)。"
+        },
+        {
+          "say": "由韦达定理，x1 加 x2 等于负 a 分之 b，也就是 2；x1 乘 x2 等于 a 分之 c，也就是 m。",
+          "show": "\\(x_1+x_2=-\\frac{b}{a}=2,\\ x_1x_2=\\frac{c}{a}=m\\)。"
+        },
+        {
+          "say": "和等于 2 已经大于 0，自动成立；积等于 m，所以还要求 m 大于 0。这是第二个限制。",
+          "show": "\\(2>0\\) 自动成立，\\(m>0\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "claim", "role": "claim", "level": 2, "region": "main", "text": "两根为正 ⇒ 和>0，积>0"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "韦达：x1+x2=2，x1x2=m"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "和 2>0 自动；积 m>0"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "联立",
+      "gap": {
+        "seconds": 10,
+        "label": "m 能等于 0 吗？能等于 1 吗？",
+        "hint": "代进去看根",
+        "hintAfter": 3,
+        "answer": "0 不能取，1 可以取",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "把两个限制合在一起：m 小于或等于 1，同时 m 大于 0。",
+          "show": "\\(m\\le1\\) 且 \\(m>0\\)。"
+        },
+        {
+          "say": "所以 m 的取值范围是大于 0 且小于或等于 1，写成区间就是左开右闭的 0 到 1。",
+          "show": "\\(0<m\\le1\\)。"
+        },
+        {
+          "say": "注意端点：m 等于 0 时，方程有一个根是 0，不满足都是正数，所以 0 不能取；m 等于 1 时，方程有两个相等的正根 1，可以取。",
+          "show": "端点检验：\\(m=0\\) 舍去，\\(m=1\\) 可取。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "m>0 且 m≤1"},
+        {"sentence": 2, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "0<m≤1"},
+        {"sentence": 3, "kind": "small", "role": "warn", "level": 3, "region": "main", "text": "端点：0 舍，1 取"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "quiz",
+      "label": "当堂小测",
+      "sentences": [
+        {
+          "say": "最后我们用三道小题检验一下。第一题，把一次项系数换成负 6：方程 x 平方减 6x 加 m 等于 0 的两个实数根都是正数，求 m 的范围。",
+          "show": "小测 1：\\(x^2-6x+m=0\\) 两根都正，求 \\(m\\)。"
+        },
+        {
+          "say": "第二题，反过来问：如果方程 x 平方减 2x 加 m 等于 0 的两个实数根都是负数，m 存在吗？",
+          "show": "小测 2：两根都负，求 \\(m\\)。"
+        },
+        {
+          "say": "第三题，换图象看：抛物线 y 等于 x 平方减 2x 加 m 与 x 轴有两个交点，且都在正半轴，求 m 的范围。",
+          "show": "小测 3：\\(y=x^2-2x+m\\) 与 x 轴两交点都在正半轴。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "② 当堂小测"},
+        {"sentence": 2, "kind": "step", "role": "tip", "level": 3, "region": "main", "text": "同构：换一次项系数"},
+        {"sentence": 3, "kind": "step", "role": "tip", "level": 3, "region": "main", "text": "变式：逆问；拓展：换图象"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "m=1 时判别式 4-4m=0", "expr": "4-4*1", "expect": "0"},
+    {"type": "value_at", "label": "m=0 时判别式 4-4m=4", "expr": "4-4*0", "expect": "4"},
+    {"type": "value_at", "label": "m=1 时 x=1 是根", "expr": "1**2-2*1+1", "expect": "0"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "关于 \\(x\\) 的方程 \\(x^2-6x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。",
+      "hint": "先看判别式，再看两根积。",
+      "answer": "0＜m≤9；Δ=36-4m≥0 得 m≤9，两根积 m>0 得 m>0。",
+      "seconds": 22,
+      "replay": "cond1",
+      "replayLabel": "回看判别式"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是负数，求 \\(m\\) 的取值范围。",
+      "hint": "两根和必须小于 0，可是这里的和恒等于 2。",
+      "answer": "不存在这样的 m；因为 x1+x2=2>0，两根不可能都负。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "回看两根和"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "抛物线 \\(y=x^2-2x+m\\) 与 \\(x\\) 轴有两个交点，且两个交点都在 \\(x\\) 轴正半轴，求 \\(m\\) 的取值范围。",
+      "hint": "对称轴已经在正半轴，只需判别式≥0 且 f(0)>0。",
+      "answer": "0＜m≤1；Δ≥0 得 m≤1，f(0)=m>0 得 m>0。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回看联立"
+    }
+  ]
+}

@@ -105,13 +105,19 @@ public sealed class DownloadTask : IDisposable
     /// <summary>启动下载（新任务或续传，自动判断）。HF Xet 存储 URL 自动走 Xet 协议。</summary>
     public async Task RunAsync()
     {
-        // Xet 分流：huggingface.co resolve URL 且带 X-Xet-Hash 头 → 走 Xet 下载器
+        // Xet 分流：只探测 Hugging Face 的链接。普通图片/文件必须跳过，
+        // 否则会为每个下载多发一次 GET（部分站点会因此拒绝后续请求或消耗一次性链接）。
         try
         {
-            if (await XetDownloader.IsXetUrlAsync(Url, _cookieHeader))
+            if (IsHuggingFaceUrl(Url) && await XetDownloader.IsXetUrlAsync(Url, _cookieHeader))
             {
                 await RunXetAsync();
-                return;
+                if (State is "已完成" or "已取消" or "暂停") return;
+                // Xet 解析失败（协议变动/缺 chunk）→ 回退普通 HTTP 下载，CDN 直链仍可用
+                State = "下载中";
+                ReceivedBytes = 0;
+                TotalBytes = -1;
+                CleanupTemp();
             }
         }
         catch { /* 探测失败按普通下载处理 */ }
@@ -146,6 +152,14 @@ public sealed class DownloadTask : IDisposable
             SaveMeta();
         }
     }
+
+    /// <summary>是否 Hugging Face 域名（Xet 只在这类地址上探测）。</summary>
+    private static bool IsHuggingFaceUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u)
+        && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)
+        && (u.Host.Equals("huggingface.co", StringComparison.OrdinalIgnoreCase)
+            || u.Host.EndsWith(".huggingface.co", StringComparison.OrdinalIgnoreCase)
+            || u.Host.EndsWith(".hf.co", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Xet 协议下载：重建 → 并行拉 xorb → 解压重组 → 生成最终文件。</summary>
     private async Task RunXetAsync()

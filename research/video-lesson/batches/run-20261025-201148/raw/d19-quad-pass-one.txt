@@ -1,0 +1,361 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-fixed-point",
+  "title": "抛物线过定点与系数求值",
+  "subtitle": "代 x=1，看函数值",
+  "problem": {
+    "text": "已知抛物线 \\(y=ax^2+bx+c\\) 满足 \\(a+b+c=0\\)。求证：它的图象一定经过点 \\((1,0)\\)。若 \\(a=1\\)、\\(b=-3\\)，求 \\(c\\) 的值。",
+    "condition": "\\(a+b+c=0\\) 即 \\(f(1)=0\\)",
+    "note": "二次函数 · 定点证明与系数求值",
+    "marks": [
+      {
+        "text": "\\(a+b+c=0\\)",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.6}
+      },
+      {
+        "text": "\\((1,0)\\)",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+      },
+      {
+        "text": "若 \\(a=1\\)、\\(b=-3\\)，求 \\(c\\) 的值。",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.8}
+      }
+    ]
+  },
+  "figure": {"xMin": 0, "xMax": 3, "yMin": -1, "yMax": 3},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "把 x=1 代入函数，函数值会变成什么？",
+        "hint": "它等于 a 加 b 加 c",
+        "hintAfter": 3,
+        "answer": "等于 0",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目给出一条抛物线的一般式，并且系数满足 a 加 b 加 c 等于零。",
+          "show": "题目给出抛物线 \\(y=ax^2+bx+c\\)，并且满足 \\(a+b+c=0\\)。"
+        },
+        {
+          "say": "第一问要证明图象经过一逗号零，第二问在 a 等于一、b 等于负三时求 c。",
+          "show": "要证明图象经过点 \\((1,0)\\)，再在 \\(a=1\\)、\\(b=-3\\) 时求 \\(c\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：条件 \\(a+b+c=0\\)，目标 \\((1,0)\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 1,
+          "region": "side",
+          "text": "过点判断：代横坐标，看函数值"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "prove",
+      "label": "证明",
+      "gap": {
+        "seconds": 8,
+        "label": "由 a+b+c=0，能说明 f(1) 等于多少？",
+        "hint": "f(1) 就是 a 加 b 加 c",
+        "hintAfter": 3,
+        "answer": "f(1)=0",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先把 x 等于一代入函数式，算一算函数值。",
+          "show": "把 \\(x=1\\) 代入 \\(y=ax^2+bx+c\\)。"
+        },
+        {
+          "say": "代入以后，y 等于 a 加 b 加 c。",
+          "show": "得 \\(y=a\\cdot1^2+b\\cdot1+c=a+b+c\\)。"
+        },
+        {
+          "say": "题目已知这个和为零，所以函数值就是零，点一逗号零就在图象上。",
+          "show": "由 \\(a+b+c=0\\)，得 \\(y=0\\)，所以点 \\((1,0)\\) 在图象上。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(f(1)=a\\cdot1^2+b\\cdot1+c=a+b+c\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "已知 \\(a+b+c=0\\)，所以 \\(f(1)=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "故图象一定经过 \\((1,0)\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "求值",
+      "gap": {
+        "seconds": 9,
+        "label": "把 a 等于一、b 等于负三代入后，c 等于多少？",
+        "hint": "先算 1-3=-2",
+        "hintAfter": 3,
+        "answer": "c=2",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "第二问取 a 等于一、b 等于负三，代入 a 加 b 加 c 等于零。",
+          "show": "当 \\(a=1\\)、\\(b=-3\\) 时，由 \\(a+b+c=0\\) 得 \\(1-3+c=0\\)。"
+        },
+        {
+          "say": "得到一减三加 c 等于零，所以 c 等于二。",
+          "show": "解得 \\(c=2\\)，所以 \\(y=x^2-3x+2\\)。"
+        },
+        {
+          "say": "这时抛物线是 y 等于 x 平方减三 x 加二，它经过一逗号零，还与 x 轴交于二逗号零。",
+          "show": "它的图象经过 \\((1,0)\\)，并与 \\(x\\) 轴交于 \\((2,0)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["roots"],
+          "label": "请看这两个交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "开口向上",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 2, "frac": 0.6}
+        },
+        {
+          "text": "过定点",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 3, "frac": 0.2}
+        },
+        {
+          "text": "另一交点",
+          "tone": "tip",
+          "at": {"section": "solve", "sentence": 3, "frac": 0.7}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "solve", "sentence": 3, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["roots"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(1-3+c=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(c=2\\)，所以 \\(y=x^2-3x+2\\)",
+          "figure": ["curve"]
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "图象过 \\((1,0)\\)，另一交点为 \\((2,0)\\)",
+          "figure": ["roots"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "parabola",
+          "id": "curve",
+          "base": "none",
+          "a": 1,
+          "b": -3,
+          "c": 2,
+          "sentence": 2
+        },
+        {
+          "type": "points",
+          "id": "roots",
+          "points": [
+            {"x": 1, "y": 0, "label": "(1,0)", "dx": -14, "dy": 34},
+            {"x": 2, "y": 0, "label": "(2,0)", "dx": 10, "dy": 34}
+          ],
+          "sentence": 3
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "看到 a+b+c=0，应该想到哪个点的函数值？",
+        "hint": "把 x=1 代进去",
+        "hintAfter": 3,
+        "answer": "x=1 时的函数值",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "这类题的关键，是把点的横坐标代进去，看函数值是不是零。",
+          "show": "判断图象过点：代入横坐标，算函数值是否为 \\(0\\)。"
+        },
+        {
+          "say": "看到 a 加 b 加 c 等于零，就要马上联想到 x 等于一。",
+          "show": "看到 \\(a+b+c=0\\)，要联想到 \\(f(1)=0\\)。"
+        },
+        {
+          "say": "还要注意 a 不能等于零，否则就不是二次函数了。",
+          "show": "注意二次项系数 \\(a\\ne0\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "③ 小结与易错"
+        },
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "过点判断：代横坐标，算函数值"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "见 \\(a+b+c=0\\)，想 \\(f(1)=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "warn",
+          "level": 2,
+          "region": "side",
+          "text": "注意二次函数要求 \\(a\\ne0\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "代入 x=1 得 0",
+      "expr": "1**2-3*1+2",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "由 a+b+c=0 求 c",
+      "expr": "0-1-(-3)",
+      "expect": "2"
+    },
+    {
+      "type": "value_at",
+      "label": "a+b+c 在 a=1,b=-3,c=2 时为 0",
+      "expr": "1+(-3)+2",
+      "expect": "0"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "已知抛物线 \\(y=ax^2+bx+c\\) 满足 \\(a+b+c=0\\)。若 \\(a=2\\)、\\(b=-5\\)，求 \\(c\\) 的值。",
+      "hint": "把 a、b 代入 a+b+c=0",
+      "answer": "c=3；因为 2-5+c=0。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回看代入求 c"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\(y=ax^2+bx+c\\) 的图象经过点 \\((1,0)\\)，求 \\(a+b+c\\) 的值。",
+      "hint": "把 x=1 代入函数式",
+      "answer": "a+b+c=0；因为 f(1)=0。",
+      "seconds": 20,
+      "replay": "prove",
+      "replayLabel": "回看代 x=1"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "已知抛物线 \\(y=ax^2+bx+c\\) 满足 \\(a+b+c=0\\)，且 \\(a=1\\)，图象还经过点 \\((2,0)\\)，求 \\(b\\)、\\(c\\)。",
+      "hint": "由过 (2,0) 得 4+2b+c=0，再与 1+b+c=0 联立",
+      "answer": "b=-3，c=2；两式相减得 b=-3。",
+      "seconds": 28,
+      "replay": "solve",
+      "replayLabel": "回看具体抛物线"
+    }
+  ]
+}

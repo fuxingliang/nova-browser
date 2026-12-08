@@ -1,0 +1,264 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "rhombus-diagonal-area",
+  "title": "菱形的面积",
+  "subtitle": "用对角线互相垂直平分求面积",
+  "problem": {
+    "text": "菱形 \\(ABCD\\) 的边长为 5，对角线 \\(AC=6\\)，求它的面积。",
+    "condition": "菱形边长 5，对角线 AC=6",
+    "note": "几何 · 菱形面积",
+    "marks": [
+      {
+        "text": "菱形 \\(ABCD\\)",
+        "style": "wave",
+        "figure": ["AB", "BC", "CD", "DA"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.25}
+      },
+      {
+        "text": "边长为 5",
+        "style": "mark",
+        "figure": ["AB", "BC", "CD", "DA"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "对角线 \\(AC=6\\)",
+        "style": "wave",
+        "figure": ["AC"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.2}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "求菱形面积，通常要用到哪两条线段？",
+        "hint": "想想菱形的两条对角线",
+        "hintAfter": 3,
+        "answer": "两条对角线 AC 和 BD",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "题目给了一个菱形 ABCD，边长是 5。", "show": "题目给了一个菱形 \\(ABCD\\)，边长是 5。"},
+        {"say": "又告诉我们对角线 AC 等于 6，要求这个菱形的面积。", "show": "又告诉我们对角线 \\(AC=6\\)，要求这个菱形的面积。"},
+        {"say": "先想一下：求菱形面积，通常离不开哪两条线段？", "show": "先想一下：求菱形面积，通常离不开哪两条线段？"}
+      ],
+      "focus": [
+        {"at": {"section": "intro", "sentence": 1, "frac": 0.5}, "seconds": 5, "figure": ["AB", "BC", "CD", "DA"], "label": "四条边都相等"},
+        {"at": {"section": "intro", "sentence": 2, "frac": 0.3}, "seconds": 5, "figure": ["AC"], "label": "这是已知对角线"}
+      ],
+      "figureNotes": [
+        {"text": "① 菱形", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.2}},
+        {"text": "边长5", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.55}},
+        {"text": "AC长6", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.25}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：菱形 \\(ABCD\\)，边长 5"},
+        {"sentence": 2, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "求面积先找两条对角线"}
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": -3, "y": 0, "label": "A"},
+            {"id": "C", "type": "point", "x": 3, "y": 0, "label": "C"},
+            {"id": "B", "type": "point", "x": 0, "y": 4, "label": "B"},
+            {"id": "D", "type": "point", "x": 0, "y": -4, "label": "D"},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B"},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C"},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D"},
+            {"id": "DA", "type": "segment", "a": "D", "b": "A"},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "sentence": 2},
+            {"id": "tick-AB", "type": "ticks", "from": "A", "to": "B", "count": 1, "sentence": 1},
+            {"id": "tick-BC", "type": "ticks", "from": "B", "to": "C", "count": 1, "sentence": 1},
+            {"id": "tick-CD", "type": "ticks", "from": "C", "to": "D", "count": 1, "sentence": 1},
+            {"id": "tick-DA", "type": "ticks", "from": "D", "to": "A", "count": 1, "sentence": 1}
+          ]
+        }
+      ],
+      "tones": [
+        {"at": {"section": "intro", "sentence": 1, "frac": 0.45}, "tone": "equal", "figure": ["AB", "BC", "CD", "DA", "tick-AB", "tick-BC", "tick-CD", "tick-DA"]}
+      ]
+    },
+    {
+      "id": "diag",
+      "label": "连对角线",
+      "gap": {
+        "seconds": 8,
+        "label": "O 把两条对角线分成了什么关系？",
+        "hint": "看 AC 和 BD 的交点",
+        "hintAfter": 3,
+        "answer": "AO=OC，BO=OD",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "我们试着连一下另一条对角线 BD。", "show": "我们试着连一下另一条对角线 \\(BD\\)。"},
+        {"say": "菱形有一个重要性质：两条对角线互相垂直平分。", "show": "菱形有一个重要性质：两条对角线互相垂直平分。"},
+        {"say": "记它们的交点为 O，那么 O 是 AC 的中点，也是 BD 的中点。", "show": "记它们的交点为 \\(O\\)，那么 \\(O\\) 是 \\(AC\\) 的中点，也是 \\(BD\\) 的中点。"}
+      ],
+      "focus": [
+        {"at": {"section": "diag", "sentence": 1, "frac": 0.3}, "seconds": 5, "figure": ["BD"], "label": "连上另一条对角线"},
+        {"at": {"section": "diag", "sentence": 2, "frac": 0.4}, "seconds": 5, "figure": ["AC", "BD"], "label": "看两条对角线"},
+        {"at": {"section": "diag", "sentence": 3, "frac": 0.3}, "seconds": 5, "figure": ["O"], "label": "交点是 O"}
+      ],
+      "figureNotes": [
+        {"text": "② 连BD", "tone": "key", "at": {"section": "diag", "sentence": 1, "frac": 0.3}},
+        {"text": "对角线垂直", "tone": "key", "at": {"section": "diag", "sentence": 2, "frac": 0.4}},
+        {"text": "互相平分", "tone": "key", "at": {"section": "diag", "sentence": 3, "frac": 0.3}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 2, "region": "main", "text": "连 \\(BD\\)，交 \\(AC\\) 于 \\(O\\)"},
+        {"sentence": 2, "kind": "key", "role": "reason", "level": 2, "region": "main", "text": "菱形对角线互相垂直平分"},
+        {"sentence": 3, "kind": "key", "role": "claim", "level": 2, "region": "side", "text": "\\(AC\\) 的一半是 3，\\(BD\\) 的一半待求"}
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "BD", "type": "segment", "a": "B", "b": "D", "aux": true, "sentence": 1},
+            {"id": "O", "type": "midpoint", "a": "A", "b": "C", "label": "O", "sentence": 3},
+            {"id": "right-O", "type": "rightAngle", "atPoint": "O", "from": "A", "to": "B", "sentence": 3},
+            {"id": "tick-AO", "type": "ticks", "from": "A", "to": "O", "count": 2, "sentence": 3},
+            {"id": "tick-OC", "type": "ticks", "from": "O", "to": "C", "count": 2, "sentence": 3},
+            {"id": "tick-BO", "type": "ticks", "from": "B", "to": "O", "count": 3, "sentence": 3},
+            {"id": "tick-OD", "type": "ticks", "from": "O", "to": "D", "count": 3, "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "label": "求半对角线",
+      "gap": {
+        "seconds": 9,
+        "label": "另一条对角线 BD 是多少？",
+        "hint": "先得到它的一半是 4，再乘 2",
+        "hintAfter": 3,
+        "answer": "BD=8",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {"say": "先看一个小直角三角形，斜边是菱形的边 AB，长 5。", "show": "先看一个小直角三角形，斜边是菱形的边 \\(AB\\)，长 5。"},
+        {"say": "它的一条直角边是 AC 的一半，等于 3。", "show": "它的一条直角边是 \\(AC\\) 的一半，等于 3。"},
+        {"say": "由勾股定理，另一条直角边等于根号下 5 的平方减 3 的平方，等于 4。", "show": "由勾股定理，另一条直角边 \\(=\\sqrt{5^2-3^2}=4\\)。"}
+      ],
+      "focus": [
+        {"at": {"section": "half", "sentence": 1, "frac": 0.4}, "seconds": 6, "figure": ["AB", "AC", "BD", "O"], "label": "看这个小直角三角形"},
+        {"at": {"section": "half", "sentence": 2, "frac": 0.5}, "seconds": 6, "figure": ["AC", "O"], "label": "AC 的一半是 3"},
+        {"at": {"section": "half", "sentence": 3, "frac": 0.6}, "seconds": 6, "figure": ["BD", "O"], "label": "求出另一半是 4"}
+      ],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 3, "region": "main", "text": "在直角三角形中，斜边 \\(AB=5\\)，一条直角边 \\(=\\frac12 AC=3\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "另一条直角边 \\(=\\sqrt{5^2-3^2}=4\\)"},
+        {"sentence": 3, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "先求半条对角线，再翻倍"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "area",
+      "label": "算面积",
+      "gap": {
+        "seconds": 8,
+        "label": "代入面积公式时，最后别忘了什么？",
+        "hint": "两条对角线乘积之后",
+        "hintAfter": 3,
+        "answer": "除以 2",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {"say": "所以另一条对角线 BD 等于 2 乘 4，等于 8。", "show": "所以另一条对角线 \\(BD=2\\times4=8\\)。"},
+        {"say": "菱形的面积等于两条对角线乘积的一半。", "show": "菱形的面积等于两条对角线乘积的一半。"},
+        {"say": "把 AC 等于 6、BD 等于 8 代入，面积等于二分之一乘 6 乘 8，等于 24。", "show": "把 \\(AC=6\\)、\\(BD=8\\) 代入，\\(S=\\frac12\\times6\\times8=24\\)。"}
+      ],
+      "focus": [
+        {"at": {"section": "area", "sentence": 1, "frac": 0.4}, "seconds": 5, "figure": ["BD"], "label": "另一条对角线是 8"},
+        {"at": {"section": "area", "sentence": 2, "frac": 0.5}, "seconds": 6, "figure": ["AC", "BD"], "label": "两条对角线都知道了"},
+        {"at": {"section": "area", "sentence": 3, "frac": 0.6}, "seconds": 6, "figure": ["AC", "BD"], "label": "面积用乘积的一半"}
+      ],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(BD=2\\times4=8\\)"},
+        {"sentence": 2, "kind": "key", "role": "reason", "level": 2, "region": "main", "text": "菱形面积 \\(S=\\frac12 AC\\cdot BD\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(S=\\frac12\\times6\\times8=24\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "菱形面积公式是什么？",
+        "hint": "和两条对角线有关",
+        "hintAfter": 2,
+        "answer": "两条对角线乘积的一半",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {"say": "记住，菱形面积等于两条对角线乘积的一半。", "show": "记住，菱形面积等于两条对角线乘积的一半。"},
+        {"say": "已知边长和对角线时，先找直角三角形，求出另一条对角线。", "show": "已知边长和对角线时，先找直角三角形，求出另一条对角线。"},
+        {"say": "最后代公式，别忘了除以 2。", "show": "最后代公式，别忘了除以 2。"}
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 2, "region": "side", "text": "口诀：菱形面积 = 对角线乘积的一半"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 2, "region": "side", "text": "先求另一条对角线，再代入"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 2, "region": "side", "text": "别忘除以 2"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "equal_length", "label": "AB = BC", "a": "A", "b": "B", "c": "B", "d": "C"},
+    {"type": "geom", "op": "perpendicular", "label": "AC ⊥ BD", "a": "A", "b": "C", "c": "B", "d": "D"},
+    {"type": "geom", "op": "midpoint", "label": "O 是 AC 中点", "point": "O", "a": "A", "b": "C"},
+    {"type": "geom", "op": "midpoint", "label": "O 是 BD 中点", "point": "O", "a": "B", "b": "D"},
+    {"type": "geom", "op": "angle", "label": "∠AOB = 90°", "at": "O", "from": "A", "to": "B", "expect": 90},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "菱形 ABCD 的边长为 13，对角线 AC=24，求它的面积。",
+      "hint": "先求 AC 的一半，再用勾股定理求另一条对角线的一半。",
+      "answer": "120。AC 的一半是 12，另一条半对角线为 \\(\\sqrt{13^2-12^2}=5\\)，所以 BD=10，面积 \\(=\\frac12\\times24\\times10=120\\)。",
+      "seconds": 24,
+      "replay": "half",
+      "replayLabel": "看半对角线"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "菱形 ABCD 的面积为 24，对角线 AC=6，求另一条对角线 BD。",
+      "hint": "用面积公式反推。",
+      "answer": "8。由 \\(24=\\frac12\\times6\\times BD\\)，得 \\(BD=8\\)。",
+      "seconds": 20,
+      "replay": "area",
+      "replayLabel": "看面积公式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "菱形 ABCD 中，AC=6，BD=8，O 是对角线交点，E 是 AB 的中点，求 OE 的长。",
+      "hint": "看直角三角形斜边上的中线。",
+      "answer": "2.5。直角三角形斜边中线等于斜边的一半，所以 \\(OE=\\frac12 AB=2.5\\)。",
+      "seconds": 26,
+      "replay": "half",
+      "replayLabel": "看直角三角形"
+    }
+  ]
+}

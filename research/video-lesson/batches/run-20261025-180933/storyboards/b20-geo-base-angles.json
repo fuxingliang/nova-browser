@@ -1,0 +1,866 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-181556-33533b",
+ "title": "等腰三角形的两个底角相等",
+ "subtitle": "作底边中线，用 SSS 证全等",
+ "problem": {
+  "text": "在 \\(\\triangle ABC\\) 中，\\(AB=AC\\)。求证：\\(\\angle B=\\angle C\\)。",
+  "condition": "\\(AB=AC\\)，\\(\\triangle ABC\\) 是等腰三角形",
+  "note": "等腰三角形性质证明",
+  "marks": [
+   {
+    "text": "\\(AB=AC\\)",
+    "style": "wave",
+    "figure": [
+     "AB",
+     "AC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(\\angle B=\\angle C\\)",
+    "style": "mark",
+    "figure": [
+     "A",
+     "B",
+     "C"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.55
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 7,
+  "yMin": -1,
+  "yMax": 6
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "AB 和 AC 有什么关系？",
+    "hint": "它们相等，是两条腰",
+    "hintAfter": 3,
+    "answer": "△ABC 是等腰三角形",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先看题目：在三角形 ABC 中，已知 AB 等于 AC。",
+     "show": "在 \\(\\triangle ABC\\) 中，已知 \\(AB=AC\\)。"
+    },
+    {
+     "say": "两条腰相等，所以三角形 ABC 是等腰三角形。",
+     "show": "\\(AB=AC\\)，\\(\\triangle ABC\\) 是等腰三角形。"
+    },
+    {
+     "say": "要证的，是它的两个底角，角 B 和角 C 相等。",
+     "show": "求证：\\(\\angle B=\\angle C\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "AB",
+      "AC"
+     ],
+     "label": "请看这两条腰"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 等腰",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "底角相等？",
+     "tone": "warn",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "已知：\\(AB=AC\\)",
+     "figure": [
+      "AB",
+      "AC"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "question",
+     "role": "question",
+     "level": 3,
+     "region": "side",
+     "text": "怎么证 \\(\\angle B=\\angle C\\)？"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "tone": "equal",
+     "figure": [
+      "AB",
+      "AC"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 6,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 3,
+       "y": 4,
+       "label": "A"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "think",
+   "label": "想思路",
+   "gap": {
+    "seconds": 10,
+    "label": "怎样把∠B 和∠C 放进两个三角形？",
+    "hint": "从顶点 A 向底边 BC 作一条线",
+    "hintAfter": 4,
+    "answer": "连 AD，分成 △ABD 和 △ACD",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "要证两个角相等，可以把它们分别放到两个三角形里，证明这两个三角形全等。",
+     "show": "目标：证 \\(\\triangle ABD\\cong\\triangle ACD\\)"
+    },
+    {
+     "say": "现在图上只有一个大三角形，我们试着连一条辅助线，把它分成两个小三角形。",
+     "show": "作辅助线，把大三角形分成两个"
+    },
+    {
+     "say": "从顶点 A 连到底边 BC 的中点 D，这条线就是中线。",
+     "show": "取 \\(BC\\) 中点 \\(D\\)，连接 \\(AD\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "think",
+      "sentence": 3,
+      "frac": 0.55
+     },
+     "seconds": 6,
+     "figure": [
+      "D",
+      "AD"
+     ],
+     "label": "这条中线把大三角形分成两个小三角形"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 作中线",
+     "tone": "key",
+     "at": {
+      "section": "think",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "目标：证 \\(\\triangle ABD\\cong\\triangle ACD\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "question",
+     "role": "question",
+     "level": 3,
+     "region": "side",
+     "text": "作辅助线，把大三角形分成两个小三角形"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "取 \\(BC\\) 中点 \\(D\\)，连接 \\(AD\\)",
+     "figure": [
+      "D",
+      "AD"
+     ]
+    }
+   ],
+   "tones": [],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "D",
+       "type": "midpoint",
+       "a": "B",
+       "b": "C",
+       "label": "D",
+       "sentence": 3
+      },
+      {
+       "id": "BD",
+       "type": "segment",
+       "a": "B",
+       "b": "D",
+       "sentence": 3
+      },
+      {
+       "id": "DC",
+       "type": "segment",
+       "a": "D",
+       "b": "C",
+       "sentence": 3
+      },
+      {
+       "id": "AD",
+       "type": "segment",
+       "a": "A",
+       "b": "D",
+       "aux": true,
+       "sentence": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aux",
+   "label": "找条件",
+   "gap": {
+    "seconds": 12,
+    "label": "△ABD 和 △ACD 有哪三组边相等？",
+    "hint": "看已知条件和中点",
+    "hintAfter": 5,
+    "answer": "AB=AC，BD=DC，AD=AD",
+    "answerAfter": 9
+   },
+   "sentences": [
+    {
+     "say": "取 BC 的中点 D，连接 AD。",
+     "show": "取 \\(BC\\) 中点 \\(D\\)，连接 \\(AD\\)"
+    },
+    {
+     "say": "因为 D 是 BC 的中点，所以 BD 等于 DC。",
+     "show": "\\(BD=DC\\)"
+    },
+    {
+     "say": "再加上 AB 等于 AC，以及 AD 是公共边，两个三角形的三条边都对应相等。",
+     "show": "\\(AB=AC\\)，\\(BD=DC\\)，\\(AD=AD\\)"
+    },
+    {
+     "say": "由边边边判定，三角形 ABD 全等于三角形 ACD。",
+     "show": "\\(\\triangle ABD\\cong\\triangle ACD\\ (SSS)\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "aux",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 7,
+     "figure": [
+      "BD",
+      "DC"
+     ],
+     "label": "看这两段，它们相等"
+    },
+    {
+     "at": {
+      "section": "aux",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 7,
+     "figure": [
+      "AB",
+      "AC",
+      "AD"
+     ],
+     "label": "三组边分别相等"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 两段相等",
+     "tone": "key",
+     "at": {
+      "section": "aux",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "④ 边边边",
+     "tone": "key",
+     "at": {
+      "section": "aux",
+      "sentence": 4,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(D\\) 是 \\(BC\\) 的中点",
+     "figure": [
+      "D"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(BD=DC\\)",
+     "figure": [
+      "BD",
+      "DC"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=AC,\\ BD=DC,\\ AD=AD\\)",
+     "figure": [
+      "AB",
+      "AC",
+      "BD",
+      "DC",
+      "AD"
+     ]
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\triangle ABD\\cong\\triangle ACD\\ (SSS)\\)",
+     "figure": [
+      "AB",
+      "AC",
+      "BD",
+      "DC",
+      "AD"
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "aux",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "BD",
+      "DC"
+     ]
+    },
+    {
+     "at": {
+      "section": "aux",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "AB",
+      "AC"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "type": "ticks",
+       "from": "A",
+       "to": "B",
+       "count": 1,
+       "sentence": 3
+      },
+      {
+       "type": "ticks",
+       "from": "A",
+       "to": "C",
+       "count": 1,
+       "sentence": 3
+      },
+      {
+       "type": "ticks",
+       "from": "B",
+       "to": "D",
+       "count": 2,
+       "sentence": 2
+      },
+      {
+       "type": "ticks",
+       "from": "D",
+       "to": "C",
+       "count": 2,
+       "sentence": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "proof",
+   "label": "写过程",
+   "gap": {
+    "seconds": 8,
+    "label": "全等以后，怎么得到角 B 等于角 C？",
+    "hint": "全等三角形的对应角相等",
+    "hintAfter": 3,
+    "answer": "∠B 与∠C 是对应角，所以相等",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "把刚才的推理规范地写下来：在三角形 ABD 和三角形 ACD 中。",
+     "show": "在 \\(\\triangle ABD\\) 和 \\(\\triangle ACD\\) 中"
+    },
+    {
+     "say": "AB 等于 AC，BD 等于 DC，AD 等于 AD。",
+     "show": "\\(AB=AC,\\ BD=DC,\\ AD=AD\\)"
+    },
+    {
+     "say": "所以三角形 ABD 全等于三角形 ACD，依据是边边边。",
+     "show": "\\(\\therefore \\triangle ABD\\cong\\triangle ACD\\ (SSS)\\)"
+    },
+    {
+     "say": "全等三角形的对应角相等，所以角 B 等于角 C。",
+     "show": "\\(\\therefore \\angle B=\\angle C\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "seconds": 6,
+     "figure": [
+      "AB",
+      "BD",
+      "AC",
+      "DC"
+     ],
+     "label": "分别看这两个小三角形"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 对应角相等",
+     "tone": "key",
+     "at": {
+      "section": "proof",
+      "sentence": 4,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "在 \\(\\triangle ABD\\) 和 \\(\\triangle ACD\\) 中"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=AC,\\ BD=DC,\\ AD=AD\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(\\therefore \\triangle ABD\\cong\\triangle ACD\\ (SSS)\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\therefore \\angle B=\\angle C\\)",
+     "figure": [
+      "A",
+      "B",
+      "C"
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.15
+     },
+     "tone": "equal",
+     "figure": [
+      "AB",
+      "BD"
+     ],
+     "fill": [
+      "A",
+      "B",
+      "D"
+     ]
+    },
+    {
+     "at": {
+      "section": "proof",
+      "sentence": 1,
+      "frac": 0.35
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "AC",
+      "DC"
+     ],
+     "fill": [
+      "A",
+      "C",
+      "D"
+     ]
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "等腰三角形常作哪条辅助线？",
+    "hint": "底边上的中线、高或顶角平分线",
+    "hintAfter": 3,
+    "answer": "作底边上的中线，利用三线合一",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "这道题告诉我们：等腰三角形的两个底角相等，可以简写成等边对等角。",
+     "show": "等腰三角形的两个底角相等（等边对等角）"
+    },
+    {
+     "say": "我们用的辅助线是底边上的中线，它也垂直于底边，还平分顶角，这就是三线合一。",
+     "show": "底边上的中线、高、顶角平分线互相重合（三线合一）"
+    },
+    {
+     "say": "以后遇到等腰三角形，常常作底边上的中线或高来构造全等。",
+     "show": "遇等腰，常作底边中线构全等"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 7,
+     "figure": [
+      "AD",
+      "BC"
+     ],
+     "label": "中线 AD 也垂直于底边"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑥ 三线合一",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "side",
+     "text": "等边对等角"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "三线合一：底边中线、高、顶角平分线重合"
+    },
+    {
+     "sentence": 3,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "遇等腰，常作底边中线构全等"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "tone": "right",
+     "figure": [
+      "AD",
+      "BC"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "A",
+       "to": "C",
+       "sentence": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "AB = AC",
+   "a": "A",
+   "b": "B",
+   "c": "A",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "D 是 BC 中点",
+   "point": "D",
+   "a": "B",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "B、D、C 共线",
+   "points": [
+    "B",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "AD ⊥ BC",
+   "a": "A",
+   "b": "D",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ADB = 90°",
+   "at": "D",
+   "from": "A",
+   "to": "B",
+   "expect": 90
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在等腰三角形 ABC 中，AB=AC，若 ∠A=40°，求 ∠B 的度数。",
+   "hint": "先想两个底角相等，再用三角形内角和。",
+   "answer": "∠B=70°。因为 AB=AC，所以 ∠B=∠C；又 ∠A+∠B+∠C=180°，所以 2∠B=140°，∠B=70°。",
+   "seconds": 22,
+   "replay": "intro",
+   "replayLabel": "回看等边对等角"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在三角形 ABC 中，若 ∠B=∠C，求证 AB=AC。",
+   "hint": "作底边 BC 上的高，把三角形分成两个直角三角形。",
+   "answer": "作 AD⊥BC 于 D，则 ∠ADB=∠ADC=90°；又 ∠B=∠C，AD=AD，所以 △ABD≌△ACD（AAS），从而 AB=AC。",
+   "seconds": 24,
+   "replay": "proof",
+   "replayLabel": "回看全等证法"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在 △ABC 中，AB=AC，D 是 BC 的中点。求证：AD⊥BC。",
+   "hint": "连 AD，先证 △ABD≌△ACD，再看 ∠ADB 与 ∠ADC 的关系。",
+   "answer": "因为 D 是 BC 中点，所以 BD=DC；又 AB=AC，AD=AD，所以 △ABD≌△ACD（SSS），得 ∠ADB=∠ADC；而 ∠ADB+∠ADC=180°，所以 ∠ADB=∠ADC=90°，即 AD⊥BC。",
+   "seconds": 26,
+   "replay": "aux",
+   "replayLabel": "回看三线合一"
+  }
+ ],
+ "output": "g5-g5-20261025-181556-33533b.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

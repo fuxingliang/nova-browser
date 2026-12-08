@@ -1,0 +1,302 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "consecutive-integer-roots",
+  "title": "连续整数根的证明",
+  "subtitle": "十字相乘 · 因式分解看两根",
+  "problem": {
+    "text": "已知关于 \\(x\\) 的方程 \\(x^2-(2k+1)x+k^2+k=0\\)。求证：它的两个实数根是连续整数。",
+    "condition": "二次项系数为 \\(1\\)，常数项可拆为 \\(k^2+k=k(k+1)\\)",
+    "note": "一元二次方程 · 因式分解证明",
+    "marks": [
+      {
+        "text": "x^2-(2k+1)x+k^2+k=0",
+        "style": "wave",
+        "at": {"section": "read", "sentence": 1, "frac": 0.4}
+      },
+      {
+        "text": "两个实数根是连续整数",
+        "style": "mark",
+        "at": {"section": "read", "sentence": 2, "frac": 0.6}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这个二次方程可以怎样快速求根？",
+        "hint": "把常数项拆成两个数的积",
+        "hintAfter": 3,
+        "answer": "因式分解",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们先看这个关于 x 的二次方程。它的二次项系数是一，一次项系数是负的括号二 k 加一，常数项是 k 方加 k。",
+          "show": "方程：\\(x^2-(2k+1)x+k^2+k=0\\)，二次项系数为 \\(1\\)。"
+        },
+        {
+          "say": "要证明两个根是连续整数，最直接的想法是先把根求出来，再看它们相差多少。",
+          "show": "目标：求出两根，再看它们是否相差 \\(1\\)。"
+        },
+        {
+          "say": "注意常数项可以写成 k 乘 k 加一，这提示我们尝试十字相乘。",
+          "show": "\\(k^2+k=k(k+1)\\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(x^2-(2k+1)x+k^2+k=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "question",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "目标：先求根，再看两根之差"
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "常数项：\\(k^2+k=k(k+1)\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "factor",
+      "label": "分解因式",
+      "gap": {
+        "seconds": 10,
+        "label": "哪两个数相乘得 k²+k，相加得 2k+1？",
+        "hint": "k²+k = k(k+1)",
+        "hintAfter": 4,
+        "answer": "k 和 k+1",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "我们找两个数，它们的乘积是 k 方加 k，也就是 k 乘 k 加一。",
+          "show": "找两数：积 \\(=k^2+k=k(k+1)\\)。"
+        },
+        {
+          "say": "这两个数的和正好是二 k 加一，也就是 k 加 k 加一。",
+          "show": "和 \\(=2k+1=k+(k+1)\\)。"
+        },
+        {
+          "say": "所以方程可以分解成 x 减 k 乘以 x 减 k 加一等于零。",
+          "show": "\\((x-k)(x-(k+1))=0\\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "找两数：积 \\(=k^2+k=k(k+1)\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "和 \\(=k+(k+1)=2k+1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x^2-(2k+1)x+k^2+k=(x-k)(x-(k+1))\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "十字相乘：左 k、右 k+1"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "roots",
+      "label": "得根",
+      "gap": {
+        "seconds": 8,
+        "label": "两个根相差多少？",
+        "hint": "用大根减小根",
+        "hintAfter": 3,
+        "answer": "1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "两个因式的乘积为零，那么至少有一个因式为零。",
+          "show": "若 \\((x-k)(x-(k+1))=0\\)，则 \\(x-k=0\\) 或 \\(x-(k+1)=0\\)。"
+        },
+        {
+          "say": "解得 x 等于 k，或者 x 等于 k 加一。所以两个根分别是 k 和 k 加一。",
+          "show": "\\(x_1=k,\\quad x_2=k+1\\)。"
+        },
+        {
+          "say": "这两个根相差一，因此它们是连续整数。",
+          "show": "\\(x_2-x_1=1\\)，两根为连续整数。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "两因式之积为 \\(0\\)，则至少一个因式为 \\(0\\)。"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(x_1=k,\\;x_2=k+1\\)，相差 \\(1\\)，是连续整数。"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "side",
+          "text": "两根相差 1 ⇒ 连续整数"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "这类题的关键步骤是什么？",
+        "hint": "先分解，再写根，最后看差",
+        "hintAfter": 3,
+        "answer": "拆常数项、十字相乘、写根看差",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "回顾一下，这道题的关键是把常数项拆成 k 与 k 加一的积，再用十字相乘分解。",
+          "show": "关键：\\(k^2+k=k(k+1)\\)，\\(k+(k+1)=2k+1\\)。"
+        },
+        {
+          "say": "分解后直接写出两个根，发现它们相差一，就证明了是连续整数。",
+          "show": "\\((x-k)(x-(k+1))=0\\Rightarrow x_1=k,\\;x_2=k+1\\)。"
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 小结：拆常数项 → 十字相乘 → 写根 → 看差"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "易错：分解后别忘令每个因式为 0"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "k=3 时判别式",
+      "expr": "(2*3+1)**2-4*(3**2+3)",
+      "expect": "1"
+    },
+    {
+      "type": "value_at",
+      "label": "k=3 时大根",
+      "expr": "((2*3+1)+sqrt((2*3+1)**2-4*(3**2+3)))/2",
+      "expect": "4"
+    },
+    {
+      "type": "value_at",
+      "label": "k=3 时小根",
+      "expr": "((2*3+1)-sqrt((2*3+1)**2-4*(3**2+3)))/2",
+      "expect": "3"
+    },
+    {
+      "type": "value_at",
+      "label": "k=-2 时大根",
+      "expr": "((2*(-2)+1)+sqrt((2*(-2)+1)**2-4*((-2)**2+(-2))))/2",
+      "expect": "-1"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "方程 \\(x^2-7x+12=0\\) 的两根是什么？它们是不是连续整数？",
+      "hint": "把 12 拆成两个连续整数的积。",
+      "answer": "\\(x=3\\) 或 \\(x=4\\)，是连续整数；因为 \\(3+4=7\\)，\\(3\\times4=12\\)。",
+      "seconds": 22,
+      "replay": "factor",
+      "replayLabel": "回看十字相乘",
+      "card": "quadratic-roots",
+      "params": {"m": 3, "n": 4}
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若方程 \\(x^2-(2k+1)x+k^2+k=0\\) 的一个根是 \\(5\\)，求另一个根。",
+      "hint": "两根分别是 \\(k\\) 和 \\(k+1\\)。",
+      "answer": "另一个根是 \\(4\\) 或 \\(6\\)：若 \\(k=5\\)，另一根为 \\(6\\)；若 \\(k+1=5\\)，另一根为 \\(4\\)。",
+      "seconds": 22,
+      "replay": "roots",
+      "replayLabel": "回看得根"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "把方程改为 \\(x^2-(2k+1)x+k^2+k-6=0\\)，它的两根还相差 \\(1\\) 吗？差多少？",
+      "hint": "先看判别式，再求根。",
+      "answer": "不，两根为 \\(k-2\\) 与 \\(k+3\\)，差 \\(5\\)。",
+      "seconds": 22,
+      "replay": "factor",
+      "replayLabel": "回看因式分解"
+    }
+  ]
+}

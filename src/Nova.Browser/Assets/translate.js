@@ -4,7 +4,7 @@
  * 页面脚本只负责收集/上屏，翻译请求全部走桥接发给外壳：
  *   页面 → 外壳: {kind:'nova-translate', id, texts:[...]}        请求翻译一批
  *   页面 → 外壳: {kind:'nova-translate-lookup', id, texts:[...]} 纯缓存查询
- *   外壳 → 页面: {kind:'nova-translate', id, idx, orig, zh}      一条译文完成
+ *   外壳 → 页面: {kind:'nova-translate', id, idx, orig, zh}      一条译文完成（zh 为空串 = 失败，退避重试）
  *   外壳 → 页面: {kind:'nova-translate-done', id}                整批完成
  *   外壳 → 页面: {kind:'nova-translate-lookup', id, results:[]}  缓存查询结果
  *
@@ -17,6 +17,10 @@
  * - 右侧悬浮窗：可上下拖动，hover 展开 双语/纯中/纯英 选项
  */
 (function () {
+  // 只在最外层文档创建悬浮窗：登录二维码等 iframe 里不能重复生成（全局只允许一个）
+  try {
+    if (window.top !== window.self) { window.__novaTranslateLoaded = true; return; }
+  } catch (err) { return; }
   if (window.__novaTranslateLoaded) return;
   window.__novaTranslateLoaded = true;
   // 仅 http/https 页面启用（NTP / 阅读页 / 电视页等本地页不加载翻译悬浮窗）
@@ -58,6 +62,7 @@
   var msgSeq = 0;             // 桥接消息序号
   var pendingReqs = {};       // id -> {take, handled}
   var lookupPending = {};     // id -> {runId, uniq}
+  var failTimes = {};         // orig -> 连续失败次数（退避重试，超过 MAX_FAIL 才放弃按原文收尾）
 
   function hasLatin(s) { return /[A-Za-z]/.test(s); }
 
@@ -256,10 +261,25 @@
     delete inFlightSet[orig];
     delete queuedSet[orig];
     delete hotSet[orig];
+    delete failTimes[orig];
     var at = queue.indexOf(orig);
     if (at >= 0) queue.splice(at, 1);
     memCache[orig] = zh;
     applyByText(orig, zh);
+  }
+
+  // 失败退避重试：外壳回传空译文（限流/超时/服务断连）时不永久跳过，
+  // 留在队列中按递增延迟下轮重试；连续 MAX_FAIL 次仍失败才按原文收尾。
+  var MAX_FAIL = 4;
+
+  function retryFailed(orig) {
+    delete inFlightSet[orig];
+    if (!queuedSet[orig]) return; // 已被取消/还原清出队列：不复活
+    var f = (failTimes[orig] || 0) + 1;
+    failTimes[orig] = f;
+    if (!on || f >= MAX_FAIL) { settle(orig, orig); return; }
+    delete hotSet[orig]; // 保留 queuedSet/queue → 下一轮 flush 会重新取到它
+    setTimeout(function () { scheduleFlush(); }, 700 * f);
   }
 
   function scheduleFlush() {
@@ -446,6 +466,7 @@
     on = true;
     working = true;
     failCount = 0;
+    failTimes = {}; // 重新点"翻译"：此前放弃过的条目获得新一轮重试机会
     injectStyle();
     setPill("busy", "翻译中 0/0");
     observerStart();
@@ -790,7 +811,9 @@
         if (req.handled[d.orig]) return;
         req.handled[d.orig] = 1;
         delete inFlightSet[d.orig];
-        settle(d.orig, typeof d.zh === "string" && d.zh ? d.zh : d.orig);
+        // zh 非空 → 成功上屏；空串 → 外壳明确标记失败（限流/超时），走退避重试而非永久跳过
+        if (typeof d.zh === "string" && d.zh.length) settle(d.orig, d.zh);
+        else retryFailed(d.orig);
         updateProgress();
       }
       return;
@@ -800,7 +823,8 @@
       if (!req2) return;
       for (var i = 0; i < req2.take.length; i++) {
         var o = req2.take[i];
-        if (!req2.handled[o]) { delete inFlightSet[o]; settle(o, o); }
+        // 未收到单独回传（整批异常/标签切换）：按失败退避重试，而不是直接永久跳过
+        if (!req2.handled[o]) retryFailed(o);
       }
       delete pendingReqs[d.id];
       failCount = 0;

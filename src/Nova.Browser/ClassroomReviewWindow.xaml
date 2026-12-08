@@ -1,0 +1,433 @@
+<Window x:Class="Nova.Browser.ClassroomReviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="课堂讲评" Width="600" Height="820" MinWidth="560" MinHeight="700"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="FontSize" Value="13.5"/>
+        </Style>
+
+        <Style x:Key="ModeBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Padding" Value="14,14"/>
+            <Setter Property="FontSize" Value="13.5"/>
+        </Style>
+
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Theme.TextPrimary}"/>
+        </Style>
+
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <TextBlock Text="&#xE7BE;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                               Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                    <TextBlock Text="课堂讲评" Margin="9,0,0,0" FontSize="13.5"
+                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock Text="学生解答拍照 → 自动分析 → 投屏讲评" Margin="14,0,0,0" FontSize="11.5"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.ClosePressed}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,16,20,20">
+                <TextBlock Text="拍下学生的解答，系统找出关键步骤和第一处错误，生成可投屏的讲评。"
+                           FontSize="12.5" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"/>
+
+                <Expander x:Name="AdvancedExpander" IsExpanded="False" Margin="0,18,0,0"
+                          Foreground="{DynamicResource Theme.TextSecondary}">
+                    <Expander.Header>
+                        <TextBlock Text="高级设置（同课备课包 / 讲评时机 / 汇总错误辨析）" FontSize="12.5"
+                                   Foreground="{DynamicResource Theme.TextSecondary}"/>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="PackPickerBox" Height="34" FontSize="12.5"
+                                      Background="{DynamicResource Theme.Bg}"
+                                      Foreground="{DynamicResource Theme.TextPrimary}"
+                                      BorderBrush="{DynamicResource Theme.Border}"
+                                      DisplayMemberPath="Label"
+                                      ToolTip="选择同课备课包：错因用本课术语、变式对齐本课难度"
+                                      SelectionChanged="PackPicker_SelectionChanged"/>
+                            <TextBlock Grid.Column="1" Text="时机" FontSize="12.5" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" Margin="12,0,8,0"/>
+                            <ComboBox x:Name="TimingBox" Grid.Column="2" Width="116" Height="34" FontSize="12.5"
+                                      Background="{DynamicResource Theme.Bg}"
+                                      Foreground="{DynamicResource Theme.TextPrimary}"
+                                      BorderBrush="{DynamicResource Theme.Border}"
+                                      ToolTip="决定讲评的侧重：随堂抓刚学的知识点，板演抓书写规范，作业做错因归类，复习查跨知识点陷阱"
+                                      SelectionChanged="TimingBox_SelectionChanged">
+                                <ComboBoxItem Content="随堂检测" IsSelected="True"/>
+                                <ComboBoxItem Content="板演"/>
+                                <ComboBoxItem Content="作业讲评"/>
+                                <ComboBoxItem Content="复习纠错"/>
+                            </ComboBox>
+                        </Grid>
+                        <TextBlock x:Name="PackHint" Style="{StaticResource Note}" Margin="2,6,0,0"
+                                   Text="没有选包时会按当前教学进度自动匹配同课备课包；讲评会挂到这一课的备课包里，可随同课资料一起共享。"/>
+                        <StackPanel Orientation="Horizontal" Margin="2,8,0,0">
+                            <Button x:Name="ClinicButton" Content="汇总错误辨析 ▾" Style="{StaticResource ActBtn}"
+                                    Padding="10,4" FontSize="12" Click="ClinicButton_Click"
+                                    ToolTip="把本章 / 本学期的讲评学情归纳成一份课前可播放的课件（不修改已有课件）"/>
+                            <TextBlock x:Name="ClinicHint" Style="{StaticResource Note}" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Text="课前 10 分钟：先放错误辨析，再上这节课。"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+                <TextBlock x:Name="AdvancedSummary" Style="{StaticResource Note}" Margin="2,4,0,0"
+                           Text="当前：随堂检测 · 未指定讲评对象"/>
+
+                <TextBlock Text="1. 接收学生解答" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,18,0,8"/>
+                <UniformGrid Columns="2">
+                    <Button x:Name="LanButton" Style="{StaticResource PrimaryBtn}" Margin="0,0,5,0"
+                            Padding="12,10" Click="LanButton_Click"
+                            ToolTip="点一下就开始接收，手机扫码拍照上传；照片只走教室局域网，不用流量">
+                        <StackPanel>
+                            <TextBlock Text="开始接收（手机扫码）" FontWeight="SemiBold" FontSize="13"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="手机和电脑连同一个 Wi-Fi" FontSize="11" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Theme.TextMuted}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="PickButton" Style="{StaticResource ModeBtn}" Margin="5,0,0,0"
+                            Click="PickFileButton_Click"
+                            ToolTip="可以一次选多张；也支持把图片拖进窗口，或按 Ctrl+V 粘贴截图">
+                        <StackPanel>
+                            <TextBlock Text="从电脑选图 / 拖入 / Ctrl+V" FontWeight="SemiBold" FontSize="13"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="高拍仪、微信传电脑都可以" FontSize="11" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Theme.TextMuted}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <TextBlock x:Name="ModeHint" Style="{StaticResource Note}" Margin="2,8,0,0"
+                           Text="点「开始接收」后，手机扫码 → 拍照上传，收到一张就自动分析；也可以从电脑选图或直接粘贴。"/>
+
+                <Border x:Name="QrPanel" Visibility="Collapsed" Margin="0,14,0,0"
+                        Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
+                        BorderThickness="1" CornerRadius="10" Padding="14">
+                    <StackPanel>
+                        <Border Background="White" CornerRadius="8" Padding="8" HorizontalAlignment="Center">
+                            <Image x:Name="QrImage" Width="220" Height="220" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                        </Border>
+                        <TextBlock x:Name="QrUrlText" Margin="0,10,0,0" HorizontalAlignment="Center"
+                                   FontFamily="Consolas" FontSize="11.5"
+                                   Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"
+                                   TextAlignment="Center"/>
+                        <TextBlock Style="{StaticResource Note}" Margin="0,10,0,0" TextAlignment="Center"
+                                   Text="手机扫码 → 点“拍照上传” → 拍学生解答。传完这张窗口会自动分析。"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="2. 讲评方式（手机上传前已选，可临时改）" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,16,0,8"/>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="AnonymousRadio" Content="匿名讲评（默认）" IsChecked="True"
+                                 GroupName="ReviewMode" FontSize="13"
+                                 Foreground="{DynamicResource Theme.TextSecondary}"
+                                 Checked="ReviewMode_Changed"/>
+                    <RadioButton x:Name="PraiseRadio" Content="表扬展示" Margin="18,0,0,0"
+                                 GroupName="ReviewMode" FontSize="13"
+                                 Foreground="{DynamicResource Theme.TextSecondary}"
+                                 Checked="ReviewMode_Changed"/>
+                </StackPanel>
+                <Grid x:Name="PraisePanel" Visibility="Collapsed" Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="学生姓名" FontSize="12.5" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                    <TextBox x:Name="StudentNameBox" Grid.Column="1" Style="{StaticResource Input}" Height="34"
+                             Margin="10,0,0,0" MaxLength="20" TextChanged="StudentNameBox_TextChanged"/>
+                </Grid>
+                <TextBlock x:Name="PrivacyHint" Style="{StaticResource Note}" Margin="2,8,0,0"
+                           Text="匿名讲评：标题和页面不出现姓名、学号；拍照只拍题目和解答过程，尽量避开姓名、人脸。"/>
+
+                <Border x:Name="ResultPanel" Visibility="Collapsed" Margin="0,16,0,0"
+                        Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
+                        BorderThickness="1" CornerRadius="10" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="3. 核对本次讲评" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+
+                        <Border x:Name="BatchPanel" Visibility="Collapsed" Margin="0,10,0,0"
+                                Background="{DynamicResource Theme.PanelDark}" CornerRadius="8" Padding="8">
+                            <StackPanel>
+                                <DockPanel Margin="2,0,2,6">
+                                    <TextBlock x:Name="BatchCountText" DockPanel.Dock="Right" Text="0 份"
+                                               FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"
+                                               VerticalAlignment="Bottom"/>
+                                    <TextBlock Text="本次讲评" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                </DockPanel>
+                                <ListBox x:Name="BatchList" Height="104" Background="Transparent"
+                                         BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         SelectionChanged="BatchList_SelectionChanged">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="8,5">
+                                                <TextBlock Text="{Binding Head}" FontSize="12.5"
+                                                           Foreground="{DynamicResource Theme.TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Meta}" FontSize="11"
+                                                           Foreground="{DynamicResource Theme.TextMuted}"
+                                                           Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <UniformGrid Columns="3" Margin="0,4,0,0">
+                                    <Button Content="移除选中" Style="{StaticResource ActBtn}" Margin="0,0,4,0"
+                                            Click="RemoveBatchButton_Click"/>
+                                    <Button Content="记入错题本" Style="{StaticResource ActBtn}" Margin="2,0"
+                                            Click="SaveMistakesButton_Click"/>
+                                    <Button Content="清空本次" Style="{StaticResource ActBtn}" Margin="4,0,0,0"
+                                            Click="ClearBatchButton_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource Theme.PanelDark}" CornerRadius="8">
+                                <Image x:Name="PhotoPreview" Stretch="Uniform" Margin="4" Height="170"/>
+                            </Border>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="ResultTitle" FontSize="14.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="ResultMeta" Style="{StaticResource Note}" Margin="0,5,0,0"/>
+                                <TextBlock x:Name="ResultSummary" FontSize="12.5" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"
+                                           MaxHeight="130"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border x:Name="LowConfidencePanel" Visibility="Collapsed" Margin="0,10,0,0"
+                                Background="#22EF4444" BorderBrush="#EF4444" BorderThickness="1"
+                                CornerRadius="8" Padding="10,8">
+                            <StackPanel>
+                                <TextBlock x:Name="LowConfidenceText" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="#FFB4B4"/>
+                                <CheckBox x:Name="ConfirmCheck" Margin="0,6,0,0" FontSize="12"
+                                          Foreground="{DynamicResource Theme.TextSecondary}"
+                                          Content="我已核对原图和步骤，确认可以投屏"
+                                          Checked="ConfirmCheck_Changed" Unchecked="ConfirmCheck_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button x:Name="ReanalyzeButton" Content="重新分析" Style="{StaticResource ActBtn}" Click="ReanalyzeButton_Click"/>
+                            <Button x:Name="ScreenButton" Content="投屏讲评" Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
+                                    Click="ScreenButton_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="StatusText" Margin="2,14,0,0" FontSize="12"
+                           Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"/>
+                <ProgressBar x:Name="Progress" Height="3" Margin="0,8,0,0"
+                             IsIndeterminate="True" Visibility="Collapsed"
+                             Foreground="{DynamicResource Theme.AccentStrong}"
+                             Background="Transparent" BorderThickness="0"/>
+
+                <TextBlock Text="其他" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,18,0,8"/>
+                <UniformGrid Columns="2">
+                    <Button Content="打开课件文件夹" Style="{StaticResource ActBtn}" Margin="0,0,5,0"
+                            Click="OpenFolderButton_Click"/>
+                    <Button Content="关闭" Style="{StaticResource ActBtn}" Margin="5,0,0,0"
+                            Click="CloseButton_Click"/>
+                </UniformGrid>
+
+                <TextBlock Text="最近讲评" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,18,0,8"/>
+                <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
+                        BorderThickness="1" CornerRadius="8" Padding="6">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="150"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="HistoryList" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 MouseDoubleClick="HistoryList_MouseDoubleClick">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="8,6">
+                                        <TextBlock Text="{Binding Title}" FontSize="12.5"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Meta}" FontSize="11"
+                                                   Foreground="{DynamicResource Theme.TextMuted}"
+                                                   Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button Grid.Row="1" Content="▶  播放选中的讲评" Style="{StaticResource ActBtn}"
+                                Margin="0,6,0,0" Click="PlayHistoryButton_Click"/>
+                    </Grid>
+                </Border>
+
+                <Expander IsExpanded="False" Margin="0,18,0,0" Foreground="{DynamicResource Theme.TextSecondary}"
+                          Background="Transparent" BorderThickness="0">
+                    <Expander.Header>
+                        <TextBlock Text="⚙  模型设置（高级）" FontSize="12"
+                                   Foreground="{DynamicResource Theme.TextMuted}"/>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="ModelBox" Grid.Column="0" Height="36" FontSize="12.5"
+                                      Background="{DynamicResource Theme.Bg}"
+                                      Foreground="{DynamicResource Theme.TextPrimary}"
+                                      BorderBrush="{DynamicResource Theme.Border}"/>
+                            <TextBox x:Name="VisionModelBox" Grid.Column="2" Style="{StaticResource Input}" Height="36"
+                                     ToolTip="留空 = 自动探测该端点的识图模型"/>
+                        </Grid>
+                        <TextBlock Style="{StaticResource Note}" Margin="2,6,0,0"
+                                   Text="课堂中默认收起。视觉模型名留空时自动探测；遇到限流会自动退避重试。"/>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<!-- 固定浅色，不做深浅色切换：之前引入的深色/夜间相关逻辑与全屏灯箱一起导致过整页变黑 -->
+<meta name="referrer" content="no-referrer">
+<title>学生学习情况</title>
+<!-- nova-parent-page v2 · 逐题 + 历次对比 + 批改图 -->
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--fg:#18202f;--muted:#6b7280;--line:#e5e8ef;--pri:#1d4ed8;--pri2:#3b82f6;--warn:#d97706;--bad:#dc2626;--ok:#0b7a45}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f2f4f8}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 34px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 2px 10px}
+.hd h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+.hd .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.tabs{display:flex;gap:5px;background:#e9edf5;padding:4px;border-radius:12px;margin-bottom:4px}
+.tabs button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:9px;font-size:14px;color:var(--muted);font-weight:600;font-family:inherit}
+.tabs button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(16,24,40,.13)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fbfcfe;font-family:inherit}
+input:focus{outline:none;border-color:var(--pri2);background:#fff}
+input[readonly]{background:#f1f4f9;color:#475569}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:11px;background:var(--pri);color:#fff;font-size:16px;font-weight:650;margin-top:16px;font-family:inherit}
+.btn:active{filter:brightness(.95)}
+.btn[disabled]{opacity:.55}
+.btn.ghost{background:#eef2f9;color:var(--pri);font-weight:600}
+.msg{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:10px;line-height:1.5}
+.msg.err{background:#fdecec;color:#b91c1c}
+.msg.ok{background:#e9f7ef;color:var(--ok)}
+.msg.info{background:#eef4ff;color:#1e40af}
+.kid{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fbfcfe}
+.kid.on{border-color:var(--pri2);background:#eef4ff;box-shadow:0 0 0 1px var(--pri2) inset}
+.kid .nm{font-weight:650}
+.kid .meta{font-size:12.5px;color:var(--muted);margin-top:1px}
+.exam{padding:12px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:#fff}
+.exam:active{background:#fafbff}
+.exam .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.exam .nm{font-weight:650}
+.exam .sc{font-variant-numeric:tabular-nums;font-weight:700;color:var(--pri);white-space:nowrap}
+.exam .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.exam .go{font-size:14px;font-weight:600;color:var(--pri2);margin-top:8px;padding:4px 0}
+.subj{display:flex;align-items:baseline;justify-content:space-between;font-size:13.5px;color:var(--fg);font-weight:650;margin:14px 2px 8px;padding-left:8px;border-left:3px solid var(--pri2)}
+.subj:first-child{margin-top:2px}
+.subj i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted)}
+.bar{height:7px;border-radius:4px;background:#eef1f6;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri2),var(--pri))}
+.q{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.q:last-child{border-bottom:0}
+.q .qn{color:#334155}
+.q .qsc{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.q .qsc.warn{color:var(--warn)}
+.q .qsc.bad{color:var(--bad)}
+.q .note{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.ans{padding:10px 2px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.7;color:#1f2937}
+.ans:last-child{border-bottom:0}
+.ans .ah{font-weight:650;color:#334155}
+.ans .ah i{font-style:normal;font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.ans .av{white-space:pre-wrap;word-break:break-word;margin-top:3px}
+.muted{color:var(--muted);font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px;line-height:1.8}
+.big{display:flex;align-items:baseline;gap:8px;padding:2px 0 6px}
+.big .n{font-size:34px;font-weight:750;color:var(--pri);font-variant-numeric:tabular-nums;line-height:1.05}
+.big .d{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.foot{color:var(--muted);font-size:12px;text-align:center;padding:14px 6px 8px;line-height:1.8}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c7d2fe;border-top-color:var(--pri);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.linkbtn{border:0;background:transparent;color:var(--pri);font-size:13.5px;font-family:inherit;padding:4px 2px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{font-size:13.5px;padding:6px 12px;border-radius:999px;background:#eef4ff;color:#1e40af;border:1px solid #dbe6ff;line-height:1.35}
+.chip.gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.chip.ok{background:#e9f7ef;color:var(--ok);border-color:#cdeedd}
+.chip.warn{background:#fef4e6;color:#b45309;border-color:#fbe3bd}
+.trend{display:flex;align-items:flex-end;gap:7px;height:76px;margin:6px 0 2px}
+.trend .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.trend .bx{width:100%;background:#e6ecf8;border-radius:5px 5px 0 0;position:relative;overflow:hidden}
+.trend .bx i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--pri2),var(--pri));border-radius:5px 5px 0 0}
+.trend .tlb{font-size:10px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.trend .vl{font-size:10.5px;color:#334155;font-variant-numeric:tabular-nums}
+.sug{padding:10px 12px;border-radius:10px;background:#f7f9ff;border:1px solid #dbe6ff;font-size:13.5px;line-height:1.7;color:#1e3a8a}
+.sug b{color:#1d4ed8}
+.viewer{margin-top:2px}
+.vimg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.vbtn{border:1px solid var(--line);background:#f3f6fc;color:var(--pri);font-size:15px;font-weight:600;padding:11px 14px;border-radius:10px;font-family:inherit;min-width:92px}
+.vbtn[disabled]{opacity:.4}
+.vpos{font-size:14px;color:var(--muted);text-align:center;flex:1}
+.qrbox{display:flex;justify-content:center;padding:12px 0 4px}
+.qrbox img{width:184px;height:184px;display:block;border-radius:8px}
+details.help{border-top:1px dashed var(--line);padding:9px 0 3px;margin-top:8px}
+details.help summary{font-size:14px;color:var(--pri);font-weight:600;cursor:pointer;list-style:none}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary:after{content:"＋";float:right;color:var(--muted);font-weight:400}
+details.help[open] summary:after{content:"－"}
+details.help .steps{font-size:13.5px;color:#334155;line-height:1.75;padding:6px 2px 2px}
+details.fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:650;color:var(--fg)}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold > summary:after{content:"展开 ▾";font-size:12.5px;color:var(--pri);font-weight:600}
+details.fold[open] > summary:after{content:"收起 ▴"}
+</style>
+</head>
+<body>
+<div class="wrap" id="boot" style="padding:26px 18px;color:#6b7280;font-size:14px">正在打开学生学习情况…</div>
+<div class="wrap" id="app"></div>
+<script src="qrcode.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* 手机上打不开控制台：脚本一旦出错就把原因显示在屏幕底部，方便远程定位 */
+window.addEventListener("error",function(ev){
+  try{
+    var b=document.getElementById("jserr");
+    if(!b){
+      b=document.createElement("div");
+      b.id="jserr";
+      b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fde68a;color:#111;font:12px/1.6 monospace;padding:8px 10px;white-space:pre-wrap;word-break:break-all";
+      (document.body||document.documentElement).appendChild(b);
+    }
+    b.textContent="页面脚本出错："+(ev.message||"未知")+" | 位置 "+(ev.filename||"")+":"+(ev.lineno||0)+" | "+navigator.userAgent;
+  }catch(e){}
+});
+var LS_TOKEN="nova_parent_token", LS_DID="nova_parent_did";
+var qs=new URLSearchParams(location.search);
+var URLCODE=(qs.get("c")||"").trim().toUpperCase();
+
+function lsGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+var S={
+  token: lsGet(LS_TOKEN),
+  did: lsGet(LS_DID),
+  me: null,
+  child: "",
+  report: null,
+  family: null,          // 家人共享（成员 / 名额）
+  invite: null,          // 刚生成的邀请码（code + days）
+  view: "auth",          // auth | home | exam
+  tab: URLCODE ? "reg" : "login",
+  bc: URLCODE,           // 待绑定的码
+  code: URLCODE,         // 注册时用的码（只读）
+  exam: null,
+  shots: [],             // 这场考试的批改图地址（按页顺序，页内切换用）
+  shotIdx: 0,            // 当前看的是第几张（0 起）
+  busy: false,
+  msg: "",
+  msgKind: ""            // err | ok | info
+};
+if(!S.did){ S.did="h5-"+Math.random().toString(36).slice(2)+Date.now().toString(36); lsSet(LS_DID,S.did); }
+
+var ERR={
+  invalid_token:"登录已过期，请重新登录",
+  not_parent:"这个账号不是家长账号，请用家长手机号登录",
+  account_disabled:"账号已被停用，请联系老师",
+  invalid_phone:"手机号要填 11 位、以 1 开头",
+  weak_password:"密码至少 8 位，且要同时包含字母和数字",
+  phone_taken:"这个手机号已注册过，请切到「登录」",
+  invalid_code:"绑定码无效，请核对老师给的那串码",
+  code_used:"这张绑定码已经用过了（一码一人）。如果你是被老师移除了权限，请让老师重新发一张新码——旧码不能再用。",
+  code_revoked:"这个绑定码已作废，请向老师重新索取",
+  code_expired:"这个绑定码已过期，请向老师重新索取",
+  too_many_children:"绑定的孩子太多了",
+  student_full:"这个孩子已经绑定了 3 个账号，请先移除一位家人",
+  already_bound:"你已经绑定过这个孩子了",
+  not_allowed:"只能移除自己邀请的家人",
+  missing_child:"请先选择要查看的孩子",
+  not_bound:"没有绑定这个孩子",
+  invalid_credentials:"手机号或密码不对",
+  missing_credentials:"请填写手机号和密码",
+  rate_limited:"操作太频繁了，请几分钟后再试",
+  account_locked:"失败次数太多，账号被暂时锁定，请稍后再试",
+  network:"网络连接失败，请检查网络后重试",
+  server_error:"服务器出错了，请稍后再试",
+  bad_response:"服务器返回异常，请稍后再试"
+};
+function et(e){ return ERR[e] || ("出了点问题（"+(e||"unknown")+"）"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function num(v){ var n=parseFloat(v); return isNaN(n)?0:n; }
+function fix(v){ var n=num(v); return (Math.round(n*100)/100).toString(); }
+function pct(t,f){ var ff=num(f); if(ff<=0) return 0; var p=num(t)/ff*100; return Math.max(0,Math.min(100,Math.round(p))); }
+
+function api(path,method,body){
+  var h={"Accept":"application/json"};
+  if(body) h["Content-Type"]="application/json";
+  if(S.token) h["Authorization"]="Bearer "+S.token;
+  return fetch("/api"+path,{method:method||"GET",headers:h,body:body?JSON.stringify(body):undefined})
+    .then(function(r){ return r.json().catch(function(){ return {ok:false,error:"bad_response"}; }); })
+    .catch(function(){ return {ok:false,error:"network"}; });
+}
+
+var app=document.getElementById("app");
+
+function msgHtml(){
+  if(!S.msg) return "";
+  var k=S.msgKind||"err";
+  var pre = S.busy ? '<span class="spin"></span>' : "";
+  return '<div class="msg '+k+'">'+pre+esc(S.msg)+'</div>';
+}
+
+function installHelpHtml(){
+  return '<div class="card" style="padding:12px 14px">'+
+    '<div class="muted">把本页放到手机桌面，以后一点就进（不用再扫码）</div>'+
+    '<details class="help"><summary>iPhone（Safari）</summary><div class="steps">'+
+      '1. 用 Safari 打开本页（微信里先点右上角「···」→「在 Safari 中打开」）<br>'+
+      '2. 点底部「分享」按钮（方框带向上箭头）<br>'+
+      '3. 选「添加到主屏幕」→ 右上角「添加」</div></details>'+
+    '<details class="help"><summary>安卓（Chrome / Edge / 微信）</summary><div class="steps">'+
+      '1. 微信里先点右上角「···」→「在浏览器打开」<br>'+
+      '2. Chrome：点右上角「⋮」→「添加到主屏幕」→「添加」<br>'+
+      '3. Edge：点底部「…」→「添加到手机」<br>'+
+      '4. 若弹出「安装应用」，点「安装」即可</div></details>'+
+    '<details class="help"><summary>华为鸿蒙（华为浏览器）</summary><div class="steps">'+
+      '1. 用「华为浏览器」打开本页（微信里先点右上角「···」→「在浏览器打开」）<br>'+
+      '2. 点底部中间的「≡」菜单<br>'+
+      '3. 选「添加到桌面」→「添加」<br>'+
+      '4. 鸿蒙 NEXT 提示「添加到主屏幕」时同样点「添加」</div></details>'+
+  '</div>';
+}
+
+function authHtml(){
+  var isReg = S.tab==="reg";
+  var tabs='<div class="tabs">'+
+    '<button class="'+(isReg?"on":"")+'" onclick="__np.tab(\'reg\')">首次绑定</button>'+
+    '<button class="'+(!isReg?"on":"")+'" onclick="__np.tab(\'login\')">登录</button>'+
+    '</div>';
+  var form;
+  if(isReg){
+    form='<form onsubmit="__np.reg(event)">'+
+      '<label class="f">手机号</label>'+
+      '<input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">'+
+      '<label class="f">设置密码</label>'+
+      '<input id="pw" type="password" placeholder="至少 8 位，含字母和数字" autocomplete="new-password">'+
+      '<label class="f">称呼（可选）</label>'+
+      '<input id="nm" type="text" maxlength="20" placeholder="如：小明妈妈">'+
+      '<label class="f">绑定码（老师给的 8 位码）</label>'+
+      '<input id="cd" type="text" maxlength="16" placeholder="如 A1B2C3D4" value="'+esc(S.code)+'" '+(S.code?"readonly":"")+'>'+
+      '<button class="btn" type="submit" '+(S.busy?"disabled":"")+'>绑定并查看成绩</button>'+
+      '</form>';
+  }else{
+    form='<form onsubmit="__np.login(event)">'+
+      '<label class="f">手机号</label>'+
+      '<input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">'+
+      '<label class="f">密码</label>'+
+      '<input id="pw" type="password" placeholder="密码" autocomplete="current-password">'+
+      '<button class="btn" type="submit" '+(S.busy?"disabled":"")+'>登录</button>'+
+      '</form>';
+  }
+  return '<div class="hd"><div><h1>学生学习情况</h1>'+
+    '<div class="sub">用老师给的绑定码绑定孩子后，即可查看历次成绩</div></div></div>'+
+    '<div class="card">'+tabs+form+msgHtml()+'</div>'+
+    installHelpHtml()+
+    '<div class="foot">本页只显示您绑定孩子的成绩，请勿转发给他人。<br>一个绑定码只能绑定一个孩子。</div>';
+}
+
+function kidHtml(k){
+  var on = k.student_key===S.child;
+  var meta=[k.class_name,k.no?("学号 "+k.no):""].filter(Boolean).map(esc).join(" · ");
+  return '<div class="kid'+(on?" on":"")+'" onclick="__np.pick(\''+esc(k.student_key)+'\')">'+
+    '<div><div class="nm">'+esc(k.name||"（未命名）")+'</div><div class="meta">'+meta+'</div></div></div>';
+}
+
+function examListHtml(){
+  var kids=(S.me&&S.me.children)||[];
+  if(!kids.length){
+    return '<div class="empty" style="line-height:1.8">'+
+      '<b>还没有绑定孩子</b><br>'+
+      '<span class="muted">如果你之前能看到成绩、现在看不到了，通常是老师关闭了查看权限。<br>'+
+      '请让老师重新发一张绑定码，回到本页顶部点「首次绑定」输入即可恢复。</span></div>';
+  }
+  if(!S.child) return '<div class="empty">请先在上面选择孩子</div>';
+  if(!S.report) return '<div class="empty"><span class="spin"></span>正在读取成绩…</div>';
+  if(S.report.error) return '<div class="msg err">'+esc(et(S.report.error))+'</div>';
+  var list=S.report.exams||[];
+  if(!list.length) return '<div class="empty">还没有已发布的成绩<br><span class="muted">老师上传后就会出现在这里</span></div>';
+
+  function card(e,i){
+    var meta=[e.grade,e.subject,e.class_name,e.term,e.date].filter(Boolean).map(esc).join(" · ");
+    var chips=[];
+    if(e.rank) chips.push('<span class="chip">班内第 '+e.rank+(e.class_count?(' / '+e.class_count):'')+' 名</span>');
+    if(e.class_avg!==undefined&&e.class_avg!==null) chips.push('<span class="chip gray">班级均分 '+fix(e.class_avg)+'</span>');
+    if(e.image_count) chips.push('<span class="chip ok">批改图 '+e.image_count+' 张</span>');
+    return '<div class="exam" onclick="__np.open('+i+')">'+
+      '<div class="t"><div class="nm">'+esc(e.name||"（未命名考试）")+'</div>'+
+      '<div class="sc">'+fix(e.total)+' / '+fix(e.full)+'</div></div>'+
+      '<div class="meta">'+meta+'</div>'+
+      '<div class="bar"><i style="width:'+pct(e.total,e.full)+'%"></i></div>'+
+      (chips.length?('<div class="chips">'+chips.join("")+'</div>'):"")+
+      '<div class="go">查看逐题'+(e.image_count?'与批改图':'')+' ›</div></div>';
+  }
+
+  // 按科目分组：同一科目的历次考试放在一起，家长一眼看清每科的变化
+  var order=[], groups={};
+  list.forEach(function(e,i){
+    var s=(e.subject||"").trim()||"其他";
+    if(!groups[s]){ groups[s]=[]; order.push(s); }
+    groups[s].push({e:e,i:i});
+  });
+  return order.map(function(s){
+    var g=groups[s];
+    var head=g.length>1
+      ? '<div class="subj"><span>'+esc(s)+'</span><i>'+g.length+' 次</i></div>'
+      : '<div class="subj"><span>'+esc(s)+'</span></div>';
+    return head+g.map(function(x){ return card(x.e,x.i); }).join("");
+  }).join("");
+}
+
+/** 历次得分率趋势（最多近 6 次，旧 → 新）。 */
+function trendHtml(){
+  var list=((S.report&&S.report.exams)||[]).slice(0,6).reverse();
+  if(list.length<2) return "";
+  var trend=S.report&&S.report.trend;
+  var tTxt = (trend===null||trend===undefined) ? "" :
+    ('最近一次比上次 <b style="color:'+(trend>=0?"var(--ok)":"var(--bad)")+'">'+(trend>0?"+":"")+fix(trend)+'</b> 个百分点');
+  var bars=list.map(function(e){
+    var p=Math.max(3,Math.min(100,pct(e.total,e.full)));
+    var lb=(e.date||e.name||"").slice(0,7);
+    return '<div class="col"><div class="vl">'+pct(e.total,e.full)+'%</div>'+
+      '<div class="bx" style="height:'+(p*0.5)+'px"><i style="height:100%"></i></div>'+
+      '<div class="tlb">'+esc(lb)+'</div></div>';
+  }).join("");
+  return '<div class="card"><div class="muted">历次得分率（旧 → 新）</div>'+
+    '<div class="trend">'+bars+'</div>'+
+    (tTxt?('<div class="muted">'+tTxt+'</div>'):"")+'</div>';
+}
+
+/** 家人共享：谁在看这个孩子的成绩、还能邀请几位；邀请一码一人。 */
+function familyHtml(){
+  if(!S.child) return "";
+  var f=S.family;
+  var head='<div class="muted">家人共享'+(f&&!f.error?('（'+(f.used||0)+'/'+(f.limit||3)+'）'):"")+'</div>';
+  if(!f) return '<div class="card">'+head+'<div class="empty"><span class="spin"></span>正在读取…</div></div>';
+  if(f.error) return '<div class="card">'+head+'<div class="msg err">'+esc(et(f.error))+'</div></div>';
+
+  var rows=(f.members||[]).map(function(m){
+    var nm=m.name?esc(m.name):"家人";
+    var tag=m.is_me?'<span class="chip ok">我</span>':(m.invited_by_me?'<span class="chip gray">我邀请的</span>':'');
+    var phone=m.phone_masked?('<span class="muted">'+esc(m.phone_masked)+'</span>'):"";
+    var act="";
+    if(m.invited_by_me) act='<button class="linkbtn" onclick="__np.removeMember('+m.user_no+')">移除</button>';
+    else if(m.is_me) act='<button class="linkbtn" onclick="__np.leave()">退出</button>';
+    return '<div class="q"><div class="qn">'+nm+' '+tag+'</div><div>'+phone+' '+act+'</div></div>';
+  }).join("");
+
+  var action = f.can_invite
+    ? '<button class="btn ghost" style="margin-top:8px" onclick="__np.invite()">邀请家人（还可邀请 '+f.remaining+' 人）</button>'
+    : '<div class="muted" style="margin-top:8px">已满 '+(f.limit||3)+' 个账号。要更换，请先移除一位家人。</div>';
+
+  var invite="";
+  if(S.invite&&S.invite.code){
+    var link=location.origin+"/p/?c="+encodeURIComponent(S.invite.code);
+    invite='<div class="card" style="margin-top:8px">'+
+      '<div class="muted">邀请家人（'+(S.invite.days||7)+' 天内有效 · 一码一人）</div>'+
+      '<div class="qrbox" id="invQr"></div>'+
+      '<div class="muted" style="text-align:center">让家人用微信扫一扫，或把下面的链接发给他</div>'+
+      '<div style="font-size:24px;font-weight:700;letter-spacing:3px;margin-top:10px;text-align:center">'+esc(S.invite.code)+'</div>'+
+      '<div class="muted" style="margin-top:6px;word-break:break-all">'+esc(link)+'</div>'+
+      '<button class="btn ghost" style="margin-top:8px" onclick="__np.copyInvite()">复制邀请信息</button></div>';
+  }
+
+  return '<div class="card">'+head+
+    '<div class="sub" style="margin-top:4px">爸爸、妈妈等家人可各自用自己的手机号查看同一个孩子的成绩；一个邀请码只能绑定一个人。</div>'+
+    (rows||'<div class="empty">还没有家人绑定</div>')+action+invite+'</div>';
+}
+
+function homeHtml(){
+  var kids=(S.me&&S.me.children)||[];
+  var who=(S.me&&(S.me.real_name||S.me.phone))||"";
+  return '<div class="hd"><div><h1>学生学习情况</h1><div class="sub">'+(who?("你好，"+esc(who)):"")+'</div></div>'+
+    '<button class="linkbtn" onclick="__np.logout()">退出</button></div>'+
+    (kids.length>1 ? '<div class="card"><div class="muted" style="margin-bottom:9px">选择孩子</div>'+kids.map(kidHtml).join("")+'</div>' : "")+
+    '<div class="card">'+examListHtml()+'</div>'+
+    trendHtml()+
+    familyHtml()+
+    '<div class="card"><div class="muted" style="margin-bottom:2px">再绑一个孩子（二孩 / 双胞胎）</div>'+
+      '<form onsubmit="__np.bind(event)">'+
+      '<input id="bc" type="text" maxlength="16" placeholder="输入另一个孩子的绑定码" value="'+esc(S.bc)+'" style="margin-top:10px">'+
+      '<button class="btn ghost" type="submit" '+(S.busy?"disabled":"")+'>绑定</button></form>'+
+      msgHtml()+'</div>'+
+    installHelpHtml()+
+    '<div class="foot">已注册家长以后不用再扫码：把本页添加到手机桌面，打开就是自己孩子的成绩；换手机时用手机号 + 密码登录即可。<br>如需查询其他孩子，请向老师索取绑定码。</div>';
+}
+
+function examHtml(){
+  var e=S.exam||{}, st=(S.report&&S.report.student)||{};
+  var det=(e.detail||[]);
+  var rows = det.length ? det.map(function(d){
+    var sc=num(d.score), mx=num(d.max);
+    var cls = sc<=0 ? "bad" : (mx>0 && sc < mx*0.6 ? "warn" : "");
+    var label = d.label ? esc(d.label) : ("第"+esc(d.q)+"题");
+    var note = d.note ? '<span class="note">'+esc(d.note)+'</span>' : "";
+    return '<div class="q"><div class="qn">'+label+note+'</div>'+
+      '<div class="qsc '+cls+'">'+fix(sc)+' / '+fix(mx)+'</div></div>';
+  }).join("") : '<div class="empty">这场考试没有逐题明细</div>';
+
+  // 参考答案：老师上传时勾了「家长端显示完整答案」才有；默认收起，展开后按题号看答案与演算过程
+  var ansList=(e.answers||[]);
+  var ansHtml = ansList.length ? ('<div class="card"><details class="fold">'+
+      '<summary>参考答案（'+ansList.length+' 题）</summary>'+
+      '<div style="margin-top:8px">'+ansList.map(function(a){
+        var head='第'+esc(a.no||'?')+'题';
+        var mx=num(a.max);
+        var ext=(a.kind||mx>0)?('<i>'+esc(a.kind||'')+(mx>0?(' · 满分 '+fix(mx)):'')+'</i>'):'';
+        return '<div class="ans"><div class="ah">'+head+ext+'</div>'+
+          '<div class="av">'+(a.answer?esc(a.answer):'（无）')+'</div></div>';
+      }).join("")+'</div></details></div>') : "";
+
+  var chips=[];
+  if(e.rank) chips.push('<span class="chip">班内第 '+e.rank+(e.class_count?(' / '+e.class_count):'')+' 名</span>');
+  if(e.class_avg!==undefined&&e.class_avg!==null){
+    var diff=num(e.total)-num(e.class_avg);
+    chips.push('<span class="chip gray">班级均分 '+fix(e.class_avg)+'</span>');
+    chips.push('<span class="chip '+(diff>=0?"ok":"warn")+'">'+(diff>=0?"高于":"低于")+'均分 '+fix(Math.abs(diff))+' 分</span>');
+  }
+
+  var shots="";
+  var urls=[];
+  if(e.image_count){
+    var pages=Math.max(1,num(e.image_count));
+    for(var p=1;p<=pages;p++){
+      urls.push("/api/nova/exam/archive/image?exam_id="+encodeURIComponent(e.exam_id||"")+
+        "&student_key="+encodeURIComponent(e.score_key||st.student_key||"")+
+        "&page="+p+"&token="+encodeURIComponent(S.token||""));
+    }
+    // 页内看图：大图直接铺满宽度（长卷也能完整显示），下面用「上一张 / 下一张」切换，
+    // 不跳走、不遮挡页面，关闭/返回都不需要重新找位置。
+    shots='<div class="card"><div class="muted" style="margin-bottom:8px">批改图（共 '+pages+' 张'+
+        (pages>1?'，左右滑动或点下面的按钮切换':'')+'；双指可放大看细节）</div>'+
+      '<div class="viewer" id="shotViewer">'+
+        '<img class="vimg" id="shotImg" src="'+urls[0]+'" alt="第1页批改图">'+
+        '<div class="vbar">'+
+          '<button type="button" class="vbtn" id="shotPrev" onclick="__np.shotNav(-1)"'+(pages>1?'':' disabled')+'>‹ 上一张</button>'+
+          '<span class="vpos" id="shotPos">第 1 / '+pages+' 张</span>'+
+          '<button type="button" class="vbtn" id="shotNext" onclick="__np.shotNav(1)"'+(pages>1?'':' disabled')+'>下一张 ›</button>'+
+        '</div>'+
+      '</div></div>';
+  }
+  S.shots=urls;
+  S.shotIdx=0;
+
+  var sug=(S.report&&S.report.suggestions||[]);
+  var sugHtml = sug.length ? ('<div class="card"><div class="muted" style="margin-bottom:6px">学习建议</div>'+
+    '<div class="sug">'+sug.map(function(s,i){ return (i? '<br>':'')+esc(s); }).join("")+'</div></div>') : "";
+
+  return '<div class="hd"><div><button class="linkbtn" onclick="__np.back()">‹ 返回</button></div></div>'+
+    '<div class="card">'+
+      '<div class="muted">'+esc(st.name||"")+(st.class_name?(" · "+esc(st.class_name)):"")+(st.no?(" · 学号 "+esc(st.no)):"")+'</div>'+
+      '<div style="font-weight:650;margin-top:5px">'+esc(e.name||"（未命名考试）")+'</div>'+
+      '<div class="muted" style="margin-top:2px">'+[e.grade,e.subject,e.term,e.date].filter(Boolean).map(esc).join(" · ")+'</div>'+
+      '<div class="big" style="margin-top:10px"><span class="n">'+fix(e.total)+'</span><span class="d">/ '+fix(e.full)+' 分</span>'+
+        '<span class="muted" style="margin-left:auto">得分率 '+pct(e.total,e.full)+'%</span></div>'+
+      '<div class="bar"><i style="width:'+pct(e.total,e.full)+'%"></i></div>'+
+      (chips.length?('<div class="chips">'+chips.join("")+'</div>'):"")+
+    '</div>'+
+    '<div class="card"><details class="fold">'+
+      '<summary>逐题得分'+(det.length?('（'+det.length+' 题）'):'')+'</summary>'+
+      '<div style="margin-top:8px">'+rows+'</div></details></div>'+
+    ansHtml+shots+sugHtml+
+    '<div class="foot">分数与批改图由授课老师上传，如有疑问请直接联系老师。</div>';
+}
+
+function renderInviteQr(){
+  var box=document.getElementById("invQr");
+  if(!box||!S.invite||!S.invite.code) return;
+  var link=location.origin+"/p/?c="+encodeURIComponent(S.invite.code);
+  try{
+    var qr=window.qrcode(0,"M");
+    qr.addData(link); qr.make();
+    box.innerHTML=qr.createImgTag(6,10);
+    var img=box.querySelector("img");
+    if(img){ img.alt="邀请家人二维码"; img.style.width="184px"; img.style.height="184px"; }
+  }catch(e){
+    box.innerHTML='<div class="muted">二维码生成失败，请复制下面的链接发给家人</div>';
+  }
+}
+
+/** 批改图页内左右滑动切换（不拦截竖向滚动）。 */
+function bindShotSwipe(){
+  var box=document.getElementById("shotViewer");
+  if(!box) return;
+  var x0=null,y0=null;
+  box.addEventListener("touchstart",function(ev){
+    if(ev.touches.length!==1) return;
+    x0=ev.touches[0].clientX; y0=ev.touches[0].clientY;
+  },{passive:true});
+  box.addEventListener("touchend",function(ev){
+    if(x0===null) return;
+    var t=ev.changedTouches[0]; var dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) __np.shotNav(dx<0?1:-1);
+  },{passive:true});
+}
+
+function render(){
+  try{
+    var html = S.view==="auth" ? authHtml() : (S.view==="exam" ? examHtml() : homeHtml());
+    app.innerHTML = html;
+    var boot=document.getElementById("boot");
+    if(boot&&boot.parentNode) boot.parentNode.removeChild(boot);
+    window.scrollTo(0,0);
+    renderInviteQr();
+    bindShotSwipe();
+  }catch(e){
+    // 任何渲染异常都不要留一片空白：把错误原因直接显示出来
+    app.innerHTML='<div class="card"><div class="msg err">页面显示出错：'+
+      esc((e&&e.message)||"未知错误")+'</div>'+
+      '<div class="muted" style="margin-top:8px">请把这一屏截图发给老师</div></div>';
+  }
+}
+window.__np={
+  tab:function(t){ S.tab=t; S.msg=""; render(); },
+  reg:function(ev){
+    ev.preventDefault();
+    if(S.busy) return;
+    var phone=(document.getElementById("ph").value||"").trim();
+    var pwd=document.getElementById("pw").value||"";
+    var nm=(document.getElementById("nm").value||"").trim();
+    var cd=(document.getElementById("cd").value||"").trim().toUpperCase();
+    if(!phone||!pwd||!cd){ S.msg="请把手机号、密码、绑定码都填上"; S.msgKind="err"; render(); return; }
+    S.busy=true; S.msg="正在绑定…"; S.msgKind="info"; render();
+    api("/parent/register","POST",{phone:phone,password:pwd,real_name:nm,code:cd,device_id:S.did})
+      .then(function(r){
+        S.busy=false;
+        if(r&&r.ok&&r.token){
+          S.token=r.token; lsSet(LS_TOKEN,r.token);
+          S.me={real_name:r.real_name||"",phone:r.phone||"",children:r.children||[]};
+          S.msg=""; S.msgKind=""; S.code=""; S.bc="";
+          S.view="home"; S.child="";
+          S.family=null; S.invite=null;
+          if((r.children||[]).length===1) S.child=r.children[0].student_key;
+          render(); if(S.child){ loadReport(); loadFamily(); }
+        }else{
+          S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; render();
+        }
+      });
+  },
+  login:function(ev){
+    ev.preventDefault();
+    if(S.busy) return;
+    var phone=(document.getElementById("ph").value||"").trim();
+    var pwd=document.getElementById("pw").value||"";
+    if(!phone||!pwd){ S.msg=et("missing_credentials"); S.msgKind="err"; render(); return; }
+    S.busy=true; S.msg="正在登录…"; S.msgKind="info"; render();
+    api("/auth/login","POST",{phone:phone,password:pwd,device_id:S.did})
+      .then(function(r){
+        S.busy=false;
+        if(r&&r.ok&&r.token){
+          S.token=r.token; lsSet(LS_TOKEN,r.token);
+          S.msg=""; S.msgKind=""; S.view="home"; S.child=""; render(); boot();
+        }else{
+          S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; render();
+        }
+      });
+  },
+  pick:function(k){ if(S.child!==k){ S.invite=null; } S.child=k; S.family=null; loadReport(); loadFamily(); },
+  open:function(i){ S.exam=(S.report&&S.report.exams||[])[i]||null; S.view="exam"; render(); },
+  back:function(){ S.view="home"; render(); },
+  shotNav:function(d){
+    if(!S.shots||!S.shots.length) return;
+    var n=S.shots.length;
+    var i=(S.shotIdx||0)+d;
+    if(i<0) i=0;
+    if(i>n-1) i=n-1;
+    S.shotIdx=i;
+    var img=document.getElementById("shotImg");
+    if(img){ img.src=S.shots[i]; img.alt="第"+(i+1)+"页批改图"; }
+    var pos=document.getElementById("shotPos");
+    if(pos) pos.textContent="第 "+(i+1)+" / "+n+" 张";
+    var prev=document.getElementById("shotPrev"), next=document.getElementById("shotNext");
+    if(prev) prev.disabled=(i===0);
+    if(next) next.disabled=(i===n-1);
+  },
+  invite:function(){
+    if(S.busy||!S.child) return;
+    S.busy=true; S.msg="正在生成邀请码…"; S.msgKind="info"; render();
+    api("/parent/invite","POST",{student_key:S.child}).then(function(r){
+      S.busy=false;
+      if(r&&r.ok){
+        S.family=r;
+        S.invite={code:r.code,days:r.invite_days||7};
+        S.msg="邀请码已生成，发给家人即可"; S.msgKind="ok";
+      }else{
+        S.msg=et((r&&r.error)||"server_error"); S.msgKind="err";
+      }
+      render();
+    });
+  },
+  removeMember:function(uid){
+    if(S.busy||!S.child) return;
+    if(!confirm("移除这位家人？移除后他/她就看不到这个孩子的成绩了。")) return;
+    S.busy=true; S.msg="正在移除…"; S.msgKind="info"; render();
+    api("/parent/remove","POST",{student_key:S.child,parent_user_no:uid}).then(function(r){
+      S.busy=false;
+      if(r&&r.ok){ S.family=r; S.msg="已移除这位家人"; S.msgKind="ok"; }
+      else{ S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; }
+      render();
+    });
+  },
+  leave:function(){
+    if(S.busy||!S.child) return;
+    if(!confirm("确定退出这个孩子的共享？退出后需要重新绑定才能再看到成绩。")) return;
+    S.busy=true; S.msg="正在退出…"; S.msgKind="info"; render();
+    api("/parent/remove","POST",{student_key:S.child}).then(function(r){
+      S.busy=false;
+      if(r&&r.ok&&r.left){
+        S.me.children=r.children||[];
+        S.child=(S.me.children[0]||{}).student_key||"";
+        S.family=null; S.invite=null; S.report=null;
+        S.msg="已退出该孩子的共享"; S.msgKind="ok"; render();
+        if(S.child){ loadReport(); loadFamily(); }
+      }else{
+        S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; render();
+      }
+    });
+  },
+  copyInvite:function(){
+    if(!S.invite||!S.invite.code) return;
+    var link=location.origin+"/p/?c="+encodeURIComponent(S.invite.code);
+    var text="请打开 "+link+" ，输入邀请码 "+S.invite.code+" 注册并绑定孩子（"+(S.invite.days||7)+" 天内有效，一码一人）。";
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        S.msg="已复制邀请信息，发给家人即可"; S.msgKind="ok"; render();
+      },function(){ prompt("复制下面的邀请信息：",text); });
+    }else{
+      prompt("复制下面的邀请信息：",text);
+    }
+  },
+  bind:function(ev){
+    ev.preventDefault();
+    if(S.busy) return;
+    var cd=(document.getElementById("bc").value||"").trim().toUpperCase();
+    if(!cd){ S.msg="请输入绑定码"; S.msgKind="err"; render(); return; }
+    S.busy=true; S.msg="正在绑定…"; S.msgKind="info"; render();
+    api("/parent/bind","POST",{code:cd}).then(function(r){
+      S.busy=false;
+      if(r&&r.ok){ S.me.children=r.children||[]; S.bc=""; S.msg="绑定成功"; S.msgKind="ok"; render(); }
+      else{ S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; render(); }
+    });
+  },
+  logout:function(){
+    lsDel(LS_TOKEN);
+    S.token=""; S.me=null; S.child=""; S.report=null; S.exam=null;
+    S.family=null; S.invite=null;
+    S.view="auth"; S.tab=URLCODE?"reg":"login"; S.msg=""; S.msgKind=""; render();
+  }
+};
+
+function loadReport(){
+  if(!S.child){ S.report=null; render(); return; }
+  S.report=null; render();
+  api("/parent/report?child="+encodeURIComponent(S.child),"GET").then(function(r){
+    if(!r){ r={ok:false,error:"network"}; }
+    S.report = r.ok ? {student:r.student||{}, exams:r.exams||[],
+      suggestions:r.suggestions||[], trend:(r.trend===undefined?null:r.trend)} : {error:(r.error||"server_error")};
+    render();
+  });
+}
+
+function loadFamily(){
+  if(!S.child){ S.family=null; render(); return; }
+  api("/parent/family?child="+encodeURIComponent(S.child),"GET").then(function(r){
+    if(!r){ r={ok:false,error:"network"}; }
+    S.family = r.ok ? r : {error:(r.error||"server_error")};
+    render();
+  });
+}
+
+function boot(){
+  if(!S.token){ S.view="auth"; render(); return; }
+  S.view="home"; S.report=null; render();
+  api("/parent/me","GET").then(function(r){
+    if(r&&r.ok){
+      S.me=r;
+      var kids=r.children||[];
+      if(!S.child || !kids.some(function(k){return k.student_key===S.child;})){
+        S.child = kids.length ? kids[0].student_key : "";
+      }
+      render();
+      if(S.child){ loadReport(); loadFamily(); }
+    }else{
+      lsDel(LS_TOKEN); S.token=""; S.me=null; S.view="auth";
+      S.tab = URLCODE ? "reg" : "login";
+      S.msg = et((r&&r.error)||"invalid_token"); S.msgKind="err"; render();
+    }
+  });
+}
+
+// 清掉旧版本遗留在“整站范围”的 Service Worker：以前老师端按 scope "/" 注册，
+// 会把家长页的请求也一起接管，同一个手机里老师端和家长端就会互相打架。
+try{
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      rs.forEach(function(r){ if(r.scope === location.origin + "/") r.unregister(); });
+    }).catch(function(){});
+  }
+}catch(e){}
+
+// 黑屏诊断：把首屏中心命中的元素和它的背景色写进标题栏。
+// 标题栏是浏览器自己的 UI，就算页面被遮住也看得见，方便远程判断是谁盖了一层黑。
+function diagOnce(tag){
+  try{
+    var x=Math.round(window.innerWidth/2), y=Math.round(window.innerHeight/2);
+    var el=document.elementFromPoint(x,y);
+    // 透明背景要往上找到真正有底色的祖先，否则会把普通文字误判成黑屏
+    var found=null, p=el;
+    while(p && p!==document.documentElement){
+      var c=getComputedStyle(p).backgroundColor||"";
+      var mm=/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c);
+      if(mm && (mm[4]===undefined || parseFloat(mm[4])>0.35)){ found={c:c,m:mm,p:p}; break; }
+      p=p.parentElement;
+    }
+    if(!found) found={c:getComputedStyle(document.body).backgroundColor||"",m:null,p:document.body};
+    var lum=255;
+    if(found.m) lum=(parseInt(found.m[1],10)*299 + parseInt(found.m[2],10)*587 + parseInt(found.m[3],10)*114)/1000;
+    if(lum<70){
+      var nm=found.p?(found.p.id||(typeof found.p.className==="string"?found.p.className:"")||found.p.tagName):"?";
+      document.title="黑屏"+tag+" "+nm+" "+found.c;
+    }
+  }catch(e){}
+}
+setTimeout(function(){ diagOnce("2s"); },2000);
+setTimeout(function(){ diagOnce("4s"); },4000);
+
+render();
+boot();
+window.__novaRendered = 1;
+})();
+</script>
+<script>
+/* 自检（v12）：如果上面的主脚本在手机上根本没跑起来，就显示一条醒目的红条，
+   避免出现“整页只有背景色、什么都看不到”却查不出原因的空白。 */
+(function(){
+  function bar(txt){
+    try{
+      var d=document.createElement("div");
+      d.setAttribute("style","position:fixed;left:0;top:0;right:0;z-index:2147483647;background:#dc2626;color:#fff;font:15px/1.7 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.35)");
+      d.textContent=txt;
+      (document.body||document.documentElement).appendChild(d);
+      document.title=txt;
+    }catch(e){}
+  }
+  setTimeout(function(){
+    if(!window.__novaRendered){ bar("自检v12：家长页脚本没有运行"); return; }
+    var app=document.getElementById("app");
+    if(!app || !app.children.length){ bar("自检v12：页面没有渲染出内容"); return; }
+    var h=(document.body&&document.body.scrollHeight)||0;
+    if(h<200){ bar("自检v12：页面高度异常 "+h); return; }
+    // 一切正常时也改标题：标题栏属于浏览器 UI，页面被遮住也看得见
+    document.title="v12正常 "+window.innerWidth+"x"+window.innerHeight+
+      " h="+h+" w="+((document.body&&document.body.scrollWidth)||0);
+  },1500);
+})();
+</script>
+    <footer style="padding:10px 12px 16px;text-align:center;font-size:12px;color:#8a93a3;opacity:.9"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" style="color:inherit;text-decoration:none">湘ICP备2026048738号-1</a> · <a href="https://beian.mps.gov.cn/#/query/webSearch?code=43012102001467" target="_blank" rel="noreferrer" style="color:inherit;text-decoration:none"><img src="data:image/png;base64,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" alt="公安备案" width="20" height="20" style="vertical-align:-4px;margin-right:4px">湘公网安备43012102001467号</a> · v12</footer>
+</body>
+</html>

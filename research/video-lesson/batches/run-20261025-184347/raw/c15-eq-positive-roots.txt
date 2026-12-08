@@ -1,0 +1,415 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "quadratic-positive-roots",
+  "title": "一元二次方程两根为正",
+  "subtitle": "判别式与韦达定理联手定范围",
+  "problem": {
+    "text": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。",
+    "condition": "两个实数根都是正数",
+    "note": "一元二次方程 · 根的判别式与韦达定理",
+    "marks": [
+      {
+        "text": "两个实数根",
+        "style": "wave",
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.35
+        }
+      },
+      {
+        "text": "都是正数",
+        "style": "mark",
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.68
+        }
+      },
+      {
+        "text": "\\(x^2-2x+m=0\\)",
+        "style": "wave",
+        "at": {
+          "section": "cond1",
+          "sentence": 1,
+          "frac": 0.2
+        }
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -5,
+    "yMax": 5
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {
+        "id": "main",
+        "title": "主板书 · 规范过程",
+        "width": 0.62
+      },
+      {
+        "id": "side",
+        "title": "副板书 · 思路",
+        "width": 0.38
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "两个实数根都是正数，要同时抓住哪两类条件？",
+        "hint": "先看判别式，再看两根的和与积",
+        "hintAfter": 3,
+        "answer": "判别式非负，且两根的和、积都为正",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们先读题。关于 x 的方程 x 平方减二 x 加 m 等于零的两个实数根都是正数，求 m 的取值范围。",
+          "show": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。"
+        },
+        {
+          "say": "这里有两个关键词：一是两个实数根，二是两个根都是正数。",
+          "show": "关键词：两个实数根；两个根都是正数。"
+        },
+        {
+          "say": "看到两根，就要同时想到判别式和韦达定理，前者管有没有实数根，后者管两根的和与积。",
+          "show": "两根问题：判别式 + 韦达定理"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 2,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "两个实数根都是正数"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "两根问题 → 判别式 + 韦达定理"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "cond1",
+      "label": "判别式",
+      "gap": {
+        "seconds": 7,
+        "label": "判别式给出 m 的上限是多少？",
+        "hint": "让 Δ 不小于零",
+        "hintAfter": 2,
+        "answer": "m≤1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "第一步，先保证方程有两个实数根。判别式 Δ 等于 b 平方减四 a c。",
+          "show": "\\(\\Delta=b^2-4ac\\)"
+        },
+        {
+          "say": "这里 a 等于一，b 等于负二，c 等于 m，所以 Δ 等于四减四 m。要有两个实数根，必须 Δ 大于等于零。",
+          "show": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot m=4-4m\\ge0\\)"
+        },
+        {
+          "say": "解这个不等式，得到 m 小于等于一。这里取等号，因为两个根可以相等。",
+          "show": "\\(m\\le1\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 2,
+          "region": "main",
+          "text": "② 判别式"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\Delta=(-2)^2-4\\cdot1\\cdot m=4-4m\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "由 \\(\\Delta\\ge0\\) 得 \\(m\\le1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "两个实数根：Δ≥0，不是 Δ>0"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "cond2",
+      "label": "和与积",
+      "gap": {
+        "seconds": 8,
+        "label": "积 m 应满足什么条件？",
+        "hint": "两根同号，并且和为正",
+        "hintAfter": 2,
+        "answer": "m>0",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "第二步，再看两根的正负。设两个根为 x 一和 x 二，由韦达定理，x 一加 x 二等于负 a 分之 b，也就是二。",
+          "show": "\\(x_1+x_2=-\\frac{b}{a}=2\\)"
+        },
+        {
+          "say": "两根的积 x 一 x 二等于 a 分之 c，也就是 m。",
+          "show": "\\(x_1x_2=\\frac{c}{a}=m\\)"
+        },
+        {
+          "say": "两根的和是二，已经是正数；要让两个根都是正数，只要积 m 大于零，两根就同号，再结合和为正，只能同为正。",
+          "show": "和 \\(2>0\\)，积 \\(m>0\\) ⇒ 两根同为正"
+        },
+        {
+          "say": "如果积等于零，就会有一个根是零，不符合正数要求，所以等号不能取。",
+          "show": "积不能为 0，故 \\(m>0\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x_1+x_2=2>0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x_1x_2=m\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "积 \\(m>0\\) ⇒ 两根同号；又和为正 ⇒ 同正"
+        },
+        {
+          "sentence": 4,
+          "kind": "small",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "等号不能取：积为 0 时有零根"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "merge",
+      "label": "合并",
+      "gap": {
+        "seconds": 8,
+        "label": "m=1 能不能取？",
+        "hint": "代入看根是否为正",
+        "hintAfter": 2,
+        "answer": "能取，根为 1 和 1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "现在把两个条件合起来：判别式给出 m 小于等于一，积给出 m 大于零。",
+          "show": "\\(m\\le1\\) 且 \\(m>0\\)"
+        },
+        {
+          "say": "所以 m 的取值范围是大于零且小于等于一。",
+          "show": "答案：\\(0<m\\le1\\)"
+        },
+        {
+          "say": "我们检查端点：当 m 等于一时，方程变成 x 平方减二 x 加一等于零，根是一和一，仍然是两个正实数根，所以一等号要保留。",
+          "show": "m=1 时 \\(x^2-2x+1=(x-1)^2=0\\)，根为 \\(1,1\\)"
+        },
+        {
+          "say": "因此最终答案是 m 大于零且小于等于一。",
+          "show": "\\(0<m\\le1\\)"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(m\\le1\\) 且 \\(m>0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(0<m\\le1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "端点检验：\\(m=1\\) 时根为 \\(1,1\\)，可取"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "故 \\(m\\) 的取值范围是 \\(0<m\\le1\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "quiz",
+      "label": "小测",
+      "sentences": [
+        {
+          "say": "最后我们用三道小题检验一下：第一道同构换数，第二道变式逆问，第三道拓展加条件。",
+          "show": "当堂小测：同构 · 变式 · 拓展"
+        },
+        {
+          "say": "做题时仍然抓两件事：判别式不小于零，以及两根的和与积。",
+          "show": "通法：\\(\\Delta\\ge0\\)，再看 \\(x_1+x_2\\)、\\(x_1x_2\\)"
+        },
+        {
+          "say": "先独立完成，再对照提示和答案。",
+          "show": "先想后看答案"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 2,
+          "region": "main",
+          "text": "③ 当堂小测"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "通法：Δ≥0，和、积定正负"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先独立完成，再对照答案"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "m=1 时判别式为 0",
+      "expr": "(-2)**2-4*1*1",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=1/2 时判别式为 2",
+      "expr": "(-2)**2-4*1*(1/2)",
+      "expect": "2"
+    },
+    {
+      "type": "value_at",
+      "label": "m=3/4 时两根差的平方为 1",
+      "expr": "4-4*(3/4)",
+      "expect": "1"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "关于 \\(x\\) 的方程 \\(x^2-4x+n=0\\) 的两个实数根都是正数，求 \\(n\\) 的取值范围。",
+      "hint": "和是 4，积是 n，判别式要不小于 0。",
+      "answer": "\\(0<n\\le4\\)。和 \\(4>0\\)，积 \\(n>0\\)，再由 \\(\\Delta=16-4n\\ge0\\) 得 \\(n\\le4\\)。",
+      "seconds": 22,
+      "replay": "cond1",
+      "replayLabel": "回看判别式"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根异号，求 \\(m\\) 的取值范围。",
+      "hint": "异号说明两根的积小于零。",
+      "answer": "\\(m<0\\)。因为 \\(x_1x_2=m\\)，异号则积为负。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "回看韦达定理"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "若关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个正实数根之差为 1，求 \\(m\\) 的值。",
+      "hint": "用 \\((x_1-x_2)^2=(x_1+x_2)^2-4x_1x_2\\)。",
+      "answer": "\\(m=\\frac{3}{4}\\)。由 \\(4-4m=1\\) 得 \\(m=\\frac{3}{4}\\)。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "回看和与积"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+meta: {title: 构造图装配测试, minutes: 16}
+slides:
+  - title: 封面
+    type: cover
+    cycle: 情境导入
+    stem: 构造图装配测试
+    minutes: 1
+  - title: 线段的中点
+    type: demo
+    cycle: 探究新知
+    stem: 点 M 把线段 AB 分成相等的两条线段 AM 与 MB，点 M 叫作线段 AB 的中点。
+    minutes: 7
+    geo:
+      caption: 图 6.2-16
+      objects:
+        - {id: A, type: point, x: 16, y: 68}
+        - {id: B, type: point, x: 84, y: 68}
+        - {id: M, type: midpoint, a: A, b: B}
+      shapes:
+        - {type: segment, names: [A, B], step: 1}
+        - {type: point, names: [M], label: M, step: 2}
+      marks:
+        - {type: tick, from: A, to: M, label: '1', step: 3}
+        - {type: tick, from: M, to: B, label: '1', step: 3}
+    reveals:
+      - '\(AM = MB = \dfrac{1}{2}AB\)'
+  - title: 尺规作图：作一条线段等于已知线段
+    type: demo
+    cycle: 探究新知
+    stem: 已知线段 AB，用直尺和圆规作一条线段等于 AB。
+    minutes: 8
+    geo:
+      caption: 图 6.2-9
+      objects:
+        - {id: A, type: point, x: 12, y: 42}
+        - {id: B, type: point, x: 32, y: 42}
+        - {id: C, type: point, x: 48, y: 42}
+        - {id: E, type: point, x: 84, y: 42}
+        - {id: D, type: lineCircleIntersect, line: [C, E], center: C, through1: [A, B], side: 1}
+      shapes:
+        - {type: segment, names: [A, B], labels: [A, B], step: 1}
+        - {type: ray, names: [C, E], labels: [C], step: 2}
+        - {type: arc, center: C, through: [A, B], near: D, span: 50, step: 3}
+        - {type: point, names: [D], label: D, step: 4}
+    reveals:
+      - '\(CD = AB\)'

@@ -1,0 +1,146 @@
+meta: {title: 几何动画装配测试, minutes: 16}
+slides:
+  - title: 封面
+    type: cover
+    cycle: 情境导入
+    stem: 几何动画装配测试
+    minutes: 1
+  - title: 点动成线
+    type: demo
+    cycle: 探究新知
+    stem: 笔尖可以看作一个点，它运动的痕迹形成了一条线。
+    minutes: 5
+    geo:
+      caption: 点动成线
+      anim: point
+      objects:
+        - {id: A, type: point, x: 10, y: 50}
+        - {id: B, type: point, x: 90, y: 50}
+      shapes:
+        - {type: segment, names: [A, B], step: 1}
+      duration: 3000
+      step: 2
+  - title: 线动成面
+    type: demo
+    cycle: 探究新知
+    stem: 雨刷器可以看作一条线段，它摆动扫过的区域是一个平面。
+    minutes: 5
+    geo:
+      caption: 线动成面
+      anim: line
+      objects:
+        - {id: A, type: point, x: 20, y: 30}
+        - {id: B, type: point, x: 80, y: 30}
+        - {id: C, type: point, x: 80, y: 70}
+        - {id: D, type: point, x: 20, y: 70}
+      shapes:
+        - {type: segment, names: [A, B], step: 1}
+        - {type: rect, names: [A, B, C, D], step: 2, color: accent}
+      duration: 2000
+      step: 2
+  - title: 面动成体
+    type: demo
+    cycle: 探究新知
+    stem: 长方形绕着它的一条边旋转一周，形成一个圆柱。
+    minutes: 5
+    geo:
+      caption: 面动成体
+      anim: plane
+      preset: rect-rotate-cylinder
+      r: 2
+      h: 3
+      duration: 3000
+      step: 2
+  - title: 直角三角形旋转成圆锥
+    type: demo
+    cycle: 探究新知
+    stem: 直角三角形绕着它的一条直角边旋转一周，形成一个圆锥。
+    minutes: 5
+    geo:
+      caption: 直角三角形旋转成圆锥
+      anim: plane
+      preset: right-triangle-rotate-cone
+      r: 2
+      h: 3
+      duration: 3000
+      step: 2
+  - title: 直角梯形旋转成圆台
+    type: demo
+    cycle: 探究新知
+    stem: 直角梯形绕着垂直于底边的腰旋转一周，形成一个圆台。
+    minutes: 5
+    geo:
+      caption: 直角梯形旋转成圆台
+      anim: plane
+      preset: trapezoid-rotate-frustum
+      r1: 1.5
+      r2: 2.5
+      h: 3
+      duration: 3000
+      step: 2
+  - title: 半圆旋转成球
+    type: demo
+    cycle: 探究新知
+    stem: 半圆绕着它的直径旋转一周，形成一个球。
+    minutes: 5
+    geo:
+      caption: 半圆旋转成球
+      anim: plane
+      preset: semicircle-rotate-sphere
+      r: 2
+      duration: 3000
+      step: 2
+  - title: 射线旋转成平角
+    type: demo
+    cycle: 探究新知
+    stem: 射线 OA 绕端点 O 旋转，终止位置 OB 和起始位置 OA 成一条直线时，形成平角。
+    minutes: 5
+    geo:
+      caption: 射线旋转（平角）
+      anim: rotate
+      sweep: 180
+      endLabel: B
+      duration: 4000
+      objects:
+        - {id: O, type: point, x: 50, y: 55}
+        - {id: A, type: point, x: 86, y: 55}
+      shapes:
+        - {type: ray, names: [O, A], labels: [O, A], step: 1}
+      step: 2
+  - title: 射线旋转成周角
+    type: demo
+    cycle: 探究新知
+    stem: 射线 OA 继续旋转，OB 和 OA 重合时，形成周角。
+    minutes: 5
+    geo:
+      caption: 射线旋转（周角）
+      anim: rotate
+      sweep: 360
+      duration: 5000
+      objects:
+        - {id: O, type: point, x: 50, y: 55}
+        - {id: A, type: point, x: 86, y: 55}
+      shapes:
+        - {type: ray, names: [O, A], labels: [O, A], step: 1}
+      step: 2
+  - title: 方位角（正北顺时针 40° 到 B）
+    type: demo
+    cycle: 例题精讲
+    stem: 客轮 B 在货轮 O 的北偏东 40° 方向上，射线从正北顺时针转 40° 到达 OB。
+    minutes: 3
+    geo:
+      caption: 方位角（顺时针）
+      anim: rotate
+      sweep: -40
+      endLabel: B
+      duration: 4000
+      objects:
+        - {id: O, type: point, x: 50, y: 55}
+        - {id: N, type: point, x: 50, y: 16}
+        - {id: B, type: point, x: 72, y: 29}
+      shapes:
+        - {type: ray, names: [O, N], labels: [O, 北], step: 1}
+        - {type: ray, names: [O, B], labels: ['', B], step: 2}
+      marks:
+        - {type: angle, at: O, from: 北, to: B, label: 40°, step: 2}
+      step: 2

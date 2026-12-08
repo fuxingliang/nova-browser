@@ -1,0 +1,516 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-axis-triangle-area",
+  "title": "抛物线与坐标轴围成的三角形面积",
+  "subtitle": "先求交点，再定底和高",
+  "problem": {
+    "text": "已知抛物线 \\(y=x^2-4x+3\\) 与 \\(x\\) 轴交于 \\(A、B\\) 两点（\\(A\\) 在 \\(B\\) 左侧），与 \\(y\\) 轴交于点 \\(C\\)。求三角形 \\(ABC\\) 的面积。",
+    "condition": "抛物线与两坐标轴的交点",
+    "note": "二次函数与三角形面积",
+    "marks": [
+      {
+        "text": "与 \\(x\\) 轴交于 \\(A、B\\) 两点（\\(A\\) 在 \\(B\\) 左侧）",
+        "style": "wave",
+        "figure": ["A", "B"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+      },
+      {
+        "text": "与 \\(y\\) 轴交于点 \\(C\\)",
+        "style": "wave",
+        "figure": ["C"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+      },
+      {
+        "text": "求三角形 \\(ABC\\) 的面积",
+        "style": "mark",
+        "figure": ["A", "B", "C"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.5}
+      }
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 6, "yMin": -2, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "三角形 ABC 的面积怎么求？",
+        "hint": "先找底和高",
+        "hintAfter": 3,
+        "answer": "底是 AB，高是点 C 到 x 轴的距离",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先读题。抛物线与 x 轴交于 A、B 两点，A 在 B 的左侧，这是第一组条件。",
+          "show": "抛物线与 \\(x\\) 轴交于 \\(A、B\\) 两点（\\(A\\) 在 \\(B\\) 左侧）"
+        },
+        {
+          "say": "再看它与 y 轴交于点 C。",
+          "show": "与 \\(y\\) 轴交于点 \\(C\\)"
+        },
+        {
+          "say": "要求的是三角形 ABC 的面积。看到三角形面积，你想到哪个公式？",
+          "show": "求三角形 \\(ABC\\) 的面积"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["A", "B"],
+          "label": "先看与 \\(x\\) 轴的两个交点"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["C"],
+          "label": "这是与 \\(y\\) 轴的交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "与x轴交点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+        },
+        {
+          "text": "与y轴交点",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：抛物线与两坐标轴的交点"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "面积 = 底 × 高 ÷ 2"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "A",
+          "points": [{"x": 1, "y": 0, "label": "A(1,0)", "dx": -10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dx": 10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "C",
+          "points": [{"x": 0, "y": 3, "label": "C(0,3)", "dx": -20, "dy": -10}]
+        },
+        {"type": "segment", "id": "AB", "a": "A", "b": "B"},
+        {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+        {"type": "segment", "id": "CA", "a": "C", "b": "A"}
+      ]
+    },
+    {
+      "id": "cond1",
+      "label": "求 A、B",
+      "gap": {
+        "seconds": 10,
+        "label": "A、B 两点的坐标怎么定？",
+        "hint": "解方程后看左右顺序",
+        "hintAfter": 3,
+        "answer": "A(1,0)，B(3,0)",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先求与 x 轴的交点。令 y 等于零，得到方程 x 方减四 x 加三等于零。",
+          "show": "令 \\(y=0\\)：\\(x^2-4x+3=0\\)"
+        },
+        {
+          "say": "因式分解，x 减一乘以 x 减三等于零，所以 x 等于一或 x 等于三。",
+          "show": "\\((x-1)(x-3)=0\\)，得 \\(x_1=1,\\ x_2=3\\)"
+        },
+        {
+          "say": "A 在 B 左侧，所以 A 是一逗号零，B 是三逗号零。",
+          "show": "\\(A(1,0)\\)，\\(B(3,0)\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond1", "sentence": 3, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["A", "B"],
+          "label": "A 在左，B 在右"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond1", "sentence": 3, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["A", "B"]
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "令y等于零",
+          "tone": "key",
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "令 \\(y=0\\)：\\(x^2-4x+3=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\((x-1)(x-3)=0\\Rightarrow x_1=1,\\ x_2=3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "answer",
+          "level": 2,
+          "region": "main",
+          "text": "\\(A(1,0)\\)，\\(B(3,0)\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "A",
+          "points": [{"x": 1, "y": 0, "label": "A(1,0)", "dx": -10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dx": 10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "C",
+          "points": [{"x": 0, "y": 3, "label": "C(0,3)", "dx": -20, "dy": -10}]
+        },
+        {"type": "segment", "id": "AB", "a": "A", "b": "B"},
+        {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+        {"type": "segment", "id": "CA", "a": "C", "b": "A"}
+      ]
+    },
+    {
+      "id": "cond2",
+      "label": "求 C",
+      "gap": {
+        "seconds": 8,
+        "label": "点 C 的纵坐标在面积里表示什么？",
+        "hint": "它到 x 轴的垂线段长度",
+        "hintAfter": 3,
+        "answer": "就是三角形的高",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "再求与 y 轴的交点。令 x 等于零，代入解析式。",
+          "show": "令 \\(x=0\\)：\\(y=3\\)"
+        },
+        {
+          "say": "所以 C 的坐标是零逗号三。",
+          "show": "\\(C(0,3)\\)"
+        },
+        {
+          "say": "现在三角形的三个顶点都找到了。",
+          "show": "三个顶点：\\(A(1,0)\\)，\\(B(3,0)\\)，\\(C(0,3)\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["C"],
+          "label": "C 在 y 轴上"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "C的坐标",
+          "tone": "key",
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "令 \\(x=0\\)：\\(y=3\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "answer",
+          "level": 2,
+          "region": "main",
+          "text": "\\(C(0,3)\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "A",
+          "points": [{"x": 1, "y": 0, "label": "A(1,0)", "dx": -10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dx": 10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "C",
+          "points": [{"x": 0, "y": 3, "label": "C(0,3)", "dx": -20, "dy": -10}]
+        },
+        {"type": "segment", "id": "AB", "a": "A", "b": "B"},
+        {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+        {"type": "segment", "id": "CA", "a": "C", "b": "A"}
+      ]
+    },
+    {
+      "id": "solve",
+      "label": "算面积",
+      "gap": {
+        "seconds": 10,
+        "label": "面积算出来是多少？",
+        "hint": "二分之一乘底乘高",
+        "hintAfter": 3,
+        "answer": "3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "看三角形 ABC，底边 AB 在 x 轴上，长度是三减一等于二。",
+          "show": "\\(AB=3-1=2\\)"
+        },
+        {
+          "say": "高是点 C 到 x 轴的距离，也就是 C 的纵坐标三。",
+          "show": "高 \\(h=3\\)"
+        },
+        {
+          "say": "所以面积等于二分之一乘二乘三，结果是三。",
+          "show": "\\(S_{\\triangle ABC}=\\frac12\\times 2\\times 3=3\\)"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["AB"],
+          "label": "底边 AB 在 \\(x\\) 轴上"
+        },
+        {
+          "at": {"section": "solve", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["C"],
+          "label": "高就是 C 到 \\(x\\) 轴的距离"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "底2高3",
+          "tone": "key",
+          "at": {"section": "solve", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AB=3-1=2\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "高 \\(h=|y_C|=3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(S_{\\triangle ABC}=\\frac12\\times2\\times3=3\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "A",
+          "points": [{"x": 1, "y": 0, "label": "A(1,0)", "dx": -10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dx": 10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "C",
+          "points": [{"x": 0, "y": 3, "label": "C(0,3)", "dx": -20, "dy": -10}]
+        },
+        {"type": "segment", "id": "AB", "a": "A", "b": "B"},
+        {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+        {"type": "segment", "id": "CA", "a": "C", "b": "A"}
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "开口向下的抛物线，面积公式还一样吗？",
+        "hint": "高取绝对值",
+        "hintAfter": 3,
+        "answer": "一样，高取绝对值",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "回顾一下，求抛物线与坐标轴围成的三角形面积，分三步。",
+          "show": "三步：求交点 → 定底边 → 算高"
+        },
+        {
+          "say": "第一步令 y 等于零求 x 轴交点，第二步令 x 等于零求 y 轴交点，第三步用面积公式。",
+          "show": "令 \\(y=0\\) 求 \\(A、B\\)；令 \\(x=0\\) 求 \\(C\\)；\\(S=\\frac12 AB\\cdot |y_C|\\)"
+        },
+        {
+          "say": "注意高取绝对值，因为交点可能在 x 轴下方。",
+          "show": "高取绝对值"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "side",
+          "text": "三步：交点 → 底 → 高"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "令 \\(y=0\\) 求 \\(A、B\\)；令 \\(x=0\\) 求 \\(C\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "高要加绝对值"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "A",
+          "points": [{"x": 1, "y": 0, "label": "A(1,0)", "dx": -10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "B",
+          "points": [{"x": 3, "y": 0, "label": "B(3,0)", "dx": 10, "dy": 30}]
+        },
+        {
+          "type": "points",
+          "id": "C",
+          "points": [{"x": 0, "y": 3, "label": "C(0,3)", "dx": -20, "dy": -10}]
+        },
+        {"type": "segment", "id": "AB", "a": "A", "b": "B"},
+        {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+        {"type": "segment", "id": "CA", "a": "C", "b": "A"}
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\(y=x^2-6x+5\\) 与 \\(x\\) 轴交于 \\(A、B\\)（\\(A\\) 在 \\(B\\) 左侧），与 \\(y\\) 轴交于 \\(C\\)，求三角形 \\(ABC\\) 的面积。",
+      "hint": "先求两根，再找与 \\(y\\) 轴交点",
+      "answer": "10。\\(AB=5-1=4\\)，高 \\(OC=5\\)，面积 \\(=\\frac12\\times4\\times5=10\\)。",
+      "card": "parabola-roots",
+      "params": {"m": 1, "n": 5},
+      "seconds": 22,
+      "replay": "cond1",
+      "replayLabel": "再看求交点"
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "抛物线 \\(y=-x^2+4x-3\\) 与 \\(x\\) 轴交于 \\(A、B\\)（\\(A\\) 在 \\(B\\) 左侧），与 \\(y\\) 轴交于 \\(C\\)，求三角形 \\(ABC\\) 的面积。",
+      "hint": "开口方向变了，底和高各是多少？",
+      "answer": "3。两根仍为 \\(1、3\\)，\\(AB=2\\)，\\(C(0,-3)\\)，高为 3，面积 \\(=\\frac12\\times2\\times3=3\\)。",
+      "seconds": 24,
+      "replay": "solve",
+      "replayLabel": "看底和高"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "在抛物线 \\(y=x^2-4x+3\\) 上找一点 \\(P\\)（异于点 \\(C\\)），使三角形 \\(ABP\\) 的面积等于三角形 \\(ABC\\) 的面积，求 \\(P\\) 的坐标。",
+      "hint": "同底 \\(AB\\)，面积相等说明高相等",
+      "answer": "\\(P(4,3)\\)。同底 \\(AB\\)，面积相等则高相等，\\(P\\) 的纵坐标为 3；代入得 \\(x=0\\) 或 \\(4\\)，去掉 \\(C\\) 得 \\(P(4,3)\\)。",
+      "seconds": 30,
+      "replay": "solve",
+      "replayLabel": "看面积相等"
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "x=1 时 y=0", "expr": "1**2-4*1+3", "expect": "0"},
+    {"type": "value_at", "label": "x=3 时 y=0", "expr": "3**2-4*3+3", "expect": "0"},
+    {"type": "value_at", "label": "三角形面积", "expr": "(3-1)*3/2", "expect": "3"}
+  ]
+}

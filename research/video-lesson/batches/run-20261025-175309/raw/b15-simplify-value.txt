@@ -1,0 +1,274 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "fraction-simplify-evaluate",
+  "title": "分式化简求值",
+  "subtitle": "先分解，再约分，最后代入",
+  "problem": {
+    "text": "先化简，再求值：\\(\\dfrac{x^2-4}{x^2-4x+4} \\div \\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)。",
+    "condition": "x=3；分母与除式均不能为零",
+    "note": "分式化简求值",
+    "marks": [
+      {
+        "text": "\\(\\dfrac{x^2-4}{x^2-4x+4} \\div \\dfrac{x+2}{x-2}\\)",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "read", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\(x=3\\)",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "read", "sentence": 1, "frac": 0.78}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "read",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这道题先做什么？",
+        "hint": "先看分子分母能不能分解",
+        "hintAfter": 3,
+        "answer": "先因式分解，再化简",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们先读题：先化简，再求值。题目给了一个分式除法，最后要把 x 等于三代入。",
+          "show": "先化简，再求值：\\(\\dfrac{x^2-4}{x^2-4x+4} \\div \\dfrac{x+2}{x-2}\\)，其中 \\(x=3\\)。"
+        },
+        {
+          "say": "注意两个分母：一个是 x 平方减四 x 加四，另一个是 x 减二；它们都含有 x 减二这个因式。",
+          "show": "观察分母：\\(x^2-4x+4=(x-2)^2\\)，\\(x-2\\)。"
+        },
+        {
+          "say": "还要记住，分式有意义的条件是分母不为零，所以 x 不能等于二，也不能等于负二。",
+          "show": "隐含条件：\\(x\\neq 2\\) 且 \\(x\\neq -2\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题"},
+        {"sentence": 3, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "先看分母，再想因式"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "\\(x\\neq 2\\)，\\(x\\neq -2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "factor",
+      "label": "分解因式",
+      "gap": {
+        "seconds": 10,
+        "label": "分子 x 平方减四可以写成什么？",
+        "hint": "用平方差公式",
+        "hintAfter": 3,
+        "answer": "\\((x+2)(x-2)\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看第一个分式的分子：x 平方减四，这是平方差，可以写成 x 加二乘以 x 减二。",
+          "show": "\\(x^2-4=(x+2)(x-2)\\)。"
+        },
+        {
+          "say": "分母 x 平方减四 x 加四，是一个完全平方式，写成 x 减二的平方。",
+          "show": "\\(x^2-4x+4=(x-2)^2\\)。"
+        },
+        {
+          "say": "所以第一个分式变成 x 加二乘以 x 减二，除以 x 减二的平方。",
+          "show": "\\(\\dfrac{x^2-4}{x^2-4x+4}=\\dfrac{(x+2)(x-2)}{(x-2)^2}\\)。"
+        },
+        {
+          "say": "这里可以先约掉一个 x 减二，得到 x 减二分之 x 加二。",
+          "show": "约分得 \\(\\dfrac{x+2}{x-2}\\)（\\(x\\neq 2\\)）。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 3, "region": "main", "text": "第一步：因式分解"},
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-4=(x+2)(x-2)\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-4x+4=(x-2)^2\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "原式 \\(=\\dfrac{(x+2)(x-2)}{(x-2)^2}\\)"},
+        {"sentence": 4, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "约分得 \\(\\dfrac{x+2}{x-2}\\)（\\(x\\neq 2\\)）"},
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "平方差：\\(a^2-b^2=(a+b)(a-b)\\)"},
+        {"sentence": 2, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "完全平方：\\(a^2-2ab+b^2=(a-b)^2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "divide",
+      "label": "除法转乘法",
+      "gap": {
+        "seconds": 12,
+        "label": "除以 \\((x+2)/(x-2)\\) 等于乘什么？",
+        "hint": "把除数的分子分母颠倒",
+        "hintAfter": 4,
+        "answer": "乘以 \\((x-2)/(x+2)\\)",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "接下来处理除号。除以一个分式，等于乘以它的倒数。",
+          "show": "\\(\\div \\dfrac{x+2}{x-2} = \\times \\dfrac{x-2}{x+2}\\)。"
+        },
+        {
+          "say": "把上一步约分的结果和这个倒数相乘，注意 x 减二和 x 减二约掉，x 加二和 x 加二约掉。",
+          "show": "\\(\\dfrac{x+2}{x-2}\\times\\dfrac{x-2}{x+2}=1\\)。"
+        },
+        {
+          "say": "所以整个式子化简后就是常数一，但前提是 x 不等于二，也不等于负二。",
+          "show": "原式化简为 \\(1\\)（\\(x\\neq \\pm 2\\)）。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 3, "region": "main", "text": "第二步：除法变乘法"},
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(\\div\\dfrac{x+2}{x-2}=\\times\\dfrac{x-2}{x+2}\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "原式 \\(=\\dfrac{x+2}{x-2}\\times\\dfrac{x-2}{x+2}\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "化简结果：\\(1\\)（\\(x\\neq \\pm 2\\)）"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "除式不为零：\\(x\\neq -2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "substitute",
+      "label": "代入求值",
+      "gap": {
+        "seconds": 10,
+        "label": "x 等于三时，原式的值是多少？",
+        "hint": "化简结果已经是一，直接代入",
+        "hintAfter": 3,
+        "answer": "1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "现在求值。题目要求当 x 等于三时，求原式的值。",
+          "show": "当 \\(x=3\\) 时，求原式的值。"
+        },
+        {
+          "say": "先检查 x 等于三是否满足隐含条件：三不等于二，也不等于负二，所以可以代入。",
+          "show": "\\(x=3\\) 满足 \\(x\\neq \\pm 2\\)。"
+        },
+        {
+          "say": "把三代入化简后的结果，原式等于一。",
+          "show": "原式 \\(=1\\)。"
+        },
+        {
+          "say": "注意不能把三直接代进原来的分母，因为原式里有 x 减二的平方，先化简再代入更安全。",
+          "show": "先化简，再代入，避免繁算。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "step", "level": 3, "region": "main", "text": "第三步：代入求值"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x=3\\)，且 \\(3\\neq \\pm 2\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "当 \\(x=3\\) 时，原式 \\(=1\\)"},
+        {"sentence": 4, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "先化简，再代入"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "这节课最容易错的地方是什么？",
+        "hint": "除号变乘法时，倒数是哪个分式？",
+        "hintAfter": 3,
+        "answer": "除式的倒数，以及分母不能为零",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后小结一下：分式化简的顺序是，先分解因式，再把除法变乘法，最后约分。",
+          "show": "化简顺序：分解因式 → 除法变乘法 → 约分。"
+        },
+        {
+          "say": "特别要小心除号变成乘号时，倒数是除数的倒数，不要把被除数也倒过来。",
+          "show": "\\(a\\div\\dfrac{b}{c}=a\\times\\dfrac{c}{b}\\)。"
+        },
+        {
+          "say": "还有，分式有意义的条件不能丢；本题 x 不能等于正负二。",
+          "show": "隐含条件：\\(x\\neq \\pm 2\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "④ 小结"},
+        {"sentence": 1, "kind": "step", "role": "step", "level": 3, "region": "main", "text": "化简顺序：分解因式 → 除法变乘法 → 约分"},
+        {"sentence": 2, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "除以分式 = 乘它的倒数"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "答案要带隐含条件"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "x=3 时原式=1",
+      "expr": "((3**2-4)/(3**2-4*3+4)) / ((3+2)/(3-2))",
+      "expect": "1"
+    },
+    {
+      "type": "value_at",
+      "label": "x=4 时原式=1",
+      "expr": "((4**2-4)/(4**2-4*4+4)) / ((4+2)/(4-2))",
+      "expect": "1"
+    },
+    {
+      "type": "value_at",
+      "label": "x=5 时原式=1",
+      "expr": "((5**2-4)/(5**2-4*5+4)) / ((5+2)/(5-2))",
+      "expect": "1"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "化简并求值：\\(\\dfrac{x^2-9}{x^2-6x+9}\\div\\dfrac{x+3}{x-3}\\)，其中 \\(x=4\\)。",
+      "hint": "先把分子分母分解因式，再把除法变乘法。",
+      "answer": "原式 \\(=1\\)。因为 \\(\\dfrac{(x+3)(x-3)}{(x-3)^2}\\times\\dfrac{x-3}{x+3}=1\\)。",
+      "seconds": 22,
+      "replay": "factor",
+      "replayLabel": "回顾因式分解"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若 \\(\\dfrac{x^2-4}{x^2-4x+4}\\div\\dfrac{x+2}{x-2}\\) 有意义，求 \\(x\\) 的取值范围。",
+      "hint": "分母不能为零，除式也不能为零。",
+      "answer": "\\(x\\neq 2\\) 且 \\(x\\neq -2\\)。因为原式分母含 \\(x-2\\)，除式的分子含 \\(x+2\\)。",
+      "seconds": 20,
+      "replay": "read",
+      "replayLabel": "回顾隐含条件"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "先化简 \\(\\dfrac{x^2-4}{x^2-4x+4}\\div\\dfrac{x+2}{x-2}\\)，再求当 \\(x^2-5x+6=0\\) 时的值。",
+      "hint": "先解方程，注意舍去使分母为零的根。",
+      "answer": "化简得 \\(1\\)；方程两根为 \\(2,3\\)，但 \\(x\\neq 2\\)，所以 \\(x=3\\)，原式 \\(=1\\)。",
+      "seconds": 28,
+      "replay": "summary",
+      "replayLabel": "回顾易错点"
+    }
+  ]
+}

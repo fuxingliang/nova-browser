@@ -1,0 +1,273 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "quadratic-max-vertex-form",
+  "title": "二次函数的最大值",
+  "subtitle": "配方定顶点，开口定最值",
+  "problem": {
+    "text": "已知二次函数 \\(y=-x^2+4x+5\\)。求它的最大值，并说明此时 \\(x\\) 的值。",
+    "condition": "二次项系数 \\(a=-1<0\\)，抛物线开口向下",
+    "note": "二次函数最值 · 配方求顶点",
+    "marks": [
+      {
+        "text": "\\(y=-x^2+4x+5\\)",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "最大值",
+        "style": "mark",
+        "figure": ["vertex"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.55}
+      }
+    ]
+  },
+  "figure": {"xMin": -6, "xMax": 8, "yMin": -6, "yMax": 13},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这条抛物线开口朝哪边？",
+        "hint": "看二次项系数的正负",
+        "hintAfter": 3,
+        "answer": "开口向下，所以有最大值",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "已知二次函数 y 等于负 x 平方加四 x 加五，要求它的最大值，还要说出此时 x 等于几。",
+          "show": "已知二次函数 \\(y=-x^2+4x+5\\)，求它的最大值，并说明此时 \\(x\\) 的值。"
+        },
+        {
+          "say": "先看二次项系数，是负一，小于零，所以抛物线开口向下，顶点就是图象的最高点。",
+          "show": "\\(a=-1<0\\)，抛物线开口向下，顶点是最高点。"
+        },
+        {
+          "say": "也就是说，这个函数的最大值一定在顶点处取到，我们的任务就是把这个顶点找出来。",
+          "show": "最大值一定在顶点处取到 —— 目标是求顶点。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["curve"],
+          "label": "先看这条抛物线的开口方向"
+        }
+      ],
+      "figureNotes": [
+        {"text": "① 开口向下", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.3}},
+        {"text": "② 顶点最高", "tone": "key", "at": {"section": "intro", "sentence": 3, "frac": 0.3}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题 · 定开口"},
+        {"sentence": 2, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "\\(a=-1<0\\)，抛物线开口向下，有最大值", "figure": ["curve"]},
+        {"sentence": 3, "kind": "step", "role": "tip", "level": 3, "region": "side", "text": "口诀：开口向下 → 顶点最高 → 有最大值"}
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": -1, "b": 4, "c": 5},
+        {
+          "type": "points",
+          "id": "roots",
+          "points": [
+            {"x": -1, "y": 0, "label": "A(-1,0)", "dx": -18, "dy": 28},
+            {"x": 5, "y": 0, "label": "B(5,0)", "dx": 12, "dy": 28}
+          ]
+        },
+        {
+          "type": "points",
+          "id": "vertex",
+          "points": [
+            {"x": 2, "y": 9, "label": "P(2,9)", "dx": 14, "dy": -16}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "label": "配方",
+      "gap": {
+        "seconds": 9,
+        "label": "配方后 x 减二的平方最小是几？",
+        "hint": "平方数总是不小于零",
+        "hintAfter": 3,
+        "answer": "最小是 0，所以 y 最大是 9",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "现在开始配方。先把前两项提一个负号出来，写成 y 等于负的，x 平方减四 x，再整体加五。",
+          "show": "\\(y=-x^2+4x+5=-(x^2-4x)+5\\)"
+        },
+        {
+          "say": "括号里配成完全平方，加四再减四，于是 y 等于负的 x 减二的平方，加四再加五。",
+          "show": "\\(y=-(x^2-4x+4)+4+5=-(x-2)^2+9\\)"
+        },
+        {
+          "say": "这样就得到了顶点式，顶点是二逗号九，也就是 x 等于二时，y 等于九。",
+          "show": "顶点式 \\(y=-(x-2)^2+9\\)，顶点 \\(P(2,9)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "complete", "sentence": 3, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["vertex"],
+          "label": "配方结果就落在最高点上"
+        }
+      ],
+      "figureNotes": [
+        {"text": "③ 顶点二逗号九", "tone": "key", "at": {"section": "complete", "sentence": 3, "frac": 0.4}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(y=-x^2+4x+5=-(x^2-4x)+5\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(y=-(x^2-4x+4)+4+5=-(x-2)^2+9\\)"},
+        {"sentence": 3, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "顶点 \\(P(2,9)\\)", "figure": ["vertex"]},
+        {"sentence": 2, "kind": "step", "role": "warn", "level": 3, "region": "side", "text": "配方加的四要乘括号外的 \\(-1\\)，所以外面补 \\(+4\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "graph",
+      "label": "看图象",
+      "gap": {
+        "seconds": 8,
+        "label": "函数的最大值到底是几？",
+        "hint": "看顶点纵坐标",
+        "hintAfter": 3,
+        "answer": "最大值是 9，此时 x 等于 2",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "请看图形。抛物线开口向下，从顶点往两边一路往下走，最高点就是顶点 P。",
+          "show": "图象开口向下，最高点是顶点 \\(P(2,9)\\)。"
+        },
+        {
+          "say": "当 x 等于二时，y 取得最大值九；x 偏离二越多，y 就越小。",
+          "show": "\\(x=2\\) 时 \\(y\\) 最大，最大值为 9。"
+        },
+        {
+          "say": "所以这个函数的最大值是九，取得最大值时 x 等于二。",
+          "show": "最大值是 9，此时 \\(x=2\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "graph", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["vertex", "curve"],
+          "label": "顶点就是整条曲线的最高点"
+        }
+      ],
+      "tones": [
+        {"at": {"section": "graph", "sentence": 1, "frac": 0.2}, "tone": "angle", "figure": ["curve"]},
+        {"at": {"section": "graph", "sentence": 2, "frac": 0.2}, "tone": "right", "figure": ["vertex"]},
+        {"at": {"section": "graph", "sentence": 2, "frac": 0.6}, "tone": "equal", "figure": ["roots"]}
+      ],
+      "figureNotes": [
+        {"text": "④ 最高点 P", "tone": "key", "at": {"section": "graph", "sentence": 1, "frac": 0.4}},
+        {"text": "⑤ 两端下落", "tone": "tip", "at": {"section": "graph", "sentence": 2, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "开口向下，顶点是最高点", "figure": ["curve", "vertex"]},
+        {"sentence": 2, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "\\(-(x-2)^2\\le 0\\)，故 \\(y\\le 9\\)"},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "最大值是 9，此时 \\(x=2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 7,
+        "label": "如果开口向上，顶点还对应最大值吗？",
+        "hint": "开口向上时顶点是最低点",
+        "hintAfter": 3,
+        "answer": "不是，那时顶点对应最小值",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "小结一下：二次函数求最值，三步走，先定开口方向，再求顶点，最后读顶点的纵坐标。",
+          "show": "求最值三步：定开口 → 求顶点 → 读纵坐标。"
+        },
+        {
+          "say": "把函数写成 a 倍 x 减 h 的平方加 k 以后，开口向下时最大值就是 k，开口向上时最小值就是 k。",
+          "show": "\\(y=a(x-h)^2+k\\)：\\(a<0\\) 时 \\(y_{\\max}=k\\)；\\(a>0\\) 时 \\(y_{\\min}=k\\)。"
+        },
+        {
+          "say": "记住这个套路，换一个函数也照样能做出来。",
+          "show": "换一个二次函数，方法完全一样。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["vertex", "curve"],
+          "label": "顶点式里的 k 就是最值"
+        }
+      ],
+      "figureNotes": [
+        {"text": "⑥ 最值即 k", "tone": "key", "at": {"section": "summary", "sentence": 2, "frac": 0.4}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "tip", "level": 3, "region": "side", "text": "三步：定开口 → 求顶点 → 读纵坐标"},
+        {"sentence": 2, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "\\(y=a(x-h)^2+k\\)：\\(a<0\\) 时 \\(y_{\\max}=k\\)；\\(a>0\\) 时 \\(y_{\\min}=k\\)"},
+        {"sentence": 3, "kind": "step", "role": "tip", "level": 3, "region": "side", "text": "易错：开口向上时顶点是最低点，别再说成最大值"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "顶点纵坐标 y=9", "expr": "-2**2+4*2+5", "expect": "9"},
+    {"type": "value_at", "label": "对称轴 x=2", "expr": "-4/(2*(-1))", "expect": "2"},
+    {"type": "value_at", "label": "x=-1 时 y=0", "expr": "-(-1)**2+4*(-1)+5", "expect": "0"},
+    {"type": "value_at", "label": "x=5 时 y=0", "expr": "-(5)**2+4*5+5", "expect": "0"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "求二次函数 \\(y=-x^2+6x-5\\) 的最大值，并指出此时 \\(x\\) 的值。",
+      "hint": "先配方成顶点式，再看开口方向",
+      "answer": "\\(y=-(x-3)^2+4\\)，最大值是 4，此时 \\(x=3\\)",
+      "seconds": 22,
+      "replay": "complete",
+      "replayLabel": "再看配方",
+      "card": "parabola-vertex",
+      "params": {"m": 1, "n": 5}
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知二次函数图象开口向下，顶点是 \\((2,9)\\)，且二次项系数为 \\(-1\\)，求它的表达式。",
+      "hint": "从顶点式 \\(y=a(x-h)^2+k\\) 出发",
+      "answer": "\\(y=-(x-2)^2+9\\)，展开就是 \\(y=-x^2+4x+5\\)",
+      "seconds": 25,
+      "replay": "graph",
+      "replayLabel": "回看顶点"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "直线 \\(y=k\\) 与抛物线 \\(y=-x^2+4x+5\\) 有两个不同的交点，求 \\(k\\) 的取值范围。",
+      "hint": "直线要落在最高点的下方",
+      "answer": "\\(k<9\\)。因为抛物线最高点是 \\((2,9)\\)，直线在它下方就与图象交于两点",
+      "seconds": 28,
+      "replay": "graph",
+      "replayLabel": "看顶点高度"
+    }
+  ]
+}

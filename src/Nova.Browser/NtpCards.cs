@@ -18,14 +18,27 @@ public sealed class NtpCard
 }
 
 /// <summary>
-/// NTP 卡片数据：持久化到 %LocalAppData%\Nova\ntp-cards.json，与 WebView2 浏览数据
+/// NTP 卡片数据：按"档案"分文件保存在 %LocalAppData%\Nova\ 下，与 WebView2 浏览数据
 /// 分离存储（一键清理不会误删用户配置的卡片）。
+///
+/// 档案与校园账号绑定（见 <see cref="DataProfiles"/>）：
+/// - local：未登录时的本机卡片（ntp-cards.json）
+/// - u{user_no}：某校园账号的卡片（ntp-cards.u123.json）
+/// 账号档案始终保存在本机磁盘上，退出登录不会删除 —— 即使服务器到期或不可用，
+/// 老师的卡片依然在本地可用（云端同步只是手动推送/拉取的副本）。
 /// </summary>
 public static class NtpCards
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Nova", "ntp-cards.json");
+    private const string LocalProfile = "local";
+    private static string _profile = LocalProfile;
+
+    public static bool IsLocalProfile => _profile == LocalProfile;
+
+    private static string Dir => App.DataRoot;
+
+    private static string FilePath => _profile == LocalProfile
+        ? Path.Combine(Dir, "ntp-cards.json")
+        : Path.Combine(Dir, "ntp-cards." + _profile + ".json");
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -39,13 +52,48 @@ public static class NtpCards
     /// <summary>发给 NTP 页面的 JSON 数组字符串（camelCase 键）。</summary>
     public static string ToJson() => JsonSerializer.Serialize(_cards, JsonOpts);
 
+    /// <summary>
+    /// 切换数据档案（启动 / 登录 / 退出 / 换账号时由 <see cref="DataProfiles"/> 调用）。返回是否发生变化。
+    /// 规则：
+    /// - 目标档案已存在 → 读它；
+    /// - 从本机档案首次切到账号档案 → 以本机卡片为起点（首次登录不会"丢"卡片）；
+    /// - 其它情况（换账号、或本机档案不存在）→ 用默认卡片。
+    /// 退出登录只是切回本机档案，账号档案文件仍留在磁盘上。
+    /// </summary>
+    public static bool SetProfile(string profile)
+    {
+        profile = string.IsNullOrWhiteSpace(profile) ? LocalProfile : profile.Trim();
+        if (profile == _profile) return false;
+        var previous = _cards;
+        var fromLocal = _profile == LocalProfile;
+        _profile = profile;
+        if (File.Exists(FilePath))
+        {
+            _cards = Load();
+        }
+        else if (profile != LocalProfile && fromLocal)
+        {
+            _cards = new List<NtpCard>(previous); // 首次登录：以本机卡片为起点
+            Persist();
+        }
+        else
+        {
+            _cards = Defaults();
+        }
+        return true;
+    }
+
     public static void Save(IEnumerable<NtpCard> cards)
     {
         _cards = new List<NtpCard>(cards);
+        Persist();
+    }
+
+    private static void Persist()
+    {
         try
         {
-            var dir = Path.GetDirectoryName(FilePath);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            Directory.CreateDirectory(Dir);
             File.WriteAllText(FilePath,
                 JsonSerializer.Serialize(_cards, new JsonSerializerOptions
                 {

@@ -1,0 +1,410 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "rt-altitude-area",
+  "title": "直角三角形斜边上的高",
+  "subtitle": "等面积法：两直角边之积 ÷ 斜边",
+  "problem": {
+    "text": "在 Rt\\(\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于点 \\(D\\)，\\(AC=3\\)，\\(BC=4\\)，求 \\(CD\\) 的长。",
+    "condition": "\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)，\\(AC=3\\)，\\(BC=4\\)",
+    "note": "直角三角形 · 斜边上的高 · 等面积法",
+    "marks": [
+      {
+        "text": "\\(\\angle C=90^\\circ\\)",
+        "style": "wave",
+        "figure": ["A", "C", "B", "ra-c"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\(CD\\perp AB\\)",
+        "style": "wave",
+        "figure": ["CD", "AB"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+      },
+      {
+        "text": "\\(AC=3\\)，\\(BC=4\\)",
+        "style": "wave",
+        "figure": ["CA", "CB"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.3}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 6, "yMin": -1.5, "yMax": 4.5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "AB 是斜边还是直角边？为什么？",
+        "hint": "看它正对着哪一个角",
+        "hintAfter": 3,
+        "answer": "斜边，因为 ∠C=90° 正对着它",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看图。三角形 ABC 是直角三角形，角 C 等于九十度，所以 AB 就是斜边。",
+          "show": "在 Rt\\(\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，所以 \\(AB\\) 是斜边。"
+        },
+        {
+          "say": "题目还说，CD 垂直于 AB，垂足是 D，这条 CD 就是斜边上的高。",
+          "show": "\\(CD\\perp AB\\) 于 \\(D\\)，\\(CD\\) 是斜边上的高。"
+        },
+        {
+          "say": "已知两条直角边，AC 等于三，BC 等于四，要求的正是这条高的长。",
+          "show": "\\(AC=3\\)，\\(BC=4\\)，求 \\(CD\\) 的长。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["CA", "CB", "AB"],
+          "label": "先看这个直角三角形"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["CD", "AB", "D"],
+          "label": "CD 就是斜边上的高"
+        }
+      ],
+      "figureNotes": [
+        {"text": "直角在 C", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.5}},
+        {"text": "CD 是高", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.6}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.55},
+          "tone": "right",
+          "figure": ["ra-c", "CA", "CB"]
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.55},
+          "tone": "right",
+          "figure": ["CD", "AB", "ra-d"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "见直角想勾股，求高想面积"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "C", "type": "point", "x": 0, "y": 0, "label": "C"},
+            {"id": "A", "type": "point", "x": 0, "y": 3, "label": "A"},
+            {"id": "B", "type": "point", "x": 4, "y": 0, "label": "B"},
+            {"id": "CA", "type": "segment", "a": "C", "b": "A", "sentence": 1},
+            {"id": "CB", "type": "segment", "a": "C", "b": "B", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "ra-c", "type": "rightAngle", "atPoint": "C", "from": "A", "to": "B", "sentence": 1},
+            {"id": "D", "type": "foot", "from": "C", "a": "A", "b": "B", "label": "D", "sentence": 2},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 2},
+            {"id": "ra-d", "type": "rightAngle", "atPoint": "D", "from": "C", "to": "B", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyth",
+      "label": "求斜边",
+      "sentences": [
+        {
+          "say": "要求这条高，先把斜边 AB 求出来。",
+          "show": "先求斜边 \\(AB\\)。"
+        },
+        {
+          "say": "直角三角形里，两条直角边的平方和等于斜边的平方，这就是勾股定理。",
+          "show": "勾股定理：\\(AB^2=AC^2+BC^2\\)。"
+        },
+        {
+          "say": "代入三和四，AB 的平方等于九加十六，也就是二十五，所以 AB 等于五。",
+          "show": "\\(AB=\\sqrt{3^2+4^2}=\\sqrt{25}=5\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "pyth", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["AB"],
+          "label": "先看斜边 AB"
+        }
+      ],
+      "figureNotes": [
+        {"text": "斜边得 5", "tone": "key", "at": {"section": "pyth", "sentence": 3, "frac": 0.5}}
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 求斜边"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "勾股定理：\\(AB^2=AC^2+BC^2\\)",
+          "figure": ["AB", "CA", "CB"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(AB=\\sqrt{3^2+4^2}=\\sqrt{25}=5\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "area",
+      "label": "面积搭桥",
+      "gap": {
+        "seconds": 9,
+        "label": "同一个三角形，面积能列几个式子？",
+        "hint": "换一条底，就换一个高",
+        "hintAfter": 4,
+        "answer": "两个：二分之一乘三乘四，与二分之一乘五乘 CD",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "斜边是五，可 CD 是高，它不在任何一个已知两边的小直角三角形里，直接求不好求，怎么办？",
+          "show": "\\(AB=5\\)，怎样求高 \\(CD\\)？"
+        },
+        {
+          "say": "换个角度：同一个三角形，面积只有一种，但算法可以有两种。用两条直角边算，面积是二分之一乘三乘四；用斜边和斜边上的高算，面积是二分之一乘五乘 CD。",
+          "show": "\\(S_{\\triangle ABC}=\\frac12 AC\\cdot BC=\\frac12 AB\\cdot CD\\)。"
+        },
+        {
+          "say": "两种算法算的是同一块面积，把它们写成等式。",
+          "show": "\\(\\frac12\\times3\\times4=\\frac12\\times5\\cdot CD\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "area", "sentence": 2, "frac": 0.4},
+          "seconds": 7,
+          "figure": ["CA", "CB", "AB", "CD"],
+          "label": "同一个三角形，两种算法"
+        }
+      ],
+      "figureNotes": [
+        {"text": "面积搭桥", "tone": "key", "at": {"section": "area", "sentence": 2, "frac": 0.5}}
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "question",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "③ 用面积把 \\(CD\\) 和已知边连起来"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "等面积：\\(\\frac12 AC\\cdot BC=\\frac12 AB\\cdot CD\\)",
+          "figure": ["CD", "AB"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\frac12\\times3\\times4=\\frac12\\times5\\cdot CD\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "面积只有一种，算法可以有两种"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "算高",
+      "sentences": [
+        {
+          "say": "两边同时乘二，得到三乘四等于五乘 CD，也就是十二等于五 CD。",
+          "show": "\\(3\\times4=5\\,CD\\)，即 \\(12=5\\,CD\\)。"
+        },
+        {
+          "say": "所以 CD 等于五分之十二，写成小数是二点四。",
+          "show": "\\(CD=\\frac{12}{5}=2.4\\)。"
+        },
+        {
+          "say": "顺手检验一下：斜边上的高一定比两条直角边都短，二点四小于三，也小于四，结果合理。",
+          "show": "检验：\\(CD<AC\\)，\\(CD<BC\\)，结果合理。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "solve", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["CD"],
+          "label": "这就是斜边上的高"
+        }
+      ],
+      "figureNotes": [
+        {"text": "高是 2.4", "tone": "key", "at": {"section": "solve", "sentence": 2, "frac": 0.5}}
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(12=5\\,CD\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(CD=\\frac{AC\\cdot BC}{AB}=\\frac{12}{5}=2.4\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "检验：高比两直角边都短，2.4<3，2.4<4"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 9,
+        "label": "如果两条直角边是 6 和 8，高是多少？",
+        "hint": "先求斜边，再用刚才的结论",
+        "hintAfter": 3,
+        "answer": "斜边 10，高是 4.8",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "回头看这道题，难的不是计算，而是想不到用面积。",
+          "show": "关键：用面积搭桥。"
+        },
+        {
+          "say": "由此还能记住一个结论：直角三角形斜边上的高，等于两条直角边的积，除以斜边。",
+          "show": "\\(CD=\\frac{AC\\cdot BC}{AB}\\)。"
+        },
+        {
+          "say": "比如两条直角边换成六和八，斜边就是十，高就是四点八，你可以自己算一遍。",
+          "show": "若 \\(AC=6\\)，\\(BC=8\\)，则 \\(AB=10\\)，\\(CD=4.8\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["CA", "CB", "AB", "CD"],
+          "label": "记住这条关系"
+        }
+      ],
+      "figureNotes": [
+        {"text": "高＝积÷斜边", "tone": "key", "at": {"section": "summary", "sentence": 2, "frac": 0.6}}
+      ],
+      "tones": [],
+      "board": [
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "斜边上的高 = 两直角边之积 ÷ 斜边"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "angle", "label": "∠ACB = 90°", "at": "C", "from": "A", "to": "B", "expect": 90},
+    {"type": "geom", "op": "perpendicular", "label": "CD ⊥ AB", "a": "C", "b": "D", "c": "A", "d": "B"},
+    {"type": "geom", "op": "collinear", "label": "A、D、B 三点共线", "points": ["A", "D", "B"]},
+    {"type": "geom", "op": "angle", "label": "∠CDB = 90°", "at": "D", "from": "C", "to": "B", "expect": 90},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "在 Rt\\(\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)，\\(AC=6\\)，\\(BC=8\\)，求 \\(CD\\) 的长。",
+      "hint": "先求斜边，再用面积法",
+      "answer": "\\(AB=10\\)，\\(CD=\\frac{6\\times8}{10}=4.8\\)",
+      "seconds": 25,
+      "replay": "area",
+      "replayLabel": "再看面积法"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "在 Rt\\(\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)，已知 \\(AB=5\\)，\\(CD=\\frac{12}{5}\\)，求 \\(\\triangle ABC\\) 的面积。",
+      "hint": "面积只需要一条底和它对应的高",
+      "answer": "\\(S=\\frac12\\times5\\times\\frac{12}{5}=6\\)，也就是 \\(\\frac12 AC\\cdot BC=6\\)",
+      "seconds": 30,
+      "replay": "solve",
+      "replayLabel": "回看求解那一步"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在 Rt\\(\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于 \\(D\\)，\\(AC=3\\)，\\(BC=4\\)，再取 \\(AB\\) 的中点 \\(M\\)，求 \\(DM\\) 的长。",
+      "hint": "先求 AD，再用中点把 AB 分成两半",
+      "answer": "\\(AD=\\frac{9}{5}\\)，\\(AM=\\frac{5}{2}\\)，所以 \\(DM=\\frac{5}{2}-\\frac{9}{5}=\\frac{7}{10}\\)",
+      "seconds": 40,
+      "replay": "summary",
+      "replayLabel": "回看结论"
+    }
+  ]
+}

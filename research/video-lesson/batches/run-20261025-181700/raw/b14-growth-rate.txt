@@ -1,0 +1,354 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "price-reduction-twice",
+  "title": "连续两次降价问题",
+  "subtitle": "设元建模 · 开方取舍",
+  "problem": {
+    "text": "某商品原价 200 元，连续两次降价后售价为 162 元，且两次降价的百分率相同。求每次降价的百分率。",
+    "condition": "两次降价的百分率相同",
+    "note": "一元二次方程的应用 · 降低率问题",
+    "marks": [
+      {
+        "text": "连续两次降价后售价为 162 元",
+        "style": "wave",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.55
+        }
+      },
+      {
+        "text": "两次降价的百分率相同",
+        "style": "mark",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 2,
+          "frac": 0.3
+        }
+      },
+      {
+        "text": "求每次降价的百分率",
+        "style": "wave",
+        "figure": [],
+        "at": {
+          "section": "intro",
+          "sentence": 3,
+          "frac": 0.5
+        }
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -5,
+    "yMax": 5
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "single",
+    "regions": [
+      {
+        "id": "main",
+        "title": "主板书 · 规范过程",
+        "width": 1
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "两次降价，价格是怎么变化的？",
+        "hint": "第一次降价后乘一减 x",
+        "hintAfter": 3,
+        "answer": "连续乘两次一减 x",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "某商品原价二百元，连续两次降价后售价一百六十二元，且两次降价的百分率相同。",
+          "show": "某商品原价 \\(200\\) 元，连续两次降价后售价为 \\(162\\) 元，且两次降价的百分率相同。"
+        },
+        {
+          "say": "我们先抓住关键词：连续两次、百分率相同。",
+          "show": "关键词：连续两次、百分率相同。"
+        },
+        {
+          "say": "要求的是每次降价的百分率，可以设为 x。",
+          "show": "设每次降价的百分率为 \\(x\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：原价 \\(200\\) 元，两次降价后 \\(162\\) 元，百分率相同"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "设每次降价的百分率为 \\(x\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "model",
+      "label": "建模",
+      "gap": {
+        "seconds": 10,
+        "label": "怎样用式子表示两次降价后的售价？",
+        "hint": "降价一次乘一减 x，连续两次就乘两次",
+        "hintAfter": 4,
+        "answer": "二百乘以一减 x 的平方等于一百六十二",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "第一次降价，是在原价二百元的基础上乘一减 x。",
+          "show": "第一次降价后售价：\\(200(1-x)\\)。"
+        },
+        {
+          "say": "所以第一次降价后的售价是二百乘以一减 x。",
+          "show": "第一次降价后：\\(200(1-x)\\)。"
+        },
+        {
+          "say": "第二次降价，再乘一次一减 x，于是得到二百乘以一减 x 的平方。",
+          "show": "第二次降价后：\\(200(1-x)^2\\)。"
+        },
+        {
+          "say": "它等于一百六十二元，这样我们就列出了方程。",
+          "show": "列方程：\\(200(1-x)^2=162\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "第一次降价后：\\(200(1-x)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "第二次降价后：\\(200(1-x)^2\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "方程：\\(200(1-x)^2=162\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解方程",
+      "gap": {
+        "seconds": 12,
+        "label": "一减 x 为什么只取零点九？",
+        "hint": "降价百分率在零到一之间",
+        "hintAfter": 4,
+        "answer": "一减 x 必须是正数",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "方程两边同时除以二百，得到一减 x 的平方等于零点八一。",
+          "show": "两边除以 \\(200\\)：\\((1-x)^2=0.81\\)。"
+        },
+        {
+          "say": "开平方，一减 x 等于正负零点九。",
+          "show": "开平方：\\(1-x=\\pm 0.9\\)。"
+        },
+        {
+          "say": "因为降价百分率小于一，所以一减 x 是正数，负的舍去。",
+          "show": "因为 \\(0<x<1\\)，所以 \\(1-x>0\\)，取 \\(1-x=0.9\\)。"
+        },
+        {
+          "say": "于是 x 等于零点一，也就是百分之十。",
+          "show": "\\(x=0.1=10\\%\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "两边除以 \\(200\\)：\\((1-x)^2=0.81\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "开平方：\\(1-x=\\pm 0.9\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "降价百分率 \\(0<x<1\\)，取 \\(1-x=0.9\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(x=0.1=10\\%\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验与小结",
+      "gap": {
+        "seconds": 8,
+        "label": "怎样快速检验答案？",
+        "hint": "把百分之十代回去算两次",
+        "hintAfter": 3,
+        "answer": "二百乘零点九再乘零点九等于一百六十二",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们检验一下：二百乘零点九等于一百八十。",
+          "show": "\\(200\\times0.9=180\\)。"
+        },
+        {
+          "say": "一百八十再乘零点九等于一百六十二，和题目一致。",
+          "show": "\\(180\\times0.9=162\\)。"
+        },
+        {
+          "say": "所以每次降价的百分率是百分之十。",
+          "show": "答：每次降价的百分率是 \\(10\\%\\)。"
+        },
+        {
+          "say": "解这类题，关键是把连续两次降价表示成乘两次一减 x。",
+          "show": "关键：连续两次同率降价，原价乘 \\((1-x)^2\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(200\\times0.9=180\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(180\\times0.9=162\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "答：每次降价的百分率是 \\(10\\%\\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "口诀：连续两次同率降价，原价乘 \\((1-x)^2\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "两次降价后售价",
+      "expr": "(200*(10-1)**2)/(10**2)",
+      "expect": "162"
+    },
+    {
+      "type": "value_at",
+      "label": "售价与原价之比",
+      "expr": "162/200",
+      "expect": "81/100"
+    },
+    {
+      "type": "value_at",
+      "label": "一减 x 的值",
+      "expr": "(10-1)/10",
+      "expect": "9/10"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "某商品原价 500 元，连续两次降价后售价为 405 元，且两次降价的百分率相同。求每次降价的百分率。",
+      "hint": "仿照原题，列方程 \\(500(1-x)^2=405\\)。",
+      "answer": "10%（由 \\(500(1-x)^2=405\\) 得 \\((1-x)^2=0.81\\)，取 \\(1-x=0.9\\)，所以 \\(x=0.1\\)）",
+      "seconds": 22,
+      "replay": "model",
+      "replayLabel": "连乘两次"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "某商品连续两次降价，每次降价的百分率都是 10%，降价后售价为 162 元。求原价。",
+      "hint": "设原价为 \\(a\\)，则 \\(a(1-10\\%)^2=162\\)。",
+      "answer": "200 元（\\(a\\times0.9^2=162\\)，所以 \\(a=200\\)）",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "解方程"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "某商品原价 200 元，连续三次降价，每次降价的百分率都是 10%。求三次降价后的售价。",
+      "hint": "每降一次乘一次 \\(0.9\\)。",
+      "answer": "145.8 元（\\(200\\times0.9^3=145.8\\)）",
+      "seconds": 24,
+      "replay": "check",
+      "replayLabel": "检验思路"
+    }
+  ]
+}

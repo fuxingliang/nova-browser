@@ -1,0 +1,315 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "midsegment-theorem-proof",
+  "title": "三角形中位线定理的证明",
+  "subtitle": "延长一倍构造全等，再证平行四边形",
+  "problem": {
+    "text": "在三角形 \\(ABC\\) 中，\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点。求证：\\(DE \\parallel BC\\)，且 \\(DE=\\frac12 BC\\)。",
+    "condition": "\\(D\\) 是 \\(AB\\) 中点，\\(E\\) 是 \\(AC\\) 中点",
+    "note": "三角形中位线定理证明",
+    "marks": [
+      {
+        "text": "\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点",
+        "style": "wave",
+        "figure": ["D", "E", "AB", "AC"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\(DE \\parallel BC\\)",
+        "style": "mark",
+        "figure": ["DE", "BC"],
+        "at": {"section": "conclusion", "sentence": 3, "frac": 0.2}
+      },
+      {
+        "text": "\\(DE=\\frac12 BC\\)",
+        "style": "mark",
+        "figure": ["DE", "BC"],
+        "at": {"section": "conclusion", "sentence": 3, "frac": 0.6}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 6, "yMin": -2, "yMax": 6},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "由两个中点，能直接得到哪两组线段相等？",
+        "hint": "看 D、E 分别在哪两条边上",
+        "hintAfter": 3,
+        "answer": "AD=DB，AE=EC",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "在三角形 ABC 中，D 是 AB 的中点，E 是 AC 的中点。",
+          "show": "在 \\( \\triangle ABC \\) 中，\\(D\\) 是 \\(AB\\) 中点，\\(E\\) 是 \\(AC\\) 中点。"
+        },
+        {
+          "say": "先把两组等长标出来：AD 等于 DB，AE 等于 EC。",
+          "show": "\\(AD=DB\\)，\\(AE=EC\\)。"
+        },
+        {
+          "say": "连接 DE，我们要研究这条中位线与 BC 的位置和数量关系。",
+          "show": "连接 \\(DE\\)，研究 \\(DE\\) 与 \\(BC\\) 的关系。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 3, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["DE", "BC"],
+          "label": "请看这条中位线和底边"
+        }
+      ],
+      "figureNotes": [
+        {"text": "中点", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.5}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点"},
+        {"sentence": 2, "kind": "step", "role": "claim", "level": 2, "region": "main", "text": "\\(AD=DB\\)，\\(AE=EC\\)"},
+        {"sentence": 3, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "见中点，先标等长"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4},
+          "tone": "equal",
+          "figure": ["A", "D", "B", "tick-ad", "tick-db"]
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4},
+          "tone": "equal-alt",
+          "figure": ["A", "E", "C", "tick-ae", "tick-ec"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 4, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": -3, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 3, "y": 0, "label": "C", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "D", "type": "midpoint", "a": "A", "b": "B", "label": "D", "sentence": 2},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "C", "label": "E", "sentence": 2},
+            {"id": "AD", "type": "segment", "a": "A", "b": "D", "sentence": 2},
+            {"id": "DB", "type": "segment", "a": "D", "b": "B", "sentence": 2},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E", "sentence": 2},
+            {"id": "EC", "type": "segment", "a": "E", "b": "C", "sentence": 2},
+            {"id": "tick-ad", "type": "ticks", "from": "A", "to": "D", "count": 1, "sentence": 2},
+            {"id": "tick-db", "type": "ticks", "from": "D", "to": "B", "count": 1, "sentence": 2},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 2, "sentence": 2},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 2, "sentence": 2},
+            {"id": "DE", "type": "segment", "a": "D", "b": "E", "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "construct",
+      "label": "构造",
+      "gap": {
+        "seconds": 9,
+        "label": "延长 DE 到 F 后，哪两个三角形具备全等条件？",
+        "hint": "看三角形 ADE 和 CFE",
+        "hintAfter": 3,
+        "answer": "△ADE 与 △CFE",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "要证平行和一半，先构造一个能和三角形 ADE 全等的三角形。",
+          "show": "构造与 \\( \\triangle ADE \\) 全等的三角形。"
+        },
+        {
+          "say": "我们试着延长 DE 到 F，使 EF 等于 DE，再连接 CF。",
+          "show": "延长 \\(DE\\) 至 \\(F\\)，使 \\(EF=DE\\)，连接 \\(CF\\)。"
+        },
+        {
+          "say": "这样 E 就是 DF 的中点，角 AED 和角 CEF 还是一对对顶角。",
+          "show": "\\(E\\) 是 \\(DF\\) 中点，\\( \\angle AED = \\angle CEF \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "construct", "sentence": 2, "frac": 0.5},
+          "seconds": 7,
+          "figure": ["DE", "EF", "CF", "F"],
+          "label": "把 DE 延长一倍，再连 CF"
+        }
+      ],
+      "figureNotes": [
+        {"text": "延长", "tone": "key", "at": {"section": "construct", "sentence": 2, "frac": 0.4}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "② 构造：延长 \\(DE\\) 至 \\(F\\)，使 \\(EF=DE\\)，连接 \\(CF\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(DE=EF\\)，\\(E\\) 为 \\(DF\\) 中点"},
+        {"sentence": 3, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "延长一倍，造全等"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "construct", "sentence": 2, "frac": 0.6},
+          "tone": "equal",
+          "figure": ["D", "E", "F", "DE", "EF", "tick-de", "tick-ef"]
+        },
+        {
+          "at": {"section": "construct", "sentence": 3, "frac": 0.5},
+          "tone": "angle",
+          "figure": ["ang-aed", "ang-cef"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 4, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": -3, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 3, "y": 0, "label": "C", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "D", "type": "midpoint", "a": "A", "b": "B", "label": "D", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "C", "label": "E", "sentence": 1},
+            {"id": "AD", "type": "segment", "a": "A", "b": "D", "sentence": 1},
+            {"id": "DB", "type": "segment", "a": "D", "b": "B", "sentence": 1},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E", "sentence": 1},
+            {"id": "EC", "type": "segment", "a": "E", "b": "C", "sentence": 1},
+            {"id": "tick-ad", "type": "ticks", "from": "A", "to": "D", "count": 1, "sentence": 1},
+            {"id": "tick-db", "type": "ticks", "from": "D", "to": "B", "count": 1, "sentence": 1},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 2, "sentence": 1},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 2, "sentence": 1},
+            {"id": "DE", "type": "segment", "a": "D", "b": "E", "sentence": 1},
+            {"id": "F", "type": "point", "x": 4.5, "y": 2, "label": "F", "sentence": 2},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "aux": true, "sentence": 2},
+            {"id": "CF", "type": "segment", "a": "C", "b": "F", "aux": true, "sentence": 2},
+            {"id": "tick-de", "type": "ticks", "from": "D", "to": "E", "count": 3, "sentence": 2},
+            {"id": "tick-ef", "type": "ticks", "from": "E", "to": "F", "count": 3, "sentence": 2},
+            {"id": "ang-aed", "type": "angle", "atPoint": "E", "from": "A", "to": "D", "radius": 0.7, "count": 1, "label": "∠AED", "sentence": 3},
+            {"id": "ang-cef", "type": "angle", "atPoint": "E", "from": "C", "to": "F", "radius": 0.7, "count": 1, "label": "∠CEF", "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "congruent",
+      "label": "证全等",
+      "gap": {
+        "seconds": 8,
+        "label": "△ADE≌△CFE 用的是哪个判定？",
+        "hint": "两边夹一角",
+        "hintAfter": 3,
+        "answer": "SAS（边角边）",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "现在看三角形 ADE 和三角形 CFE。",
+          "show": "观察 \\( \\triangle ADE \\) 与 \\( \\triangle CFE \\)。"
+        },
+        {
+          "say": "AE 等于 EC，是 E 为中点；DE 等于 EF，是我们构造的；再加对顶角相等。",
+          "show": "\\(AE=EC\\)，\\(DE=EF\\)，\\( \\angle AED = \\angle CEF \\)。"
+        },
+        {
+          "say": "由边角边，两个三角形全等。",
+          "show": "由 SAS，\\( \\triangle ADE \\cong \\triangle CFE \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "congruent", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["AD", "AE", "DE", "CF", "EC", "EF"],
+          "label": "分别看这两个三角形"
+        }
+      ],
+      "figureNotes": [
+        {"text": "全等", "tone": "key", "at": {"section": "congruent", "sentence": 3, "frac": 0.3}}
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "claim", "level": 1, "region": "main", "text": "\\( \\triangle ADE \\cong \\triangle CFE \\)"},
+        {"sentence": 2, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "\\(AE=EC\\)，\\(DE=EF\\)，\\( \\angle AED = \\angle CEF \\)"},
+        {"sentence": 3, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "由 SAS 得 \\( \\triangle ADE \\cong \\triangle CFE \\)"},
+        {"sentence": 2, "kind": "small", "role": "warn", "level": 3, "region": "side", "text": "对顶角别写错"}
+      ],
+      "tones": [
+        {
+          "at": {"section": "congruent", "sentence": 1, "frac": 0.5},
+          "tone": "equal",
+          "figure": ["AD", "AE", "DE"],
+          "fill": ["A", "D", "E"]
+        },
+        {
+          "at": {"section": "congruent", "sentence": 1, "frac": 0.5},
+          "tone": "equal-alt",
+          "figure": ["CF", "EC", "EF"],
+          "fill": ["C", "F", "E"]
+        },
+        {
+          "at": {"section": "congruent", "sentence": 2, "frac": 0.6},
+          "tone": "angle",
+          "figure": ["ang-aed", "ang-cef"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "A", "type": "point", "x": 0, "y": 4, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": -3, "y": 0, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": 3, "y": 0, "label": "C", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "AC", "type": "segment", "a": "A", "b": "C", "sentence": 1},
+            {"id": "BC", "type": "segment", "a": "B", "b": "C", "sentence": 1},
+            {"id": "D", "type": "midpoint", "a": "A", "b": "B", "label": "D", "sentence": 1},
+            {"id": "E", "type": "midpoint", "a": "A", "b": "C", "label": "E", "sentence": 1},
+            {"id": "AD", "type": "segment", "a": "A", "b": "D", "sentence": 1},
+            {"id": "DB", "type": "segment", "a": "D", "b": "B", "sentence": 1},
+            {"id": "AE", "type": "segment", "a": "A", "b": "E", "sentence": 1},
+            {"id": "EC", "type": "segment", "a": "E", "b": "C", "sentence": 1},
+            {"id": "tick-ad", "type": "ticks", "from": "A", "to": "D", "count": 1, "sentence": 1},
+            {"id": "tick-db", "type": "ticks", "from": "D", "to": "B", "count": 1, "sentence": 1},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 2, "sentence": 1},
+            {"id": "tick-ec", "type": "ticks", "from": "E", "to": "C", "count": 2, "sentence": 1},
+            {"id": "DE", "type": "segment", "a": "D", "b": "E", "sentence": 1},
+            {"id": "F", "type": "point", "x": 4.5, "y": 2, "label": "F", "sentence": 1},
+            {"id": "EF", "type": "segment", "a": "E", "b": "F", "aux": true, "sentence": 1},
+            {"id": "CF", "type": "segment", "a": "C", "b": "F", "aux": true, "sentence": 1},
+            {"id": "tick-de", "type": "ticks", "from": "D", "to": "E", "count": 3, "sentence": 1},
+            {"id": "tick-ef", "type": "ticks", "from": "E", "to": "F", "count": 3, "sentence": 1},
+            {"id": "ang-aed", "type": "angle", "atPoint": "E", "from": "A", "to": "D", "radius": 0.7, "count": 1, "label": "∠AED", "sentence": 1},
+            {"id": "ang-cef", "type": "angle", "atPoint": "E", "from": "C", "to": "F", "radius": 0.7, "count": 1, "label": "∠CEF", "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parallelogram",
+      "label": "证平行四边形",
+      "gap": {
+        "seconds": 9,
+        "label": "四边形 BCFD 为什么是平行四边形？",
+        "hint": "看 BD 和 CF 这一组对边",
+        "hintAfter": 3,
+        "answer": "BD∥CF 且 BD=CF",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "全等后，AD 等于 CF，并且 AD 平行 CF。",
+          "show": "\\(AD=CF\\)，\\(AD \\parallel CF\\)。"
+        },
+        {
+          "say": "因为 D 是 AB 中点，BD 也等于 AD，所以 BD 等于 CF，而且 BD 平行 CF。",
+          "show": "\\(BD=AD=CF\\)，

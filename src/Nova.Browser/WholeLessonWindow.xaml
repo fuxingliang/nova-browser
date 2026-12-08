@@ -1,0 +1,654 @@
+<Window x:Class="Nova.Browser.WholeLessonWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="整课课件" Width="1180" Height="800" MinWidth="1020" MinHeight="680"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Hover" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.HoverOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Background" Value="{DynamicResource Theme.PressedOverlay}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActBtn}">
+            <Setter Property="Background" Value="{DynamicResource Theme.AccentStrong}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Theme.TextPrimary}"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                               Foreground="{DynamicResource Theme.AccentStrong}" VerticalAlignment="Center"/>
+                    <TextBlock Text="整课课件" Margin="9,0,0,0" FontSize="13.5"
+                               Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="CtxText" Text="填课题 → 自动成课 → 课堂播放" Margin="14,0,0,0" FontSize="11.5"
+                               Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="460"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.ClosePressed}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左：整课课件库 -->
+            <Grid Grid.Column="0" Background="{DynamicResource Theme.PanelAlt}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Padding="14,12,14,8">
+                    <DockPanel>
+                        <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="0 份"
+                                   Foreground="{DynamicResource Theme.TextFaint}" FontSize="11.5"
+                                   VerticalAlignment="Bottom"/>
+                        <TextBlock Text="我的整课课件" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Row="1" Padding="12,0,12,8">
+                    <Grid>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource Input}" Height="34"
+                                 FontSize="12.5" Padding="8,6" TextChanged="SearchBox_TextChanged"/>
+                        <TextBlock x:Name="SearchPlaceholder" Text="搜索课件标题"
+                                   FontSize="12.5" Foreground="{DynamicResource Theme.TextFaint}"
+                                   Margin="10,0,0,0" VerticalAlignment="Center"
+                                   IsHitTestVisible="False"/>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <ListView x:Name="LessonList" Background="Transparent" BorderThickness="0"
+                              SelectionMode="Extended"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              SelectionChanged="LessonList_SelectionChanged"
+                              MouseDoubleClick="LessonList_MouseDoubleClick">
+                        <ListView.ContextMenu>
+                            <ContextMenu Background="{DynamicResource Theme.Panel}"
+                                         Foreground="{DynamicResource Theme.TextPrimary}"
+                                         BorderBrush="{DynamicResource Theme.Border}">
+                                <MenuItem Header="课堂播放" Click="MenuPlay_Click"/>
+                                <MenuItem Header="重新生成本课件…" Click="MenuRegen_Click"/>
+                                <MenuItem Header="编辑内容…" Click="MenuEdit_Click"/>
+                                <MenuItem Header="在浏览器预览" Click="MenuPreview_Click"/>
+                                <Separator/>
+                                <MenuItem Header="共享到备课组" Click="MenuShareGroup_Click"/>
+                                <MenuItem Header="共享到本年级" Click="MenuShareGrade_Click"/>
+                                <MenuItem Header="共享到全校" Click="MenuShareSchool_Click"/>
+                                <MenuItem Header="打开共享库…" Click="MenuSharedLibrary_Click"/>
+                                <Separator/>
+                                <MenuItem Header="归到当前进度" Click="MenuTag_Click"/>
+                                <MenuItem Header="重命名…" Click="MenuRename_Click"/>
+                                <MenuItem Header="在文件夹中显示" Click="MenuShowInFolder_Click"/>
+                                <MenuItem Header="删除…" Click="MenuDelete_Click"/>
+                            </ContextMenu>
+                        </ListView.ContextMenu>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,1"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="12,11">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="42"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="34" Height="34" CornerRadius="9"
+                                            Background="{DynamicResource Theme.PanelDark}"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                                   Foreground="{DynamicResource Theme.AccentStrong}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontSize="13"
+                                                   Foreground="{DynamicResource Theme.TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Meta}" FontSize="11"
+                                                   Foreground="{DynamicResource Theme.TextMuted}"
+                                                   Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock x:Name="EmptyHint" Text="还没有整课课件。&#x0a;在右边填一个课题就能生成。"
+                               Foreground="{DynamicResource Theme.TextFaint}" FontSize="12.5"
+                               TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsHitTestVisible="False" Visibility="Collapsed"/>
+                </Grid>
+
+                <Border Grid.Row="3" Padding="12,10"
+                        BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,1,0,0">
+                    <StackPanel>
+                        <Button Content="▶  播放选中" Style="{StaticResource PrimaryBtn}"
+                                Margin="0,0,0,8" Click="PlayButton_Click"/>
+                        <Button Content="✎  编辑选中" Style="{StaticResource ActBtn}"
+                                Margin="0,0,0,8" Click="EditButton_Click"
+                                ToolTip="像 PPT 一样逐页改：左栏选页、点正文改字、右栏改页属性，Ctrl+S 保存"/>
+                        <UniformGrid Columns="2">
+                            <Button Content="课件库" Style="{StaticResource ActBtn}" Margin="0,0,3,4"
+                                    Click="OpenLibraryButton_Click"
+                                    ToolTip="打开统一课件库：目录树、批量共享 / 移动 / 归类"/>
+                            <Button Content="打开文件夹" Style="{StaticResource ActBtn}" Margin="3,0,0,4"
+                                    Click="OpenFolderButton_Click"/>
+                            <Button Content="共享到备课组" Style="{StaticResource ActBtn}" Margin="0,0,3,0"
+                                    Click="MenuShareGroup_Click"/>
+                            <Button Content="刷新" Style="{StaticResource ActBtn}" Margin="3,0,0,0"
+                                    Click="RefreshButton_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1" Background="{DynamicResource Theme.PanelDark}"/>
+
+            <!-- 右：新建整课（表单滚动区 + 固定底栏） -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22,18,22,18">
+                        <TextBlock x:Name="FormTitle" Text="新建整课" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.TextPrimary}"/>
+                        <TextBlock Text="填一个课题就能用：环节、例题、板书、作业都由系统排好。"
+                                   FontSize="12" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,5,0,0"/>
+
+                        <!-- 这份课件属于：默认跟随工作台，生成时写进课件，课件库与共享都按它归类 -->
+                        <Border Margin="0,14,0,0" Background="{DynamicResource Theme.PanelAlt}"
+                                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                                CornerRadius="8" Padding="12,10">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="用工作台的选择" Style="{StaticResource ActBtn}"
+                                            Padding="10,3" FontSize="11" Click="FollowContext_Click"
+                                            ToolTip="重新读取教学工作台里选的学期 / 年级 / 学科 / 章节"/>
+                                    <TextBlock Text="这份课件属于" FontSize="12.5"
+                                               Foreground="{DynamicResource Theme.TextSecondary}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TagHint" FontSize="11" Margin="8,0,0,0"
+                                               Foreground="{DynamicResource Theme.TextFaint}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="1.6*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="1.05*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="0.72*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="年级" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="GradeBox" Height="36" FontSize="13"
+                                                  Background="{DynamicResource Theme.Bg}"
+                                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                                  BorderBrush="{DynamicResource Theme.Border}"
+                                                  ToolTip="年级"
+                                                  SelectionChanged="GradeBox_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="学科" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="SubjectBox" Height="36" FontSize="13"
+                                                  Background="{DynamicResource Theme.Bg}"
+                                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                                  BorderBrush="{DynamicResource Theme.Border}"
+                                                  ToolTip="学科"
+                                                  SelectionChanged="SubjectBox_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="章节（选填）" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="ChapterBox" Height="36" FontSize="13"
+                                                  DisplayMemberPath="Name"
+                                                  Background="{DynamicResource Theme.Bg}"
+                                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                                  BorderBrush="{DynamicResource Theme.Border}"
+                                                  ToolTip="章节（选填）"
+                                                  SelectionChanged="ChapterBox_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="课型" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="TypeBox" Height="36" FontSize="13"
+                                                  Background="{DynamicResource Theme.Bg}"
+                                                  Foreground="{DynamicResource Theme.TextPrimary}"
+                                                  BorderBrush="{DynamicResource Theme.Border}"
+                                                  ToolTip="课型"
+                                                  SelectionChanged="TypeBox_SelectionChanged">
+                                            <ComboBoxItem Content="新授课" IsSelected="True"/>
+                                            <ComboBoxItem Content="复习课"/>
+                                            <ComboBoxItem Content="习题课"/>
+                                            <ComboBoxItem Content="试卷讲评"/>
+                                        </ComboBox>
+                                        <!-- 新授课型：课型 = 一组教学动作，决定环节顺序与课型验收；默认自动判定，可手动改判 -->
+                                        <StackPanel x:Name="MethodPanel" Margin="0,8,0,0">
+                                            <TextBlock Text="新授课型" Style="{StaticResource FieldLabel}"/>
+                                            <ComboBox x:Name="MethodBox" Height="36" FontSize="13"
+                                                      Background="{DynamicResource Theme.Bg}"
+                                                      Foreground="{DynamicResource Theme.TextPrimary}"
+                                                      BorderBrush="{DynamicResource Theme.Border}"
+                                                      ToolTip="新授课型：自动判定会在写提纲前用模型判一次，判定结果显示在进度里；也可以直接指定，改判后重新生成即可">
+                                                <ComboBoxItem Content="自动判定" IsSelected="True"/>
+                                                <ComboBoxItem Content="概念形成课"/>
+                                                <ComboBoxItem Content="法则 / 公式课"/>
+                                                <ComboBoxItem Content="定理证明课"/>
+                                                <ComboBoxItem Content="图形与变换课"/>
+                                                <ComboBoxItem Content="统计与概率课"/>
+                                                <ComboBoxItem Content="建模应用课"/>
+                                                <ComboBoxItem Content="章起始 / 结构课"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="8">
+                                        <TextBlock Text="时长（分钟）" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="DurationBox" Style="{StaticResource Input}" Height="36"
+                                                 FontSize="13" Text="45"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="课题" FontSize="12.5" Foreground="{DynamicResource Theme.TextSecondary}"
+                                   Margin="0,16,0,6"/>
+                        <TextBox x:Name="TopicBox" Style="{StaticResource Input}" Height="40" FontSize="15"
+                                 TextChanged="TopicBox_TextChanged"
+                                 ToolTip="例如：三角形全等的判定 SAS"/>
+
+                        <!-- 从原稿导入：Word / PPT 只取文字层作素材，课仍按我们的结构重排（不照抄版式） -->
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="SourceDocButton" Content="从文档导入" Style="{StaticResource ActBtn}"
+                                    Padding="10,4" FontSize="12" MinHeight="30" Click="SourceDocButton_Click"
+                                    ToolTip="支持 Word（.docx）、Markdown（.md）、PowerPoint（.pptx）与希沃白板（.enbx）：只提取文字层作为原稿素材，课件仍按我们的结构重排"/>
+                            <Button x:Name="BatchImportButton" Grid.Column="1" Content="批量导入" Style="{StaticResource ActBtn}"
+                                    Margin="6,0,0,0" Padding="10,4" FontSize="12" MinHeight="30"
+                                    Click="BatchImportButton_Click"
+                                    ToolTip="一次多选教案或 lesson.yaml：逐份自动配对同课时的另一份，按规格装配并保存（不调用模型）"/>
+                            <TextBlock x:Name="SourceDocHint" Grid.Column="2" Margin="10,0,0,0" FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="可选：已有教案 / 课件原稿时导入，内容会作为生成依据"/>
+                            <Button x:Name="SourceDocClear" Grid.Column="3" Content="移除" Style="{StaticResource ActBtn}"
+                                    Padding="8,3" FontSize="11" MinHeight="26" Visibility="Collapsed"
+                                    Click="SourceDocClear_Click"/>
+                        </Grid>
+
+                        <!-- 同课教案：选一份已生成的教案，整堂课沿用它的目标、重难点、环节与分钟数 -->
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="同课教案" FontSize="12.5" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="PlanPickerBox" Grid.Column="1" Height="34" FontSize="12.5"
+                                      Background="{DynamicResource Theme.Bg}"
+                                      Foreground="{DynamicResource Theme.TextPrimary}"
+                                      BorderBrush="{DynamicResource Theme.Border}"
+                                      DisplayMemberPath="Label"
+                                      ToolTip="导入一份已生成的教案；不选就按课题自动匹配"
+                                      SelectionChanged="PlanPicker_SelectionChanged"/>
+                        </Grid>
+                        <TextBlock x:Name="PlanHint" FontSize="11.5" Margin="0,6,0,0"
+                                   Foreground="{DynamicResource Theme.TextFaint}" TextWrapping="Wrap"
+                                   Text="没有选中教案时，会按「年级 + 学科 + 章节 + 课题」自动匹配同课教案。"/>
+
+                        <!-- 页级规划（可选）：导入现成的页面动作清单，跳过模型规划；正文仍按教案写 -->
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="PlanDocButton" Content="导入页级规划" Style="{StaticResource ActBtn}"
+                                    Padding="10,4" FontSize="12" MinHeight="30" Click="PlanDocButton_Click"
+                                    ToolTip="可选：导入页级规格（.yaml / .json / .md / .txt / .csv）。支持表格列：环节 | 标题 | 页型 | 学生做 | 分钟 | 核心 | 删减；YAML 可写 cycles 分组或每页 cycle。导入后跳过模型规划，正文仍按教案写"/>
+                            <Button x:Name="PlanPasteButton" Grid.Column="1" Content="从剪贴板导入" Style="{StaticResource ActBtn}"
+                                    Margin="6,0,0,0" Padding="10,4" FontSize="12" MinHeight="30" Click="PlanPasteButton_Click"
+                                    ToolTip="在灵犀 / Excel / 飞书里复制整张表格后点这里：剪贴板里的 HTML 表格会按行列还原，不会被压成一列"/>
+                            <TextBlock x:Name="PlanDocHint" Grid.Column="2" Margin="10,0,0,0" FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="可选：已有页级规格（如灵犀产出的 lesson.yaml 或页面清单）时导入"/>
+                            <Button x:Name="PlanDocClear" Grid.Column="3" Content="移除" Style="{StaticResource ActBtn}"
+                                    Padding="8,3" FontSize="11" MinHeight="26" Visibility="Collapsed"
+                                    Click="PlanDocClear_Click"/>
+                        </Grid>
+
+                        <!-- 自动配对提示：导入教案 / 规格后，另一份被自动带进来时用醒目色条说明「会怎么生成」 -->
+                        <Border x:Name="PairBanner" Visibility="Collapsed" Margin="0,10,0,0" Padding="12,9"
+                                CornerRadius="8" Background="#16241D" BorderBrush="#2F7D5C" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock x:Name="PairBannerTitle" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#9FD8B8" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="PairBannerDetail" FontSize="11.5" Foreground="#B9C9C0"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Margin="0,14,0,0">
+                            <TextBlock Text="老师要求（选填）" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="只填课题也能生成；这里写重点、题量或特殊要求"
+                                       FontSize="11" Foreground="{DynamicResource Theme.TextFaint}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Grid Margin="0,8,0,0">
+                            <TextBox x:Name="RequirementBox" Style="{StaticResource Input}" Height="118"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     Text="" TextChanged="RequirementBox_TextChanged"/>
+                            <TextBlock x:Name="RequirementPlaceholder"
+                                       Text="选填：可以写重点放在哪、练几道题、是否出答案……不填就按常规课型自动安排"
+                                       FontSize="12" Foreground="{DynamicResource Theme.TextFaint}"
+                                       Margin="11,9,10,0" TextWrapping="Wrap"
+                                       IsHitTestVisible="False" VerticalAlignment="Top"/>
+                        </Grid>
+
+                        <WrapPanel Margin="0,12,0,0">
+                            <CheckBox x:Name="ChecksCheck" Content="每环节带随堂检测"
+                                      IsChecked="False" FontSize="12.5" Margin="0,0,24,6"
+                                      Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"
+                                      ToolTip="每个环节最后一页放 1 道检测题：先让学生想，再按键看步骤和答案"/>
+                            <CheckBox x:Name="ProgressiveCheck" Content="递进式课型（概念→练习→综合→挑战）"
+                                      IsChecked="False" FontSize="12.5" Margin="0,0,24,6"
+                                      Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"
+                                      ToolTip="每个概念讲清后立刻配足练习；知识点讲完加综合练习；小结后加「挑战自我」提高题"/>
+                            <CheckBox x:Name="ReviewCheck" Content="生成后自检（更准，稍慢）"
+                                      IsChecked="False" FontSize="12.5" Margin="0,0,24,6"
+                                      Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"
+                                      ToolTip="对含例题 / 图形的页再请模型复查一遍：判定条件、图形与题意是否一致、步骤是否跳步，发现问题当场重写"/>
+                            <CheckBox x:Name="ResearchCheck" Content="联网参考教学设计（约 0.005 元/次）"
+                                      IsChecked="False" FontSize="12.5" Margin="0,0,24,6"
+                                      Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"
+                                      ToolTip="写提纲前用 DeepSeek 搜索公开教学设计，借鉴环节结构与易错点；需在“设置 → 模型服务”里配置 https://api.deepseek.com/v1 和 Key"/>
+                            <CheckBox x:Name="AssembleCheck" Content="按规格装配（不调用模型写正文）"
+                                      IsChecked="True" FontSize="12.5" Margin="0,0,24,6"
+                                      Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"
+                                      ToolTip="已导入 lesson.yaml 时：页数 / 页型 / 题干 / 答案 / 拖拽卡全部按规格原样装配，不调用模型——数学内容不会出错，同一份输入结果固定。没有导入规格时自动改用模型生成"/>
+                        </WrapPanel>
+
+                        <!-- 生成设置：模型默认收起，首屏只留课题 → 要求 → 生成 -->
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="SettingsToggle" Content="生成设置" Style="{StaticResource ActBtn}"
+                                    Padding="10,4" FontSize="12" MinHeight="30" Click="SettingsToggle_Click"/>
+                            <TextBlock x:Name="SettingsSummary" Grid.Column="1" FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Margin="12,0,0,0"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="当前使用的模型"/>
+                        </Grid>
+                        <Border x:Name="SettingsPanel" Visibility="Collapsed" Margin="0,8,0,0"
+                                Background="{DynamicResource Theme.PanelAlt}" BorderBrush="{DynamicResource Theme.Border}"
+                                BorderThickness="1" CornerRadius="8" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="模型" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="ModelBox" Grid.Column="0" Height="34" FontSize="13"
+                                              Background="{DynamicResource Theme.Bg}"
+                                              Foreground="{DynamicResource Theme.TextPrimary}"
+                                              BorderBrush="{DynamicResource Theme.Border}"/>
+                                    <TextBox x:Name="ModelNameBox" Grid.Column="2" Style="{StaticResource Input}" Height="34"
+                                             FontSize="12" ToolTip="留空 = 使用该端点记住的模型"/>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0"
+                                           Text="整课课件只用文本模型，不需要识图。DeepSeek 等 OpenAI 兼容端点都可以；单次输出上限在“设置 → 本地 AI”里调。"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="ResultPanel" Visibility="Collapsed" Margin="0,16,0,0"
+                                Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
+                                BorderThickness="1" CornerRadius="10" Padding="14">
+                            <StackPanel>
+                                <TextBlock x:Name="ResultTitle" FontSize="14.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="ResultMeta" Style="{StaticResource Note}" Margin="0,5,0,0"/>
+                                <TextBlock x:Name="ResultSummary" FontSize="12.5" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"
+                                           MaxHeight="150"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                    <Button Content="打开文件夹" Style="{StaticResource ActBtn}" Click="OpenFolderButton_Click"/>
+                                    <Button x:Name="ShareResultButton" Content="共享 ▾" Style="{StaticResource ActBtn}"
+                                            Margin="8,0,0,0" Click="ShareResultButton_Click"/>
+                                    <Button x:Name="ResultPlayButton" Content="▶  播放这份课件"
+                                            Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
+                                            Click="ResultPlayButton_Click"/>
+                                    <Button x:Name="ResultEditButton" Content="✎  编辑这份课件"
+                                            Style="{StaticResource ActBtn}" Margin="8,0,0,0"
+                                            Click="ResultEditButton_Click"
+                                            ToolTip="逐页编辑：改标题 / 改正文 / 调页序 / 改交互件，保存后播放页同步更新"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 固定底栏：状态与主按钮不被表单滚动带走 -->
+                <Border Grid.Row="1" Background="{DynamicResource Theme.Panel}"
+                        BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="22,8,22,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ProgressBar x:Name="Progress" Grid.Row="0" Height="3" Margin="0,0,0,8"
+                                     IsIndeterminate="True" Visibility="Collapsed"
+                                     Foreground="{DynamicResource Theme.AccentStrong}"
+                                     Background="Transparent" BorderThickness="0"/>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="StatusText" Grid.Column="0" Text="填好课题后点“生成整课课件”。"
+                                       FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Margin="0,0,12,0"/>
+                            <!-- 生成过程中显示已用时间 + 预估剩余，长课时不用干等 -->
+                            <TextBlock x:Name="ElapsedText" Grid.Column="1" Text=""
+                                       FontSize="12" Foreground="{DynamicResource Theme.TextFaint}"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed"/>
+                            <Button x:Name="SpecWriteButton" Grid.Column="2" Content="模型写规格"
+                                    Style="{StaticResource ActBtn}" Margin="0,0,10,0" Padding="14,8"
+                                    Click="SpecWriteButton_Click"
+                                    ToolTip="不依赖灵犀：内置模型按 Nova 契约直接写 lesson.yaml，双闸校验+自动修复，通过后 0 调用装配"/>
+                            <Button Grid.Column="3" Content="同课配套" Style="{StaticResource ActBtn}"
+                                    Margin="0,0,10,0" Click="PackButton_Click"
+                                    ToolTip="查看这一课的教案 / 整堂课件 / 练习单"/>
+                            <Button x:Name="GenerateButton" Grid.Column="4" Content="生成整课课件"
+                                    Style="{StaticResource PrimaryBtn}" Padding="24,10" FontSize="13.5"
+                                    Click="GenerateButton_Click"/>
+                        </Grid>
+                        <!-- 生成步骤：提纲 → 各环节 → 自检 → 保存，每步带耗时（长课时只显示最近几步） -->
+                        <TextBlock x:Name="StepLog" Grid.Row="2" Margin="0,4,0,0" FontSize="11.5" LineHeight="16"
+                                   Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"
+                                   Visibility="Collapsed"/>
+                        <!-- 修订闭环（P2）：意见→模型改→双闸→diff→接受才装配保存；老师主导，模型只提议 -->
+                        <StackPanel Grid.Row="3" Margin="0,6,0,0">
+                            <ToggleButton x:Name="RevToggle" Content="修订（模型改到满意）▾"
+                                          HorizontalAlignment="Left" Padding="10,4" FontSize="12"
+                                          Click="RevToggle_Click"
+                                          ToolTip="对当前课件提修改意见：模型改 yaml → 双闸校验 → 看 diff → 接受才装配；可无限轮、可回退"/>
+                            <StackPanel x:Name="RevPanel" Visibility="Collapsed" Margin="0,6,0,0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="模型" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Theme.TextMuted}" Margin="0,0,6,0"/>
+                                    <ComboBox x:Name="RevModelBox" Width="180" FontSize="12"
+                                              SelectionChanged="RevModelBox_Changed"/>
+                                    <TextBox x:Name="RevModelName" Width="150" Margin="6,0,0,0" FontSize="12"
+                                             TextChanged="RevModelName_Changed"
+                                             ToolTip="模型名（与上方表单同步，改这里即可）"/>
+                                    <Button Content="修订选中课件" Style="{StaticResource ActBtn}" Margin="10,0,0,0"
+                                            Padding="10,4" FontSize="12" Click="RevLoadSelected_Click"
+                                            ToolTip="把上方列表选中的已有课件载入为修订对象"/>
+                                    <Button Content="载入文件…" Style="{StaticResource ActBtn}" Margin="6,0,0,0"
+                                            Padding="10,4" FontSize="12" Click="RevLoadFile_Click"/>
+                                </StackPanel>
+                                <TextBox x:Name="RevInput" AcceptsReturn="True" Height="52" FontSize="12.5"
+                                         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
+                                         Background="{DynamicResource Theme.Card}" Foreground="{DynamicResource Theme.Text}"
+                                         BorderBrush="{DynamicResource Theme.Line}" BorderThickness="1"
+                                         ToolTip="例：第 3 页改成拖拽分类；例题换一道移项的；分钟重排；加一页易错对比"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button x:Name="RevApplyButton" Content="按意见修改" Style="{StaticResource ActBtn}"
+                                            Padding="12,5" Click="RevApply_Click"/>
+                                    <Button x:Name="RevPolishButton" Content="自动打磨到全绿" Style="{StaticResource ActBtn}"
+                                            Margin="8,0,0,0" Padding="12,5" Click="RevPolish_Click"
+                                            ToolTip="把 Check/认知/版面提示喂回模型逐轮修，直到 0 提示（本地模型 token 自由时适用）"/>
+                                    <Button x:Name="RevAcceptButton" Content="接受本轮" Style="{StaticResource PrimaryBtn}"
+                                            Margin="8,0,0,0" Padding="12,5" IsEnabled="False" Click="RevAccept_Click"/>
+                                    <Button x:Name="RevUndoButton" Content="回退上一接受版" Style="{StaticResource ActBtn}"
+                                            Margin="8,0,0,0" Padding="12,5" Click="RevUndo_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="RevDiffText" Margin="0,6,0,0" FontSize="12" LineHeight="17"
+                                           Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"/>
+                                <ListBox x:Name="RevHistory" Height="104" Margin="0,6,0,0" FontSize="11.5"
+                                         Background="{DynamicResource Theme.Card}" Foreground="{DynamicResource Theme.TextMuted}"
+                                         BorderBrush="{DynamicResource Theme.Line}" BorderThickness="1"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

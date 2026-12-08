@@ -1,0 +1,761 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-184150-4a9076",
+ "title": "直角三角形斜边上的高",
+ "subtitle": "等面积法求 CD",
+ "problem": {
+  "text": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于点 \\(D\\)，\\(AC=3\\)，\\(BC=4\\)，求 \\(CD\\) 的长。",
+  "condition": "\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\)，\\(AC=3\\)，\\(BC=4\\)",
+  "note": "几何 · 直角三角形斜边上的高",
+  "marks": [
+   {
+    "text": "\\(\\angle C=90^\\circ\\)",
+    "style": "wave",
+    "figure": [
+     "right-c"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.25
+    }
+   },
+   {
+    "text": "\\(AC=3\\)",
+    "style": "mark",
+    "figure": [
+     "AC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "\\(BC=4\\)",
+    "style": "mark",
+    "figure": [
+     "BC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.78
+    }
+   },
+   {
+    "text": "\\(CD\\perp AB\\)",
+    "style": "wave",
+    "figure": [
+     "CD",
+     "AB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.2
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 5,
+  "yMin": -1,
+  "yMax": 4
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "求 CD 的长，需要先知道哪条边？",
+    "hint": "直角三角形的斜边 AB",
+    "hintAfter": 3,
+    "answer": "先用勾股定理求 AB=5",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们先读题：在直角三角形 ABC 中，角 C 等于九十度，AC 等于三，BC 等于四。",
+     "show": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)。"
+    },
+    {
+     "say": "再看这条垂线：CD 垂直于 AB，垂足是 D。",
+     "show": "\\(CD\\perp AB\\) 于点 \\(D\\)。"
+    },
+    {
+     "say": "题目要求的是斜边上的高 CD 的长。",
+     "show": "求 \\(CD\\) 的长。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "AC",
+      "BC",
+      "AB"
+     ],
+     "label": "先看这个直角三角形"
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "CD",
+      "D"
+     ],
+     "label": "这就是斜边上的高 CD"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "直角在 C",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "斜边上的高",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "求 CD",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "已知：\\(\\angle C=90^\\circ\\)，\\(AC=3\\)，\\(BC=4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(CD\\perp AB\\)，D 为垂足"
+    },
+    {
+     "sentence": 3,
+     "kind": "question",
+     "role": "question",
+     "level": 3,
+     "region": "main",
+     "text": "求 \\(CD\\) 的长"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "见到垂直，先标直角"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "right",
+     "figure": [
+      "right-c",
+      "right-d"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "A",
+       "type": "point",
+       "x": 0,
+       "y": 3,
+       "label": "A",
+       "sentence": 1
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 4,
+       "y": 0,
+       "label": "B",
+       "sentence": 1
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "C",
+       "sentence": 1
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C",
+       "sentence": 1
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C",
+       "sentence": 1
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B",
+       "sentence": 1
+      },
+      {
+       "id": "right-c",
+       "type": "rightAngle",
+       "atPoint": "C",
+       "from": "A",
+       "to": "B",
+       "sentence": 1
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 1.44,
+       "y": 1.92,
+       "label": "D",
+       "sentence": 2
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D",
+       "sentence": 2
+      },
+      {
+       "id": "right-d",
+       "type": "rightAngle",
+       "atPoint": "D",
+       "from": "A",
+       "to": "C",
+       "sentence": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond",
+   "label": "找斜边",
+   "gap": {
+    "seconds": 10,
+    "label": "同一个面积，能列出什么等式？",
+    "hint": "二分之一乘 AC 乘 BC，等于二分之一乘 AB 乘 CD",
+    "hintAfter": 4,
+    "answer": "用同一个三角形的面积算两次",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "在直角三角形 ABC 中，两条直角边已知，先用勾股定理求斜边 AB。",
+     "show": "在 \\(Rt\\triangle ABC\\) 中，\\(AB=\\sqrt{AC^2+BC^2}\\)。"
+    },
+    {
+     "say": "代入数：AB 等于根号下三的平方加四的平方，等于五。",
+     "show": "\\(AB=\\sqrt{3^2+4^2}=5\\)。"
+    },
+    {
+     "say": "要求 CD，可以抓住同一个三角形的面积：它既能用两条直角边算，也能用斜边和斜边上的高算。",
+     "show": "同一个 \\(\\triangle ABC\\) 的面积有两种算法。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "AC",
+      "BC"
+     ],
+     "label": "勾股定理先用在这个直角三角形上"
+    },
+    {
+     "at": {
+      "section": "cond",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "AC",
+      "BC",
+      "AB",
+      "CD"
+     ],
+     "label": "两条直角边与斜边上的高"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "先求斜边",
+     "tone": "key",
+     "at": {
+      "section": "cond",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "面积双算",
+     "tone": "key",
+     "at": {
+      "section": "cond",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 求斜边 AB"
+    },
+    {
+     "sentence": 1,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=\\sqrt{3^2+4^2}\\)",
+     "figure": [
+      "AB"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AB=5\\)",
+     "figure": [
+      "AB"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\frac12 AC\\cdot BC=\\frac12 AB\\cdot CD\\)",
+     "figure": [
+      "AC",
+      "BC",
+      "AB",
+      "CD"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "同一个三角形，面积算两次"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "求高",
+   "gap": {
+    "seconds": 6,
+    "label": "CD 等于多少？",
+    "hint": "先算面积 6，再除以 5 的一半",
+    "hintAfter": 2,
+    "answer": "五分之十二",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "把数代进面积等式：二分之一乘三乘四，等于二分之一乘五乘 CD。",
+     "show": "\\(\\frac12\\times3\\times4=\\frac12\\times5\\times CD\\)。"
+    },
+    {
+     "say": "左边算得六，所以 5CD 等于十二，CD 等于五分之十二。",
+     "show": "\\(6=\\frac12\\cdot5\\cdot CD\\)，所以 \\(CD=\\frac{12}{5}\\)。"
+    },
+    {
+     "say": "所以要记住：直角三角形斜边上的高，可以用等面积法求。",
+     "show": "\\(CD=\\frac{AC\\cdot BC}{AB}=\\frac{12}{5}\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "solve",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "CD",
+      "AB",
+      "AC",
+      "BC"
+     ],
+     "label": "把高 CD 放进面积等式"
+    },
+    {
+     "at": {
+      "section": "solve",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "CD"
+     ],
+     "label": "结果就是这条高"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "面积是 6",
+     "tone": "key",
+     "at": {
+      "section": "solve",
+      "sentence": 2,
+      "frac": 0.2
+     }
+    },
+    {
+     "text": "高是五分之十二",
+     "tone": "key",
+     "at": {
+      "section": "solve",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 代入求高"
+    },
+    {
+     "sentence": 1,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(\\frac12\\times3\\times4=\\frac12\\times5\\times CD\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(6=\\frac12\\cdot5\\cdot CD\\)，得 \\(CD=\\frac{12}{5}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(CD=\\frac{12}{5}\\)",
+     "figure": [
+      "CD"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "CD 是斜边上的高，不是直角边"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "如果题目只给 CD 和 AC，能反过来求 BC 吗？",
+    "hint": "把面积等式当方程",
+    "hintAfter": 3,
+    "answer": "能，列方程解",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后梳理一下：这道题没有给斜边，先用勾股定理补出 AB 等于五。",
+     "show": "勾股定理：\\(AB=5\\)。"
+    },
+    {
+     "say": "再用同一个三角形的面积，列出两条直角边与斜边上的高的关系。",
+     "show": "等面积：\\(\\frac12 AC\\cdot BC=\\frac12 AB\\cdot CD\\)。"
+    },
+    {
+     "say": "面积法把求高的问题转成了求面积的问题，这是直角三角形中很常用的思路。",
+     "show": "面积法：求斜边上的高。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "AC",
+      "BC",
+      "AB",
+      "CD"
+     ],
+     "label": "高与三条边连在同一个面积等式里"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "先勾股",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "再等面积",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "等面积法",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "④ 小结"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "等面积法：\\(\\frac12 AC\\cdot BC=\\frac12 AB\\cdot CD\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：先勾股，再等面积"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "斜边 AB",
+   "expr": "sqrt(3**2+4**2)",
+   "expect": "5"
+  },
+  {
+   "type": "value_at",
+   "label": "斜边上的高 CD",
+   "expr": "3*4/sqrt(3**2+4**2)",
+   "expect": "12/5"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "AC ⊥ BC",
+   "a": "A",
+   "b": "C",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "CD ⊥ AB",
+   "a": "C",
+   "b": "D",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "A、D、B 共线",
+   "points": [
+    "A",
+    "D",
+    "B"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠CDB = 90°",
+   "at": "D",
+   "from": "C",
+   "to": "B",
+   "expect": 90
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于点 \\(D\\)，\\(AC=6\\)，\\(BC=8\\)，求 \\(CD\\) 的长。",
+   "hint": "先由勾股定理求斜边，再用面积法。",
+   "answer": "\\(CD=\\frac{24}{5}\\)。思路：\\(AB=10\\)，由 \\(\\frac12\\times6\\times8=\\frac12\\times10\\times CD\\) 得 \\(CD=\\frac{24}{5}\\)。",
+   "seconds": 22,
+   "replay": "solve",
+   "replayLabel": "等面积列式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于点 \\(D\\)，\\(AC=3\\)，\\(CD=\\frac{12}{5}\\)，求 \\(BC\\) 的长。",
+   "hint": "设 \\(BC=x\\)，用面积相等列方程。",
+   "answer": "\\(BC=4\\)。思路：设 \\(BC=x\\)，由面积相等得 \\(\\frac12\\times3\\times x=\\frac12\\times\\sqrt{9+x^2}\\times\\frac{12}{5}\\)，解得 \\(x=4\\)。",
+   "seconds": 24,
+   "replay": "solve",
+   "replayLabel": "把面积等式当方程"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "在 \\(Rt\\triangle ABC\\) 中，\\(\\angle C=90^\\circ\\)，\\(CD\\perp AB\\) 于点 \\(D\\)，\\(AC=3\\)，\\(BC=4\\)。求 \\(AD\\) 和 \\(BD\\) 的长。",
+   "hint": "设 \\(AD=x\\)，用 \\(CD^2\\) 列方程，注意 \\(BD=5-x\\)。",
+   "answer": "\\(AD=\\frac95\\)，\\(BD=\\frac{16}{5}\\)。思路：设 \\(AD=x\\)，由 \\(9-x^2=16-(5-x)^2\\) 解得 \\(x=\\frac95\\)。",
+   "seconds": 26,
+   "replay": "cond",
+   "replayLabel": "回到斜边 AB"
+  }
+ ],
+ "output": "g5-g5-20261025-184150-4a9076.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

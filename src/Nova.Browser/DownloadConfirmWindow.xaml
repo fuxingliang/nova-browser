@@ -98,7 +98,7 @@
                     <DockPanel>
                         <Button x:Name="WslBrowseButton" Content="WSL 浏览…" DockPanel.Dock="Right"
                                 Style="{StaticResource ActionBtn}" Width="96" Margin="8,0,0,0"
-                                ToolTip="选择 WSL 里的目录（\\wsl.localhost\&lt;发行版&gt;\...），可被 Ubuntu 里的 llama.cpp 直接读取"
+                                ToolTip="用 Windows 目录选择器进入 WSL 目录（\\wsl.localhost\&lt;发行版&gt;\...），可直接浏览/新建文件夹；模型文件可被 Ubuntu 里的 llama.cpp 直接读取"
                                 Click="WslBrowse_Click"/>
                         <Button x:Name="BrowseButton" Content="浏览…" DockPanel.Dock="Right"
                                 Style="{StaticResource ActionBtn}" Width="76" Margin="8,0,0,0"

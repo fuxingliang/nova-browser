@@ -1,0 +1,509 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-translate-y-intercept",
+  "title": "抛物线平移与交点",
+  "subtitle": "左加右减，上加下减",
+  "problem": {
+    "text": "把抛物线 \\(y=x^2\\) 先向右平移 \\(2\\) 个单位，再向上平移 \\(3\\) 个单位，求平移后抛物线的表达式，以及它与 \\(y\\) 轴交点的坐标。",
+    "condition": "先右移 2，再上移 3；求表达式与 \\(y\\) 轴交点",
+    "note": "二次函数图象平移",
+    "marks": [
+      {
+        "text": "先向右平移 \\(2\\) 个单位",
+        "style": "wave",
+        "figure": ["orig"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.25}
+      },
+      {
+        "text": "再向上平移 \\(3\\) 个单位",
+        "style": "wave",
+        "figure": ["orig"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.65}
+      },
+      {
+        "text": "平移后抛物线的表达式",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "move-up", "sentence": 2, "frac": 0.2}
+      },
+      {
+        "text": "与 \\(y\\) 轴交点的坐标",
+        "style": "mark",
+        "figure": ["Q"],
+        "at": {"section": "y-intercept", "sentence": 1, "frac": 0.6}
+      }
+    ]
+  },
+  "figure": {"xMin": -4, "xMax": 6, "yMin": -2, "yMax": 10},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "右移 2、上移 3，口诀怎么用？",
+        "hint": "左加右减，上加下减",
+        "hintAfter": 3,
+        "answer": "括号内减 2，整体后面加 3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目说，把抛物线 y 等于 x 平方，先向右平移二个单位，再向上平移三个单位。",
+          "show": "把抛物线 \\(y=x^2\\) 先向右平移 \\(2\\) 个单位，再向上平移 \\(3\\) 个单位。"
+        },
+        {
+          "say": "要求两件事：平移后的表达式，以及它与 y 轴交点的坐标。",
+          "show": "求平移后抛物线的表达式，以及它与 \\(y\\) 轴交点的坐标。"
+        },
+        {
+          "say": "先抓平移的方向和距离：右二、上三。",
+          "show": "关键：右移 \\(2\\)，上移 \\(3\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["orig"],
+          "label": "先看原来的抛物线"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "先右二",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.2}
+        },
+        {
+          "text": "再上三",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.75}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：先右移 \\(2\\)，再上移 \\(3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：左加右减，上加下减"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "orig", "base": "none", "a": 1, "b": 0, "c": 0},
+        {"type": "points", "id": "O", "points": [{"x": 0, "y": 0, "label": "O(0,0)", "dx": -8, "dy": 28}]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.2},
+          "tone": "equal-alt",
+          "figure": ["orig"]
+        }
+      ]
+    },
+    {
+      "id": "move-right",
+      "label": "右移",
+      "gap": {
+        "seconds": 8,
+        "label": "向右平移 2，括号里应写成什么？",
+        "hint": "左加右减，减去平移量",
+        "hintAfter": 3,
+        "answer": "写成 x 减 2",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先只看水平方向：向右平移二个单位。",
+          "show": "先处理水平平移：向右 \\(2\\) 个单位。"
+        },
+        {
+          "say": "按口诀左加右减，括号里要写成 x 减二，所以得到 y 等于 x 减二的平方。",
+          "show": "左加右减：\\(y=x^2\\to y=(x-2)^2\\)。"
+        },
+        {
+          "say": "看图象，顶点从原点移到了二逗号零。",
+          "show": "顶点由 \\((0,0)\\) 移到 \\((2,0)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "move-right", "sentence": 3, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["M", "curve"],
+          "label": "顶点移到了这里"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "顶点右移",
+          "tone": "key",
+          "at": {"section": "move-right", "sentence": 3, "frac": 0.2}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "水平平移：向右 \\(2\\) 个单位"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=x^2\\to y=(x-2)^2\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "右移：括号内减 \\(2\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "orig", "base": "none", "a": 1, "b": 0, "c": 0},
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 4},
+        {"type": "points", "id": "O", "points": [{"x": 0, "y": 0, "label": "O(0,0)", "dx": -8, "dy": 28}]},
+        {"type": "points", "id": "M", "points": [{"x": 2, "y": 0, "label": "M(2,0)", "dx": 8, "dy": 28}]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "move-right", "sentence": 2, "frac": 0.3},
+          "tone": "equal-alt",
+          "figure": ["orig"]
+        },
+        {
+          "at": {"section": "move-right", "sentence": 3, "frac": 0.2},
+          "tone": "right",
+          "figure": ["M"]
+        }
+      ]
+    },
+    {
+      "id": "move-up",
+      "label": "上移",
+      "gap": {
+        "seconds": 8,
+        "label": "向上平移 3，应该加在哪里？",
+        "hint": "上加下减，加在整体后面",
+        "hintAfter": 3,
+        "answer": "整体加 3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "接着把整条抛物线向上平移三个单位，也就是在整体后面加三。",
+          "show": "再向上 \\(3\\) 个单位：整体加 \\(3\\)。"
+        },
+        {
+          "say": "所以表达式变成 y 等于 x 减二的平方再加三。",
+          "show": "\\(y=(x-2)^2+3\\)。"
+        },
+        {
+          "say": "展开整理，也可以写成 y 等于 x 平方减四 x 加七。",
+          "show": "展开：\\(y=x^2-4x+7\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "move-up", "sentence": 1, "frac": 0.2},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "看这条曲线整体上移"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "上移加3",
+          "tone": "key",
+          "at": {"section": "move-up", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "竖直平移：向上 \\(3\\) 个单位"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=(x-2)^2+3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "展开：\\(y=x^2-4x+7\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "括号内是 \\(x-2\\)，不是 \\(x+2\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "orig", "base": "none", "a": 1, "b": 0, "c": 0},
+        {
+          "type": "parabola",
+          "id": "curve",
+          "base": "none",
+          "a": 1,
+          "b": -4,
+          "c": 4,
+          "slide": [
+            {
+              "at": {"section": "move-up", "sentence": 1, "frac": 0.5},
+              "until": {"section": "move-up", "sentence": 2},
+              "param": "c",
+              "from": 4,
+              "to": 7
+            }
+          ]
+        },
+        {"type": "points", "id": "O", "points": [{"x": 0, "y": 0, "label": "O(0,0)", "dx": -8, "dy": 28}]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "move-up", "sentence": 1, "frac": 0.2},
+          "tone": "right",
+          "figure": ["curve"]
+        }
+      ]
+    },
+    {
+      "id": "y-intercept",
+      "label": "交点",
+      "gap": {
+        "seconds": 8,
+        "label": "与 y 轴交点，令哪个坐标为 0？",
+        "hint": "y 轴上的点横坐标都是 0",
+        "hintAfter": 3,
+        "answer": "令 x=0，得 y=7",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目还要与 y 轴交点。y 轴上的点，横坐标都是零，所以令 x 等于零。",
+          "show": "与 \\(y\\) 轴交点：令 \\(x=0\\)。"
+        },
+        {
+          "say": "代入 y 等于 x 减二的平方加三，得到 y 等于四加三，也就是七。",
+          "show": "\\(y=(0-2)^2+3=7\\)。"
+        },
+        {
+          "say": "因此交点是零逗号七；表达式也可写成 x 平方减四 x 加七。",
+          "show": "交点 \\(Q(0,7)\\)；表达式 \\(y=x^2-4x+7\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "y-intercept", "sentence": 1, "frac": 0.3},
+          "seconds": 5,
+          "figure": ["Q"],
+          "label": "交点在这里"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "纵轴交点",
+          "tone": "key",
+          "at": {"section": "y-intercept", "sentence": 1, "frac": 0.3}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "与 \\(y\\) 轴交点：令 \\(x=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=(0-2)^2+3=7\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(Q(0,7)\\)，表达式 \\(y=x^2-4x+7\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "交点要写坐标，别只写 \\(7\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "orig", "base": "none", "a": 1, "b": 0, "c": 0},
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 7},
+        {"type": "points", "id": "O", "points": [{"x": 0, "y": 0, "label": "O(0,0)", "dx": -8, "dy": 28}]},
+        {"type": "points", "id": "P", "points": [{"x": 2, "y": 3, "label": "P(2,3)", "dx": 8, "dy": 28}]},
+        {"type": "points", "id": "Q", "points": [{"x": 0, "y": 7, "label": "Q(0,7)", "dx": 10, "dy": -10}]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "y-intercept", "sentence": 1, "frac": 0.3},
+          "tone": "equal",
+          "figure": ["Q"]
+        },
+        {
+          "at": {"section": "y-intercept", "sentence": 3, "frac": 0.2},
+          "tone": "right",
+          "figure": ["P"]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "sentences": [
+        {
+          "say": "最后把方法收一下：平移抛物线，抓住口诀左加右减，上加下减。",
+          "show": "口诀：左加右减，上加下减。"
+        },
+        {
+          "say": "求与 y 轴交点，就令 x 等于零；求与 x 轴交点，则令 y 等于零。",
+          "show": "与 \\(y\\) 轴交点令 \\(x=0\\)；与 \\(x\\) 轴交点令 \\(y=0\\)。"
+        },
+        {
+          "say": "本题答案：y 等于 x 减二的平方加三，交点零逗号七。",
+          "show": "答案：\\(y=(x-2)^2+3\\)，即 \\(y=x^2-4x+7\\)；交点 \\((0,7)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 3, "frac": 0.2},
+          "seconds": 4,
+          "figure": ["P", "Q"],
+          "label": "顶点和交点再确认"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "口诀：左加右减，上加下减"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "与 \\(y\\) 轴交点令 \\(x=0\\)；与 \\(x\\) 轴交点令 \\(y=0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(y=(x-2)^2+3\\)；\\(Q(0,7)\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "orig", "base": "none", "a": 1, "b": 0, "c": 0},
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 7},
+        {"type": "points", "id": "O", "points": [{"x": 0, "y": 0, "label": "O(0,0)", "dx": -8, "dy": 28}]},
+        {"type": "points", "id": "P", "points": [{"x": 2, "y": 3, "label": "P(2,3)", "dx": 8, "dy": 28}]},
+        {"type": "points", "id": "Q", "points": [{"x": 0, "y": 7, "label": "Q(0,7)", "dx": 10, "dy": -10}]}
+      ],
+      "tones": [
+        {
+          "at": {"section": "summary", "sentence": 3, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["Q"]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "平移后顶点纵坐标", "expr": "(2-2)**2+3", "expect": "3"},
+    {"type": "value_at", "label": "与 y 轴交点纵坐标", "expr": "(0-2)**2+3", "expect": "7"},
+    {"type": "value_at", "label": "平移后顶点横坐标", "expr": "-(-4)/(2*1)", "expect": "2"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "把抛物线 \\(y=x^2\\) 先向右平移 \\(1\\) 个单位，再向上平移 \\(4\\) 个单位，求平移后的表达式及与 \\(y\\) 轴交点坐标。",
+      "hint": "先写成顶点式，再令 \\(x=0\\)",
+      "answer": "\\(y=(x-1)^2+4=x^2-2x+5\\)，交点为 \\((0,5)\\)",
+      "seconds": 24,
+      "replay": "move-up",
+      "replayLabel": "回看平移写法"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "抛物线 \\(y=(x-3)^2-2\\) 是由 \\(y=x^2\\) 怎样平移得到的？",
+      "hint": "看括号内和整体后面的数",
+      "answer": "向右 \\(3\\) 个单位，向下 \\(2\\) 个单位",
+      "seconds": 22,
+      "replay": "move-right",
+      "replayLabel": "回看左右平移"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "把 \\(y=x^2\\) 先向右平移 \\(h\\) 个单位，再向上平移 \\(k\\) 个单位，写出新表达式和顶点坐标。",
+      "hint": "把 2 和 3 换成字母 \\(h\\) 和 \\(k\\)",
+      "answer": "\\(y=(x-h)^2+k\\)，顶点为 \\((h,k)\\)",
+      "seconds": 26,
+      "replay": "summary",
+      "replayLabel": "回看小结"
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "param-quadratic-two-real-roots",
+  "title": "含参一元二次方程 · 求 m 的范围",
+  "subtitle": "先保二次项，再用判别式",
+  "problem": {
+    "text": "已知关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个实数根，求 \\(m\\) 的取值范围。",
+    "condition": "二次项系数 \\(m-1\\ne 0\\)，且判别式 \\(\\Delta\\ge 0\\)",
+    "note": "含参一元二次方程 · 判别式",
+    "marks": [
+      {
+        "text": "\\((m-1)x^2-2x+1=0\\)",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "有两个实数根",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.72}
+      },
+      {
+        "text": "求 \\(m\\) 的取值范围",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.93}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这个方程一定是一元二次方程吗？",
+        "hint": "先看二次项系数 m-1",
+        "hintAfter": 3,
+        "answer": "不一定，必须 m≠1",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们先读题。关于 x 的方程，m 减一倍的 x 平方，减二 x，加一，等于零，有两个实数根。",
+          "show": "关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个实数根。"
+        },
+        {
+          "say": "注意，二次项系数是 m 减一，它不能等于零，否则这个方程就不是一元二次方程了。",
+          "show": "二次项系数 \\(m-1\\ne 0\\)，否则不是一元二次方程。"
+        },
+        {
+          "say": "所以先得到第一个限制：m 不等于一。",
+          "show": "先得 \\(m\\ne 1\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：含参方程"},
+        {"sentence": 2, "kind": "key", "role": "claim", "level": 2, "region": "main", "text": "二次项系数 \\(m-1\\ne 0\\)"},
+        {"sentence": 3, "kind": "key", "role": "claim", "level": 1, "region": "main", "text": "先得 \\(m\\ne 1\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "先看二次项系数"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "condition",
+      "label": "判别式",
+      "gap": {
+        "seconds": 9,
+        "label": "有两个实数根，判别式应满足什么？",
+        "hint": "实数根对应判别式大于等于零",
+        "hintAfter": 3,
+        "answer": "Δ=8-4m≥0",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "接着看“有两个实数根”这个条件。对一元二次方程来说，它要求判别式大于等于零。",
+          "show": "有两个实数根 \\(\\Rightarrow \\Delta\\ge 0\\)。"
+        },
+        {
+          "say": "我们把 a 等于 m 减一，b 等于负二，c 等于一，代入判别式。",
+          "show": "\\(a=m-1,\\ b=-2,\\ c=1\\)。"
+        },
+        {
+          "say": "判别式等于 b 平方减四 a c，也就是四减去四倍的 m 减一，化简得到八减四 m。",
+          "show": "\\(\\Delta=(-2)^2-4(m-1)=8-4m\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "claim", "level": 1, "region": "main", "text": "有两个实数根 \\(\\Rightarrow \\Delta\\ge 0\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(a=m-1,\\ b=-2,\\ c=1\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(\\Delta=(-2)^2-4(m-1)=8-4m\\)"},
+        {"sentence": 1, "kind": "small", "role": "tip", "level": 3, "region": "side", "text": "两个实根，等号可取"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解不等式",
+      "gap": {
+        "seconds": 8,
+        "label": "m 能等于 1 吗？",
+        "hint": "m=1 时二次项系数为 0",
+        "hintAfter": 3,
+        "answer": "不能，答案要挖去 m=1",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "由八减四 m 大于等于零，移项得到四 m 小于等于八。",
+          "show": "\\(8-4m\\ge 0\\)。"
+        },
+        {
+          "say": "两边同时除以四，得到 m 小于等于二。",
+          "show": "\\(m\\le 2\\)。"
+        },
+        {
+          "say": "再和 m 不等于一合起来，答案就是 m 小于等于二，并且 m 不等于一。",
+          "show": "\\(m\\le 2\\) 且 \\(m\\ne 1\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(8-4m\\ge 0\\Rightarrow 4m\\le 8\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(m\\le 2\\)"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "\\(m\\le 2\\) 且 \\(m\\ne 1\\)"},
+        {"sentence": 3, "kind": "small", "role": "warn", "level": 2, "region": "side", "text": "范围后面要挖去 m=1"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "易错检验",
+      "gap": {
+        "seconds": 8,
+        "label": "m=2 时可以吗？",
+        "hint": "先算判别式",
+        "hintAfter": 3,
+        "answer": "可以，Δ=0，有两个相等实根",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "这里最容易错的是把判别式大于等于零写成大于零。",
+          "show": "易错：\\(\\Delta\\ge 0\\)，不是 \\(\\Delta>0\\)。"
+        },
+        {
+          "say": "题目说有两个实数根，两个相等也算，所以等号可以取。",
+          "show": "两个相等实根也属于“有两个实数根”。"
+        },
+        {
+          "say": "比如 m 等于二时，判别式等于零，方程变成 x 减一的平方等于零，有两个相等实根。",
+          "show": "\\(m=2\\) 时，\\(\\Delta=0\\)，\\((x-1)^2=0\\)。"
+        },
+        {
+          "say": "但 m 等于一时，方程变成负二 x 加一等于零，只有一个根，必须挖掉。",
+          "show": "\\(m=1\\) 时退化为 \\(-2x+1=0\\)，只有一个根。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "warn", "level": 2, "region": "side", "text": "易错：\\(\\Delta\\ge 0\\)，不是 \\(\\Delta>0\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "重根也算两个实数根"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(m=2\\)：\\(\\Delta=0\\)，\\((x-1)^2=0\\)"},
+        {"sentence": 4, "kind": "key", "role": "warn", "level": 2, "region": "main", "text": "\\(m=1\\)：退化为一次方程，只有一个根，舍去"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "解含参方程时，最后还要检查什么？",
+        "hint": "二次项系数",
+        "hintAfter": 2,
+        "answer": "检查二次项系数是否为零",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "最后把方法收成一句：含参二次方程，先保二次项系数不为零，再让判别式大于等于零。",
+          "show": "含参二次方程：先保 \\(m-1\\ne0\\)，再令 \\(\\Delta\\ge0\\)。"
+        },
+        {
+          "say": "解出范围后，别忘了把使二次项系数为零的值挖掉。",
+          "show": "最后挖去使二次项系数为 \\(0\\) 的值。"
+        },
+        {
+          "say": "下面用三道小测检查一下。",
+          "show": "当堂小测：3 题。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "⑤ 小结：先二次项，再判别式"},
+        {"sentence": 1, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "先保二次项不为 0"},
+        {"sentence": 2, "kind": "small", "role": "warn", "level": 2, "region": "side", "text": "解完范围要挖去 m=1"}
+      ],
+      "figures": []
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "若关于 \\(x\\) 的方程 \\((m-1)x^2-2x+4=0\\) 有两个实数根，求 \\(m\\) 的取值范围。",
+      "hint": "先保二次项系数，再算判别式。",
+      "answer": "\\(m\\le \\frac{5}{4}\\) 且 \\(m\\ne 1\\)。由 \\(\\Delta=4-16(m-1)=20-16m\\ge0\\) 得 \\(m\\le\\frac54\\)。",
+      "seconds": 22,
+      "replay": "condition",
+      "replayLabel": "看判别式"
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "若关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个不相等的实数根，求 \\(m\\) 的取值范围。",
+      "hint": "不相等意味着判别式严格大于零。",
+      "answer": "\\(m<2\\) 且 \\(m\\ne 1\\)。由 \\(\\Delta=8-4m>0\\) 得 \\(m<2\\)。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回顾解不等式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "若关于 \\(x\\) 的方程 \\((m-1)x^2-2x+1=0\\) 有两个实数根，且 \\(m\\) 为整数，求 \\(m\\) 的最大值。",
+      "hint": "先求范围，再在整数中找最大。",
+      "answer": "\\(m_{\\max}=2\\)。因为 \\(m\\le2\\) 且 \\(m\\ne1\\)，最大整数是 \\(2\\)。",
+      "seconds": 22,
+      "replay": "check",
+      "replayLabel": "看 m=2 的检验"
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "m=2 时 Δ=0", "expr": "(-2)**2-4*(2-1)*1", "expect": "0"},
+    {"type": "value_at", "label": "m=0 时 Δ=8", "expr": "(-2)**2-4*(0-1)*1", "expect": "8"},
+    {"type": "value_at", "label": "m=1 时二次项系数为0", "expr": "1-1", "expect": "0"},
+    {"type": "value_at", "label": "m=3 时 Δ=-4", "expr": "(-2)**2-4*(3-1)*1", "expect": "-4"}
+  ]
+}

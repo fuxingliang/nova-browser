@@ -1,0 +1,3390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nova 讲题课件 · G1</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(13, 20, 36, 0.82);
+    --panel-2: rgba(20, 30, 52, 0.72);
+    --line: rgba(120, 160, 255, 0.24);
+    --text: #eaf2ff;
+    --muted: #8fa3c7;
+    --gold: #ffd479;
+    --gold-2: #ffab6b;
+    --cyan: #8fe3d9;
+    --blue: #7fb4ff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #04070e;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    color: var(--text);
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; flex: 0 0 auto;
+    transform-origin: center center; overflow: hidden;
+    touch-action: none;
+    background:
+      radial-gradient(ellipse at 32% 38%, rgba(34, 60, 112, 0.55) 0%, rgba(10, 16, 30, 0.2) 46%, transparent 72%),
+      radial-gradient(ellipse at 76% 68%, rgba(28, 44, 84, 0.35) 0%, transparent 70%),
+      linear-gradient(180deg, #0a1120 0%, #070b14 55%, #050810 100%);
+    box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55);
+  }
+  #stage::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(127, 180, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(127, 180, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 78%);
+  }
+  #stage::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.35) 100%);
+  }
+
+  .top { position: absolute; left: 64px; top: 40px; width: 1792px; z-index: 3; transition: opacity .4s ease; }
+  /* 大字设问卡会盖住题干时（题干两行以上），把页眉淡下去，只留问题 */
+  .top.gap-dim, .top.dim { opacity: 0.14; }
+  /* 题干特别长（超过 3 行）时收紧字号，把省下来的高度留给板书 */
+  .top.compact .title { font-size: 26px; margin-bottom: 8px; }
+  .top.compact .problem { font-size: 28px; line-height: 1.45; }
+  .top.compact .chips { margin-top: 10px; min-height: 38px; }
+  .top.compact .chip { font-size: 21px; padding: 5px 15px; }
+  .brand { font-size: 18px; letter-spacing: 5px; color: var(--muted); margin-bottom: 10px; }
+  .title { font-size: 30px; font-weight: 700; color: var(--gold); letter-spacing: 1px; margin-bottom: 12px; }
+  .problem {
+    max-width: 1660px; font-size: 34px; line-height: 1.55; color: var(--text);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  }
+  .chips { margin-top: 14px; display: flex; gap: 12px; align-items: center; min-height: 44px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 18px; border-radius: 999px; font-size: 24px;
+    background: rgba(255, 212, 121, 0.10); border: 1px solid rgba(255, 212, 121, 0.34);
+    color: var(--gold); opacity: 0; transform: translateY(8px);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .chip.on { opacity: 1; transform: none; }
+  .chip b { color: #fff4cf; font-weight: 700; }
+  .chip.blue { background: rgba(127, 180, 255, 0.10); border-color: rgba(127, 180, 255, 0.32); color: #bcd6ff; }
+
+  /* 题干有多高，板面就从哪里开始：top / height 由 layoutStage() 实测后写进 CSS 变量 */
+  .figure { position: absolute; left: 46px; top: var(--fig-top, 272px); width: 840px; height: var(--fig-h, 700px); z-index: 2; }
+  /* 底部留出旁批带（48px）+ 字幕条安全距离，图形不再被旁批或字幕遮住 */
+  .figure svg { width: 100%; height: calc(100% - 84px); overflow: visible; }
+  /* 无图课型（代数 / 方程）：图形区收起，板书占满整幅 */
+  #stage.no-figure .figure { display: none; }
+  #stage.no-figure .board { left: 120px; width: 1680px; }
+  #stage.no-figure .quiz { left: 120px; width: 1680px; }
+  #calloutLayer { position: absolute; inset: 0; pointer-events: none; }
+  .callout {
+    position: absolute; left: 36px; top: 96px; width: 768px; padding: 34px 38px 30px;
+    border-radius: 24px; text-align: center;
+    background: linear-gradient(180deg, rgba(13, 20, 36, 0.96), rgba(8, 13, 24, 0.94));
+    border: 1px solid rgba(255, 212, 121, 0.32);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease;
+  }
+  .callout.on { opacity: 1; transform: none; }
+  .callout-title { font-size: 26px; color: var(--gold); letter-spacing: 2px; margin-bottom: 16px; }
+  .callout-body { font-size: 60px; color: #fff; line-height: 1.3; }
+  .callout-hint { margin-top: 18px; font-size: 23px; color: #b8c9e8; line-height: 1.5; }
+  .fig-el { opacity: 0; transition: opacity .55s ease; }
+  .fig-el.on { opacity: 1; }
+  .axis { stroke: #8fa3c7; stroke-width: 2.2; }
+  .grid-line { stroke: rgba(143, 163, 199, 0.12); stroke-width: 1; }
+  .tick-label { fill: #8fa3c7; font-size: 19px; }
+  .axis-label { fill: #cfe0ff; font-size: 26px; font-weight: 600; }
+  .hyperbola { fill: none; stroke: var(--gold); stroke-width: 3.6; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(255, 212, 121, 0.25)); }
+  .hyperbola.aux { stroke-dasharray: 9 7; opacity: .85; }
+  .line-curve { fill: none; stroke: var(--cyan); stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 7px rgba(143, 227, 217, 0.25)); }
+  .line-curve.aux { stroke-dasharray: 10 8; stroke-width: 2.6; filter: none; }
+  .parabola-curve { fill: none; stroke: var(--blue); stroke-width: 3.4; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(127, 180, 255, 0.28)); }
+  .poly-line { fill: none; stroke: var(--gold); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .poly-aux { stroke: rgba(143, 227, 217, 0.78); stroke-width: 2.2; stroke-dasharray: 8 8; }
+  .poly-label { fill: #eaf2ff; font-size: 25px; font-weight: 600; paint-order: stroke; stroke: #0a1120; stroke-width: 6px; }
+  .sym-line { stroke: rgba(143, 227, 217, 0.7); stroke-width: 2; stroke-dasharray: 8 8; }
+  .asymptote { stroke: rgba(255, 212, 121, 0.34); stroke-width: 1.6; stroke-dasharray: 8 9; }
+  .pt-center { fill: #fff; }
+  .pt-main { fill: var(--gold); }
+  .pt-move { fill: var(--blue); stroke: #eaf4ff; stroke-width: 2; }
+  .pt-second { fill: var(--cyan); }
+  .pt-label { fill: #eaf2ff; font-size: 24px; font-weight: 600; paint-order: stroke; stroke: #0a1120; stroke-width: 6px; }
+  .pt-label.gold { fill: var(--gold); }
+  .pt-label.cyan { fill: var(--cyan); }
+
+  /* ---------- 几何图元 v2 ---------- */
+  .fig-el.hl { filter: drop-shadow(0 0 7px rgba(255, 212, 121, 0.6)); }
+  /* 默认线条保持中性色：颜色只用来表达关系，不能和"普通线段"混淆 */
+  .seg-line { stroke: #d7e4f7; stroke-width: 3.2; fill: none; stroke-linecap: round; }
+  .seg-aux { stroke: var(--gold); stroke-width: 2.6; fill: none; stroke-dasharray: 8 8; stroke-linecap: round; }
+  .circ { fill: none; stroke: var(--blue); stroke-width: 3; }
+  .circ.aux { stroke: var(--cyan); stroke-dasharray: 8 8; stroke-width: 2.2; }
+  .circ-fill { fill: rgba(127, 180, 255, 0.10); stroke: none; }
+  .ang-arc { fill: none; stroke: var(--gold); stroke-width: 2.4; }
+  .ang-label { fill: var(--gold); font-size: 26px; font-weight: 700; paint-order: stroke; stroke: #0a1120; stroke-width: 6px; }
+  .tick-mark { stroke: var(--blue); stroke-width: 2.4; }
+  .right-mark { fill: none; stroke: #cfdff5; stroke-width: 2.2; }
+  .arrow-line { stroke: var(--cyan); stroke-width: 2.8; fill: none; }
+  .shade { fill: rgba(255, 212, 121, 0.14); stroke: none; }
+  .geo-label { fill: #eaf2ff; font-size: 25px; font-weight: 600; paint-order: stroke; stroke: #0a1120; stroke-width: 6px; }
+  .geo-label.aux { fill: var(--gold); }
+  /* ---------- 交互图形：拖动顶点 / 隐藏辅助线 ---------- */
+  #fig.aux-off .seg-aux,
+  #fig.aux-off .circ.aux,
+  #fig.aux-off .geo-label.aux,
+  #fig.aux-off .fig-el[data-aux="1"] { opacity: 0 !important; }
+  #fig.no-anim *, #fig.no-anim .fig-el { transition: none !important; animation: none !important; }
+  .pt-drag { cursor: grab; touch-action: none; }
+  .pt-drag:active { cursor: grabbing; }
+  .pt-hit { fill: transparent; stroke: none; }
+  .trail { fill: none; stroke: rgba(255, 212, 121, 0.55); stroke-width: 2; stroke-dasharray: 6 6; stroke-linecap: round; }
+  /* 工具按钮放左下角：右上角会被指图圈 / 旁批挡住，点不到 */
+  .fig-tools { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 10px; z-index: 6; }
+  .fig-tools button {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 18px; font-weight: 600;
+    padding: 10px 18px; border-radius: 12px; color: #b8c9e8;
+    border: 1px solid rgba(127, 180, 255, 0.28); background: rgba(12, 20, 34, 0.72);
+    touch-action: manipulation;
+  }
+  .fig-tools button.on { color: var(--gold); border-color: rgba(255, 212, 121, 0.5); background: rgba(255, 212, 121, 0.12); }
+  .fig-tools button[hidden] { display: none; }
+  /* 巡演时的实时读数（PE、∠APB 之类），挪到右上角，别和左下角的按钮抢位置 */
+  .fig-watch {
+    position: absolute; right: 10px; top: 8px; z-index: 6;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 10px 14px; border-radius: 12px;
+    background: rgba(12, 20, 34, 0.8); border: 1px solid rgba(127, 180, 255, 0.24);
+    font-size: 19px; line-height: 1.32; color: #cfe0ff;
+    font-variant-numeric: tabular-nums; pointer-events: none;
+  }
+  .fig-watch[hidden] { display: none; }
+  .fig-watch b { color: var(--gold); font-weight: 700; margin-right: 8px; }
+  .fig-watch i { color: #7f93b5; font-style: normal; font-size: 15px; margin-left: 8px; }
+  /* ---------- 数轴 / 解集区间 ---------- */
+  .nl-axis { stroke: #cfe0ff; stroke-width: 2.6; }
+  .nl-tick { stroke: #cfe0ff; stroke-width: 2; }
+  .nl-num { fill: #cfe0ff; font-size: 22px; font-weight: 600; paint-order: stroke; stroke: #0a1120; stroke-width: 5px; }
+  .nl-interval { stroke: var(--cyan); stroke-width: 10; stroke-linecap: round; }
+  .nl-interval.alt { stroke: var(--gold); }
+  .nl-dot-close { fill: var(--cyan); stroke: #0a1120; stroke-width: 2; }
+  .nl-dot-open { fill: #0a1120; stroke: var(--cyan); stroke-width: 3; }
+  .nl-dot-close.alt { fill: var(--gold); }
+  .nl-dot-open.alt { stroke: var(--gold); }
+  .nl-label { fill: var(--cyan); font-size: 24px; font-weight: 700; paint-order: stroke; stroke: #0a1120; stroke-width: 6px; }
+  .nl-label.alt { fill: var(--gold); }
+  /* ---------- 统计图（条形图 / 直方图 / 折线图 / 扇形图） ---------- */
+  .chart-axis { stroke: #cfe0ff; stroke-width: 2.6; }
+  .chart-grid { stroke: rgba(207, 224, 255, 0.16); stroke-width: 1.4; }
+  .chart-bar { fill: rgba(127, 180, 255, 0.30); stroke: #7fb4ff; stroke-width: 2; }
+  .chart-bar.hl { fill: rgba(255, 212, 121, 0.40); stroke: var(--gold); }
+  .chart-line { fill: none; stroke: var(--cyan); stroke-width: 3; stroke-linejoin: round; }
+  .chart-dot { fill: var(--cyan); stroke: #0a1120; stroke-width: 2; }
+  .chart-num { fill: #cfe0ff; font-size: 21px; font-weight: 600; paint-order: stroke; stroke: #0a1120; stroke-width: 5px; }
+  .chart-val { fill: #eaf2ff; font-size: 22px; font-weight: 700; paint-order: stroke; stroke: #0a1120; stroke-width: 5px; }
+  .chart-val.hl { fill: var(--gold); }
+  .chart-cat { fill: #cfe0ff; font-size: 22px; font-weight: 600; paint-order: stroke; stroke: #0a1120; stroke-width: 5px; }
+  .chart-axis-label { fill: #9fb6dd; font-size: 20px; font-weight: 600; }
+  .pie-slice { stroke: #0a1120; stroke-width: 2; }
+  .pie-slice.hl { stroke: var(--gold); stroke-width: 4; }
+  .pie-label { fill: #eaf2ff; font-size: 22px; font-weight: 700; paint-order: stroke; stroke: #0a1120; stroke-width: 5px; }
+  /* ---------- 三视图（主 / 左 / 俯） ---------- */
+  .view-panel { fill: rgba(255, 255, 255, 0.02); stroke: rgba(255, 255, 255, 0.12); stroke-width: 1.5; }
+  .view-cell { fill: rgba(127, 180, 255, 0.16); stroke: rgba(143, 227, 217, 0.9); stroke-width: 2.2; }
+  .view-title { fill: #eaf2ff; font-size: 22px; font-weight: 700; }
+  /* ---------- 图形变换（平移 / 旋转 / 轴对称） ---------- */
+  .poly-line.image { stroke: var(--cyan); stroke-dasharray: 9 7; }
+  .poly-label.image { fill: var(--cyan); }
+  .pt-main.image { fill: var(--cyan); }
+  .transform-link { stroke: rgba(143, 227, 217, 0.5); stroke-width: 2; stroke-dasharray: 6 6; }
+  .transform-arc { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-dasharray: 5 5; }
+  .transform-axis { stroke: rgba(255, 212, 121, 0.7); stroke-width: 2.4; stroke-dasharray: 10 6; }
+  /* ---------- 尺规作图弧 ---------- */
+  .compass-arc { fill: none; stroke: rgba(143, 227, 217, 0.8); stroke-width: 2.4; stroke-dasharray: 6 6; }
+  .compass-arc.aux { stroke: rgba(255, 212, 121, 0.55); }
+  /* 动点轨迹 */
+  .motion-trail { fill: none; stroke: rgba(61, 220, 208, 0.75); stroke-width: 3; stroke-dasharray: 7 7; stroke-linecap: round; }
+
+  /* 设问卡：居中压在板书上方；设问时板书整体退成背景（.board.ask-dim），避免两段文字叠在一起 */
+  .think {
+    position: absolute; left: 50%; top: var(--think-top, 320px); width: 700px; text-align: center;
+    padding: 18px 26px 16px; border-radius: 22px;
+    background: linear-gradient(180deg, rgba(13, 20, 36, 0.97), rgba(8, 13, 24, 0.95));
+    border: 1px solid rgba(255, 212, 121, 0.32);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.62);
+    opacity: 0; transform: translate(-50%, -10px); transition: opacity .4s ease, transform .4s ease;
+    z-index: 7;
+  }
+  .think.on { opacity: 1; transform: translate(-50%, 0); }
+  /* 设问模式：问题放大，像老师当堂提问 */
+  .think.question { width: 820px; padding: 24px 30px 20px; }
+  /* 设问文字特别长时整体收紧（fitThink 加类），别顶到字幕条 */
+  .think.tight { padding: 14px 22px 12px; }
+  .think.tight .think-label { font-size: 25px; }
+  .think.tight .think-count { font-size: 38px; }
+  .think.tight .think-hint { font-size: 17px; }
+  .think.tight .think-answer { font-size: 21px; }
+  .think.tight.question .think-label { font-size: 27px; }
+  .think.question .think-label {
+    font-size: 31px; line-height: 1.4; letter-spacing: 1px; color: #fff3d0;
+  }
+  .think.question .think-count { font-size: 46px; }
+  .think.question .think-hint { font-size: 20px; }
+  .think.question .think-answer { font-size: 28px; }
+  .think-label { font-size: 23px; font-weight: 700; color: var(--gold); letter-spacing: 3px; }
+  .think-count { font-size: 58px; line-height: 1.05; font-weight: 800; color: #fff; text-shadow: 0 0 32px rgba(255, 212, 121, 0.25); }
+  .think-hint { margin-top: 4px; font-size: 18px; color: #b8c9e8; line-height: 1.45; opacity: 0; transition: opacity 0.4s ease; }
+  .think-hint.on { opacity: 1; }
+  .think-answer {
+    margin-top: 10px; font-size: 28px; font-weight: 700; color: #fff3d0;
+    opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .think-answer.on { opacity: 1; transform: none; }
+
+  /* ---------- 指图：圈出图形元素 + 一句话 ---------- */
+  .focus-cue { opacity: 0; transition: opacity 0.3s ease; }
+  .focus-cue.on { opacity: 1; }
+  /* 已经用颜色点亮时，圈只留个淡轮廓，别和配色抢注意力 */
+  .focus-cue.toned .focus-ring { stroke-opacity: 0.22; animation: none; fill-opacity: 0; }
+  .focus-ring {
+    fill: rgba(255, 212, 121, 0.06);
+    stroke: rgba(255, 212, 121, 0.9);
+    stroke-width: 2.5;
+    stroke-dasharray: 10 8;
+    animation: ringPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%, 100% { stroke-opacity: 0.95; }
+    50% { stroke-opacity: 0.35; }
+  }
+  .focus-label { fill: #fff3d0; font-size: 20px; font-weight: 600; }
+  .focus-label-bg { fill: rgba(19, 28, 48, 0.94); stroke: rgba(255, 212, 121, 0.5); stroke-width: 1.2; }
+
+  /* ---------- 语义染色：用颜色把"等长 / 等角 / 垂直"绑在一起 ---------- */
+  /* 同一组图元同时加上 class，呼吸动画同步启动，眼睛会把它们当成一个整体 */
+  .tone-equal .seg-line { stroke: #3ddcd0; stroke-width: 4.6; filter: drop-shadow(0 0 10px rgba(61, 220, 208, 0.7)); animation: toneBreath 2.4s ease-in-out infinite; }
+  .tone-equal-alt .seg-line { stroke: #b79bff; stroke-width: 4.6; filter: drop-shadow(0 0 10px rgba(183, 155, 255, 0.7)); animation: toneBreath 2.4s ease-in-out infinite; }
+  .tone-angle .seg-line { stroke: #ffab5e; stroke-width: 4.4; filter: drop-shadow(0 0 10px rgba(255, 171, 94, 0.6)); }
+  .tone-right .seg-line { stroke: #6fa8ff; stroke-width: 4.4; filter: drop-shadow(0 0 10px rgba(111, 168, 255, 0.65)); }
+  .tone-equal .pt-main { fill: #3ddcd0; }
+  .tone-equal-alt .pt-main { fill: #b79bff; }
+  .tone-angle .pt-main { fill: #ffab5e; }
+  .tone-right .pt-main { fill: #6fa8ff; }
+  .tone-equal .tick-mark { stroke: #3ddcd0; stroke-width: 3; }
+  .tone-equal-alt .tick-mark { stroke: #b79bff; stroke-width: 3; }
+  .tone-angle .ang-arc { stroke: #ffab5e; stroke-width: 3.4; }
+  .tone-angle .ang-label { fill: #ffcf9a; }
+  .tone-right .right-mark { stroke: #8dbcff; stroke-width: 3; }
+  .tone-equal .geo-label { fill: #9ff7ef; }
+  .tone-equal-alt .geo-label { fill: #d9ccff; }
+  .tone-right .geo-label { fill: #c3dcff; }
+  /* 函数图象：把一条水平线 / 抛物线也当作"关系"来染色 */
+  .tone-equal .line-curve { stroke: #3ddcd0; stroke-width: 4.4; filter: drop-shadow(0 0 10px rgba(61, 220, 208, 0.65)); animation: toneBreath 2.4s ease-in-out infinite; }
+  .tone-angle .line-curve { stroke: #ffab5e; stroke-width: 4.4; filter: drop-shadow(0 0 10px rgba(255, 171, 94, 0.6)); animation: toneBreath 2.4s ease-in-out infinite; }
+  .tone-right .line-curve { stroke: #6fa8ff; stroke-width: 4.2; filter: drop-shadow(0 0 10px rgba(111, 168, 255, 0.6)); }
+  .tone-equal .parabola-curve { stroke: #3ddcd0; filter: drop-shadow(0 0 12px rgba(61, 220, 208, 0.55)); }
+  .tone-equal-alt .parabola-curve { stroke: #b79bff; filter: drop-shadow(0 0 12px rgba(183, 155, 255, 0.5)); }
+  .tone-angle .parabola-curve { stroke: #ffab5e; filter: drop-shadow(0 0 12px rgba(255, 171, 94, 0.55)); }
+  .tone-right .parabola-curve { stroke: #6fa8ff; filter: drop-shadow(0 0 12px rgba(111, 168, 255, 0.55)); }
+  .tone-equal .pt-label { fill: #9ff7ef; }
+  .tone-angle .pt-label { fill: #ffcf9a; }
+  .tone-right .pt-label { fill: #c3dcff; }
+  @keyframes toneBreath {
+    0%, 100% { stroke-opacity: 1; }
+    50% { stroke-opacity: 0.5; }
+  }
+  .tone-fill { opacity: 0; transition: opacity 0.5s ease; }
+  .tone-fill.on { opacity: 1; }
+  .tone-fill.tone-equal { fill: rgba(61, 220, 208, 0.15); }
+  .tone-fill.tone-equal-alt { fill: rgba(183, 155, 255, 0.16); }
+  .tone-fill.tone-angle { fill: rgba(255, 171, 94, 0.14); }
+  .tone-fill.tone-right { fill: rgba(111, 168, 255, 0.14); }
+
+  .board { position: absolute; left: 932px; top: var(--board-top, 286px); width: 928px; z-index: 3; transition: opacity 0.35s ease; }
+  /* 累积板书：固定视口，内容超出时整体上移（镜头跟随），字号不缩 */
+  .board.persist { height: var(--board-h, 600px); overflow: hidden; }
+  /* 设问时板书退成背景：设问卡要压在板书位置，两段文字不能同时抢注意力 */
+  .board.ask-dim { opacity: 0.12; }
+  .board .board-scroll { transition: transform 0.45s ease; padding-bottom: 18px; }
+  /* 分区板书：滚动容器包在裁剪层里，上移的内容不会压到分区标题 */
+  .board .region-body { min-width: 0; overflow: hidden; }
+  /* 上移后顶部露出半行时淡出，读起来像"上面还有内容"而不是画错 */
+  .board .region-body.clipped {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px);
+    mask-image: linear-gradient(180deg, transparent 0, #000 22px);
+  }
+  .board .region-scroll { transition: transform 0.45s ease; padding-bottom: 18px; }
+  .row {
+    position: relative; display: none; margin-bottom: 14px; padding: 16px 28px;
+    border-radius: 14px; border-left: 4px solid rgba(127, 180, 255, 0.55);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    font-size: 31px; line-height: 1.45; color: var(--text);
+  }
+  .row.on { display: block; animation: rowIn .45s ease both; }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  .row.key { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(255, 212, 121, 0.13), rgba(255, 212, 121, 0.02)); }
+  .row.key .mjx-container, .row.key { color: #fff3d0; }
+  .row.question { border-left-color: var(--cyan); background: linear-gradient(90deg, rgba(143, 227, 217, 0.11), rgba(143, 227, 217, 0.02)); color: #dffbf7; }
+  .row.phase {
+    padding: 0 6px; margin-bottom: 8px; border-left: 0; background: none;
+    font-size: 21px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase;
+  }
+  .row.answer {
+    border-left-color: var(--gold); background: linear-gradient(90deg, rgba(255, 212, 121, 0.2), rgba(255, 212, 121, 0.04));
+    font-size: 38px; color: #fff3d0; font-weight: 700;
+  }
+  .row.small { font-size: 27px; }
+  .row .mjx-container { font-size: 100% !important; }
+  /* Auto-compaction for content-heavy phases (keeps the board above the caption). */
+  .board.dense .row { font-size: 26px; padding: 11px 22px; margin-bottom: 9px; }
+  .board.dense .row.phase { font-size: 19px; }
+  .board.dense .row.answer { font-size: 32px; }
+  .board.denser .row { font-size: 23px; padding: 8px 18px; margin-bottom: 6px; }
+  .board.denser .row.phase { font-size: 17px; }
+  .board.denser .row.answer { font-size: 28px; }
+
+  /* ---------- 板书 v2：分区 / 层级 / 语义 ---------- */
+  .board.split { display: flex; gap: 22px; align-items: flex-start; }
+  .board.split .region { min-width: 0; }
+  .board .region-title {
+    font-size: 14px; letter-spacing: 3px; color: rgba(143, 163, 199, 0.85);
+    margin: 0 0 8px 4px;
+  }
+  .board .region-body { min-width: 0; }
+  .row.lvl1 { font-size: 35px; font-weight: 700; }
+  .row.lvl2 { font-size: 29px; }
+  .row.lvl3 { font-size: 24px; color: #c6d6ef; }
+  .row.claim { border-left-color: var(--gold); }
+  .row .sym { font-size: 1.18em; font-weight: 700; }
+  .row.reason { border-left-color: rgba(127, 180, 255, 0.85); }
+  .row.warn {
+    border-left-color: #ff8a8a;
+    background: linear-gradient(90deg, rgba(255, 110, 110, 0.13), rgba(255, 110, 110, 0.02));
+    color: #ffd9d9;
+  }
+  .row.tip {
+    border-left-color: var(--cyan);
+    background: linear-gradient(90deg, rgba(143, 227, 217, 0.11), rgba(143, 227, 217, 0.02));
+    color: #dffbf7;
+    font-size: 23px;
+  }
+
+  /* ---------- 题干标注：讲到哪标到哪 ---------- */
+  .pmark { position: relative; display: inline-block; padding: 0 3px; }
+  .pmark::after {
+    content: ""; position: absolute; left: 0; bottom: -8px; height: 7px; width: 0;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='7'><path d='M0 4 Q 3.5 0 7 4 T 14 4' fill='none' stroke='%23ffd479' stroke-width='1.8' stroke-linecap='round'/></svg>") repeat-x;
+    background-size: 14px 7px;
+    transition: width 0.6s ease-out;
+    pointer-events: none;
+  }
+  .pmark.on::after { width: 100%; }
+  .pmark.mark {
+    border-radius: 5px;
+    background-image: linear-gradient(rgba(255, 212, 121, 0.26), rgba(255, 212, 121, 0.26));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 0.6s ease-out;
+  }
+  .pmark.mark::after { display: none; }
+  .pmark.mark.on { background-size: 100% 100%; }
+  .pmark.underline::after {
+    background: none; height: 3px; background-color: rgba(255, 212, 121, 0.9);
+    border-radius: 2px; bottom: -6px;
+  }
+
+  /* ---------- 图形旁批 ---------- */
+  .fig-notes {
+    position: absolute; left: 6px; right: 6px; bottom: 70px; height: 48px;
+    display: flex; flex-wrap: nowrap; gap: 8px; justify-content: center;
+    align-items: center; overflow: hidden;
+    transition: bottom 0.3s ease;
+  }
+  .fig-note {
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    padding: 4px 12px; border-radius: 999px; font-size: 18px; line-height: 1.15;
+    white-space: nowrap;
+    background: rgba(143, 227, 217, 0.10);
+    border: 1px solid rgba(143, 227, 217, 0.35);
+    color: #dffbf7;
+  }
+  /* 还没出现的旁批不占位，避免把已出现的挤到上方 */
+  .fig-note:not(.on) { position: absolute; pointer-events: none; }
+  .fig-note .mjx-container { font-size: 100% !important; }
+  .fig-note.on { opacity: 1; transform: none; }
+  .fig-note.key {
+    background: rgba(255, 212, 121, 0.13);
+    border-color: rgba(255, 212, 121, 0.45);
+    color: #fff3d0;
+  }
+  .fig-note.warn {
+    background: rgba(255, 120, 120, 0.12);
+    border-color: rgba(255, 120, 120, 0.45);
+    color: #ffd9d9;
+  }
+
+  /* ---------- 标注闪烁 / 写字笔 ---------- */
+  @keyframes markFlash { 0%, 100% { opacity: 1; } 45% { opacity: 0.18; } }
+  .tick-mark.flash, .right-mark.flash { animation: markFlash 0.5s ease-in-out 2; }
+  .pt-main.flash, .pt.flash { animation: markFlash 0.45s ease-in-out 2; }
+  #pen { opacity: 0; transition: opacity 0.15s ease; pointer-events: none; }
+  #pen.on { opacity: 1; }
+  .pen-body { fill: #131c30; stroke: rgba(255, 212, 121, 0.85); stroke-width: 1.6; }
+  .pen-nib { fill: var(--gold); }
+  .pen-tip { fill: #fff6de; stroke: var(--gold); stroke-width: 2; }
+  .pen-glow { fill: var(--gold); opacity: 0.18; }
+  .board.dense .row.lvl1 { font-size: 30px; }
+  .board.dense .row.lvl2 { font-size: 26px; }
+  .board.dense .row.lvl3 { font-size: 21px; }
+  .board.denser .row.lvl1 { font-size: 27px; }
+  .board.denser .row.lvl2 { font-size: 23px; }
+  .board.denser .row.lvl3 { font-size: 19px; }
+
+  .caption {
+    position: absolute; left: 60px; right: 60px; bottom: 86px; min-height: 92px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px 44px; border-radius: 16px;
+    background: linear-gradient(90deg, rgba(9, 13, 25, 0), rgba(9, 13, 25, 0.88) 16%, rgba(9, 13, 25, 0.88) 84%, rgba(9, 13, 25, 0));
+    font-size: 30px; line-height: 1.45; text-align: center; color: #eaf2ff;
+    opacity: 0; transition: opacity .35s ease;
+    /* 字幕只读：压在图形工具按钮上方会挡点击，所以放在图形下面且不吃指针 */
+    z-index: 1; pointer-events: none;
+  }
+  .caption.on { opacity: 1; }
+  /* 字幕太长时自动降一档字号（fitCaption 加类），保证不越过给板书预留的三行高度 */
+  .caption.tight { font-size: 25px; line-height: 1.35; padding: 12px 40px; }
+  .caption.tighter { font-size: 22px; line-height: 1.3; padding: 10px 36px; }
+  body.captions-off .caption { display: none; }
+
+  .footer { position: absolute; left: 60px; right: 60px; bottom: 18px; z-index: 6; transition: opacity .28s ease; }
+  .footer.dim { opacity: .25; }
+  body.cast-mode .footer { opacity: 0; pointer-events: none; }
+  .progress { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.10); cursor: pointer; overflow: hidden; touch-action: manipulation; }
+  .progress-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--gold)); }
+  .footer-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .hint { font-size: 15px; color: rgba(143, 163, 199, 0.85); letter-spacing: .3px; }
+  .footer-right { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
+  .ctrl {
+    appearance: none; border: 1px solid rgba(127, 180, 255, 0.22); background: rgba(13, 20, 36, 0.72);
+    color: #cfe0ff; font-size: 17px; padding: 12px 20px; border-radius: 12px; cursor: pointer;
+    font-family: inherit; min-width: 76px; min-height: 48px; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ctrl:hover { border-color: rgba(255, 212, 121, 0.55); color: var(--gold); }
+  .time { font-size: 15px; color: var(--muted); min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 手机 / 小屏：控制条居中并按需换行，优先保证每颗按钮都点得到 */
+  @media (max-width: 900px) {
+    .footer { left: 20px; right: 20px; bottom: 12px; }
+    .hint { display: none; }
+    .footer-row { justify-content: center; }
+    .footer-right { justify-content: center; gap: 10px; }
+    .ctrl { font-size: 16px; padding: 10px 16px; min-width: 68px; min-height: 46px; }
+  }
+
+  .overlay {
+    position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(4, 7, 14, 0.92); transition: opacity .35s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay-card {
+    width: 900px; padding: 54px 60px; text-align: center; border-radius: 24px;
+    background: linear-gradient(180deg, rgba(20, 30, 52, 0.92), rgba(9, 14, 26, 0.94));
+    border: 1px solid rgba(127, 180, 255, 0.28); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+  }
+  .overlay-kicker { font-size: 16px; letter-spacing: 6px; color: var(--gold); margin-bottom: 18px; }
+  .overlay h1 { margin: 0 0 16px; font-size: 46px; color: var(--text); }
+  .overlay p { margin: 0 0 30px; font-size: 24px; color: #b8c9e8; line-height: 1.6; }
+  .overlay button {
+    appearance: none; border: 0; cursor: pointer; font-family: inherit;
+    padding: 16px 54px; border-radius: 999px; font-size: 26px; font-weight: 700; color: #23180a;
+    background: linear-gradient(90deg, var(--gold), var(--gold-2)); box-shadow: 0 12px 34px rgba(255, 180, 90, 0.25);
+    touch-action: manipulation;
+  }
+  .overlay-tip { margin-top: 22px; font-size: 16px; color: rgba(143, 163, 199, 0.85); }
+
+  /* ---------- 当堂小测：讲完就练，同构 / 变式 / 拓展 ---------- */
+  .quiz {
+    position: absolute; left: 932px; top: var(--board-top, 286px); width: 928px; min-height: 240px;
+    padding: 24px 30px 20px; border-radius: 22px;
+    background: linear-gradient(180deg, #101a2e, #0a111e);
+    border: 1px solid rgba(127, 180, 255, 0.34);
+    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.55);
+    opacity: 0; transform: translateY(10px); pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 5;
+  }
+  /* 小测时板书退到幕后：闭卷作答，别让结论提前泄题 */
+  .board.quiz-dim { opacity: 0.1; transition: opacity 0.35s ease; }
+  .quiz.on { opacity: 1; transform: none; pointer-events: auto; }
+  .quiz-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .quiz-kicker { font-size: 15px; letter-spacing: 5px; color: var(--gold); }
+  .quiz-step { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .quiz-kind {
+    display: inline-block; margin-bottom: 12px; padding: 4px 13px; border-radius: 999px;
+    font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #0b1220; background: var(--gold);
+  }
+  .quiz-kind.variant { background: #8fd3ff; }
+  .quiz-kind.extend { background: #c9b6ff; }
+  .quiz-stem { font-size: 27px; line-height: 1.6; color: #eaf2ff; }
+  .quiz-hint { margin-top: 12px; font-size: 19px; color: #a9bcd8; opacity: 0; transition: opacity 0.4s ease; }
+  .quiz-hint.on { opacity: 1; }
+  .quiz-answer {
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(127, 180, 255, 0.25);
+    font-size: 25px; line-height: 1.55; color: #9ff7ef;
+    opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .quiz-answer.on { opacity: 1; transform: none; }
+  .quiz-foot { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; }
+  .quiz-count { font-size: 19px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .quiz-replay {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 16px;
+    padding: 9px 18px; border-radius: 10px; color: var(--gold);
+    border: 1px solid rgba(255, 212, 121, 0.45); background: rgba(255, 212, 121, 0.08);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .quiz-replay.on { opacity: 1; pointer-events: auto; }
+  .quiz-replay:hover { background: rgba(255, 212, 121, 0.16); }
+  /* 小测题干 / 解答特别长时收紧（fitQuiz 加类），保证整块留在屏幕上 */
+  .quiz.tight { padding: 18px 24px 14px; }
+  .quiz.tight .quiz-head { margin-bottom: 10px; }
+  .quiz.tight .quiz-stem { font-size: 23px; line-height: 1.5; }
+  .quiz.tight .quiz-hint { font-size: 17px; }
+  .quiz.tight .quiz-answer { font-size: 21px; }
+  .quiz.tight .quiz-foot { margin-top: 12px; }
+
+  .still * { transition: none !important; animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <header class="top">
+      <div class="brand">NOVA · 讲题课件</div>
+      <div class="title" id="lessonTitle"></div>
+      <div class="problem" id="problemText"></div>
+      <div class="chips">
+        <span class="chip" id="condChip">条件：<b id="condText"></b></span>
+        <span class="chip blue" id="noteChip"></span>
+      </div>
+    </header>
+
+    <section class="figure">
+      <svg id="fig" viewBox="0 0 760 620" aria-label="数学图形"></svg>
+      <div class="fig-tools">
+        <button id="btnTour" title="让动点沿母线来回运动，并实时显示关键量" hidden>动点巡演</button>
+        <button id="btnAux" title="显示 / 隐藏辅助线">辅助线</button>
+        <button id="btnReset" title="把拖动的点放回原位" hidden>复位图形</button>
+      </div>
+      <div class="fig-watch" id="figWatch" hidden></div>
+      <div id="calloutLayer"></div>
+      <div class="fig-notes" id="figNotes"></div>
+    </section>
+
+    <div class="think" id="think">
+      <div class="think-label"></div>
+      <div class="think-count" id="thinkCount">10</div>
+      <div class="think-hint"></div>
+      <div class="think-answer" id="thinkAnswer"></div>
+    </div>
+
+    <section class="board" id="board"></section>
+    <div class="caption" id="caption"></div>
+
+    <section class="quiz" id="quiz">
+      <div class="quiz-head">
+        <span class="quiz-kicker">当堂小测</span>
+        <span class="quiz-step" id="quizStep"></span>
+      </div>
+      <div class="quiz-kind" id="quizKind">同构</div>
+      <div class="quiz-stem" id="quizStem"></div>
+      <div class="quiz-hint" id="quizHint"></div>
+      <div class="quiz-answer" id="quizAnswer"></div>
+      <div class="quiz-foot">
+        <span class="quiz-count" id="quizCount"></span>
+        <button class="quiz-replay" id="quizReplay">回看这一步</button>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div class="progress" id="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="footer-row">
+        <div class="hint">→ 下一步 · ← 上一步 · 空格 暂停 · 拖动顶点可变图形 · 「辅助线」开关 · A 答案 · F 全屏 · C 字幕 · R 重播 · H 投屏</div>
+        <div class="footer-right">
+          <button class="ctrl" id="btnPrev">上一步</button>
+          <button class="ctrl" id="btnPlay">播放</button>
+          <button class="ctrl" id="btnNext">下一步</button>
+          <button class="ctrl" id="btnAnswer">答案</button>
+          <button class="ctrl" id="btnFull">全屏</button>
+          <button class="ctrl" id="btnCaption">字幕</button>
+          <button class="ctrl" id="btnSpeed">1×</button>
+          <span class="time" id="time">00:00 / 01:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <div class="overlay-kicker" id="overlayKicker">NOVA RESEARCH · G1</div>
+        <h1 id="overlayTitle">讲题课件</h1>
+        <p id="overlaySub"></p>
+        <button id="startBtn">开始讲课</button>
+        <div class="overlay-tip">按 → 逐步展开 · 空格暂停 · F 全屏 · 翻页笔 PageDown 可用 · 触摸屏左右滑动翻页</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+    svg: { fontCache: 'local' },
+    startup: { typeset: false }
+  };
+</script>
+<script>/*__MATHJAX_JS__*/</script>
+<script>
+(() => {
+  "use strict";
+
+  const LESSON = __LESSON_JSON__;
+  const AUDIO_DATA = __AUDIO_DATA_JSON__;
+
+  const stage = document.getElementById("stage");
+  const topEl = document.querySelector(".top");
+  // 没有图形时（代数 / 方程课）把板书铺满整幅，别让左边空着
+  if (!(LESSON.figures || []).length) stage.classList.add("no-figure");
+  const fig = document.getElementById("fig");
+  const auxBtn = document.getElementById("btnAux");
+  const resetBtn = document.getElementById("btnReset");
+  const tourBtn = document.getElementById("btnTour");
+  const watchEl = document.getElementById("figWatch");
+  const board = document.getElementById("board");
+  const caption = document.getElementById("caption");
+  const think = document.getElementById("think");
+  const thinkCount = document.getElementById("thinkCount");
+  const thinkLabel = think.querySelector(".think-label");
+  const thinkHint = think.querySelector(".think-hint");
+  const thinkAnswer = document.getElementById("thinkAnswer");
+  const progress = document.getElementById("progress");
+  const progressFill = document.getElementById("progressFill");
+  const timeLabel = document.getElementById("time");
+  const overlay = document.getElementById("overlay");
+  const playBtn = document.getElementById("btnPlay");
+  const figNotes = document.getElementById("figNotes");
+  const quiz = document.getElementById("quiz");
+  const quizStep = document.getElementById("quizStep");
+  const quizKind = document.getElementById("quizKind");
+  const quizStem = document.getElementById("quizStem");
+  const quizHint = document.getElementById("quizHint");
+  const quizAnswer = document.getElementById("quizAnswer");
+  const quizCount = document.getElementById("quizCount");
+  const quizReplay = document.getElementById("quizReplay");
+
+  const NS = "http://www.w3.org/2000/svg";
+  const total = Number(LESSON.duration || 60);
+  let t = 0;
+  let playing = false;
+  let lastTs = 0;
+  let rafId = 0;
+  let captionText = "";
+  let currentAudio = null;
+  let boardSig = "";
+  let captionTimer = 0;
+  let penNode = null;
+  let penQueue = [];
+  let penBusy = false;
+  let penRaf = 0;
+  let penToken = 0;
+  let slideItems = [];
+  let slideUpdater = () => {};
+  let motionItems = [];
+  let motionUpdater = () => {};
+
+  function scheduleCaptionTypeset() {
+    clearTimeout(captionTimer);
+    captionTimer = setTimeout(() => {
+      if (!window.MathJax || !MathJax.typesetPromise) return;
+      MathJax.typesetClear?.([caption]);
+      // 公式排版会改变字幕高度，排完再摆一次旁批，并按新高度收紧字号
+      MathJax.typesetPromise([caption]).then(() => { fitCaption(); placeFigNotes(); }).catch(() => {});
+    }, 60);
+  }
+
+  const MAX_BOARD_H = 600;
+  // 给字幕条留三行（30px × 1.45 × 3 ≈ 130）再加一点余量：板书 / 图形不往这里长
+  const BOTTOM_LIMIT = 820;
+  // 字幕条自身的上沿（含三行预留）：设问卡、小测都不许越过
+  const CAPTION_RESERVE = 1080 - 86 - 162;
+  let headBottom = 260;
+  let boardTopPx = 300;
+
+  /** 设问卡里的公式：文字变了才重排，否则每帧都会打断 MathJax */
+  let thinkSig = "";
+  let thinkTimer = 0;
+  function scheduleThinkTypeset() {
+    clearTimeout(thinkTimer);
+    thinkTimer = setTimeout(() => {
+      if (!window.MathJax || !MathJax.typesetPromise) return;
+      MathJax.typesetClear?.([think]);
+      MathJax.typesetPromise([think]).then(fitThink).catch(() => {});
+    }, 60);
+  }
+
+  /** 页眉（品牌 / 标题 / 题干 / 条件）实际占多高：MathJax 分数会把行盒撑高，必须量渲染后的盒子。 */
+  function headerBottomPx() {
+    const sr = stage.getBoundingClientRect();
+    const scale = sr.width / 1920 || 1;
+    let bottom = 0;
+    for (const n of [topEl, ...topEl.querySelectorAll("*")]) {
+      const r = n.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, (r.bottom - sr.top) / scale);
+    }
+    return bottom;
+  }
+
+  /** 版面：题干写多长，板书就从哪儿开始；板书高度按剩下的空间算，保证不压字幕。 */
+  function layoutStage() {
+    topEl.classList.remove("compact");
+    let head = headerBottomPx();
+    // 题干超过 3 行：收紧字号再量一次，把高度让给板书
+    if (head > 400) {
+      topEl.classList.add("compact");
+      head = headerBottomPx();
+    }
+    headBottom = Math.round(Math.max(200, Math.min(620, head)));
+    const topY = Math.round(headBottom + 16);
+    boardTopPx = topY;
+    const boardH = Math.max(240, Math.min(MAX_BOARD_H, BOTTOM_LIMIT - topY));
+    stage.style.setProperty("--board-top", topY + "px");
+    stage.style.setProperty("--board-h", boardH + "px");
+    stage.style.setProperty("--fig-top", (topY - 8) + "px");
+    stage.style.setProperty("--fig-h", Math.max(260, BOTTOM_LIMIT + 36 - (topY - 8)) + "px");
+    stage.style.setProperty("--think-top", Math.min(topY + 46, 520) + "px");
+    // 版面变了，设问卡 / 小测的内联位置要重算
+    quiz.style.top = "";
+    think.style.top = "";
+    if (think.classList.contains("on")) fitThink();
+    if (quiz.classList.contains("on")) fitQuiz();
+    boardSig = "";
+  }
+
+  /** 字幕过长时降字号，免得盖住板书：量一次高度，超了再降一档。 */
+  function fitCaption() {
+    caption.classList.remove("tight", "tighter");
+    const scale = stage.getBoundingClientRect().width / 1920 || 1;
+    const heightPx = () => (caption.getBoundingClientRect().height || 0) / scale;
+    if (heightPx() <= 150) return;
+    caption.classList.add("tight");
+    if (heightPx() <= 150) return;
+    caption.classList.add("tighter");
+  }
+
+  /** 设问卡：压在板书上方；放不下就先收紧字号，再整体上移（页眉此时已淡成背景，可以让位）。 */
+  function fitThink() {
+    if (!think.classList.contains("on")) return;
+    think.classList.remove("tight");
+    const scale = stage.getBoundingClientRect().width / 1920 || 1;
+    const heightPx = () => (think.getBoundingClientRect().height || 0) / scale;
+    const bottom = CAPTION_RESERVE - 8;
+    let top = Math.min(boardTopPx + 46, 520);
+    let h = heightPx();
+    if (top + h > bottom) {
+      think.classList.add("tight");
+      h = heightPx();
+      top = Math.max(96, Math.min(top, bottom - h));
+    }
+    think.style.top = Math.round(top) + "px";
+    // 卡片压到题干时把页眉淡成背景，避免两段文字打架
+    topEl.classList.toggle("dim", top < headBottom - 2);
+  }
+
+  /** 小测卡：整块留在字幕条上方；放不下就收紧字号，再往上挪（压到页眉时把页眉淡成背景）。 */
+  function fitQuiz() {
+    if (!quiz.classList.contains("on")) return;
+    quiz.classList.remove("tight");
+    const scale = stage.getBoundingClientRect().width / 1920 || 1;
+    const heightPx = () => (quiz.getBoundingClientRect().height || 0) / scale;
+    let h = heightPx();
+    if (boardTopPx + h > CAPTION_RESERVE - 8) {
+      quiz.classList.add("tight");
+      h = heightPx();
+    }
+    const top = Math.round(Math.max(20, Math.min(boardTopPx, CAPTION_RESERVE - 8 - h)));
+    quiz.style.top = top + "px";
+    topEl.classList.toggle("dim", top < headBottom - 2);
+  }
+
+  function fitBoard(active) {
+    const sig = active.map((n) => n.dataset.at).join("|");
+    if (sig === boardSig) return;
+    boardSig = sig;
+
+    if (LESSON.boardPersist) {
+      // 累积板书：字号不变，内容超出视口时整体上移，镜头跟着最新一行
+      const limit = board.clientHeight || MAX_BOARD_H;
+      const scrollers = board.querySelectorAll(".board-scroll, .region-scroll");
+      scrollers.forEach((box) => {
+        const over = Math.max(0, box.scrollHeight - limit);
+        box.style.transform = over > 0 ? `translateY(${-over}px)` : "";
+        const clip = box.closest(".region-body");
+        if (clip) clip.classList.toggle("clipped", over > 0);
+      });
+      return;
+    }
+
+    board.classList.remove("dense", "denser");
+    const limit = board.clientHeight || MAX_BOARD_H;
+    if (board.scrollHeight > limit) board.classList.add("dense");
+    if (board.scrollHeight > limit) board.classList.add("denser");
+  }
+
+  const params = new URLSearchParams(location.search);
+  const still = params.has("still");
+  const startAt = Number(params.get("t") || 0);
+
+  /* ---------- stage scale ---------- */
+  function fitStage() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener("resize", () => { fitStage(); layoutStage(); });
+  fitStage();
+
+  /** 模型文本里可能带 < >（例如 \(x<3\)）：先转义再写 innerHTML，MathJax 仍读得到原字符。 */
+  function esc(text) {
+    return String(text ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  /* ---------- svg helpers ---------- */
+  function el(name, attrs = {}) {
+    const node = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  }
+
+  const FIG = { w: 760, h: 620, pad: 62 };
+
+  /* ---------- 交互图形：拖动顶点 / 隐藏辅助线 ----------
+     只对纯构图式几何（全部 figure 都是 construction）开放拖动：
+     中点 / 垂足 / 交点会随被拖的点重新求解，图是“活的”。 */
+  let LAST_VIEW = null;          // 当前坐标窗口（数据坐标 + 屏幕映射）
+  let FIG_FIGURES = [];          // 本次课的所有图形
+  let FIG_INTERACTIVE = false;
+  const FIG_ORIG = new Map();    // 顶点原始坐标，供“复位”
+  let noAnim = false;            // 拖动期间关掉逐笔描线，避免闪烁
+  let dragState = null;
+  let lastDragAt = 0;
+  let NAMED = null;             // 最近一次求解出的点名表（拖动时投影要用）
+  const TRAILS = new Map();      // 派生点（中点 / 垂足 / 交点）在拖动中留下的轨迹
+  let tourState = null;          // 动点巡演：正在沿母线自动运动的点
+  let tourRaf = 0;
+  let watchRows = [];            // 巡演时左下角的实时读数行
+
+  const clampTo = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  /** 双曲线参数：x²/ha² − y²/hb² = 1（中心 cx,cy；vertical 时开口朝上下）；按 id 找不到就返回 null */
+  function hyperbolaOf(spec) {
+    let s = spec || {};
+    if (s.id) {
+      let found = null;
+      for (const f of FIG_FIGURES) {
+        for (const o of f.objects || []) {
+          if (o.type === "hyperbola" && o.id === s.id) found = o;
+        }
+      }
+      if (!found) return null;
+      s = found;
+    }
+    return {
+      cx: Number(s.cx ?? 0),
+      cy: Number(s.cy ?? 0),
+      a: Math.abs(Number(s.ha ?? 1)) || 1,
+      b: Math.abs(Number(s.hb ?? 1)) || 1,
+      vertical: Boolean(s.vertical),
+    };
+  }
+
+  /** 双曲线上的点：u 是参数，sign = ±1 选哪一支 */
+  function hyperbolaAt(h, u, sign) {
+    const ch = Math.cosh(u), sh = Math.sinh(u);
+    return h.vertical
+      ? { x: h.cx + h.a * sh, y: h.cy + sign * h.b * ch }
+      : { x: h.cx + sign * h.a * ch, y: h.cy + h.b * sh };
+  }
+
+  /** 双曲线上离 (x,y) 最近的点：两支各跑几次牛顿，取最近的 */
+  function hyperbolaNearest(h, x, y) {
+    const u0 = h.vertical ? Math.asinh((x - h.cx) / h.a) : Math.asinh((y - h.cy) / h.b);
+    let best = null, bestD = Infinity;
+    for (const sign of [1, -1]) {
+      for (const start of [u0, 0, 1, -1, 2, -2]) {
+        let u = Number.isFinite(start) ? start : 0;
+        for (let i = 0; i < 40; i++) {
+          const p = hyperbolaAt(h, u, sign);
+          const dx = h.vertical ? h.a * Math.cosh(u) : sign * h.a * Math.sinh(u);
+          const dy = h.vertical ? sign * h.b * Math.sinh(u) : h.b * Math.cosh(u);
+          const g1 = (p.x - x) * dx + (p.y - y) * dy;
+          const g2 = dx * dx + (p.x - x) * (p.x - h.cx) + dy * dy + (p.y - y) * (p.y - h.cy);
+          if (!Number.isFinite(g2) || Math.abs(g2) < 1e-12) break;
+          const nu = u - g1 / g2;
+          if (!Number.isFinite(nu)) break;
+          if (Math.abs(nu - u) < 1e-9) { u = nu; break; }
+          u = nu;
+        }
+        const p = hyperbolaAt(h, u, sign);
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (Number.isFinite(d) && d < bestD) { bestD = d; best = p; }
+      }
+    }
+    return best;
+  }
+
+  /* 图上的数学坐标 → SVG 用户坐标（和 drawFigure 的映射一致） */
+  function toPx(x) {
+    const v = LAST_VIEW;
+    return v ? v.left + (x - v.xMin) * v.scale : 0;
+  }
+  function toPy(y) {
+    const v = LAST_VIEW;
+    return v ? FIG.h - v.top - (y - v.yMin) * v.scale : 0;
+  }
+
+  /** 把鼠标位置投影回点的“母线”：线段 / 直线 / 圆 / 抛物线，动点只能沿着它走。 */
+  function constrainPoint(o, x, y) {
+    const on = o && o.on;
+    if (!on) return { x, y };
+    const seg = on.segment || on.line;
+    if (Array.isArray(seg) && seg.length === 2) {
+      const A = NAMED && NAMED[seg[0]], B = NAMED && NAMED[seg[1]];
+      if (!A || !B) return { x, y };
+      const dx = B.x - A.x, dy = B.y - A.y;
+      const L2 = dx * dx + dy * dy || 1;
+      let t = ((x - A.x) * dx + (y - A.y) * dy) / L2;
+      t = on.segment ? clampTo(t, 0, 1) : t;
+      return { x: A.x + t * dx, y: A.y + t * dy };
+    }
+    if (on.circle) {
+      const c = on.circle;
+      const O = NAMED && NAMED[c.center];
+      let r = Number(c.r || 0);
+      if (!r && c.through) {
+        const T = NAMED && NAMED[c.through];
+        if (T && O) r = Math.hypot(T.x - O.x, T.y - O.y);
+      }
+      if (O && r) {
+        const vx = x - O.x, vy = y - O.y;
+        const L = Math.hypot(vx, vy) || 1;
+        return { x: O.x + (r * vx) / L, y: O.y + (r * vy) / L };
+      }
+    }
+    if (on.parabola) {
+      const { a = 1, b = 0, c = 0 } = on.parabola;
+      // 牛顿迭代求抛物线上离鼠标最近的点
+      let px = x;
+      for (let i = 0; i < 40; i++) {
+        const py = a * px * px + b * px + c;
+        const slope = 2 * a * px + b;
+        const d = 2 * (px - x) + 2 * (py - y) * slope;
+        const dd = 2 + 2 * slope * slope + 4 * a * (py - y);
+        if (Math.abs(dd) < 1e-9) break;
+        const nx = px - d / dd;
+        if (!Number.isFinite(nx)) break;
+        if (Math.abs(nx - px) < 1e-6) { px = nx; break; }
+        px = nx;
+      }
+      return { x: px, y: a * px * px + b * px + c };
+    }
+    if (on.lineCurve) {
+      const { k = 0, m = 0 } = on.lineCurve;
+      // 直线 y = kx + m：投影到直线上
+      const denom = 1 + k * k;
+      const nx = (x + k * (y - m)) / denom;
+      return { x: nx, y: k * nx + m };
+    }
+    if (on.hyperbola) {
+      const h = hyperbolaOf(on.hyperbola);
+      const p = h && hyperbolaNearest(h, x, y);
+      if (p) return p;
+    }
+    return { x, y };
+  }
+
+  /** 巡演用：沿母线取参数 s∈[0,1] 处的点（和拖动共用同一套母线定义） */
+  function pointOnBus(o, s) {
+    const on = o && o.on;
+    if (!on || !NAMED) return null;
+    const seg = on.segment || on.line;
+    if (Array.isArray(seg) && seg.length === 2) {
+      const A = NAMED[seg[0]], B = NAMED[seg[1]];
+      if (A && B) return { x: A.x + (B.x - A.x) * s, y: A.y + (B.y - A.y) * s };
+    }
+    if (on.circle) {
+      const c = on.circle;
+      const O = NAMED[c.center];
+      let r = Number(c.r || 0);
+      if (!r && c.through) {
+        const T = NAMED[c.through];
+        if (T && O) r = Math.hypot(T.x - O.x, T.y - O.y);
+      }
+      if (O && r) {
+        const p0 = FIG_ORIG.get(o);
+        const a0 = p0 ? Math.atan2(p0.y - O.y, p0.x - O.x) : 0;
+        const ang = a0 + Math.PI * 2 * s;
+        return { x: O.x + r * Math.cos(ang), y: O.y + r * Math.sin(ang) };
+      }
+    }
+    const v = LAST_VIEW;
+    const x0 = v ? v.xMin : -5;
+    const spanX = v ? v.xMax - v.xMin : 10;
+    if (on.parabola) {
+      const a = Number(on.parabola.a ?? 1), b = Number(on.parabola.b ?? 0), c = Number(on.parabola.c ?? 0);
+      const x = x0 + spanX * s;
+      return { x, y: a * x * x + b * x + c };
+    }
+    if (on.lineCurve) {
+      const k = Number(on.lineCurve.k ?? 0), m = Number(on.lineCurve.m ?? 0);
+      const x = x0 + spanX * s;
+      return { x, y: k * x + m };
+    }
+    if (on.hyperbola) {
+      const h = hyperbolaOf(on.hyperbola);
+      if (!h) return null;
+      const p0 = FIG_ORIG.get(o);
+      // 沿初值所在的那一支巡演
+      const sign = h.vertical
+        ? (p0 && p0.y < h.cy ? -1 : 1)
+        : (p0 && p0.x < h.cx ? -1 : 1);
+      const reach = h.vertical
+        ? Math.abs((v ? v.yMax : 5) - h.cy) + h.b
+        : Math.abs((v ? v.xMax : 5) - h.cx) + h.a;
+      const uMax = Math.acosh(Math.max(1.05, reach / (h.vertical ? h.b : h.a)));
+      return hyperbolaAt(h, -uMax + 2 * uMax * s, sign);
+    }
+    return null;
+  }
+
+  /** 所有带母线的动点：巡演按声明顺序取第一个，标了 tour:true 的优先 */
+  function busPoints() {
+    const pts = [];
+    for (const f of FIG_FIGURES) {
+      for (const o of f.objects || []) {
+        if (o.type === "point" && o.on) pts.push(o);
+      }
+    }
+    return pts;
+  }
+
+  /** 巡演时要实时显示的量：{label, kind: length|angle|area, a, b, v, c} */
+  function watchSpecs() {
+    const out = [];
+    const push = (w) => { if (Array.isArray(w)) out.push(...w); };
+    if (LESSON.figure) push(LESSON.figure.watch);
+    for (const f of FIG_FIGURES) push(f.watch);
+    return out.filter((w) => w && typeof w === "object");
+  }
+
+  function watchText(w) {
+    const A = NAMED && NAMED[w.a], B = NAMED && NAMED[w.b], V = NAMED && NAMED[w.v];
+    if (w.kind === "angle") {
+      if (!A || !B || !V) return "";
+      const ux = A.x - V.x, uy = A.y - V.y, vx = B.x - V.x, vy = B.y - V.y;
+      const cos = (ux * vx + uy * vy) / ((Math.hypot(ux, uy) * Math.hypot(vx, vy)) || 1);
+      return ((Math.acos(clampTo(cos, -1, 1)) * 180) / Math.PI).toFixed(1) + "°";
+    }
+    if (w.kind === "area") {
+      const C = NAMED && NAMED[w.c];
+      if (!A || !B || !C) return "";
+      const area = Math.abs((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x)) / 2;
+      return area.toFixed(2);
+    }
+    if (!A || !B) return "";
+    return Math.hypot(B.x - A.x, B.y - A.y).toFixed(2);
+  }
+
+  function buildWatch() {
+    watchEl.innerHTML = "";
+    watchRows = watchSpecs().map((w) => {
+      const row = document.createElement("div");
+      const name = document.createElement("b");
+      name.textContent = w.label || "";
+      const val = document.createElement("span");
+      const range = document.createElement("i");
+      row.append(name, val, range);
+      watchEl.appendChild(row);
+      return { w, val, range, lo: Infinity, hi: -Infinity, text: "", rangeText: "" };
+    });
+    watchEl.hidden = !watchRows.length;
+  }
+
+  function updateWatch() {
+    for (const row of watchRows) {
+      const text = watchText(row.w);
+      if (text !== row.text) { row.text = text; row.val.textContent = text; }
+      const num = parseFloat(text);
+      if (!Number.isFinite(num)) continue;
+      row.lo = Math.min(row.lo, num);
+      row.hi = Math.max(row.hi, num);
+      const span = row.hi - row.lo;
+      const rangeText = span > 1e-6 ? `${row.lo.toFixed(2)}–${row.hi.toFixed(2)}` : "";
+      if (rangeText !== row.rangeText) { row.rangeText = rangeText; row.range.textContent = rangeText; }
+    }
+  }
+
+  /** 巡演：让动点沿母线自己走（线段来回、圆绕一圈），边走边重算派生点 */
+  function startTour() {
+    const pts = busPoints();
+    if (!pts.length || !LAST_VIEW) return;
+    pause();
+    const o = pts.find((p) => p.tour === true) || pts[0];
+    noAnim = true;
+    fig.classList.add("no-anim");
+    TRAILS.clear();
+    dragState = null;
+    tourState = { o, t0: 0 };
+    buildWatch();
+    resetBtn.hidden = false;
+    tourBtn.classList.add("on");
+    tourBtn.textContent = "停止巡演";
+    cancelAnimationFrame(tourRaf);
+    tourRaf = requestAnimationFrame(tourFrame);
+  }
+
+  function stopTour(repaint = true) {
+    if (!tourState) return;
+    tourState = null;
+    cancelAnimationFrame(tourRaf);
+    tourRaf = 0;
+    noAnim = false;
+    fig.classList.remove("no-anim");
+    tourBtn.classList.remove("on");
+    tourBtn.textContent = "动点巡演";
+    watchEl.hidden = true;
+    watchRows = [];
+    if (repaint) redrawLive();
+  }
+
+  function tourFrame(ts) {
+    if (!tourState) return;
+    if (!tourState.t0) tourState.t0 = ts;
+    const on = tourState.o.on || {};
+    const loop = Boolean(on.circle);
+    const period = on.segment || on.line ? 6 : 9;
+    const sec = (ts - tourState.t0) / 1000;
+    let s;
+    if (loop) {
+      s = (sec / period) % 1;
+    } else {
+      const u = ((sec / period) * 2) % 2;
+      s = u <= 1 ? u : 2 - u;
+    }
+    const p = pointOnBus(tourState.o, s);
+    if (p) { tourState.o.x = p.x; tourState.o.y = p.y; }
+    redrawLive();
+    updateWatch();
+    tourRaf = requestAnimationFrame(tourFrame);
+  }
+
+  function snapshotPoints() {
+    if (FIG_ORIG.size) return;
+    for (const f of FIG_FIGURES) {
+      for (const o of f.objects || []) {
+        if (o.type === "point") FIG_ORIG.set(o, { x: Number(o.x), y: Number(o.y) });
+      }
+    }
+  }
+
+  /** 屏幕坐标 → 数学坐标（考虑 stage 缩放与 svg 的等比留白） */
+  function clientToData(ev) {
+    const v = LAST_VIEW;
+    if (!v) return { x: 0, y: 0 };
+    const rect = fig.getBoundingClientRect();
+    const s = Math.min(rect.width / FIG.w, rect.height / FIG.h) || 1;
+    const offX = (rect.width - FIG.w * s) / 2;
+    const offY = (rect.height - FIG.h * s) / 2;
+    const px = (ev.clientX - rect.left - offX) / s;
+    const py = (ev.clientY - rect.top - offY) / s;
+    return { x: v.xMin + (px - v.left) / v.scale, y: v.yMin + (FIG.h - v.top - py) / v.scale };
+  }
+
+  /** 拖动过程中记录派生点（中点 / 垂足 / 交点）走过的位置 */
+  function collectTrails() {
+    if (!NAMED) return;
+    for (const f of FIG_FIGURES) {
+      for (const o of f.objects || []) {
+        if (!(o.type === "midpoint" || o.type === "foot" || o.type === "intersection")) continue;
+        const p = NAMED[o.id];
+        if (!p) continue;
+        const arr = TRAILS.get(o.id) || [];
+        const last = arr[arr.length - 1];
+        if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 0.01) {
+          arr.push({ x: p.x, y: p.y });
+          if (arr.length > 240) arr.shift();
+          TRAILS.set(o.id, arr);
+        }
+      }
+    }
+  }
+
+  /** 把轨迹画成虚线（放在最上层，不挡拖动热区） */
+  function drawTrails() {
+    for (const pts of TRAILS.values()) {
+      if (pts.length < 2) continue;
+      const line = el("polyline", {
+        points: pts.map((p) => `${toPx(p.x).toFixed(1)},${toPy(p.y).toFixed(1)}`).join(" "),
+        class: "trail",
+      });
+      fig.appendChild(line);
+    }
+  }
+
+  /** 按当前时间重画整幅图：拖动的点改了坐标，派生点重新求解 */
+  function redrawLive() {
+    if (!LAST_VIEW) return;
+    const v = LAST_VIEW;
+    drawFigure({ xMin: v.xMin, xMax: v.xMax, yMin: v.yMin, yMax: v.yMax });
+    render(t);
+    avoidLabelOverlaps();
+    if (dragState || tourState) collectTrails();
+    drawTrails();
+  }
+
+  function attachDrag(group, o) {
+    group.classList.add("pt-drag");
+    // 触摸屏点不中 5.5px 的小圆点，补一个隐形的 44px 热区
+    const pt = group.querySelector("circle");
+    if (pt) {
+      try {
+        group.insertBefore(el("circle", {
+          cx: pt.getAttribute("cx"), cy: pt.getAttribute("cy"), r: 22, class: "pt-hit",
+        }), pt);
+      } catch (err) { /* 量不到就算了 */ }
+    }
+    group.addEventListener("pointerdown", (ev) => {
+      if (!LAST_VIEW) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      stopTour(false);
+      pause();
+      lastDragAt = performance.now();
+      noAnim = true;
+      fig.classList.add("no-anim");
+      resetBtn.hidden = false;
+      TRAILS.clear();
+      dragState = { o, queued: false };
+      try { fig.setPointerCapture(ev.pointerId); } catch (err) { /* 老内核不支持就算了 */ }
+    });
+  }
+
+  fig.addEventListener("pointermove", (ev) => {
+    if (!dragState || !LAST_VIEW) return;
+    const v = LAST_VIEW;
+    const raw = clientToData(ev);
+    const p = constrainPoint(dragState.o, raw.x, raw.y);
+    if (dragState.o.on) {
+      // 有母线的动点：不钳制坐标，否则会被拉离母线
+      dragState.o.x = p.x;
+      dragState.o.y = p.y;
+    } else {
+      dragState.o.x = clampTo(p.x, v.xMin + 0.15, v.xMax - 0.15);
+      dragState.o.y = clampTo(p.y, v.yMin + 0.15, v.yMax - 0.15);
+    }
+    lastDragAt = performance.now();
+    if (dragState.queued) return;
+    dragState.queued = true;
+    requestAnimationFrame(() => {
+      if (!dragState) return;
+      dragState.queued = false;
+      redrawLive();
+    });
+  });
+
+  function endDrag() {
+    if (!dragState) return;
+    dragState = null;
+    noAnim = false;
+    fig.classList.remove("no-anim");
+    lastDragAt = performance.now();
+    redrawLive();
+  }
+  fig.addEventListener("pointerup", endDrag);
+  fig.addEventListener("pointercancel", endDrag);
+
+  auxBtn.addEventListener("click", () => {
+    const off = fig.classList.toggle("aux-off");
+    auxBtn.classList.toggle("on", off);
+    auxBtn.textContent = off ? "显示辅助线" : "辅助线";
+  });
+
+  tourBtn.addEventListener("click", () => {
+    if (tourState) stopTour(); else startTour();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    stopTour(false);
+    for (const [o, p] of FIG_ORIG) { o.x = p.x; o.y = p.y; }
+    TRAILS.clear();
+    resetBtn.hidden = true;
+    redrawLive();
+  });
+
+
+  function buildFigure() {
+    const base = {
+      xMin: Number(LESSON.figure.xMin),
+      xMax: Number(LESSON.figure.xMax),
+      yMin: Number(LESSON.figure.yMin),
+      yMax: Number(LESSON.figure.yMax),
+    };
+    drawFigure(base);
+    // 统计图按图区像素铺满，不受坐标窗口影响，也不需要按内容再裁一次
+    const chartsOnly = (LESSON.figures || []).length > 0
+      && (LESSON.figures || []).every((f) => f.type === "bars" || f.type === "pie");
+    const fitted = chartsOnly ? null : fitViewport(base);
+    if (fitted) drawFigure(fitted);
+    avoidLabelOverlaps();
+    snapshotPoints();
+    // 有带母线的动点才给「巡演」按钮
+    tourBtn.hidden = !(FIG_INTERACTIVE && busPoints().length > 0);
+  }
+
+  /** 图形内容的包围盒（SVG 用户坐标），量不到时返回 null */
+  function contentBox() {
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const g of fig.querySelectorAll(".fig-el")) {
+      const b = bbox(g);
+      if (!b) continue;
+      x1 = Math.min(x1, b.x);
+      y1 = Math.min(y1, b.y);
+      x2 = Math.max(x2, b.x + b.w);
+      y2 = Math.max(y2, b.y + b.h);
+    }
+    if (!Number.isFinite(x1) || x2 - x1 < 40 || y2 - y1 < 40) return null;
+    return { x1, y1, x2, y2 };
+  }
+
+  /**
+   * 图形只占窗口一小块时（d14 的三角形只占四成），按内容重新定窗口。
+   * 横竖用同一个缩放比，形状不变形；最多放大 1.6 倍，避免线条和字号变粗。
+   */
+  function fitViewport(base) {
+    const { xMin, xMax, yMin, yMax } = base;
+    if (!(xMax > xMin) || !(yMax > yMin)) return null;
+    const box = contentBox();
+    if (!box) return null;
+    const v = LAST_VIEW;
+    if (!v) return null;
+    // 反解当前映射（x、y 共用一个 scale）：像素 → 数据坐标
+    const toX = (px) => v.xMin + (px - v.left) / v.scale;
+    const toY = (py) => v.yMin + (FIG.h - v.top - py) / v.scale;
+    const pad = 26 / v.scale;
+    const needX = toX(box.x2) - toX(box.x1) + pad * 2;
+    const needY = toY(box.y1) - toY(box.y2) + pad * 2;
+    const spanX = xMax - xMin;
+    const spanY = yMax - yMin;
+    const zoom = Math.min(spanX / needX, spanY / needY, 1.6);
+    if (!(zoom > 1.08)) return null;
+    const cx = (toX(box.x1) + toX(box.x2)) / 2;
+    const cy = (toY(box.y1) + toY(box.y2)) / 2;
+    return {
+      xMin: cx - spanX / zoom / 2,
+      xMax: cx + spanX / zoom / 2,
+      yMin: cy - spanY / zoom / 2,
+      yMax: cy + spanY / zoom / 2,
+    };
+  }
+
+  function bbox(node) {
+    let b = null;
+    try { b = node.getBBox(); } catch (err) { return null; }
+    if (!b || (!b.width && !b.height)) return null;
+    return { x: b.x, y: b.y, w: b.width, h: b.height };
+  }
+
+  function overlaps(a, b) {
+    return a.x < b.x + b.w + 3 && b.x < a.x + a.w + 3 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+  }
+
+  /**
+   * 两个点的标签贴在一起时（例如双圆心的 O₃ / O₄），把后一个挪到空位。
+   * 模型不一定给 dx/dy，这里兜住，别让两个标签叠成一个字。
+   */
+  function avoidLabelOverlaps() {
+    const nodes = [...fig.querySelectorAll("text.pt-label, text.poly-label, text.geo-label")]
+      .filter((n) => (n.textContent || "").trim() && !n.dataset.moving);
+    const placed = [];
+    for (const node of nodes) {
+      const text = node.textContent.trim();
+      const base = bbox(node);
+      if (!base) continue;
+      // 分层作图时同一个点会在好几层里各画一次标签（d13 的 A、B、C）：同文同位置不算撞
+      const clash = (box) => placed.some((p) => p.text !== text && overlaps(p, box));
+      let spot = base;
+      if (clash(spot)) {
+        const shifts = [
+          [base.w + 14, 0], [-(base.w + 14), 0], [0, -(base.h + 12)], [0, base.h + 12],
+          [base.w + 14, -(base.h + 12)], [-(base.w + 14), -(base.h + 12)],
+          [base.w + 14, base.h + 12], [-(base.w + 14), base.h + 12],
+        ];
+        spot = null;
+        for (const [dx, dy] of shifts) {
+          const cand = { x: base.x + dx, y: base.y + dy, w: base.w, h: base.h };
+          if (cand.x < 2 || cand.x + cand.w > FIG.w - 2) continue;
+          if (cand.y < 2 || cand.y + cand.h > FIG.h - 2) continue;
+          if (clash(cand)) continue;
+          spot = cand;
+          node.setAttribute("transform", `translate(${dx}, ${dy})`);
+          break;
+        }
+        if (!spot) spot = base;
+      }
+      placed.push({ ...spot, text });
+    }
+  }
+
+  function drawFigure({ xMin, xMax, yMin, yMax }) {
+    const W = FIG.w, H = FIG.h, PAD = FIG.pad;
+    // 等比例映射：x、y 共用同一个 scale，并在绘图区居中。
+    // 以前 x、y 各自拉满 760×620 的绘图区（横向 636px、纵向 496px），
+    // 同一个单位横向比纵向长 28%，正方形会被画成长方形、圆会被画成椭圆。
+    const spanX = Math.max(1e-9, xMax - xMin);
+    const spanY = Math.max(1e-9, yMax - yMin);
+    const scale = Math.min((W - 2 * PAD) / spanX, (H - 2 * PAD) / spanY);
+    const left = PAD + ((W - 2 * PAD) - spanX * scale) / 2;
+    const top = PAD + ((H - 2 * PAD) - spanY * scale) / 2;
+    const sx = (x) => left + (x - xMin) * scale;
+    const sy = (y) => H - top - (y - yMin) * scale;
+    LAST_VIEW = { xMin, xMax, yMin, yMax, left, top, scale };
+
+    fig.innerHTML = "";
+    slideItems = [];
+    motionItems = [];
+
+    const defs = el("defs");
+    const marker = el("marker", {
+      id: "novaArrow", markerWidth: 9, markerHeight: 9, refX: 7, refY: 3, orient: "auto",
+    });
+    marker.appendChild(el("path", { d: "M0,0 L7,3 L0,6 z", fill: "#8fe3d9" }));
+    defs.appendChild(marker);
+    fig.appendChild(defs);
+
+    // 几何题默认不显示坐标轴/网格；函数图象题（双曲线/直线/抛物线）仍显示
+    const legacyPoints = LESSON.figure.points || [];
+    const legacyAt = LESSON.figure.at == null
+      ? (legacyPoints.length ? Math.min(...legacyPoints.map((p) => Number(p.at) || 0)) : 0)
+      : LESSON.figure.at;
+    const figures = LESSON.figures || (legacyPoints.length
+      ? [{ ...LESSON.figure, type: "hyperbola", at: legacyAt, until: total + 1 }]
+      : []);
+    FIG_FIGURES = figures;
+    // 只有纯构图式几何开放拖动：中点 / 垂足 / 交点由顶点求解，拖动后重算
+    FIG_INTERACTIVE = figures.length > 0
+      && figures.every((f) => (f.type || "construction") === "construction");
+    const curveTypes = new Set(["hyperbola", "line", "parabola", "symmetry"]);
+    // 构造式里挂双曲线时也要坐标轴，否则看不出它是什么
+    const hasConic = figures.some((f) => (f.objects || []).some((o) => o.type === "hyperbola"));
+    const showAxes = LESSON.figure.showAxes === true
+      || (LESSON.figure.showAxes !== false && (figures.some((f) => curveTypes.has(f.type)) || hasConic));
+
+    if (showAxes) {
+      const grid = el("g");
+      for (let x = Math.ceil(xMin); x <= xMax; x++) {
+        grid.appendChild(el("line", { x1: sx(x), y1: sy(yMin), x2: sx(x), y2: sy(yMax), class: "grid-line" }));
+      }
+      for (let y = Math.ceil(yMin); y <= yMax; y++) {
+        grid.appendChild(el("line", { x1: sx(xMin), y1: sy(y), x2: sx(xMax), y2: sy(y), class: "grid-line" }));
+      }
+      fig.appendChild(grid);
+
+      const axes = el("g");
+      axes.appendChild(el("line", { x1: sx(xMin), y1: sy(0), x2: sx(xMax), y2: sy(0), class: "axis" }));
+      axes.appendChild(el("line", { x1: sx(0), y1: sy(yMin), x2: sx(0), y2: sy(yMax), class: "axis" }));
+      const xLabel = el("text", { x: sx(xMax) - 8, y: sy(0) - 14, class: "axis-label", "text-anchor": "end" });
+      xLabel.textContent = "x";
+      axes.appendChild(xLabel);
+      const yLabel = el("text", { x: sx(0) + 14, y: sy(yMax) + 10, class: "axis-label" });
+      yLabel.textContent = "y";
+      axes.appendChild(yLabel);
+      for (let x = Math.ceil(xMin); x <= xMax; x++) {
+        if (x === 0) continue;
+        const label = el("text", { x: sx(x), y: sy(0) + 26, class: "tick-label", "text-anchor": "middle" });
+        label.textContent = String(x);
+        axes.appendChild(label);
+      }
+      for (let y = Math.ceil(yMin); y <= yMax; y++) {
+        if (y === 0) continue;
+        const label = el("text", { x: sx(0) - 12, y: sy(y) + 7, class: "tick-label", "text-anchor": "end" });
+        label.textContent = String(y);
+        axes.appendChild(label);
+      }
+      fig.appendChild(axes);
+    }
+
+    /* ---------- 图元 v2：命名点 / 构造求解 / 标注 ---------- */
+
+    const named = {};
+    NAMED = named;
+
+    // 构造式几何：中点 / 垂足 / 交点由关系求解，坐标不写死
+    function solveConstruction(f) {
+      // 以全局已解析点为起点：后面的图形可以引用前面定义的点（如 B、C、D）
+      const pts = { ...named };
+      const objs = f.objects || [];
+      for (let pass = 0; pass < 6; pass++) {
+        for (const o of objs) {
+          if (o.type === "point") pts[o.id] = { x: Number(o.x), y: Number(o.y) };
+          if (o.type === "midpoint" && pts[o.a] && pts[o.b]) {
+            pts[o.id] = { x: (pts[o.a].x + pts[o.b].x) / 2, y: (pts[o.a].y + pts[o.b].y) / 2 };
+          }
+          if (o.type === "foot" && pts[o.p]) {
+            const A = pts[(o.line || [])[0]], B = pts[(o.line || [])[1]], C = pts[o.p];
+            if (A && B) {
+              const dx = B.x - A.x, dy = B.y - A.y;
+              const t = ((C.x - A.x) * dx + (C.y - A.y) * dy) / ((dx * dx + dy * dy) || 1);
+              pts[o.id] = { x: A.x + t * dx, y: A.y + t * dy };
+            }
+          }
+          if (o.type === "intersection") {
+            const A1 = pts[(o.l1 || [])[0]], A2 = pts[(o.l1 || [])[1]];
+            const B1 = pts[(o.l2 || [])[0]], B2 = pts[(o.l2 || [])[1]];
+            if (A1 && A2 && B1 && B2) {
+              const d = (A2.x - A1.x) * (B2.y - B1.y) - (A2.y - A1.y) * (B2.x - B1.x);
+              if (Math.abs(d) > 1e-9) {
+                const u = ((B1.x - A1.x) * (B2.y - B1.y) - (B1.y - A1.y) * (B2.x - B1.x)) / d;
+                pts[o.id] = { x: A1.x + u * (A2.x - A1.x), y: A1.y + u * (A2.y - A1.y) };
+              }
+            }
+          }
+        }
+      }
+      return pts;
+    }
+
+    // 先算一遍所有构造，后续图元才能按 id 引用这些点
+    // 标签写成 "A(−1,0)" 时，同时用 A 作别名，线段和标注按 A 引用也能找到
+    function namePoint(label, pt) {
+      if (!label) return;
+      named[label] = pt;
+      const base = String(label).split(/[(_^]/)[0].trim();
+      if (base && base !== label && !named[base]) named[base] = pt;
+    }
+    // 图形变换：像点由源顶点 + 变换参数算出，写死坐标容易错
+    function transformPoint(p, f) {
+      const op = f.op || "translate";
+      if (op === "rotate") {
+        const c = f.center || [0, 0];
+        const cx = Number(c[0]) || 0, cy = Number(c[1]) || 0;
+        const a = (Number(f.angleDeg || 0) * Math.PI) / 180;
+        const dx = p.x - cx, dy = p.y - cy;
+        return {
+          x: cx + dx * Math.cos(a) - dy * Math.sin(a),
+          y: cy + dx * Math.sin(a) + dy * Math.cos(a),
+        };
+      }
+      if (op === "reflect") {
+        const seg = f.axis || [];
+        if (seg.length < 2) return { x: p.x, y: p.y };
+        const ax = Number(seg[0][0]) || 0, ay = Number(seg[0][1]) || 0;
+        const dx = (Number(seg[1][0]) || 0) - ax, dy = (Number(seg[1][1]) || 0) - ay;
+        const t = ((p.x - ax) * dx + (p.y - ay) * dy) / ((dx * dx + dy * dy) || 1);
+        const fx = ax + t * dx, fy = ay + t * dy;
+        return { x: 2 * fx - p.x, y: 2 * fy - p.y };
+      }
+      const d = f.by || [1, 0];
+      return { x: p.x + (Number(d[0]) || 0), y: p.y + (Number(d[1]) || 0) };
+    }
+
+    for (const f of figures) {
+      for (const v of f.vertices || []) if (v.label) namePoint(v.label, { x: v.x, y: v.y });
+      if (f.type === "transform") {
+        const labels = f.imageLabels || [];
+        (f.vertices || []).forEach((v, i) => {
+          const img = transformPoint({ x: Number(v.x), y: Number(v.y) }, f);
+          const label = labels[i] || (v.label ? String(v.label) + "′" : "");
+          if (label) namePoint(label, img);
+        });
+      }
+      for (const p of f.points || []) if (p.label) namePoint(p.label, { x: p.x, y: p.y });
+      if (f.type === "construction") Object.assign(named, solveConstruction(f));
+    }
+
+    function resolve(p) {
+      if (Array.isArray(p)) return { x: Number(p[0]), y: Number(p[1]) };
+      if (typeof p === "string") return named[p] || null;
+      if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p;
+      return null;
+    }
+
+    function drawSegment(group, from, to, aux) {
+      const A = resolve(from), B = resolve(to);
+      if (!A || !B) return;
+      group.appendChild(el("line", {
+        x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y),
+        class: (aux ? "seg-aux" : "seg-line draw"),
+      }));
+    }
+
+    function drawCircle(group, f) {
+      const c = resolve(f.center);
+      let r = Number(f.r || f.radius || 0);
+      if (!r && f.through) {
+        const t = resolve(f.through);
+        if (t) r = Math.hypot(t.x - c.x, t.y - c.y);
+      }
+      if (!c || !r) return;
+      const rpx = Math.abs(sx(c.x + r) - sx(c.x));
+      if (f.fill) group.appendChild(el("circle", { cx: sx(c.x), cy: sy(c.y), r: rpx, class: "circ-fill" }));
+      group.appendChild(el("circle", {
+        cx: sx(c.x), cy: sy(c.y), r: rpx,
+        class: "circ" + (f.aux ? " aux" : " draw"),
+      }));
+    }
+
+    // 圆弧：支持两种写法
+    //   1) 端点式 {"center":"O","from":"A","to":"B"}：默认沿逆时针从 A 画到 B，cw:true 反向
+    //   2) 角度式 {"center":"O","r":2,"fromDeg":0,"toDeg":180}
+    function arcAngles(f, c) {
+      const A = resolve(f.from), B = resolve(f.to);
+      if (A && B) {
+        const a1 = Math.atan2(A.y - c.y, A.x - c.x);
+        const a2 = Math.atan2(B.y - c.y, B.x - c.x);
+        let delta = a2 - a1;
+        if (f.cw) {
+          while (delta > 0) delta -= Math.PI * 2;
+          while (delta < -Math.PI * 2) delta += Math.PI * 2;
+        } else {
+          while (delta < 0) delta += Math.PI * 2;
+          while (delta > Math.PI * 2) delta -= Math.PI * 2;
+        }
+        return { a1, delta };
+      }
+      const a1 = (Number(f.fromDeg || 0) * Math.PI) / 180;
+      const a2 = (Number(f.toDeg || 0) * Math.PI) / 180;
+      return { a1, delta: a2 - a1 };
+    }
+
+    function drawArc(group, f) {
+      const c = resolve(f.center);
+      if (!c) return;
+      let r = Number(f.r || f.radius || 0);
+      if (!r && f.through) {
+        const t = resolve(f.through);
+        if (t) r = Math.hypot(t.x - c.x, t.y - c.y);
+      }
+      // 模型常写 {center, from, to} 不写半径：半径就取 from 到圆心的距离
+      if (!r && f.from) {
+        const p = resolve(f.from);
+        if (p) r = Math.hypot(p.x - c.x, p.y - c.y);
+      }
+      if (!r) return;
+      const rpx = Math.abs(sx(c.x + r) - sx(c.x));
+      const { a1, delta } = arcAngles(f, c);
+      if (Math.abs(delta) < 1e-6) return;
+      const large = Math.abs(delta) > Math.PI ? 1 : 0;
+      const sweep = delta >= 0 ? 0 : 1; // 数学坐标逆时针 = 屏幕顺时针的反向
+      const p1 = { x: sx(c.x) + rpx * Math.cos(a1), y: sy(c.y) - rpx * Math.sin(a1) };
+      const p2 = { x: sx(c.x) + rpx * Math.cos(a1 + delta), y: sy(c.y) - rpx * Math.sin(a1 + delta) };
+      group.appendChild(el("path", {
+        d: `M ${p1.x} ${p1.y} A ${rpx} ${rpx} 0 ${large} ${sweep} ${p2.x} ${p2.y}`,
+        class: "circ" + (f.aux ? " aux" : " draw"),
+      }));
+      if (f.label) {
+        const am = a1 + delta / 2;
+        const off = rpx + Number(f.labelOffset == null ? 16 : f.labelOffset);
+        const lx = sx(c.x) + off * Math.cos(am);
+        const ly = sy(c.y) - off * Math.sin(am);
+        const t = el("text", { x: lx, y: ly, class: "geo-label" + (f.aux ? " aux" : "") });
+        t.textContent = f.label;
+        group.appendChild(t);
+      }
+      // 等弧标记：在弧中点附近画 1–3 道小杠
+      const marks = Math.max(0, Number(f.count || 0));
+      for (let i = 0; i < marks; i++) {
+        const am = a1 + delta / 2 + (i - (marks - 1) / 2) * (16 / Math.max(24, rpx));
+        group.appendChild(el("line", {
+          x1: sx(c.x) + (rpx - 7) * Math.cos(am),
+          y1: sy(c.y) - (rpx - 7) * Math.sin(am),
+          x2: sx(c.x) + (rpx + 7) * Math.cos(am),
+          y2: sy(c.y) - (rpx + 7) * Math.sin(am),
+          class: "tick-mark",
+        }));
+      }
+    }
+
+    // 数轴 / 解集区间：横轴 + 刻度 + 区间条（端点开闭）
+    function drawNumberLine(group, f) {
+      const y0 = f.y == null ? 0 : Number(f.y);
+      const min = f.min == null ? xMin : Number(f.min);
+      const max = f.max == null ? xMax : Number(f.max);
+      const step = Math.max(0.1, Number(f.step || 1));
+      const yPix = sy(y0);
+      group.appendChild(el("line", {
+        x1: sx(min), y1: yPix, x2: sx(max), y2: yPix, class: "nl-axis", "marker-end": "url(#novaArrow)",
+      }));
+      for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) {
+        const x = sx(v);
+        group.appendChild(el("line", { x1: x, y1: yPix - 7, x2: x, y2: yPix + 7, class: "nl-tick" }));
+        if (f.showNumbers !== false) {
+          const t = el("text", { x, y: yPix + 31, class: "nl-num", "text-anchor": "middle" });
+          t.textContent = String(Number(v.toFixed(6)));
+          group.appendChild(t);
+        }
+      }
+      if (f.label) {
+        const t = el("text", { x: sx(max) + 14, y: yPix - 16, class: "geo-label" });
+        t.textContent = f.label;
+        group.appendChild(t);
+      }
+      for (const mark of f.marks || []) {
+        const val = Number(mark.x);
+        group.appendChild(el("circle", {
+          cx: sx(val), cy: yPix, r: 7, class: mark.open ? "nl-dot-open" : "nl-dot-close",
+        }));
+        if (mark.label) {
+          const t = el("text", { x: sx(val), y: yPix - 18, class: "nl-num", "text-anchor": "middle" });
+          t.textContent = markerText(mark.label);
+          group.appendChild(t);
+        }
+      }
+      for (const item of f.intervals || []) {
+        const a = Number(item.from);
+        const b = Number(item.to);
+        const lift = item.lift == null ? 0.55 : Number(item.lift);
+        const yb = sy(y0 + lift);
+        const alt = item.tone === "gold" || item.alt;
+        group.appendChild(el("line", {
+          x1: sx(a), y1: yb, x2: sx(b), y2: yb, class: "nl-interval" + (alt ? " alt" : ""),
+        }));
+        for (const [val, open] of [[a, item.openFrom], [b, item.openTo]]) {
+          group.appendChild(el("circle", {
+            cx: sx(val), cy: yb, r: 7, class: (open ? "nl-dot-open" : "nl-dot-close") + (alt ? " alt" : ""),
+          }));
+        }
+        if (item.label) {
+          const t = el("text", {
+            x: sx((a + b) / 2), y: yb - 18, class: "nl-label" + (alt ? " alt" : ""), "text-anchor": "middle",
+          });
+          t.textContent = markerText(item.label);
+          group.appendChild(t);
+        }
+      }
+    }
+
+    // 条形图 / 频数分布直方图 / 折线统计图
+    //   {"type":"bars","yLabel":"人数","data":[{"label":"篮球","value":16},...],
+    //    "gap":0.22,"line":false,"highlight":[0],"showValues":true}
+    //   gap 写 0 就是直方图（柱子相邻）；line:true 叠一条折线。
+    //   统计图不参与坐标映射：直接铺满整个图区，避免被等比缩放挤成一条。
+    function chartScale(autoMax, explicitMax) {
+      const top = Number(autoMax) > 0 ? Number(autoMax) : 1;
+      const rough = top / 5;
+      const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+      const step = [1, 2, 5, 10].map((k) => k * mag).find((s) => s >= rough) || mag * 10;
+      if (Number(explicitMax) > 0) {
+        const max = Number(explicitMax);
+        return { max, step: Math.max(step, max / 6) };
+      }
+      return { max: Math.ceil(top / step) * step, step };
+    }
+
+    function drawBars(group, f) {
+      const data = (f.data || [])
+        .map((d) => ({ label: String(d.label == null ? "" : d.label), value: Number(d.value) || 0 }))
+        .filter((d) => d.label || d.value);
+      if (!data.length) return;
+      const { max: vmax, step } = chartScale(Math.max(0, ...data.map((d) => d.value)), f.max);
+      const R = { x: 104, y: 48, w: Math.max(200, FIG.w - 104 - 60), h: Math.max(160, FIG.h - 48 - 96) };
+      const baseY = R.y + R.h;
+      const yOf = (v) => baseY - (Math.min(v, vmax) / vmax) * R.h;
+      const hl = new Set((f.highlight || []).map(Number));
+
+      group.appendChild(el("line", { x1: R.x, y1: baseY, x2: R.x + R.w + 14, y2: baseY, class: "chart-axis" }));
+      group.appendChild(el("line", { x1: R.x, y1: baseY, x2: R.x, y2: R.y - 14, class: "chart-axis" }));
+
+      for (let v = 0; v <= vmax + 1e-9; v += step) {
+        const y = yOf(v);
+        if (v > 0) group.appendChild(el("line", { x1: R.x, y1: y, x2: R.x + R.w, y2: y, class: "chart-grid" }));
+        const t = el("text", { x: R.x - 12, y: y + 8, class: "chart-num", "text-anchor": "end" });
+        t.textContent = String(Number(v.toFixed(6)));
+        group.appendChild(t);
+      }
+
+      const slot = R.w / data.length;
+      const bw = Math.max(slot * (1 - (f.gap == null ? 0.24 : Math.max(0, Math.min(0.8, Number(f.gap))))), 8);
+      const tops = [];
+      data.forEach((d, i) => {
+        const cx = R.x + slot * (i + 0.5);
+        const top = yOf(d.value);
+        group.appendChild(el("rect", {
+          x: cx - bw / 2, y: top, width: bw, height: Math.max(0, baseY - top),
+          class: "chart-bar" + (hl.has(i) ? " hl" : ""),
+        }));
+        tops.push({ x: cx, y: top });
+        if (f.showValues !== false) {
+          const t = el("text", {
+            x: cx, y: top - 10, class: "chart-val" + (hl.has(i) ? " hl" : ""), "text-anchor": "middle",
+          });
+          t.textContent = String(d.value);
+          group.appendChild(t);
+        }
+        if (d.label) {
+          const t = el("text", { x: cx, y: baseY + 34, class: "chart-cat", "text-anchor": "middle" });
+          t.textContent = markerText(d.label);
+          group.appendChild(t);
+        }
+      });
+
+      if (f.line) {
+        const d = tops.map((p, i) => `${i ? "L" : "M"}${p.x},${p.y}`).join(" ");
+        group.appendChild(el("path", { d, class: "chart-line" }));
+        for (const p of tops) group.appendChild(el("circle", { cx: p.x, cy: p.y, r: 5, class: "chart-dot" }));
+      }
+      if (f.yLabel) {
+        const x = R.x - 60, y = R.y + R.h / 2;
+        const t = el("text", {
+          x, y, class: "chart-axis-label", "text-anchor": "middle",
+          transform: `rotate(-90 ${x} ${y})`,
+        });
+        t.textContent = markerText(f.yLabel);
+        group.appendChild(t);
+      }
+    }
+
+    // 扇形统计图：自动居中铺满图区，数值可以是人数，按比例分。
+    //   {"type":"pie","data":[{"label":"篮球","value":16},...],"highlight":[0]}
+    function drawPie(group, f) {
+      const data = (f.data || [])
+        .map((d) => ({ label: String(d.label == null ? "" : d.label), value: Number(d.value) || 0 }))
+        .filter((d) => d.value > 0);
+      if (!data.length) return;
+      const cx = FIG.w / 2, cy = FIG.h / 2 + 4;
+      const rpx = Math.min(FIG.w, FIG.h) * 0.28;
+      const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
+      const palette = ["#7fb4ff", "#8fe3d9", "#ffd479", "#b79bff", "#ffab5e", "#ff8f8f"];
+      const hl = new Set((f.highlight || []).map(Number));
+      let a0 = -Math.PI / 2;
+      data.forEach((d, i) => {
+        const frac = d.value / total;
+        const a1 = a0 + frac * Math.PI * 2;
+        // 只有一个扇形时直接画整圆，避免 path 起止点重合导致什么都不显示
+        if (frac > 0.9999) {
+          group.appendChild(el("circle", {
+            cx, cy, r: rpx, class: "pie-slice" + (hl.has(i) ? " hl" : ""), fill: palette[i % palette.length],
+          }));
+        } else {
+          const large = frac > 0.5 ? 1 : 0;
+          const p0 = { x: cx + rpx * Math.cos(a0), y: cy + rpx * Math.sin(a0) };
+          const p1 = { x: cx + rpx * Math.cos(a1), y: cy + rpx * Math.sin(a1) };
+          const d0 = `M${cx},${cy} L${p0.x},${p0.y} A${rpx},${rpx} 0 ${large} 1 ${p1.x},${p1.y} Z`;
+          group.appendChild(el("path", {
+            d: d0, class: "pie-slice" + (hl.has(i) ? " hl" : ""), fill: palette[i % palette.length],
+          }));
+        }
+        if (f.showPercent !== false || d.label) {
+          const mid = (a0 + a1) / 2;
+          const lx = cx + rpx * 0.62 * Math.cos(mid);
+          const ly = cy + rpx * 0.62 * Math.sin(mid);
+          const parts = [];
+          if (d.label && f.showLabels !== false) parts.push(markerText(d.label));
+          if (f.showPercent !== false) parts.push(`${Math.round(frac * 1000) / 10}%`);
+          if (parts.length) {
+            const t = el("text", { x: lx, y: ly + 8, class: "pie-label", "text-anchor": "middle" });
+            t.textContent = parts.join(" ");
+            group.appendChild(t);
+          }
+        }
+        a0 = a1;
+      });
+    }
+
+    // 三视图：按「主视图（左上）、左视图（右上）、俯视图（左下）」放三个面板。
+    //   {"type":"views","panels":[{"title":"主视图","cells":[[0,0],[1,0],[0,1]]}, ...]}
+    // cells 是单位方格坐标（y 向上），按面板大小自动定比例，不参与坐标映射。
+    function drawViews(group, f) {
+      const panels = (f.panels || []).filter((p) => p && typeof p === "object");
+      if (!panels.length) return;
+      const margin = 26, gap = 34, titleH = 36;
+      const pw = Math.max(120, (FIG.w - margin * 2 - gap) / 2);
+      const ph = Math.max(100, (FIG.h - margin * 2 - titleH * 2 - gap) / 2);
+      const slots = [
+        { x: margin, y: margin },
+        { x: margin + pw + gap, y: margin },
+        { x: margin, y: margin + ph + titleH + gap },
+        { x: margin + pw + gap, y: margin + ph + titleH + gap },
+      ];
+      panels.slice(0, 4).forEach((panel, pi) => {
+        const slot = slots[pi];
+        const title = el("text", { x: slot.x + 4, y: slot.y + 24, class: "view-title" });
+        title.textContent = markerText(panel.title || "");
+        group.appendChild(title);
+        const boxY = slot.y + titleH - 4;
+        group.appendChild(el("rect", {
+          x: slot.x, y: boxY, width: pw, height: ph, rx: 10, class: "view-panel",
+        }));
+        const cells = (panel.cells || [])
+          .filter((c) => Array.isArray(c) && c.length >= 2)
+          .map((c) => [Math.round(Number(c[0]) || 0), Math.round(Number(c[1]) || 0)]);
+        if (!cells.length) return;
+        const xs = cells.map((c) => c[0]), ys = cells.map((c) => c[1]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1;
+        const y0 = Math.min(...ys), y1 = Math.max(...ys) + 1;
+        const unit = Math.min(pw / (x1 - x0), ph / (y1 - y0)) * 0.78;
+        const ox = slot.x + (pw - (x1 - x0) * unit) / 2;
+        const oy = boxY + (ph - (y1 - y0) * unit) / 2;
+        for (const [cx, cy] of cells) {
+          group.appendChild(el("rect", {
+            x: ox + (cx - x0) * unit,
+            y: oy + (y1 - cy - 1) * unit,
+            width: unit, height: unit, class: "view-cell",
+          }));
+        }
+      });
+    }
+
+    function markerText(text) {
+      return String(text == null ? "" : text)
+        .replace(/\\[()]/g, "")
+        .replace(/\\pi/g, "π")
+        .replace(/\\le(q)?/g, "≤")
+        .replace(/\\ge(q)?/g, "≥")
+        .replace(/\\times|\\cdot/g, "×")
+        .replace(/\\[a-zA-Z]+/g, "")
+        .trim();
+    }
+
+    // 动点：沿线段（from→to）或整圆（center+through）匀速运动
+    function drawMovingPoint(group, f) {
+      const from = resolve(f.from), to = resolve(f.to);
+      const center = resolve(f.center), through = resolve(f.through);
+      const radius = center && through ? Math.hypot(through.x - center.x, through.y - center.y) : 0;
+      if (!(from && to) && !(center && radius)) return;
+      let trailPath = null;
+      if (f.trail) {
+        trailPath = el("path", { d: "", class: "motion-trail" });
+        group.appendChild(trailPath);
+      }
+      const dot = el("circle", { cx: 0, cy: 0, r: 6.5, class: "pt-move" });
+      group.appendChild(dot);
+      let labelNode = null;
+      if (f.label) {
+        labelNode = el("text", { x: 0, y: 0, class: "geo-label" });
+        // 动点标签每帧都在动，不参与静态避让
+        labelNode.dataset.moving = "1";
+        labelNode.textContent = f.label;
+        group.appendChild(labelNode);
+      }
+      motionItems.push({
+        dot,
+        labelNode,
+        at: Number(f.at || 0),
+        until: f.until == null ? Infinity : Number(f.until),
+        seconds: Math.max(0.4, Number(f.seconds || 6)),
+        repeat: Boolean(f.repeat),
+        from,
+        to,
+        center,
+        radius,
+        trailPath,
+      });
+    }
+
+    function updateMotion(time) {
+      for (const m of motionItems) {
+        let p;
+        if (time < m.at) p = 0;
+        else if (time >= m.until) p = 1;
+        else if (m.repeat) p = ((time - m.at) % m.seconds) / m.seconds;
+        else p = Math.min(1, (time - m.at) / m.seconds);
+        let x;
+        let y;
+        if (m.from && m.to) {
+          x = m.from.x + (m.to.x - m.from.x) * p;
+          y = m.from.y + (m.to.y - m.from.y) * p;
+        } else {
+          const ang = p * Math.PI * 2;
+          x = m.center.x + m.radius * Math.cos(ang);
+          y = m.center.y + m.radius * Math.sin(ang);
+        }
+        m.dot.setAttribute("cx", sx(x));
+        m.dot.setAttribute("cy", sy(y));
+        if (m.trailPath) {
+          let d = "";
+          if (p > 0.002) {
+            if (m.from && m.to) {
+              d = `M ${sx(m.from.x)} ${sy(m.from.y)} L ${sx(x)} ${sy(y)}`;
+            } else {
+              const rpx = Math.abs(sx(m.center.x + m.radius) - sx(m.center.x));
+              const angle = p * Math.PI * 2;
+              const start = { x: sx(m.center.x) + rpx, y: sy(m.center.y) };
+              const end = {
+                x: sx(m.center.x) + rpx * Math.cos(angle),
+                y: sy(m.center.y) - rpx * Math.sin(angle),
+              };
+              d = `M ${start.x} ${start.y} A ${rpx} ${rpx} 0 ${angle > Math.PI ? 1 : 0} 0 ${end.x} ${end.y}`;
+            }
+          }
+          m.trailPath.setAttribute("d", d);
+        }
+        if (m.labelNode) {
+          m.labelNode.setAttribute("x", sx(x) + 12);
+          m.labelNode.setAttribute("y", sy(y) - 14);
+        }
+      }
+    }
+
+    motionUpdater = updateMotion;
+
+    function drawTicks(group, f) {
+      const A = resolve(f.from), B = resolve(f.to);
+      if (!A || !B) return;
+      const ax = sx(A.x), ay = sy(A.y), bx = sx(B.x), by = sy(B.y);
+      const dx = bx - ax, dy = by - ay;
+      const L = Math.hypot(dx, dy) || 1;
+      const ux = dx / L, uy = dy / L;
+      const count = Math.max(1, Number(f.count || 1));
+      for (let i = 0; i < count; i++) {
+        const off = (i - (count - 1) / 2) * 9;
+        const cx = (ax + bx) / 2 + ux * off;
+        const cy = (ay + by) / 2 + uy * off;
+        group.appendChild(el("line", {
+          x1: cx + uy * 7, y1: cy - ux * 7, x2: cx - uy * 7, y2: cy + ux * 7,
+          class: "tick-mark",
+        }));
+      }
+    }
+
+    function drawRightAngle(group, f) {
+      const v = resolve(f.atPoint || f.at);
+      const A = resolve(f.from), B = resolve(f.to);
+      if (!v || !A || !B) return;
+      const vx = sx(v.x), vy = sy(v.y);
+      const u = unitScreen({ x: vx, y: vy }, { x: sx(A.x), y: sy(A.y) });
+      const w = unitScreen({ x: vx, y: vy }, { x: sx(B.x), y: sy(B.y) });
+      const s = Number(f.size || 18);
+      const p1 = { x: vx + u.x * s, y: vy + u.y * s };
+      const p2 = { x: vx + w.x * s, y: vy + w.y * s };
+      const p3 = { x: p1.x + w.x * s, y: p1.y + w.y * s };
+      group.appendChild(el("path", {
+        d: `M ${p1.x} ${p1.y} L ${p3.x} ${p3.y} L ${p2.x} ${p2.y}`, class: "right-mark",
+      }));
+    }
+
+    function drawAngle(group, f) {
+      const v = resolve(f.atPoint);
+      const A = resolve(f.from), B = resolve(f.to);
+      if (!v || !A || !B) return;
+      const vx = sx(v.x), vy = sy(v.y);
+      const a1 = Math.atan2(sy(A.y) - vy, sx(A.x) - vx);
+      let delta = Math.atan2(sy(B.y) - vy, sx(B.x) - vx) - a1;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      const baseR = f.radius ? Math.abs(sx(v.x + f.radius) - vx) : 46;
+      const count = Math.max(1, Number(f.count || 1));
+      for (let i = 0; i < count; i++) {
+        const r = baseR + i * 7;
+        const p1 = { x: vx + r * Math.cos(a1), y: vy + r * Math.sin(a1) };
+        const p2 = { x: vx + r * Math.cos(a1 + delta), y: vy + r * Math.sin(a1 + delta) };
+        group.appendChild(el("path", {
+          d: `M ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${delta >= 0 ? 1 : 0} ${p2.x} ${p2.y}`,
+          class: "ang-arc",
+        }));
+      }
+      if (f.label) {
+        const am = a1 + delta / 2;
+        const rl = baseR + 30;
+        const t = el("text", {
+          x: vx + rl * Math.cos(am), y: vy + rl * Math.sin(am) + 8,
+          class: "ang-label", "text-anchor": "middle",
+        });
+        t.textContent = f.label;
+        group.appendChild(t);
+      }
+    }
+
+    function drawArrow(group, f) {
+      const A = resolve(f.from), B = resolve(f.to);
+      if (!A || !B) return;
+      group.appendChild(el("line", {
+        x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y),
+        class: "arrow-line", "marker-end": "url(#novaArrow)",
+      }));
+    }
+
+    function unitScreen(from, to) {
+      const dx = to.x - from.x, dy = to.y - from.y;
+      const L = Math.hypot(dx, dy) || 1;
+      return { x: dx / L, y: dy / L };
+    }
+
+
+    function pathData(points) {
+      let d = "";
+      let started = false;
+      for (const [x, y] of points) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) { started = false; continue; }
+        if (y < yMin - 0.4 || y > yMax + 0.4) { started = false; continue; }
+        d += (started ? " L " : " M ") + sx(x).toFixed(1) + " " + sy(y).toFixed(1);
+        started = true;
+      }
+      return d;
+    }
+
+    function addPath(group, points, cls) {
+      const d = pathData(points);
+      if (d) group.appendChild(el("path", { d, class: cls }));
+    }
+
+    // 参数滑动：直线上下移 // 抛物线开口变宽变窄（只改一个参数，其余固定）
+    function updateSlides(time) {
+      for (const item of slideItems) {
+        let value = item.slides[0].from;
+        for (const s of item.slides) {
+          if (time < s.at) break;
+          const span = Math.max(0.001, s.until - s.at);
+          value = time >= s.until ? s.to : s.from + (s.to - s.from) * ((time - s.at) / span);
+        }
+        if (Math.abs(value - item.last) < 0.001) continue;
+        item.last = value;
+        const shape = { ...item.base, [item.param]: value };
+        const points = [];
+        for (let x = xMin; x <= xMax; x += 0.02) {
+          const y = item.type === "parabola"
+            ? shape.a * x * x + shape.b * x + shape.c
+            : shape.k * x + shape.m;
+          points.push([x, y]);
+        }
+        item.path.setAttribute("d", pathData(points));
+      }
+    }
+    slideUpdater = updateSlides;
+
+    function drawHyperbola(group, f = {}) {
+      const cx = f.cx ?? (f.center ? f.center[0] : 1);
+      const cy = f.cy ?? (f.center ? f.center[1] : 1);
+      const k = f.k ?? 1;
+      const asymptotes = el("g");
+      asymptotes.appendChild(el("line", { x1: sx(cx), y1: sy(yMin), x2: sx(cx), y2: sy(yMax), class: "asymptote" }));
+      asymptotes.appendChild(el("line", { x1: sx(xMin), y1: sy(cy), x2: sx(xMax), y2: sy(cy), class: "asymptote" }));
+      group.appendChild(asymptotes);
+      const eps = Math.max(0.1, (xMax - xMin) * 0.012);
+      const left = [];
+      const right = [];
+      for (let x = xMin; x <= cx - eps; x += 0.02) left.push([x, cy + k / (x - cx)]);
+      for (let x = cx + eps; x <= xMax; x += 0.02) right.push([x, cy + k / (x - cx)]);
+      addPath(group, left, "hyperbola");
+      addPath(group, right, "hyperbola");
+    }
+
+    function drawLine(group, f) {
+      const pts = [];
+      for (let x = xMin; x <= xMax; x += 0.02) pts.push([x, f.k * x + f.m]);
+      addPath(group, pts, f.dashed ? "line-curve aux" : "line-curve");
+    }
+
+    function drawParabola(group, f) {
+      const pts = [];
+      for (let x = xMin; x <= xMax; x += 0.02) pts.push([x, f.a * x * x + f.b * x + f.c]);
+      addPath(group, pts, "parabola-curve");
+    }
+
+    /** 构造式里的双曲线：x²/ha² − y²/hb² = 1；branch 可选 1 / -1 只画一支 */
+    function drawConic(group, o) {
+      const h = hyperbolaOf(o);
+      if (!h) return;
+      const signs = o.branch === 1 || o.branch === "right" ? [1]
+        : o.branch === -1 || o.branch === "left" ? [-1]
+          : [1, -1];
+      const uCap = 12;
+      for (const sign of signs) {
+        const pts = [];
+        for (let u = -uCap; u <= uCap; u += 0.04) {
+          const p = hyperbolaAt(h, u, sign);
+          const inside = p.x > xMin - 0.6 && p.x < xMax + 0.6 && p.y > yMin - 0.6 && p.y < yMax + 0.6;
+          // 出框的点给 NaN，pathData 会断开，避免撑大包围盒
+          pts.push([p.x, inside ? p.y : NaN]);
+        }
+        addPath(group, pts, o.aux ? "hyperbola aux" : "hyperbola");
+      }
+    }
+
+    function drawPolygon(group, f) {
+      const vs = f.vertices || [];
+      if (!vs.length) return;
+      const path =
+        vs.map((v, i) => (i ? " L " : "M ") + sx(v.x) + " " + sy(v.y)).join("") +
+        (f.closed === false ? "" : " Z");
+      if (f.fill) group.appendChild(el("path", { d: path, class: "shade" }));
+      group.appendChild(el("path", { d: path, class: "poly-line" }));
+      for (const seg of f.segments || []) {
+        const a = vs.find((v) => v.label === seg.from);
+        const b = vs.find((v) => v.label === seg.to);
+        if (!a || !b) continue;
+        group.appendChild(el("line", {
+          x1: sx(a.x), y1: sy(a.y), x2: sx(b.x), y2: sy(b.y),
+          class: seg.dashed === false ? "poly-line" : "poly-aux",
+        }));
+      }
+      for (const v of vs) {
+        if (v.dot !== false) group.appendChild(el("circle", { cx: sx(v.x), cy: sy(v.y), r: 5, class: "pt-main" }));
+        if (v.label) {
+          const label = el("text", {
+            x: sx(v.x) + (v.dx == null ? 10 : v.dx),
+            y: sy(v.y) + (v.dy == null ? -14 : v.dy),
+            class: "poly-label",
+          });
+          label.textContent = v.label;
+          group.appendChild(label);
+        }
+      }
+    }
+
+    // 图形变换：画源图形 + 像 + 对应点连线；旋转画弧，平移画箭头，轴对称画轴
+    //   {"type":"transform","op":"rotate","center":[0,0],"angleDeg":90,
+    //    "vertices":[{"x":2,"y":0,"label":"A"},...],"showArcs":true}
+    //   平移写 "op":"translate","by":[3,0]；轴对称写 "op":"reflect","axis":[[0,-1],[0,5]]。
+    //   像的标签默认 A′，也可用 "imageLabels":["A′","B′","C′"] 指定。
+    function drawTransform(group, f) {
+      const vs = (f.vertices || []).map((v) => ({
+        x: Number(v.x), y: Number(v.y), label: String(v.label == null ? "" : v.label),
+      }));
+      if (vs.length < 3) return;
+      const img = vs.map((v) => transformPoint(v, f));
+      const labels = f.imageLabels || [];
+      const closed = f.closed !== false;
+      const pathOf = (pts) =>
+        pts.map((p, i) => (i ? " L " : "M ") + sx(p.x) + " " + sy(p.y)).join("") + (closed ? " Z" : "");
+
+      if ((f.op || "") === "reflect" && Array.isArray(f.axis) && f.axis.length >= 2) {
+        const A = { x: Number(f.axis[0][0]) || 0, y: Number(f.axis[0][1]) || 0 };
+        const B = { x: Number(f.axis[1][0]) || 0, y: Number(f.axis[1][1]) || 0 };
+        const dx = B.x - A.x, dy = B.y - A.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ext = 1.4;
+        group.appendChild(el("line", {
+          x1: sx(A.x - (dx / len) * ext), y1: sy(A.y - (dy / len) * ext),
+          x2: sx(B.x + (dx / len) * ext), y2: sy(B.y + (dy / len) * ext),
+          class: "transform-axis",
+        }));
+      }
+
+      if (f.showLinks !== false) {
+        for (let i = 0; i < vs.length; i++) {
+          group.appendChild(el("line", {
+            x1: sx(vs[i].x), y1: sy(vs[i].y), x2: sx(img[i].x), y2: sy(img[i].y),
+            class: "transform-link",
+          }));
+        }
+      }
+
+      if ((f.op || "") === "rotate" && f.showArcs !== false) {
+        const c = f.center || [0, 0];
+        const cx = sx(Number(c[0]) || 0), cy = sy(Number(c[1]) || 0);
+        for (let i = 0; i < vs.length; i++) {
+          const r = Math.hypot(sx(vs[i].x) - cx, sy(vs[i].y) - cy);
+          if (r < 8) continue;
+          const a1 = Math.atan2(sy(vs[i].y) - cy, sx(vs[i].x) - cx);
+          const a2 = Math.atan2(sy(img[i].y) - cy, sx(img[i].x) - cx);
+          let delta = a2 - a1;
+          while (delta > Math.PI) delta -= Math.PI * 2;
+          while (delta < -Math.PI) delta += Math.PI * 2;
+          if (Math.abs(delta) < 1e-6) continue;
+          const p1 = { x: cx + r * Math.cos(a1), y: cy + r * Math.sin(a1) };
+          const p2 = { x: cx + r * Math.cos(a1 + delta), y: cy + r * Math.sin(a1 + delta) };
+          group.appendChild(el("path", {
+            d: `M ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${delta >= 0 ? 1 : 0} ${p2.x} ${p2.y}`,
+            class: "transform-arc",
+          }));
+        }
+      }
+
+      if ((f.op || "translate") === "translate" && f.arrows !== false) {
+        for (let i = 0; i < vs.length; i++) {
+          group.appendChild(el("line", {
+            x1: sx(vs[i].x), y1: sy(vs[i].y), x2: sx(img[i].x), y2: sy(img[i].y),
+            class: "arrow-line", "marker-end": "url(#novaArrow)",
+          }));
+        }
+      }
+
+      group.appendChild(el("path", { d: pathOf(vs), class: "poly-line" }));
+      if (f.showImage !== false) group.appendChild(el("path", { d: pathOf(img), class: "poly-line image" }));
+
+      vs.forEach((v, i) => {
+        group.appendChild(el("circle", { cx: sx(v.x), cy: sy(v.y), r: 5, class: "pt-main" }));
+        if (v.label) {
+          const t = el("text", { x: sx(v.x) + 10, y: sy(v.y) - 14, class: "poly-label" });
+          t.textContent = v.label;
+          group.appendChild(t);
+        }
+        group.appendChild(el("circle", { cx: sx(img[i].x), cy: sy(img[i].y), r: 5, class: "pt-main image" }));
+        const lbl = labels[i] || (v.label ? v.label + "′" : "");
+        if (lbl) {
+          const t = el("text", {
+            x: sx(img[i].x) + 10, y: sy(img[i].y) - 14, class: "poly-label image",
+          });
+          t.textContent = lbl;
+          group.appendChild(t);
+        }
+      });
+
+      if ((f.op || "") === "rotate" && f.angleDeg != null) {
+        const deg = Number(f.angleDeg);
+        const text = f.angleLabel
+          || (deg < 0 ? `顺时针${Math.abs(deg)}°` : deg > 0 ? `逆时针${deg}°` : "0°");
+        // 旋转说明放图区右上角，避免压住旋转中心和顶点标签
+        const t = el("text", {
+          x: FIG.w - 18, y: 34, class: "chart-axis-label", "text-anchor": "end",
+        });
+        t.textContent = text;
+        group.appendChild(t);
+      }
+    }
+
+    // 尺规作图的弧：以某点为圆心、r 为半径，只画 fromDeg..toDeg 这一段
+    //   {"type":"compass","center":[0,0],"r":3,"fromDeg":-132,"toDeg":132}
+    function drawCompass(group, f) {
+      const c = f.center || [0, 0];
+      const cx = Number(c[0]) || 0, cy = Number(c[1]) || 0;
+      const r = Number(f.r || f.radius || 0);
+      if (!(r > 0)) return;
+      const rpx = Math.abs(sx(cx + r) - sx(cx));
+      const from = Number(f.fromDeg == null ? -60 : f.fromDeg);
+      const to = Number(f.toDeg == null ? 60 : f.toDeg);
+      // 数据坐标逆时针为正，屏幕 y 轴向下，所以屏幕角度取负
+      const a0 = (-from * Math.PI) / 180, a1 = (-to * Math.PI) / 180;
+      let delta = a1 - a0;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      if (Math.abs(delta) < 1e-6) return;
+      const ox = sx(cx), oy = sy(cy);
+      const p0 = { x: ox + rpx * Math.cos(a0), y: oy + rpx * Math.sin(a0) };
+      const p1 = { x: ox + rpx * Math.cos(a1), y: oy + rpx * Math.sin(a1) };
+      group.appendChild(el("path", {
+        d: `M ${p0.x} ${p0.y} A ${rpx} ${rpx} 0 ${Math.abs(delta) > Math.PI ? 1 : 0} ${delta >= 0 ? 1 : 0} ${p1.x} ${p1.y}`,
+        class: "compass-arc" + (f.aux ? " aux" : ""),
+      }));
+    }
+
+    function addPoint(p, f, parent) {
+      const g = el("g", {
+        class: "fig-el",
+        "data-at": String(p.at),
+        "data-until": String(f.until == null ? total : f.until),
+      });
+      const cls = p.kind === "point2" ? "pt-second" : p.kind === "center" ? "pt-center" : "pt-main";
+      const r = p.kind === "center" ? 6 : 8;
+      g.appendChild(el("circle", { cx: sx(p.x), cy: sy(p.y), r, class: cls }));
+      if (p.label) {
+        const labelCls = p.kind === "point2" ? "pt-label cyan" : "pt-label gold";
+        const label = el("text", {
+          x: sx(p.x) + (p.dx == null ? 16 : p.dx),
+          y: sy(p.y) + (p.dy == null ? -16 : p.dy),
+          class: labelCls,
+        });
+        label.textContent = p.label;
+        g.appendChild(label);
+      }
+      (parent || fig).appendChild(g);
+    }
+
+    function renderConstruction(f) {
+      const pts = solveConstruction(f);
+      for (const o of f.objects || []) {
+        const g = el("g", {
+          class: "fig-el",
+          "data-at": String(o.at == null ? f.at : o.at),
+          "data-until": String(f.until == null ? total : f.until),
+          "data-fig-id": o.id || "",
+          "data-aux": o.aux ? "1" : "",
+        });
+        if (o.type === "segment") drawSegment(g, o.a, o.b, o.aux);
+        if (o.type === "hyperbola") drawConic(g, o);
+        if (o.type === "circle") drawCircle(g, { center: o.center, r: o.r, radius: o.radius, through: o.through, aux: o.aux });
+        if (o.type === "ticks") drawTicks(g, { from: o.from, to: o.to, count: o.count });
+        if (o.type === "arc") drawArc(g, o);
+        if (o.type === "movingPoint") drawMovingPoint(g, o);
+        if (o.type === "numberLine") drawNumberLine(g, o);
+        if (o.type === "bars") drawBars(g, o);
+        if (o.type === "pie") drawPie(g, o);
+        if (o.type === "rightAngle") {
+          drawRightAngle(g, { atPoint: o.atPoint, from: o.from, to: o.to, size: o.size });
+        }
+        if (o.type === "angle") {
+          drawAngle(g, { atPoint: o.atPoint, from: o.from, to: o.to, radius: o.radius, count: o.count, label: o.label });
+        }
+        if (o.type === "arrow") drawArrow(g, o);
+        if (o.type === "point" || o.type === "midpoint" || o.type === "foot" || o.type === "intersection") {
+          const p = pts[o.id];
+          if (p) {
+            if (o.dot !== false) {
+              g.appendChild(el("circle", { cx: sx(p.x), cy: sy(p.y), r: 5.5, class: "pt-main" }));
+            }
+            if (o.label) {
+              const t = el("text", {
+                x: sx(p.x) + (o.dx == null ? 12 : o.dx),
+                y: sy(p.y) + (o.dy == null ? -14 : o.dy),
+                class: "geo-label" + (o.aux ? " aux" : ""),
+              });
+              t.textContent = o.label;
+              g.appendChild(t);
+            }
+            if (FIG_INTERACTIVE && o.type === "point") attachDrag(g, o);
+          }
+        }
+        fig.appendChild(g);
+      }
+    }
+
+    for (const f of figures) {
+      if (f.type === "construction") {
+        renderConstruction(f);
+        continue;
+      }
+
+      const group = el("g", {
+        class: "fig-el",
+        "data-at": String(f.at),
+        "data-until": String(f.until == null ? total : f.until),
+        "data-fig-id": f.id || "",
+      });
+      if (f.type === "hyperbola" || f.type === "symmetry") {
+        drawHyperbola(group, f);
+      } else if ((f.type === "line" || f.type === "parabola") && f.base !== "none") {
+        // Legacy G2 lessons draw the hyperbola as a background; new lessons can opt out
+        // or provide their own curve via `base: { cx, cy, k }`.
+        drawHyperbola(group, f.base && typeof f.base === "object" ? f.base : {});
+      }
+      if (f.type === "line") {
+        drawLine(group, f);
+        if (f.slide && f.slide.length) {
+          slideItems.push({
+            path: group.querySelector("path"),
+            type: "line",
+            base: { k: Number(f.k || 0), m: Number(f.m || 0) },
+            param: f.slide[0].param || "m",
+            slides: f.slide,
+            last: NaN,
+          });
+        }
+      }
+      if (f.type === "parabola") {
+        drawParabola(group, f);
+        if (f.slide && f.slide.length) {
+          let path = group.querySelector("path");
+          if (!path) {
+            path = el("path", { d: "", class: "parabola-curve" });
+            group.appendChild(path);
+          }
+          slideItems.push({
+            path,
+            type: "parabola",
+            base: { a: Number(f.a), b: Number(f.b || 0), c: Number(f.c || 0) },
+            param: f.slide[0].param || "a",
+            slides: f.slide,
+            last: NaN,
+          });
+        }
+      }
+      if (f.type === "polygon") drawPolygon(group, f);
+      if (f.type === "transform") drawTransform(group, f);
+      if (f.type === "compass") drawCompass(group, f);
+      if (f.type === "circle") drawCircle(group, f);
+      if (f.type === "arc") drawArc(group, f);
+      if (f.type === "movingPoint") drawMovingPoint(group, f);
+      if (f.type === "numberLine") drawNumberLine(group, f);
+      if (f.type === "bars") drawBars(group, f);
+      if (f.type === "pie") drawPie(group, f);
+      if (f.type === "views") drawViews(group, f);
+      if (f.type === "ticks") drawTicks(group, f);
+      if (f.type === "rightAngle") drawRightAngle(group, f);
+      if (f.type === "angle") drawAngle(group, f);
+      if (f.type === "arrow") drawArrow(group, f);
+      fig.appendChild(group);
+
+      if (f.type === "symmetry" && f.lineAt != null) {
+        const lineGroup = el("g", {
+          class: "fig-el",
+          "data-at": String(f.lineAt),
+          "data-until": String(f.until == null ? total : f.until),
+        });
+        const p1 = (f.points || []).find((p) => p.label === "P");
+        const p2 = (f.points || []).find((p) => p.label === "Q");
+        if (p1 && p2) {
+          lineGroup.appendChild(el("line", {
+            x1: sx(p1.x), y1: sy(p1.y), x2: sx(p2.x), y2: sy(p2.y), class: "sym-line",
+          }));
+        }
+        fig.appendChild(lineGroup);
+      }
+
+      for (const p of f.points || []) addPoint(p, f, group);
+    }
+
+    // 指图图层：圈住图元 + 一句话（“请看这两条边”）
+    const focusLayer = el("g", { id: "focusLayer" });
+    for (const cue of LESSON.focus || []) {
+      const g = el("g", {
+        class: "focus-cue",
+        "data-at": String(cue.at),
+        "data-until": String(cue.until),
+        "data-figures": (cue.figure || []).join(" "),
+        "data-label": cue.label || "",
+      });
+      g.appendChild(el("rect", { class: "focus-ring", rx: 16, ry: 16 }));
+      g.appendChild(el("rect", { class: "focus-label-bg", rx: 10, ry: 10 }));
+      const text = el("text", { class: "focus-label" });
+      text.textContent = cue.label || "";
+      g.appendChild(text);
+      focusLayer.appendChild(g);
+    }
+    fig.appendChild(focusLayer);
+
+    // 染色底色层：给"两个三角形"这类区域铺一层半透明色（放在所有图元下面）
+    const toneFillLayer = el("g", { id: "toneFillLayer" });
+    for (const tone of LESSON.tones || []) {
+      const names = tone.fill || [];
+      if (names.length < 3) continue;
+      const pts = names.map((n) => named[n]).filter(Boolean);
+      if (pts.length < 3) continue;
+      toneFillLayer.appendChild(el("polygon", {
+        class: `tone-fill tone-${tone.tone || "equal"}`,
+        points: pts.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" "),
+        "data-at": String(tone.at),
+        "data-until": String(tone.until),
+      }));
+    }
+    const firstFigEl = fig.querySelector(".fig-el");
+    if (firstFigEl) fig.insertBefore(toneFillLayer, firstFigEl);
+    else fig.appendChild(toneFillLayer);
+
+    // 写字笔：跟着当前绘制的线段走
+    penNode = el("g", { id: "pen" });
+    penNode.innerHTML = `
+      <circle class="pen-glow" cx="0" cy="0" r="18"></circle>
+      <path class="pen-body" d="M-6 -6 L-50 -6 L-50 6 L-6 6 Z"></path>
+      <path class="pen-nib" d="M0 0 L-9 -5 L-9 5 Z"></path>
+      <circle class="pen-tip" cx="0" cy="0" r="3.6"></circle>`;
+    fig.appendChild(penNode);
+  }
+
+  /** 把指图圈放到目标图元的包围盒上（SVG 用户坐标） */
+  function layoutFocusCue(cue) {
+    if (cue.dataset.placed === "1") return;
+    const ids = (cue.dataset.figures || "").split(/\s+/).filter(Boolean);
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const id of ids) {
+      const target = fig.querySelector(`[data-fig-id="${id}"]`);
+      if (!target) continue;
+      let box;
+      try { box = target.getBBox(); } catch (err) { continue; }
+      if (!box || (!box.width && !box.height)) continue;
+      x1 = Math.min(x1, box.x);
+      y1 = Math.min(y1, box.y);
+      x2 = Math.max(x2, box.x + box.width);
+      y2 = Math.max(y2, box.y + box.height);
+    }
+    if (!Number.isFinite(x1)) {
+      cue.dataset.placed = "1";
+      cue.style.display = "none";
+      return;
+    }
+    const pad = 16;
+    const ring = cue.querySelector(".focus-ring");
+    ring.setAttribute("x", x1 - pad);
+    ring.setAttribute("y", y1 - pad);
+    ring.setAttribute("width", x2 - x1 + pad * 2);
+    ring.setAttribute("height", y2 - y1 + pad * 2);
+
+    const label = cue.dataset.label || "";
+    const text = cue.querySelector(".focus-label");
+    text.textContent = label;
+    const w = Math.max(72, label.length * 19 + 26);
+    const h = 34;
+    const cx = Math.min(Math.max(w / 2 + 8, (x1 + x2) / 2), 760 - w / 2 - 8);
+    const ly = Math.max(6, y1 - pad - h - 16);
+    const bg = cue.querySelector(".focus-label-bg");
+    bg.setAttribute("x", cx - w / 2);
+    bg.setAttribute("y", ly);
+    bg.setAttribute("width", w);
+    bg.setAttribute("height", h);
+    text.setAttribute("x", cx);
+    text.setAttribute("y", ly + 23);
+    text.setAttribute("text-anchor", "middle");
+    cue.dataset.placed = "1";
+  }
+
+  /* ---------- 题干标注：在原文上画波浪线/高亮 ---------- */
+  function applyProblemMarks() {
+    const marks = LESSON.problem.marks || [];
+    let html = esc(LESSON.problem.text);
+    marks.forEach((mark, i) => {
+      const needle = esc(mark.text);
+      const at = html.indexOf(needle);
+      if (at < 0) return;
+      // 已经落在别的标注里面就不再套一层，避免嵌套 span 把公式切碎
+      if (html.lastIndexOf('<span class="pmark', at) > html.lastIndexOf("</span>", at)) return;
+      // 标注可能落在行内公式内部：把整段 \( ... \) 一起标，
+      // 否则会把定界符拆到 span 里，MathJax 认不出来，题干就变成原始 LaTeX。
+      let start = at;
+      let end = at + needle.length;
+      const open = html.lastIndexOf("\\(", start);
+      const close = html.indexOf("\\)", end);
+      if (open >= 0 && close >= 0 && html.indexOf("\\)", open) >= end) {
+        start = open;
+        end = close + 2;
+      }
+      const body = html.slice(start, end);
+      const tag = `<span class="pmark ${mark.style || "wave"}" data-at="${mark.at}" data-mark="${i}"${mark.figure && mark.figure.length ? ` data-figure="${mark.figure.join(" ")}"` : ""}>${body}</span>`;
+      html = html.slice(0, start) + tag + html.slice(end);
+    });
+    document.getElementById("problemText").innerHTML = html;
+    // 题干已直接标注时，不再重复显示“条件”标签
+    if (marks.length) document.getElementById("condChip").style.display = "none";
+  }
+
+  function buildFigureNotes() {
+    for (const note of LESSON.figureNotes || []) {
+      const chip = document.createElement("div");
+      chip.className = "fig-note " + (note.tone || "tip");
+      chip.dataset.at = String(note.at);
+      chip.textContent = note.text;
+      figNotes.appendChild(chip);
+    }
+  }
+
+  /** 旁批贴在字幕条上方：字幕换成两行公式时把旁批带抬起来，避免叠字。 */
+  function placeFigNotes() {
+    if (!figNotes.children.length) return;
+    const figEl = figNotes.parentElement;
+    const bottom = figEl.offsetTop + figEl.offsetHeight - caption.offsetTop + 6;
+    figNotes.style.bottom = `${Math.round(Math.min(96, Math.max(70, bottom)))}px`;
+  }
+
+  /* ---------- lesson dom ---------- */
+  function makeRow(row) {
+    const div = document.createElement("div");
+    const role = row.role || row.kind || "step";
+    const lvl = row.level && role !== "phase" ? " lvl" + row.level : "";
+    div.className = "row " + role + lvl;
+    div.dataset.at = String(row.at);
+    if (row.until != null) div.dataset.until = String(row.until);
+    if (row.figure && row.figure.length) div.dataset.figure = row.figure.join(" ");
+    // ∵ / ∴ 是普通字符，包一层让它和公式字号协调
+    div.innerHTML = esc(row.text).replace(/^\s*(∵|∴)\s*/, (m, sym) => `<span class="sym">${sym}</span> `);
+    return div;
+  }
+
+  function buildBoard() {
+    const layout = LESSON.boardLayout;
+    const regions = (layout && layout.regions) || [];
+    const split = Boolean(layout) && (layout.layout === "split" || regions.length > 1);
+    if (LESSON.boardPersist) board.classList.add("persist");
+    if (!split) {
+      const wrap = document.createElement("div");
+      wrap.className = "board-scroll";
+      for (const row of LESSON.board) wrap.appendChild(makeRow(row));
+      board.appendChild(wrap);
+      return;
+    }
+    const list = (regions.length
+      ? regions
+      : [{ id: "main", title: "主板书", width: 0.62 }, { id: "side", title: "副板书", width: 0.38 }])
+      // 没有内容的区不占位，避免主板书被挤窄
+      .filter((reg) => LESSON.board.some((row) => (row.region || "main") === reg.id));
+    if (list.length <= 1) {
+      const wrap = document.createElement("div");
+      wrap.className = "board-scroll";
+      for (const row of LESSON.board) wrap.appendChild(makeRow(row));
+      board.appendChild(wrap);
+      return;
+    }
+    board.classList.add("split");
+    for (const reg of list) {
+      const box = document.createElement("div");
+      box.className = "region";
+      box.style.flex = `${reg.width || 0.5} 1 0`;
+      const title = document.createElement("div");
+      title.className = "region-title";
+      title.textContent = reg.title || "";
+      const body = document.createElement("div");
+      body.className = "region-body";
+      const inner = document.createElement("div");
+      inner.className = "region-scroll";
+      body.appendChild(inner);
+      box.append(title, body);
+      for (const row of LESSON.board) {
+        if ((row.region || "main") !== reg.id) continue;
+        inner.appendChild(makeRow(row));
+      }
+      board.appendChild(box);
+    }
+  }
+
+  function buildLesson() {
+    document.getElementById("lessonTitle").textContent = LESSON.title;
+    // 题干允许行内公式（\\( ... \\)），交给统一的 MathJax 排版
+    applyProblemMarks();
+    document.getElementById("condText").textContent = LESSON.problem.condition;
+    document.getElementById("overlayTitle").textContent = "讲题课件";
+    document.getElementById("overlayKicker").textContent = LESSON.overlayKicker || "NOVA RESEARCH · G1";
+    document.getElementById("overlaySub").textContent = LESSON.subtitle || "";
+    document.title = `${LESSON.title} · 讲题课件`;
+
+    const condChip = document.getElementById("condChip");
+    condChip.dataset.at = String(LESSON.problem.conditionAt ?? 4.55);
+    const noteChip = document.getElementById("noteChip");
+    noteChip.textContent = LESSON.problem.note || "";
+    noteChip.dataset.at = String(LESSON.problem.noteAt ?? 14.7);
+
+    buildBoard();
+    buildCallouts();
+    buildFigureNotes();
+    buildFigure();
+  }
+
+  function buildCallouts() {
+    const layer = document.getElementById("calloutLayer");
+    for (const c of LESSON.callouts || []) {
+      const div = document.createElement("div");
+      div.className = "callout";
+      div.dataset.at = String(c.at);
+      if (c.until != null) div.dataset.until = String(c.until);
+      div.innerHTML =
+        `<div class="callout-title">${esc(c.title || "")}</div>` +
+        `<div class="callout-body">${esc(c.body || "")}</div>` +
+        `<div class="callout-hint">${esc(c.hint || "")}</div>`;
+      layer.appendChild(div);
+    }
+  }
+
+  /* ---------- audio ---------- */
+  const audioTracks = (LESSON.audioTracks || []).map((track) => {
+    const a = new Audio(AUDIO_DATA[track.id]);
+    a.preload = "auto";
+    a.volume = 1;
+    return { ...track, el: a };
+  });
+
+  function pauseAll() {
+    for (const tr of audioTracks) tr.el.pause();
+    currentAudio = null;
+  }
+
+  function syncAudio(time) {
+    for (const tr of audioTracks) {
+      const active = time >= tr.start && time < tr.start + tr.duration;
+      if (!active) {
+        if (!tr.el.paused) tr.el.pause();
+        if (currentAudio === tr.el) currentAudio = null;
+        continue;
+      }
+      const offset = Math.max(0, Math.min(tr.duration, time - tr.start));
+      if (playing) {
+        if (tr.el.paused) {
+          tr.el.currentTime = offset;
+          tr.el.play().catch(() => {});
+        } else if (Math.abs(tr.el.currentTime - offset) > 0.35) {
+          tr.el.currentTime = offset;
+        }
+        currentAudio = tr.el;
+      } else {
+        if (!tr.el.paused) tr.el.pause();
+        tr.el.currentTime = offset;
+      }
+    }
+  }
+
+  /* ---------- render ---------- */
+  function fmt(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function currentCue(time) {
+    let found = null;
+    for (const c of LESSON.cues) if (time >= c.at) found = c;
+    return found;
+  }
+
+  /** 跳转时把排队中的笔画一次性画完，避免补画拖慢整张图。 */
+  function finishPen() {
+    penToken++;
+    if (penRaf) cancelAnimationFrame(penRaf);
+    penRaf = 0;
+    penBusy = false;
+    penQueue.forEach((it) => {
+      it.node.style.strokeDasharray = "";
+      it.node.style.strokeDashoffset = "";
+    });
+    penQueue = [];
+    if (penNode) penNode.classList.remove("on");
+  }
+
+  /** 图元出现：线段进队列，由写字笔逐条画出；标注闪烁两下。 */
+  function playDraw(node) {
+    // 拖动顶点时整幅图会反复重画：关掉描绘动画，否则每帧都在闪
+    if (noAnim) {
+      node.querySelectorAll(".draw").forEach((n) => {
+        n.dataset.queued = "1";
+        n.style.strokeDasharray = "";
+        n.style.strokeDashoffset = "";
+      });
+      return;
+    }
+    // 大幅跳转时，过去很久的线条直接显示，不再补动画
+    const late = t - Number(node.dataset.at) > 1.2;
+    if (late) finishPen();
+    node.querySelectorAll(".draw").forEach((n) => {
+      if (n.dataset.queued === "1") return;
+      n.dataset.queued = "1";
+      if (late) return; // 跳转落点：不再逐笔补画
+      // 先把这条线藏起来，等笔走到时再逐段显出来
+      try {
+        const len = n.getTotalLength();
+        if (len) {
+          n.style.strokeDasharray = String(len);
+          n.style.strokeDashoffset = String(len);
+        }
+      } catch (err) {
+        /* 不支持取长度的图元直接显示 */
+      }
+      penQueue.push({ node: n });
+    });
+    if (penNode && (penQueue.length || penBusy)) penNode.classList.add("on");
+    runPen();
+
+    node.querySelectorAll(".tick-mark, .right-mark, .pt-main, .pt").forEach((n) => {
+      n.classList.remove("flash");
+      void n.getBoundingClientRect();
+      n.classList.add("flash");
+    });
+  }
+
+  function runPen() {
+    if (penBusy) return;
+    let item = penQueue.shift();
+    if (!item) {
+      if (penNode) penNode.classList.remove("on");
+      return;
+    }
+    const node = item.node;
+    penBusy = true;
+    if (penNode) penNode.classList.add("on");
+
+    let len = 0;
+    try { len = node.getTotalLength(); } catch (err) { len = 0; }
+    if (!len) { penBusy = false; runPen(); return; }
+
+    const dur = Math.max(240, Math.min(560, len * 1.6));
+    const t0 = performance.now();
+    const token = ++penToken;
+    node.style.strokeDasharray = String(len);
+    node.style.strokeDashoffset = String(len);
+
+    function frame(now) {
+      const p = Math.min(1, Math.max(0, (now - t0) / dur));
+      const ease = 1 - Math.pow(1 - p, 3);
+      node.style.strokeDashoffset = String(len * (1 - ease));
+      if (penNode) {
+        // 笔尖贴着正在画的点，笔身朝运动方向的反向拖尾
+        try {
+          const pt = node.getPointAtLength(len * ease);
+          const ahead = node.getPointAtLength(Math.min(len, len * ease + 1.5));
+          const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
+          penNode.setAttribute("transform", `translate(${pt.x} ${pt.y}) rotate(${ang})`);
+        } catch (err) {
+          /* 个别图元不支持取点，忽略 */
+        }
+      }
+      if (p < 1) penRaf = requestAnimationFrame(frame);
+    }
+    penRaf = requestAnimationFrame(frame);
+
+    // 定时器负责收尾：即使 rAF 被打断，笔也不会停在半路
+    setTimeout(() => {
+      if (token !== penToken) return;
+      node.style.strokeDasharray = "";
+      node.style.strokeDashoffset = "";
+      if (penRaf) cancelAnimationFrame(penRaf);
+      penRaf = 0;
+      penBusy = false;
+      if (penQueue.length) runPen();
+      else if (penNode) penNode.classList.remove("on");
+    }, dur + 60);
+  }
+
+  function resetDraw(node) {
+    node.querySelectorAll(".draw").forEach((n) => {
+      n.dataset.queued = "";
+      n.style.strokeDasharray = "";
+      n.style.strokeDashoffset = "";
+    });
+    // 回退/跳转时中断当前笔画，避免笔停在半路
+    penToken++;
+    if (penRaf) cancelAnimationFrame(penRaf);
+    penRaf = 0;
+    penBusy = false;
+    penQueue = [];
+    if (penNode) penNode.classList.remove("on");
+  }
+
+  /* ---------- 当堂小测：同构 / 变式 / 拓展 ---------- */
+  let quizIndex = -1;
+  let quizTypesetTimer = 0;
+  const QUIZ_KINDS = { same: "同构", variant: "变式", extend: "拓展" };
+  const QUIZ_OPS = { number: "换数", shape: "换形", inverse: "逆问", weaken: "弱化/强化", generalize: "一般化", representation: "换表征" };
+
+  function scheduleQuizTypeset() {
+    clearTimeout(quizTypesetTimer);
+    quizTypesetTimer = setTimeout(() => {
+      if (!window.MathJax || !MathJax.typesetPromise) return;
+      MathJax.typesetClear?.([quiz]);
+      MathJax.typesetPromise([quiz]).then(fitQuiz).catch(() => {});
+    }, 60);
+  }
+
+  function renderQuiz(time) {
+    const items = LESSON.quiz || [];
+    if (!items.length) return;
+    const index = items.findIndex((item) => time >= item.at && time < item.until);
+    board.classList.toggle("quiz-dim", index >= 0);
+    if (index < 0) {
+      if (quizIndex !== -1) {
+        quizIndex = -1;
+        quiz.classList.remove("on");
+        topEl.classList.remove("dim");
+      }
+      return;
+    }
+    const item = items[index];
+    if (index !== quizIndex) {
+      quizIndex = index;
+      quizStep.textContent = `${index + 1} / ${items.length}`;
+      quizKind.textContent = [QUIZ_KINDS[item.kind] || item.kind || "小测", QUIZ_OPS[item.operator]]
+        .filter(Boolean)
+        .join(" · ");
+      quizKind.className = "quiz-kind " + (item.kind || "same");
+      quizStem.innerHTML = esc(item.stem || "");
+      quizHint.innerHTML = esc(item.hint || "");
+      quizAnswer.innerHTML = esc(item.answer || "");
+      quizHint.classList.remove("on");
+      quizAnswer.classList.remove("on");
+      quiz.classList.add("on");
+      fitQuiz();
+      scheduleQuizTypeset();
+    }
+    const hintWas = quizHint.classList.contains("on");
+    const answerWas = quizAnswer.classList.contains("on");
+    quizHint.classList.toggle("on", Boolean(item.hint) && time >= (item.hintAt == null ? item.at : item.hintAt));
+    const answerOn = Boolean(item.answer) && time >= item.revealAt;
+    quizAnswer.classList.toggle("on", answerOn);
+    // 提示 / 答案一出现，卡片就变高：重新量一次，别让它长到字幕条上
+    if (hintWas !== quizHint.classList.contains("on") || answerWas !== answerOn) fitQuiz();
+    quizCount.textContent = answerOn
+      ? "答案已给"
+      : `${Math.max(1, Math.ceil(item.until - time))} 秒`;
+    quizReplay.textContent = item.replay ? `回看：${item.replay.label}` : "回看这一步";
+    quizReplay.classList.toggle("on", Boolean(item.replay) && answerOn);
+  }
+
+  quizReplay.addEventListener("click", () => {
+    const item = (LESSON.quiz || [])[quizIndex];
+    if (item && item.replay) seek(item.replay.at);
+  });
+
+  function render(time) {
+    document.querySelectorAll("[data-at]").forEach((node) => {
+      const at = Number(node.dataset.at);
+      const until = node.dataset.until ? Number(node.dataset.until) : Infinity;
+      const on = time >= at && time < until;
+      const was = node.classList.contains("on");
+      node.classList.toggle("on", on);
+      if (on && node.classList.contains("focus-cue")) layoutFocusCue(node);
+      if (node.classList.contains("fig-el")) {
+        if (on && !was) playDraw(node);
+        else if (!on && was) resetDraw(node);
+      }
+    });
+
+    slideUpdater(time);
+    motionUpdater(time);
+
+    // 板书行 → 图元联动高亮（讲到哪条线，哪条线亮）
+    const activeFigs = new Set();
+    board.querySelectorAll(".row.on[data-figure]").forEach((row) => {
+      row.dataset.figure.split(/\s+/).forEach((id) => id && activeFigs.add(id));
+    });
+    // 题干标注也会点亮对应的图元：先划线，再看图
+    document.querySelectorAll(".pmark.on[data-figure]").forEach((mark) => {
+      mark.dataset.figure.split(/\s+/).forEach((id) => id && activeFigs.add(id));
+    });
+    fig.querySelectorAll("[data-fig-id]").forEach((node) => {
+      const id = node.dataset.figId;
+      node.classList.toggle("hl", Boolean(id) && activeFigs.has(id));
+    });
+
+    // 语义染色：同一拍里的一组图元一起上色，靠"同色 + 同步呼吸"把关系绑在一起
+    const toneOf = new Map();
+    for (const tone of LESSON.tones || []) {
+      if (time < tone.at || time >= tone.until) continue;
+      for (const id of tone.figure || []) toneOf.set(id, tone.tone);
+    }
+    fig.querySelectorAll("[data-fig-id]").forEach((node) => {
+      const want = toneOf.get(node.dataset.figId) || "";
+      if (node.dataset.tone === want) return;
+      if (node.dataset.tone) node.classList.remove("tone-" + node.dataset.tone);
+      node.dataset.tone = want;
+      if (want) node.classList.add("tone-" + want);
+    });
+    document.querySelectorAll(".focus-cue.on").forEach((cue) => {
+      const ids = (cue.dataset.figures || "").split(/\s+/).filter(Boolean);
+      cue.classList.toggle("toned", ids.some((id) => toneOf.has(id)));
+    });
+
+    // 兜底：没有待画线段时，笔一定收回
+    if (penNode && !penBusy && !penQueue.length) penNode.classList.remove("on");
+
+    fitBoard([...board.querySelectorAll(".row.on")]);
+
+    const cue = currentCue(time);
+    const text = cue ? cue.text : "";
+    if (text !== captionText) {
+      captionText = text;
+      caption.textContent = text;
+      // 先按新文本收紧字号，再摆旁批（旁批要避开字幕条）
+      fitCaption();
+      placeFigNotes();
+      scheduleCaptionTypeset();
+    }
+    caption.classList.toggle("on", Boolean(text));
+
+    const gaps = LESSON.gaps || (LESSON.think
+      ? [{ start: LESSON.think.start, end: LESSON.think.end, label: LESSON.think.label, hint: LESSON.think.hint }]
+      : []);
+    const gap = gaps.find((g) => time >= g.start && time < g.end);
+    if (gap) {
+      think.classList.add("on");
+      think.classList.toggle("question", /[?？]\s*$/.test(gap.label || ""));
+      topEl.classList.toggle("gap-dim", think.classList.contains("question"));
+      // 设问卡就压在板书位置：板书先退成背景，两段文字不叠在一起
+      board.classList.add("ask-dim");
+      thinkCount.textContent = String(Math.max(1, Math.ceil(gap.end - time)));
+      const hintOn = Boolean(gap.hint) && time >= (gap.hintAt == null ? gap.start : gap.hintAt);
+      const answerOn = Boolean(gap.answer) && time >= (gap.answerAt == null ? gap.end : gap.answerAt);
+      // 文字只在换问答时重写：设问里带 \( ... \) 时要交给 MathJax 排版
+      const sig = `${gap.start}|${hintOn}|${answerOn}`;
+      if (sig !== thinkSig) {
+        thinkSig = sig;
+        thinkLabel.textContent = gap.label || "先想一想";
+        thinkHint.textContent = hintOn ? gap.hint : "";
+        thinkAnswer.textContent = answerOn ? gap.answer : "";
+        // 文字一变，卡片高度就变：立刻量一次，别等公式排完才挪
+        fitThink();
+        scheduleThinkTypeset();
+      }
+      const hintWas = thinkHint.classList.contains("on");
+      const answerWas = thinkAnswer.classList.contains("on");
+      thinkHint.classList.toggle("on", hintOn);
+      thinkAnswer.classList.toggle("on", answerOn);
+      // 提示 / 答案一出现卡片就变高，重新量一次
+      if (hintWas !== hintOn || answerWas !== answerOn) fitThink();
+    } else {
+      thinkSig = "";
+      think.classList.remove("on");
+      topEl.classList.remove("gap-dim");
+      if (!quiz.classList.contains("on")) topEl.classList.remove("dim");
+      board.classList.remove("ask-dim");
+      thinkHint.classList.remove("on");
+      thinkAnswer.classList.remove("on");
+    }
+
+    renderQuiz(time);
+
+    progressFill.style.width = `${Math.min(100, (time / total) * 100)}%`;
+    timeLabel.textContent = `${fmt(time)} / ${fmt(total)}`;
+    syncAudio(time);
+  }
+
+  function seek(time) {
+    t = Math.max(0, Math.min(total, Number(time) || 0));
+    render(t);
+  }
+
+  /* ---------- playback ---------- */
+  // 学生跟不上时可以放慢；时间轴和音频一起变速，字幕才不会错位
+  let playRate = 1;
+  const RATES = [1, 0.8, 1.2];
+  const speedBtn = document.getElementById("btnSpeed");
+  function applyRate() {
+    for (const tr of audioTracks) tr.el.playbackRate = playRate;
+    speedBtn.textContent = String(playRate).replace(/\.0$/, "") + "×";
+  }
+
+  function play() {
+    if (t >= total - 0.01) { t = 0; }
+    playing = true;
+    lastTs = 0;
+    playBtn.textContent = "暂停";
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+    syncAudio(t);
+  }
+
+  function pause() {
+    playing = false;
+    playBtn.textContent = "播放";
+    cancelAnimationFrame(rafId);
+    pauseAll();
+  }
+
+  function toggle() {
+    if (playing) pause(); else play();
+  }
+
+  function loop(ts) {
+    if (!playing) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.max(0, (ts - lastTs) / 1000);
+    lastTs = ts;
+    t = Math.min(total, t + dt * playRate);
+    render(t);
+    if (t >= total) {
+      pause();
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  /* ---------- navigation ---------- */
+  const steps = (LESSON.steps || [0]).slice().sort((a, b) => a - b);
+  function nextStep() {
+    const next = steps.find((s) => s > t + 0.05);
+    seek(next == null ? total : next);
+  }
+  function prevStep() {
+    const prev = [...steps].reverse().find((s) => s < t - 0.55);
+    seek(prev == null ? 0 : prev);
+  }
+  function replayStep() {
+    const prev = [...steps].reverse().find((s) => s <= t - 0.05);
+    seek(prev == null ? 0 : prev);
+  }
+
+  /* ---------- controls ---------- */
+  document.getElementById("startBtn").addEventListener("click", () => {
+    overlay.classList.add("hidden");
+    play();
+  });
+  playBtn.addEventListener("click", toggle);
+  document.getElementById("btnPrev").addEventListener("click", prevStep);
+  document.getElementById("btnNext").addEventListener("click", nextStep);
+  function showAnswer() {
+    const answers = [...board.querySelectorAll(".row.answer")];
+    if (!answers.length) return;
+    pause();
+    seek(Number(answers[answers.length - 1].dataset.at));
+  }
+  document.getElementById("btnAnswer").addEventListener("click", showAnswer);
+  document.getElementById("btnFull").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+  document.getElementById("btnCaption").addEventListener("click", () => {
+    document.body.classList.toggle("captions-off");
+  });
+  // 倍速：1× → 0.8× → 1.2× 循环，学生跟不上就调慢
+  speedBtn.addEventListener("click", () => {
+    const next = (RATES.indexOf(playRate) + 1) % RATES.length;
+    playRate = RATES[next];
+    applyRate();
+  });
+  applyRate();
+
+  progress.addEventListener("click", (e) => {
+    const r = progress.getBoundingClientRect();
+    seek(((e.clientX - r.left) / Math.max(1, r.width)) * total);
+  });
+
+  /* ---------- 控制条：桌面自动淡出，手机常显；H 进入 / 退出投屏 ---------- */
+  const footerEl = document.querySelector(".footer");
+  let castMode = false;
+  let footerTimer = null;
+  function pokeFooter() {
+    if (!footerEl || castMode) return;
+    footerEl.classList.remove("dim");
+    clearTimeout(footerTimer);
+    if (navigator.maxTouchPoints === 0) {
+      footerTimer = setTimeout(() => footerEl.classList.add("dim"), 4000);
+    }
+  }
+  function setCast(on) {
+    castMode = Boolean(on);
+    document.body.classList.toggle("cast-mode", castMode);
+    if (!castMode) pokeFooter();
+  }
+  if (navigator.maxTouchPoints === 0) {
+    window.addEventListener("pointermove", pokeFooter, { passive: true });
+    window.addEventListener("pointerdown", pokeFooter, { passive: true });
+    pokeFooter();
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!castMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setCast(false);
+  }, true);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); nextStep(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prevStep(); }
+    else if (e.key === " " || e.code === "Space") { e.preventDefault(); toggle(); }
+    else if (e.key === "f" || e.key === "F") { document.getElementById("btnFull").click(); }
+    else if (e.key === "c" || e.key === "C") { document.body.classList.toggle("captions-off"); }
+    else if (e.key === "r" || e.key === "R") { replayStep(); }
+    else if (e.key === "a" || e.key === "A") { showAnswer(); }
+    else if (e.key === "h" || e.key === "H") { setCast(!castMode); }
+    else if (e.key === "Home") { seek(0); }
+    else if (e.key === "End") { seek(total); }
+  });
+
+  /* ---------- touch (classroom all-in-one) ---------- */
+  let touchState = null;
+  const isControl = (target) =>
+    Boolean(target && target.closest && target.closest("button, #progress, .overlay, a"));
+
+  if (navigator.maxTouchPoints > 0) {
+    const hint = document.querySelector(".hint");
+    if (hint && !FIG_INTERACTIVE) hint.textContent = "左右滑动翻页 · 点两侧翻页 · 点按钮操作 · A 答案 · F 全屏";
+  }
+
+  stage.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { touchState = null; return; }
+    const t = e.touches[0];
+    touchState = { x: t.clientX, y: t.clientY, at: performance.now(), target: e.target };
+  }, { passive: true });
+
+  stage.addEventListener("touchend", (e) => {
+    if (!touchState) return;
+    const state = touchState;
+    touchState = null;
+    // 刚才是在拖顶点：不要把手势当成翻页
+    if (performance.now() - lastDragAt < 700) return;
+    if (isControl(state.target)) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - state.x;
+    const dy = t.clientY - state.y;
+    if (performance.now() - state.at > 900) return;
+
+    // horizontal swipe: left = next, right = previous
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) nextStep(); else prevStep();
+      return;
+    }
+    // tap near the stage edges: right 12% = next, left 12% = previous
+    if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
+      const rect = stage.getBoundingClientRect();
+      if (t.clientX < rect.left || t.clientX > rect.right) return;
+      const fx = (t.clientX - rect.left) / rect.width;
+      if (fx > 0.88) nextStep();
+      else if (fx < 0.12) prevStep();
+    }
+  }, { passive: true });
+
+  stage.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  /* ---------- boot ---------- */
+  buildLesson();
+
+  // 交互提示只在有图 / 可拖动的课里出现
+  if (!(LESSON.figures || []).length) {
+    auxBtn.hidden = true;
+    resetBtn.hidden = true;
+  }
+  const hintEl = document.querySelector(".hint");
+  if (hintEl) {
+    const extra = tourBtn.hidden ? "" : " · 「巡演」让动点自己走";
+    if (navigator.maxTouchPoints > 0) {
+      hintEl.textContent = FIG_INTERACTIVE
+        ? `左右滑动翻页 · 点两侧翻页 · 拖动顶点可变图形 · 「辅助线」开关${extra} · A 答案 · F 全屏`
+        : "左右滑动翻页 · 点两侧翻页 · 点按钮操作 · A 答案 · F 全屏";
+    } else if (FIG_INTERACTIVE) {
+      hintEl.textContent = `→ 下一步 · ← 上一步 · 空格 暂停 · 拖动顶点可变图形 · 「辅助线」开关${extra} · A 答案 · F 全屏 · R 重播 · H 投屏`;
+    } else {
+      hintEl.textContent = "→ 下一步 · ← 上一步 · 空格 暂停 · A 答案 · F 全屏 · C 字幕 · R 重播 · H 投屏";
+    }
+  }
+
+  // Research-only debug hook (harmless in classroom playback).
+  window.__NOVA_DEBUG__ = () => ({
+    t: Number(t.toFixed(2)),
+    duration: total,
+    playing,
+    audio: audioTracks.map((tr) => ({
+      id: tr.id,
+      paused: tr.el.paused,
+      currentTime: Number(tr.el.currentTime.toFixed(2)),
+      duration: Number.isFinite(tr.el.duration) ? Number(tr.el.duration.toFixed(2)) : null
+    }))
+  });
+  window.__NOVA_DEBUG__.lesson = () => LESSON;
+  window.__NOVA_DEBUG__.seek = seek;
+  window.__NOVA_DEBUG__.play = play;
+  window.__NOVA_DEBUG__.tour = () => { startTour(); return Boolean(tourState); };
+  window.__NOVA_DEBUG__.stopTour = () => { stopTour(); return !tourState; };
+  window.__NOVA_DEBUG__.watch = () => watchRows.map((r) => ({ label: r.w.label, text: r.text, lo: r.lo, hi: r.hi }));
+  window.__NOVA_DEBUG__.figures = () => FIG_FIGURES;
+  window.__NOVA_DEBUG__.points = () => {
+    const out = {};
+    for (const [k, p] of Object.entries(NAMED || {})) out[k] = { x: Number(p.x.toFixed(4)), y: Number(p.y.toFixed(4)) };
+    return out;
+  };
+  window.__NOVA_DEBUG__.pause = pause;
+  window.__NOVA_DEBUG__.pen = () => ({
+    busy: penBusy, queue: penQueue.length, raf: penRaf, token: penToken,
+    cls: penNode ? penNode.getAttribute("class") : null,
+  });
+
+  function typeset() {
+    if (window.MathJax && MathJax.typesetPromise) {
+      return MathJax.typesetPromise([stage]).catch((err) => console.warn("MathJax:", err));
+    }
+    return Promise.resolve();
+  }
+
+  const ready = (window.MathJax && MathJax.startup && MathJax.startup.promise)
+    ? MathJax.startup.promise.then(typeset)
+    : typeset();
+
+  ready.then(() => {
+    // 题干排完版才知道真实高度：先量页眉，再定板书 / 图形的起点
+    layoutStage();
+    if (still) {
+      document.body.classList.add("still");
+      overlay.classList.add("hidden");
+      seek(startAt);
+    } else {
+      seek(0);
+    }
+  });
+})();
+</script>
+</body>
+</html>

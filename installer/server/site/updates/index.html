@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新日志 · Nova</title>
+<meta name="description" content="Nova 浏览器全部版本的更新说明。桌面端「设置 → 关于」只保留最新 3 条，完整历史都在这里。">
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --fg:#101828; --muted:#5b6577; --line:#e4e8f0;
+    --pri:#1d4ed8; --radius:16px; --shadow:0 10px 30px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--pri);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+         background:rgba(245,247,251,.86);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:20px;height:58px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--fg);font-size:16px}
+  .brand:hover{text-decoration:none}
+  .mark{width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;
+        display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .nav .links{display:flex;gap:18px;margin-left:auto;font-size:14px}
+  .nav .links a{color:#3c4657}
+  @media (max-width:640px){.nav .links{display:none}}
+
+  main{padding:46px 0 60px}
+  h1{font-size:30px;line-height:1.25;margin:0 0 10px;letter-spacing:-.4px}
+  .sub{color:var(--muted);margin:0 0 8px}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 24px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:8px 22px}
+  .upd{padding:18px 0;border-top:1px solid var(--line)}
+  .upd:first-child{border-top:0}
+  .hd{display:flex;gap:14px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+  .ttl{font-weight:700;font-size:15.5px}
+  .dt{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .txt{margin:8px 0 0;color:var(--muted);font-size:13.8px;line-height:1.85;white-space:pre-wrap}
+  .state{color:var(--muted);font-size:13.5px;padding:26px 0}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13px}
+  footer .row{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/"><span class="mark">N</span>Nova</a>
+    <nav class="links">
+      <a href="/#browser">浏览器</a>
+      <a href="/#studio">Studio</a>
+      <a href="/m/">手机端</a>
+      <a href="/#download">下载</a>
+      <a href="/">回首页</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>更新日志</h1>
+    <p class="sub">Nova 浏览器全部版本的更新说明，按版本倒序。</p>
+    <p class="hint">桌面端「设置 → 关于」只保留最新 3 条；需要回溯旧版本时看这一页即可。</p>
+
+    <div class="card">
+      <div id="list"></div>
+      <div class="state" id="state">正在读取更新日志…</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Nova · 桌面工具与校园服务</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="/">官网首页</a>
+      <a href="/#download">下载最新版</a>
+      <a href="/m/">手机端</a>
+      <a href="/t/">老师入口</a>
+      <a href="/p/">家长入口</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var list = document.getElementById("list"),
+      state = document.getElementById("state");
+
+  function row(it){
+    var d = document.createElement("div"); d.className = "upd";
+    var hd = document.createElement("div"); hd.className = "hd";
+    var t = document.createElement("div"); t.className = "ttl"; t.textContent = it.title || "";
+    var dt = document.createElement("div"); dt.className = "dt";
+    dt.textContent = String(it.date || "").replace(/-/g, "/");
+    hd.appendChild(t); hd.appendChild(dt); d.appendChild(hd);
+    if(it.detail){
+      var p = document.createElement("p"); p.className = "txt"; p.textContent = it.detail;
+      d.appendChild(p);
+    }
+    return d;
+  }
+
+  fetch("/api/nova/changelog", {cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var items = (j && j.items) || [];
+      if(!items.length){ state.textContent = "暂时没有更新日志。"; return; }
+      state.style.display = "none";
+      var frag = document.createDocumentFragment();
+      items.forEach(function(it){ frag.appendChild(row(it)); });
+      list.appendChild(frag);
+    })
+    .catch(function(){ state.textContent = "更新日志读取失败，请稍后刷新。"; });
+})();
+</script>
+</body>
+</html>

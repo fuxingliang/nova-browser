@@ -1,0 +1,18 @@
+{
+  "schema": "nova.problem/0",
+  "id": "quadratic-roots",
+  "type": "algebra-calc",
+  "title": "一元二次方程 · 因式分解",
+  "text_template": "解方程：\\(x^2-{s}x+{p}=0\\)。",
+  "parameters": {
+    "m": { "choices": [2, 3, 4] },
+    "n": { "choices": [5, 6, 7] },
+    "s": { "expr": "m + n" },
+    "p": { "expr": "m * n" }
+  },
+  "constraints": ["m != n"],
+  "answer_roots": { "equation": "x**2 - s*x + p", "var": "x" },
+  "answer_text": "\\(x_1={r1},\\ x_2={r2}\\)：因式分解得 \\((x-{m})(x-{n})=0\\)",
+  "hint": "找两个数，和是一次项系数的相反数，积是常数项",
+  "trace": "十字相乘：和 → 一次项，积 → 常数项"
+}

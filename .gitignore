@@ -12,10 +12,27 @@ dist/
 publish/
 *.pdb
 
+# ================= 本地构建工具 / 临时验证目录 =================
+.tools/
+.uitest/
+build/
+.dbg/
+.screenshots/
+.trae-html-share-packages/
+test_picture/
+deliverables/
+__pycache__/
+# 研究脚本的生成产物（PNG / HTML / zip），源码与输入保留
+research/**/out/
+
 # ================= 编辑器本地历史 =================
 .history/
 
 # ================= 敏感数据 - 严禁提交 =================
+# 本地运维手册（含服务器地址/部署路径/令牌获取方式）
+docs/*.local.md
+# 本机加密保存的密钥（DPAPI 密文，由 scripts/save-nova-secret.ps1 写入）
+.secrets/
 # 导入的浏览器 Cookie 数据库 & 本地 Edge 配置目录（含登录凭据 / Cookie）
 .tmp-cookies/
 tmp-edge/

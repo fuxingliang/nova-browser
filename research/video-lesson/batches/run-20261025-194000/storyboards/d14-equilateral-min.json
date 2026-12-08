@@ -1,0 +1,709 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-194535-c6c705",
+ "title": "等边三角形中 AP 的最小值",
+ "subtitle": "垂线段最短 · 三线合一",
+ "problem": {
+  "text": "等边三角形 \\(ABC\\) 的边长为 4，\\(P\\) 是 \\(BC\\) 边上一动点，求 \\(AP\\) 的最小值。",
+  "condition": "等边三角形边长 4，P 在 BC 上运动",
+  "note": "动点最值",
+  "marks": [
+   {
+    "text": "等边三角形 \\(ABC\\) 的边长为 4",
+    "style": "wave",
+    "figure": [
+     "AB",
+     "BC",
+     "AC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(P\\) 是 \\(BC\\) 边上一动点",
+    "style": "wave",
+    "figure": [
+     "BC",
+     "P"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "求 \\(AP\\) 的最小值",
+    "style": "mark",
+    "figure": [
+     "A",
+     "P"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.3
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 5,
+  "yMin": -1,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "P 在 BC 上移动时，AP 什么时候最短？",
+    "hint": "想想点到直线的距离",
+    "hintAfter": 3,
+    "answer": "当 AP 垂直 BC 时",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们先读题。三角形 ABC 是等边三角形，边长是四。",
+     "show": "等边三角形 \\(ABC\\) 的边长为 \\(4\\)。"
+    },
+    {
+     "say": "点 P 是边 BC 上的一个动点，它在 BC 上跑来跑去。",
+     "show": "\\(P\\) 是 \\(BC\\) 边上一动点。"
+    },
+    {
+     "say": "问题是：AP 的长度什么时候最小，最小值是多少？",
+     "show": "求 \\(AP\\) 的最小值。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "BC",
+      "AC"
+     ],
+     "label": "三边都相等"
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "BC",
+      "P"
+     ],
+     "label": "P 在 BC 上运动"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "等边三角形",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：等边 \\(\\triangle ABC\\)，边长 \\(4\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "动点问题：先找不变量"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "B",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": 4,
+       "y": 0,
+       "label": "C"
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 2,
+       "y": 3.4641016151377544,
+       "label": "A"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "BC",
+       "type": "segment",
+       "a": "B",
+       "b": "C"
+      },
+      {
+       "id": "AC",
+       "type": "segment",
+       "a": "A",
+       "b": "C"
+      }
+     ]
+    },
+    {
+     "type": "ticks",
+     "from": "A",
+     "to": "B",
+     "count": 1,
+     "sentence": 1
+    },
+    {
+     "type": "ticks",
+     "from": "B",
+     "to": "C",
+     "count": 1,
+     "sentence": 1
+    },
+    {
+     "type": "ticks",
+     "from": "C",
+     "to": "A",
+     "count": 1,
+     "sentence": 1
+    },
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "P",
+       "type": "point",
+       "x": 1.2,
+       "y": 0,
+       "label": "P",
+       "sentence": 2
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "AB",
+      "BC",
+      "AC"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dist",
+   "label": "找最短",
+   "gap": {
+    "seconds": 9,
+    "label": "AP 最短时，P 应该落在哪里？",
+    "hint": "点到直线的所有连线中，哪一条最短？",
+    "hintAfter": 3,
+    "answer": "P 落在垂足 D 处",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "点 A 是定点，P 在 BC 上运动，AP 的长度一直在变。",
+     "show": "点 \\(A\\) 是定点，\\(P\\) 在 \\(BC\\) 上运动。"
+    },
+    {
+     "say": "我们找最短的情况。先看一个特殊位置：BC 的中点。",
+     "show": "先看 \\(BC\\) 的中点。"
+    },
+    {
+     "say": "取 BC 的中点 D，连接 AD。因为三角形 ABC 是等边三角形，由三线合一，AD 也垂直于 BC。",
+     "show": "取 \\(BC\\) 的中点 \\(D\\)，连接 \\(AD\\)；三线合一得 \\(AD\\perp BC\\)。"
+    },
+    {
+     "say": "由垂线段最短，AP 的最小值就是 AD 的长。",
+     "show": "垂线段最短，\\(AP\\) 的最小值就是 \\(AD\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "dist",
+      "sentence": 3,
+      "frac": 0.7
+     },
+     "seconds": 6,
+     "figure": [
+      "D",
+      "AD"
+     ],
+     "label": "连接 AD，这是垂线段"
+    },
+    {
+     "at": {
+      "section": "dist",
+      "sentence": 4,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "AD"
+     ],
+     "label": "最短时 AP 就是 AD"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "垂线段最短",
+     "tone": "key",
+     "at": {
+      "section": "dist",
+      "sentence": 4,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "取 \\(BC\\) 中点 \\(D\\)，连接 \\(AD\\)；三线合一得 \\(AD\\perp BC\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "垂线段最短，\\(AP_{\\min}=AD\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：垂线段最短"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "D",
+       "type": "midpoint",
+       "a": "B",
+       "b": "C",
+       "label": "D",
+       "sentence": 3
+      },
+      {
+       "id": "AD",
+       "type": "segment",
+       "a": "A",
+       "b": "D",
+       "aux": true,
+       "sentence": 3
+      }
+     ]
+    },
+    {
+     "type": "rightAngle",
+     "atPoint": "D",
+     "from": "A",
+     "to": "C",
+     "sentence": 3
+    }
+   ]
+  },
+  {
+   "id": "calc",
+   "label": "算高",
+   "gap": {
+    "seconds": 10,
+    "label": "AD 等于多少？",
+    "hint": "先求 BD，再用勾股定理",
+    "hintAfter": 3,
+    "answer": "二倍根号三",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "因为 D 是 BC 的中点，BC 等于四，所以 BD 等于二。",
+     "show": "\\(D\\) 是 \\(BC\\) 的中点，所以 \\(BD=\\frac{1}{2}BC=2\\)。"
+    },
+    {
+     "say": "在直角三角形 ABD 中，AB 等于四，BD 等于二。",
+     "show": "在 \\({\\rm Rt}\\triangle ABD\\) 中，\\(AB=4\\)，\\(BD=2\\)。"
+    },
+    {
+     "say": "由勾股定理，AD 等于根号下四的平方减二的平方，等于根号十二，也就是二倍根号三。",
+     "show": "\\(AD=\\sqrt{AB^2-BD^2}=\\sqrt{16-4}=2\\sqrt{3}\\)。"
+    },
+    {
+     "say": "所以 AP 的最小值就是二倍根号三。",
+     "show": "所以 \\(AP\\) 的最小值是 \\(2\\sqrt{3}\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "BD",
+      "DC",
+      "D"
+     ],
+     "label": "D 把 BC 平分"
+    },
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "AB",
+      "BD",
+      "AD"
+     ],
+     "label": "在直角三角形里用勾股定理"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "BD 长 2",
+     "tone": "key",
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    },
+    {
+     "text": "勾股定理",
+     "tone": "key",
+     "at": {
+      "section": "calc",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(D\\) 是 \\(BC\\) 中点，\\(BD=\\frac{1}{2}BC=2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "在 \\({\\rm Rt}\\triangle ABD\\) 中，\\(AB=4\\)，\\(BD=2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AD=\\sqrt{AB^2-BD^2}=\\sqrt{16-4}=2\\sqrt{3}\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "\\(\\sqrt{12}\\) 要化简成 \\(2\\sqrt{3}\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "BD",
+       "type": "segment",
+       "a": "B",
+       "b": "D",
+       "sentence": 1
+      },
+      {
+       "id": "DC",
+       "type": "segment",
+       "a": "D",
+       "b": "C",
+       "sentence": 1
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "calc",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "BD",
+      "DC",
+      "D"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "label": "结论",
+   "gap": {
+    "seconds": 8,
+    "label": "点 P 在什么位置时 AP 最短？",
+    "hint": "垂足 D 在 BC 的哪个位置？",
+    "hintAfter": 3,
+    "answer": "P 与 BC 中点 D 重合",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "所以，当点 P 运动到垂足 D，也就是 BC 的中点时，AP 最短。",
+     "show": "当 \\(P\\) 与 \\(BC\\) 的中点 \\(D\\) 重合时，\\(AP\\) 最短。"
+    },
+    {
+     "say": "最小值是二倍根号三。",
+     "show": "最小值 \\(AP_{\\min}=2\\sqrt{3}\\)。"
+    },
+    {
+     "say": "P 是动点，但最短位置是唯一的，就在 BC 的中点。",
+     "show": "\\(P\\) 是动点，但最短位置唯一，就在 \\(BC\\) 的中点。"
+    },
+    {
+     "say": "我们把这结论记下来：动点最值，先找垂线段。",
+     "show": "记住：动点最值，先找垂线段。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "answer",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "D",
+      "AD"
+     ],
+     "label": "P 与 D 重合时最短"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "最小 2√3",
+     "tone": "key",
+     "at": {
+      "section": "answer",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "当 \\(P\\) 与 \\(BC\\) 中点 \\(D\\) 重合时，\\(AP\\) 最小"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(AP_{\\min}=2\\sqrt{3}\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "等边三角形三线合一：中点即垂足"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "AB = AC",
+   "a": "A",
+   "b": "B",
+   "c": "A",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "BC = AB",
+   "a": "B",
+   "b": "C",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "D 是 BC 中点",
+   "point": "D",
+   "a": "B",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "AD ⊥ BC",
+   "a": "A",
+   "b": "D",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "B、D、C 共线",
+   "points": [
+    "B",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "等边三角形 \\(ABC\\) 的边长为 \\(6\\)，\\(P\\) 是 \\(BC\\) 边上一动点，求 \\(AP\\) 的最小值。",
+   "hint": "先找 \\(BC\\) 的中点，再算高。",
+   "answer": "\\(3\\sqrt{3}\\)。边长 \\(6\\)，高为 \\(6\\times\\frac{\\sqrt{3}}{2}=3\\sqrt{3}\\)。",
+   "seconds": 22,
+   "replay": "calc",
+   "replayLabel": "看算高"
+  },
+  {
+   "kind": "variant",
+   "operator": "weaken",
+   "stem": "等腰三角形 \\(ABC\\) 中，\\(AB=AC=5\\)，\\(BC=6\\)，\\(P\\) 是 \\(BC\\) 边上一动点，求 \\(AP\\) 的最小值。",
+   "hint": "等腰三角形底边上的高也是中线。",
+   "answer": "\\(4\\)。取 \\(BC\\) 中点 \\(D\\)，\\(BD=3\\)，\\(AD=\\sqrt{25-9}=4\\)。",
+   "seconds": 25,
+   "replay": "dist",
+   "replayLabel": "看垂线段"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "等边三角形 \\(ABC\\) 的边长为 \\(4\\)，\\(P\\) 是 \\(BC\\) 上一动点，\\(PH\\perp AB\\) 于 \\(H\\)，\\(PG\\perp AC\\) 于 \\(G\\)，求 \\(PH+PG\\) 的值。",
+   "hint": "连接 \\(AP\\)，用面积法：\\(S_{\\triangle ABC}=S_{\\triangle ABP}+S_{\\triangle ACP}\\)。",
+   "answer": "\\(2\\sqrt{3}\\)。等边三角形的高为 \\(2\\sqrt{3}\\)，面积法可得 \\(PH+PG\\) 等于这条高。",
+   "seconds": 30,
+   "replay": "answer",
+   "replayLabel": "看结论"
+  }
+ ],
+ "output": "g5-g5-20261025-194535-c6c705.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

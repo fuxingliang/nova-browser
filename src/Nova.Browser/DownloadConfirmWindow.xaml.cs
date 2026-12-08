@@ -101,16 +101,21 @@ public partial class DownloadConfirmWindow : Window
         }
     }
 
-    /// <summary>选择 WSL 里的保存目录（SMB 共享 \\wsl.localhost\&lt;发行版&gt;；窗口会自动拉起 WSL）。</summary>
+    /// <summary>用 Windows 原生目录选择器浏览 WSL 保存目录（\\wsl.localhost\&lt;发行版&gt;…），可直接浏览/新建/管理。</summary>
     private void WslBrowse_Click(object sender, RoutedEventArgs e)
     {
-        var initial = FolderBox.Text.Trim();
-        var pick = new WslFolderPickerWindow(AppSettings.IsWslPath(initial) ? initial : null) { Owner = this };
-        if (pick.ShowDialog() == true && pick.SelectedPath != null)
+        try
         {
-            FolderBox.Text = pick.SelectedPath;
-            UpdateFullPath();
+            var start = AppSettings.GetWslBrowseStart(FolderBox.Text.Trim());
+            var dlg = new OpenFolderDialog { Title = "选择 WSL 保存位置" };
+            if (Directory.Exists(start)) dlg.InitialDirectory = start;
+            if (dlg.ShowDialog(this) == true)
+            {
+                FolderBox.Text = dlg.FolderName;
+                UpdateFullPath();
+            }
         }
+        catch { /* 无法定位 WSL 目录（如未装 WSL / 发行版未运行）时保持原值 */ }
     }
 
     private void CopyUrl_Click(object sender, RoutedEventArgs e)

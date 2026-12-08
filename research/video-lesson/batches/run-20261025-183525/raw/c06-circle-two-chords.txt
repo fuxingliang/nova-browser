@@ -1,0 +1,493 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "circle-parallel-chords-distance",
+  "title": "圆中两条平行弦的距离",
+  "subtitle": "垂径定理 + 弦心距同侧作差",
+  "problem": {
+    "text": "⊙O 的半径为 10，弦 AB∥CD，AB=16，CD=12，且两条弦在圆心同侧，求两弦之间的距离。",
+    "condition": "半径 10，AB∥CD，AB=16，CD=12，两弦同侧",
+    "note": "圆中平行弦求距离",
+    "marks": [
+      {
+        "text": "⊙O 的半径为 10",
+        "style": "wave",
+        "figure": ["O", "circleO"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.2}
+      },
+      {
+        "text": "AB∥CD",
+        "style": "wave",
+        "figure": ["AB", "CD"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.4}
+      },
+      {
+        "text": "AB=16",
+        "style": "wave",
+        "figure": ["AB"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.55}
+      },
+      {
+        "text": "CD=12",
+        "style": "wave",
+        "figure": ["CD"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      },
+      {
+        "text": "两条弦在圆心同侧",
+        "style": "wave",
+        "figure": ["AB", "CD", "O"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.2}
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -12,
+    "xMax": 12,
+    "yMin": -12,
+    "yMax": 12
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "同侧这个条件提示我们求什么？",
+        "hint": "先分别求圆心到每条弦的距离",
+        "hintAfter": 3,
+        "answer": "两条弦心距之差就是两弦距离",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "如图，圆 O 的半径是十，弦 AB 平行于 CD，AB 长十六，CD 长十二。",
+          "show": "如图，\\(\\odot O\\) 的半径 \\(R=10\\)，弦 \\(AB\\parallel CD\\)，\\(AB=16\\)，\\(CD=12\\)。"
+        },
+        {
+          "say": "两条弦在圆心同侧，要求的是它们之间的距离。",
+          "show": "两条弦在圆心同侧，求两弦之间的距离。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.45},
+          "seconds": 5,
+          "figure": ["AB", "CD"],
+          "label": "先看两条平行弦"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.35},
+          "seconds": 5,
+          "figure": ["O", "AB", "CD"],
+          "label": "两弦都在圆心上方"
+        }
+      ],
+      "figureNotes": [
+        {"text": "半径10", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.2}},
+        {"text": "平行弦", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.4}},
+        {"text": "AB长16", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.55}},
+        {"text": "CD长12", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.7}},
+        {"text": "两弦同侧", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.3}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(AB\\parallel CD\\)，两弦同侧"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "同侧：距离 = 两弦心距之差"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "O", "type": "point", "x": 0, "y": 0, "label": "O", "sentence": 1},
+            {"id": "circleO", "type": "circle", "center": "O", "radius": 10, "sentence": 1},
+            {"id": "A", "type": "point", "x": -8, "y": 6, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": 8, "y": 6, "label": "B", "sentence": 1},
+            {"id": "C", "type": "point", "x": -6, "y": 8, "label": "C", "sentence": 1},
+            {"id": "D", "type": "point", "x": 6, "y": 8, "label": "D", "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "sentence": 1},
+            {"id": "CD", "type": "segment", "a": "C", "b": "D", "sentence": 1}
+          ]
+        }
+      ],
+      "tones": []
+    },
+    {
+      "id": "ab-dist",
+      "label": "求 AB 的弦心距",
+      "gap": {
+        "seconds": 9,
+        "label": "OE 的长怎么求？",
+        "hint": "斜边是半径 10，直角边 AE 是 8",
+        "hintAfter": 3,
+        "answer": "OE 等于 6",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "先看较长的弦 AB，我们试着连一下 OA，并过圆心 O 作 OE 垂直 AB，垂足记为 E。",
+          "show": "连接 \\(OA\\)，作 \\(OE\\perp AB\\) 于 \\(E\\)。"
+        },
+        {
+          "say": "因为 OE 垂直于弦 AB，根据垂径定理，E 是 AB 的中点，所以 AE 等于 AB 的一半，也就是八。",
+          "show": "由垂径定理，\\(AE=EB=\\frac12 AB=8\\)。"
+        },
+        {
+          "say": "在直角三角形 OAE 中，斜边 OA 是半径十，直角边 AE 是八，所以 OE 等于根号下十的平方减八的平方，等于六。",
+          "show": "在 Rt\\(\\triangle OAE\\) 中，\\(OE=\\sqrt{10^2-8^2}=6\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "ab-dist", "sentence": 1, "frac": 0.55},
+          "seconds": 6,
+          "figure": ["O", "A", "E", "OA", "OE"],
+          "label": "连半径、作垂线"
+        },
+        {
+          "at": {"section": "ab-dist", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["A", "E", "B", "AB"],
+          "label": "E 把 AB 平分"
+        }
+      ],
+      "figureNotes": [
+        {"text": "半径10", "tone": "key", "at": {"section": "ab-dist", "sentence": 1, "frac": 0.2}},
+        {"text": "垂径定理", "tone": "key", "at": {"section": "ab-dist", "sentence": 2, "frac": 0.3}},
+        {"text": "AE=8", "tone": "key", "at": {"section": "ab-dist", "sentence": 2, "frac": 0.7}},
+        {"text": "弦心距6", "tone": "key", "at": {"section": "ab-dist", "sentence": 3, "frac": 0.7}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "作 \\(OE\\perp AB\\) 于 \\(E\\)，连接 \\(OA\\)",
+          "figure": ["OE", "OA", "E"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "垂径定理：\\(AE=EB=\\frac12 AB=8\\)",
+          "figure": ["AB", "E"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "在 Rt\\(\\triangle OAE\\) 中，\\(OE=\\sqrt{10^2-8^2}=6\\)",
+          "figure": ["OA", "OE"]
+        },
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "弦心距：圆心到弦的垂线段"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "E", "type": "midpoint", "a": "A", "b": "B", "label": "E", "sentence": 1},
+            {"id": "OA", "type": "segment", "a": "O", "b": "A", "aux": true, "sentence": 1},
+            {"id": "OE", "type": "segment", "a": "O", "b": "E", "aux": true, "sentence": 1},
+            {"id": "right-e", "type": "rightAngle", "atPoint": "E", "from": "O", "to": "A", "sentence": 1},
+            {"id": "tick-ae", "type": "ticks", "from": "A", "to": "E", "count": 1, "sentence": 2},
+            {"id": "tick-eb", "type": "ticks", "from": "E", "to": "B", "count": 1, "sentence": 2}
+          ]
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "ab-dist", "sentence": 1, "frac": 0.8},
+          "tone": "right",
+          "figure": ["OE", "right-e"]
+        },
+        {
+          "at": {"section": "ab-dist", "sentence": 2, "frac": 0.25},
+          "tone": "equal",
+          "figure": ["tick-ae", "tick-eb"]
+        }
+      ]
+    },
+    {
+      "id": "cd-dist",
+      "label": "求 CD 的弦心距",
+      "gap": {
+        "seconds": 9,
+        "label": "OF 的长是多少？",
+        "hint": "斜边 OC 是 10，直角边 CF 是 6",
+        "hintAfter": 3,
+        "answer": "OF 等于 8",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "再看弦 CD，我们同样连一下 OC，并过 O 作 OF 垂直 CD，垂足记为 F。",
+          "show": "连接 \\(OC\\)，作 \\(OF\\perp CD\\) 于 \\(F\\)。"
+        },
+        {
+          "say": "由垂径定理，F 是 CD 的中点，所以 CF 等于 CD 的一半，也就是六。",
+          "show": "由垂径定理，\\(CF=FD=\\frac12 CD=6\\)。"
+        },
+        {
+          "say": "在直角三角形 OCF 中，斜边 OC 是半径十，直角边 CF 是六，所以 OF 等于根号下十的平方减六的平方，等于八。",
+          "show": "在 Rt\\(\\triangle OCF\\) 中，\\(OF=\\sqrt{10^2-6^2}=8\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cd-dist", "sentence": 1, "frac": 0.55},
+          "seconds": 6,
+          "figure": ["O", "C", "F", "OC", "OF"],
+          "label": "对 CD 同样作垂线"
+        },
+        {
+          "at": {"section": "cd-dist", "sentence": 2, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["C", "F", "D", "CD"],
+          "label": "F 把 CD 平分"
+        }
+      ],
+      "figureNotes": [
+        {"text": "半径10", "tone": "key", "at": {"section": "cd-dist", "sentence": 1, "frac": 0.2}},
+        {"text": "垂径定理", "tone": "key", "at": {"section": "cd-dist", "sentence": 2, "frac": 0.3}},
+        {"text": "CF=6", "tone": "key", "at": {"section": "cd-dist", "sentence": 2, "frac": 0.7}},
+        {"text": "弦心距8", "tone": "key", "at": {"section": "cd-dist", "sentence": 3, "frac": 0.7}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "作 \\(OF\\perp CD\\) 于 \\(F\\)，连接 \\(OC\\)",
+          "figure": ["OF", "OC", "F"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "同理：\\(CF=FD=\\frac12 CD=6\\)",
+          "figure": ["CD", "F"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(OF=\\sqrt{10^2-6^2}=8\\)",
+          "figure": ["OC", "OF"]
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "弦越短，弦心距越大"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "F", "type": "midpoint", "a": "C", "b": "D", "label": "F", "sentence": 1},
+            {"id": "OC", "type": "segment", "a": "O", "b": "C", "aux": true, "sentence": 1},
+            {"id": "OF", "type": "segment", "a": "O", "b": "F", "aux": true, "sentence": 1},
+            {"id": "right-f", "type": "rightAngle", "atPoint": "F", "from": "O", "to": "C", "sentence": 1},
+            {"id": "tick-cf", "type": "ticks", "from": "C", "to": "F", "count": 2, "sentence": 2},
+            {"id": "tick-fd", "type": "ticks", "from": "F", "to": "D", "count": 2, "sentence": 2}
+          ]
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cd-dist", "sentence": 1, "frac": 0.8},
+          "tone": "right",
+          "figure": ["OF", "right-f"]
+        },
+        {
+          "at": {"section": "cd-dist", "sentence": 2, "frac": 0.25},
+          "tone": "equal-alt",
+          "figure": ["tick-cf", "tick-fd"]
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "label": "求两弦距离",
+      "gap": {
+        "seconds": 9,
+        "label": "如果两条弦在圆心异侧，距离是多少？",
+        "hint": "异侧时两段弦心距要相加",
+        "hintAfter": 4,
+        "answer": "6+8=14",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "因为 AB 平行于 CD，OE 和 OF 都垂直于各自的弦，所以 O、E、F 三点共线。",
+          "show": "由 \\(AB\\parallel CD\\)，\\(OE\\perp AB\\)，\\(OF\\perp CD\\)，得 \\(O,E,F\\) 共线。"
+        },
+        {
+          "say": "又因为两条弦在圆心同侧，所以两弦之间的距离就是 OF 减 OE。",
+          "show": "两弦同侧，距离为 \\(OF-OE\\)。"
+        },
+        {
+          "say": "八减六等于二，所以两条平行弦之间的距离是二。",
+          "show": "两弦之间的距离 \\(=OF-OE=8-6=2\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "distance", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["O", "E", "F", "OE", "OF"],
+          "label": "三点在一条垂线上"
+        },
+        {
+          "at": {"section": "distance", "sentence": 2, "frac": 0.35},
+          "seconds": 5,
+          "figure": ["E", "F", "OE", "OF"],
+          "label": "EF 就是两弦距离"
+        },
+        {
+          "at": {"section": "distance", "sentence": 3, "frac": 0.4},
+          "seconds": 4,
+          "figure": ["E", "F"],
+          "label": "距离是二"
+        }
+      ],
+      "figureNotes": [
+        {"text": "三点共线", "tone": "key", "at": {"section": "distance", "sentence": 1, "frac": 0.5}},
+        {"text": "同侧相减", "tone": "key", "at": {"section": "distance", "sentence": 2, "frac": 0.4}},
+        {"text": "距离为2", "tone": "key", "at": {"section": "distance", "sentence": 3, "frac": 0.7}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(AB\\parallel CD,\\ OE\\perp AB,\\ OF\\perp CD\\Rightarrow O,E,F\\) 共线",
+          "figure": ["O", "E", "F", "OE", "OF"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "两弦同侧，距离为 \\(OF-OE\\)",
+          "figure": ["E", "F"]
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "两弦之间的距离 \\(=8-6=2\\)",
+          "figure": ["E", "F"]
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "同侧相减，异侧相加"
+        }
+      ],
+      "figures": [],
+      "tones": [
+        {
+          "at": {"section": "distance", "sentence": 1, "frac": 0.6},
+          "tone": "right",
+          "figure": ["OE", "OF"]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "equal_length", "label": "OA = OC", "a": "O", "b": "A", "c": "O", "d": "C"},
+    {"type": "geom", "op": "equal_length", "label": "OB = OD", "a": "O", "b": "B", "c": "O", "d": "D"},
+    {"type": "geom", "op": "midpoint", "label": "E 是 AB 中点", "point": "E", "a": "A", "b": "B"},
+    {"type": "geom", "op": "perpendicular", "label": "OE ⊥ AB", "a": "O", "b": "E", "c": "A", "d": "B"},
+    {"type": "geom", "op": "collinear", "label": "A、E、B 共线", "points": ["A", "E", "B"]},
+    {"type": "geom", "op": "midpoint", "label": "F 是 CD 中点", "point": "F", "a": "C", "b": "D"},
+    {"type": "geom", "op": "perpendicular", "label": "OF ⊥ CD", "a": "O", "b": "F", "c": "C", "d": "D"},
+    {"type": "geom", "op": "collinear", "label": "O、E、F 共线", "points": ["O", "E", "F"]},
+    {"type": "geom", "op": "angle", "label": "∠OEA = 90°", "at": "E", "from": "O", "to": "A", "expect": 90},
+    {"type": "geom", "op": "angle", "label": "∠OFC = 90°", "at": "F", "from": "O", "to": "C", "expect": 90},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、C 不共线", "points": ["A", "B", "C"]}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "⊙O 的半径为 13，弦 AB∥CD，AB=24，CD=10，且两条弦在圆心同侧，求两弦之间的距离。",
+      "hint": "先分别求圆心到两条弦的距离",
+      "answer": "7。AB 的弦心距是 5，CD 的弦心距是 12，同侧取差 12-5=7。",
+      "seconds": 22,
+      "replay": "distance",
+      "replayLabel": "看同侧作差"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "⊙O 的半径为 10，弦 AB∥CD，两弦在圆心同侧，AB=16，两弦之间的距离为 2，且 CD<AB。求弦 CD 的长。",
+      "hint": "先由 AB 和半径求 AB 的弦心距",
+      "answer": "12。AB=16 时弦心距为 6，同侧且 CD<AB，则 CD 的弦心距为 8；由 10²-8²=6²，得 CD=2×6=12。",
+      "seconds": 24,
+      "replay": "cd-dist",
+      "replayLabel": "回到 CD 弦心距"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "⊙O 的半径为 10，弦 AB∥CD，AB=16，CD=12，两弦在圆心同侧。过圆心 O 作直线 l⊥AB，l 与 AB、CD 分别交于 E、F，并继续向上交圆于点 P。求 EP 的长。",
+      "hint": "先看 E 到圆心的距离，再利用半径 OP",
+      "answer": "4。OE=6，OP=10，所以 EP=10-6=4。",
+      "seconds": 24,
+      "replay": "ab-dist",
+      "replayLabel": "再看 AB 弦心距"
+    }
+  ]
+}

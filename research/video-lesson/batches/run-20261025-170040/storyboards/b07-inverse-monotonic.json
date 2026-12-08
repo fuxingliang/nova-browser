@@ -1,0 +1,454 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-170339-11af99",
+ "title": "反比例函数的增减性",
+ "subtitle": "先代入算点，再看象限说理",
+ "problem": {
+  "text": "已知反比例函数 \\(y=\\frac{6}{x}\\)，点 \\(A(1,6)\\)、\\(B(2,3)\\) 在图象上。比较当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化，并说明理由。",
+  "condition": "\\(k=6>0\\)，且只讨论 \\(x>0\\) 时的第一象限分支",
+  "note": "反比例函数性质",
+  "marks": [
+   {
+    "text": "点 \\(A(1,6)\\)、\\(B(2,3)\\) 在图象上",
+    "style": "wave",
+    "figure": [
+     "ptA",
+     "ptB"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化",
+    "style": "wave",
+    "figure": [
+     "ptA",
+     "ptB"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 7,
+  "yMin": -1,
+  "yMax": 7
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 10,
+    "label": "A、B 两点真的在 y=6/x 的图象上吗？",
+    "hint": "把 x 代进去算 y",
+    "hintAfter": 3,
+    "answer": "都在，因为 6÷1=6，6÷2=3",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "题目给的是反比例函数 y 等于 x 分之六，并且告诉我们 A、B 两点在图象上。",
+     "show": "题目给的是反比例函数 \\(y=\\frac{6}{x}\\)，并且告诉我们 \\(A(1,6)\\)、\\(B(2,3)\\) 两点在图象上。"
+    },
+    {
+     "say": "我们先看问题：当 x 大于零时，y 随 x 增大怎样变化，还要说明理由。",
+     "show": "当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大怎样变化？并说明理由。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "请看这两个点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "点在图象上",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.65
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(y=\\frac{6}{x}\\)，\\(A(1,6)\\)，\\(B(2,3)\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "ptA",
+     "points": [
+      {
+       "x": 1,
+       "y": 6,
+       "label": "A(1,6)",
+       "dx": -18,
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "ptB",
+     "points": [
+      {
+       "x": 2,
+       "y": 3,
+       "label": "B(2,3)",
+       "dx": 16,
+       "dy": -16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "label": "代入",
+   "gap": {
+    "seconds": 8,
+    "label": "x 从 1 增大到 2 时，y 从几变到几？",
+    "hint": "看刚才算出的两个 y 值",
+    "hintAfter": 3,
+    "answer": "y 从 6 变到 3，是减小",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先把 x 等于一和 x 等于二分别代入 y 等于 x 分之六。",
+     "show": "把 \\(x=1\\) 和 \\(x=2\\) 分别代入 \\(y=\\frac{6}{x}\\)。"
+    },
+    {
+     "say": "当 x 等于一时，y 等于六；当 x 等于二时，y 等于三，和 A、B 两点对上了。",
+     "show": "当 \\(x=1\\) 时，\\(y=6\\)；当 \\(x=2\\) 时，\\(y=3\\)。"
+    },
+    {
+     "say": "所以 A 点是一逗号六，B 点是二逗号三，确实都在图象上。",
+     "show": "\\(A(1,6)\\)，\\(B(2,3)\\) 都在图象上。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "verify",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "看这两个点的纵坐标"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "x 增大",
+     "tone": "key",
+     "at": {
+      "section": "verify",
+      "sentence": 3,
+      "frac": 0.2
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "当 \\(x=1\\) 时，\\(y=\\frac{6}{1}=6\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "当 \\(x=2\\) 时，\\(y=\\frac{6}{2}=3\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "\\(x\\) 增大，\\(y\\) 减小"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "verify",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "equal",
+     "figure": [
+      "ptA",
+      "ptB"
+     ]
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "reason",
+   "label": "说理",
+   "gap": {
+    "seconds": 10,
+    "label": "为什么 x>0 时只看第一象限？",
+    "hint": "k>0，双曲线两支分别在第一、三象限",
+    "hintAfter": 3,
+    "answer": "x>0 对应第一象限那一支",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "从图象上看，k 等于六，大于零，双曲线在第一、三象限。",
+     "show": "\\(k=6>0\\)，双曲线在第一、三象限。"
+    },
+    {
+     "say": "因为题目只讨论 x 大于零，所以我们只看第一象限的那一支。",
+     "show": "当 \\(x>0\\) 时，只看第一象限的分支。"
+    },
+    {
+     "say": "在这一支上，x 越大，对应的 y 越小。",
+     "show": "在这一支上，\\(x\\) 越大，\\(y\\) 越小。"
+    },
+    {
+     "say": "所以当 x 大于零时，y 随 x 增大而减小。",
+     "show": "所以当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大而减小。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "reason",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "看第一象限里的这一支"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "第一象限",
+     "tone": "key",
+     "at": {
+      "section": "reason",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    },
+    {
+     "text": "y 随 x 减小",
+     "tone": "warn",
+     "at": {
+      "section": "reason",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(k=6>0\\)，图象在第一、三象限"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x>0\\) 时，图象在第一象限"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "在第一象限内，\\(y\\) 随 \\(x\\) 增大而减小"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "结论",
+   "gap": {
+    "seconds": 10,
+    "label": "如果 k 小于零，x>0 时 y 会怎样变？",
+    "hint": "看第四象限那一支",
+    "hintAfter": 3,
+    "answer": "y 随 x 增大而增大",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "把理由整理一下：k 大于零，x 大于零时在第一象限，所以 y 随 x 增大而减小。",
+     "show": "理由：\\(k=6>0\\)，\\(x>0\\) 时在第一象限，所以 \\(y\\) 随 \\(x\\) 增大而减小。"
+    },
+    {
+     "say": "注意结论要写完整：是在第一象限内，y 随 x 增大而减小。",
+     "show": "结论：当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大而减小。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "ptA",
+      "ptB"
+     ],
+     "label": "把这两个点连起来看趋势"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "结论：减小",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.2
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大而减小"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "易错：要说明“在第一象限内”"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "A 的纵坐标",
+   "expr": "6/1",
+   "expect": "6"
+  },
+  {
+   "type": "value_at",
+   "label": "B 的纵坐标",
+   "expr": "6/2",
+   "expect": "3"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "已知反比例函数 \\(y=\\frac{8}{x}\\)，点 \\(A(1,8)\\)、\\(B(2,4)\\) 在图象上。比较当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化。",
+   "hint": "先代入算一算两个 y 值",
+   "answer": "减小；因为 \\(k=8>0\\)，\\(x>0\\) 时在第一象限，\\(y\\) 随 \\(x\\) 增大而减小。",
+   "seconds": 22,
+   "replay": "verify",
+   "replayLabel": "回看代入"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知反比例函数 \\(y=\\frac{k}{x}\\)，当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大而减小，问 \\(k\\) 的符号。",
+   "hint": "想想图象在第几象限",
+   "answer": "\\(k>0\\)；因为 \\(x>0\\) 时 \\(y\\) 随 \\(x\\) 增大而减小，说明这一支在第一象限，所以 \\(k>0\\)。",
+   "seconds": 22,
+   "replay": "reason",
+   "replayLabel": "回看象限"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "在 \\(y=\\frac{6}{x}\\) 上再取点 \\(C(3,2)\\)，比较 \\(A(1,6)\\)、\\(B(2,3)\\)、\\(C(3,2)\\) 的横、纵坐标，说明 \\(x\\) 越大 \\(y\\) 越小。",
+   "hint": "把三个点的坐标列成表",
+   "answer": "\\(x\\) 从 1 到 3 增大，\\(y\\) 从 6 到 2 减小，趋势一致。",
+   "seconds": 22,
+   "replay": "summary",
+   "replayLabel": "回看结论"
+  }
+ ],
+ "output": "g5-g5-20261025-170339-11af99.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

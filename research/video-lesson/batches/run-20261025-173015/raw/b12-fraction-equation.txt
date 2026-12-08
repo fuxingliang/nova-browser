@@ -1,0 +1,258 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "fractional-equation-cross-multiply",
+  "title": "分式方程：去分母与检验",
+  "subtitle": "一找、二乘、三解、四验",
+  "problem": {
+    "text": "解分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)。",
+    "condition": "未知数在分母中",
+    "note": "分式方程 · 去分母",
+    "marks": [
+      {
+        "text": "\\frac{1}{x-1}",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\frac{2}{x+1}",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      },
+      {
+        "text": "x-1",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "clear", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "x+1",
+        "style": "mark",
+        "figure": [],
+        "at": {"section": "clear", "sentence": 1, "frac": 0.6}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题 · 找分母",
+      "gap": {
+        "seconds": 8,
+        "label": "这个方程和我们以前学的一元一次方程，最大的不同在哪里？",
+        "hint": "未知数出现在分母里",
+        "hintAfter": 3,
+        "answer": "它是分式方程，先要去分母",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们先一起读题：解分式方程，一除以 x 减一，等于二除以 x 加一。",
+          "show": "解分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)。"
+        },
+        {
+          "say": "请大家注意，未知数 x 出现在分母里，所以这是一道分式方程。",
+          "show": "未知数在分母中，是分式方程。"
+        },
+        {
+          "say": "解分式方程的关键一步，是先把分母去掉，把它变成我们熟悉的整式方程。",
+          "show": "关键：去分母，化为整式方程。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：分式方程"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 2, "region": "side", "text": "未知数在分母中"},
+        {"sentence": 3, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "去分母 → 整式方程"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "clear",
+      "label": "去分母",
+      "gap": {
+        "seconds": 8,
+        "label": "两边应该同乘什么，才能把两个分母都去掉？",
+        "hint": "找最简公分母",
+        "hintAfter": 3,
+        "answer": "同乘最简公分母 (x-1)(x+1)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "两个分母分别是 x 减一和 x 加一，它们的最简公分母就是 x 减一乘以 x 加一。",
+          "show": "最简公分母：\\((x-1)(x+1)\\)。"
+        },
+        {
+          "say": "根据等式的基本性质，方程两边同时乘这个最简公分母。",
+          "show": "两边同乘 \\((x-1)(x+1)\\)。"
+        },
+        {
+          "say": "左边乘完以后，分母 x 减一被约掉，剩下 x 加一；右边分母 x 加一被约掉，剩下二倍的 x 减一。",
+          "show": "\\(x+1=2(x-1)\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "reason", "level": 2, "region": "main", "text": "最简公分母：\\((x-1)(x+1)\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "两边同乘 \\((x-1)(x+1)\\)"},
+        {"sentence": 3, "kind": "key", "role": "calc", "level": 3, "region": "main", "text": "\\(x+1=2(x-1)\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "每一项都要乘，别漏项"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "解整式方程",
+      "gap": {
+        "seconds": 8,
+        "label": "去掉分母后，这个整式方程怎么解？",
+        "hint": "先去括号，再移项、合并",
+        "hintAfter": 3,
+        "answer": "解得 x=3",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "现在方程变成 x 加一等于二倍的 x 减一。我们先把右边去括号。",
+          "show": "\\(x+1=2x-2\\)。"
+        },
+        {
+          "say": "把含 x 的项移到左边，常数项移到右边，得到负 x 等于负三。",
+          "show": "\\(-x=-3\\)。"
+        },
+        {
+          "say": "两边同时除以负一，解得 x 等于三。",
+          "show": "\\(x=3\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x+1=2x-2\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(-x=-3\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x=3\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "移项要变号"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "check",
+      "label": "检验",
+      "gap": {
+        "seconds": 8,
+        "label": "解出 x=3 后，为什么还要检验？",
+        "hint": "去分母时两边乘了含未知数的式子",
+        "hintAfter": 3,
+        "answer": "防止出现增根，必须代回原方程",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "因为去分母时，我们两边乘的是含有未知数的式子，所以要检验。",
+          "show": "去分母可能产生增根，必须检验。"
+        },
+        {
+          "say": "把 x 等于三代回原方程左边，一除以二等于二分之一；右边二除以四也等于二分之一。",
+          "show": "左边：\\(\\frac{1}{3-1}=\\frac12\\)；右边：\\(\\frac{2}{3+1}=\\frac12\\)。"
+        },
+        {
+          "say": "左右两边相等，并且分母都不为零，所以 x 等于三是原方程的解。",
+          "show": "左边 = 右边，且分母不为零，所以 \\(x=3\\) 是原方程的解。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "small", "role": "warn", "level": 2, "region": "side", "text": "去分母可能产生增根"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "左边 = \\(\\frac12\\)，右边 = \\(\\frac12\\)"},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "原方程的解为 \\(x=3\\)"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "检验：代入原方程，看分母是否为 0"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结 · 易错",
+      "gap": {
+        "seconds": 8,
+        "label": "解分式方程最关键的一步是什么？",
+        "hint": "把分式方程变成整式方程",
+        "hintAfter": 3,
+        "answer": "去分母，并且必须检验",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后我们总结一下：解分式方程，第一步找最简公分母，两边同乘，把分式方程化成整式方程。",
+          "show": "一找公分母，二去分母，三解整式方程。"
+        },
+        {
+          "say": "解完以后千万别忘了检验，把解代回原方程，看左右是否相等、分母是否为零。",
+          "show": "四检验：代入原方程，分母不为零。"
+        },
+        {
+          "say": "这道题的标准答案就是 x 等于三。",
+          "show": "答案：\\(x=3\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 1, "region": "main", "text": "解分式方程四步"},
+        {"sentence": 2, "kind": "small", "role": "tip", "level": 2, "region": "side", "text": "一找、二乘、三解、四验"},
+        {"sentence": 3, "kind": "key", "role": "answer", "level": 1, "region": "main", "text": "答案：\\(x=3\\)"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "x=3 代入左边", "expr": "1/(3-1)", "expect": "1/2"},
+    {"type": "value_at", "label": "x=3 代入右边", "expr": "2/(3+1)", "expect": "1/2"},
+    {"type": "value_at", "label": "去分母后整式方程成立", "expr": "(3+1)-2*(3-1)", "expect": "0"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "解分式方程 \\(\\frac{2}{x-2}=\\frac{3}{x+1}\\)。",
+      "hint": "交叉相乘后别忘了检验分母。",
+      "answer": "\\(x=8\\)；去分母得 \\(2(x+1)=3(x-2)\\)，解得 \\(x=8\\)，检验成立。",
+      "seconds": 22,
+      "replay": "clear",
+      "replayLabel": "去分母"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知分式方程 \\(\\frac{1}{x-1}=\\frac{k}{x+1}\\) 的解是 \\(x=3\\)，求 \\(k\\) 的值。",
+      "hint": "把 \\(x=3\\) 代回原方程。",
+      "answer": "\\(k=2\\)；代入得 \\(\\frac12=\\frac{k}{4}\\)，所以 \\(k=2\\)。",
+      "seconds": 22,
+      "replay": "check",
+      "replayLabel": "代入检验"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "若分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\) 的解也是方程 \\(x+m=5\\) 的解，求 \\(m\\) 的值。",
+      "hint": "先求分式方程的解，再代入第二个方程。",
+      "answer": "\\(m=2\\)；分式方程的解为 \\(x=3\\)，代入得 \\(3+m=5\\)，所以 \\(m=2\\)。",
+      "seconds": 22,
+      "replay": "check",
+      "replayLabel": "回看结论"
+    }
+  ]
+}

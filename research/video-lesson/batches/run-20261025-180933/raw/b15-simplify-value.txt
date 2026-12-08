@@ -1,0 +1,232 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "fraction-simplify-evaluate-x3",
+  "title": "分式的化简求值",
+  "subtitle": "因式分解＋除法变乘法，再代入",
+  "problem": {
+    "text": "先化简，再求值：\\(\\frac{x^2-4}{x^2-4x+4} \\div \\frac{x+2}{x-2}\\)，其中 \\(x=3\\)。",
+    "condition": "\\(x=3\\)，且原式要有意义：\\(x\\neq 2\\) 且 \\(x\\neq -2\\)",
+    "note": "分式化简求值",
+    "marks": [
+      {
+        "text": "\\(\\frac{x^2-4}{x^2-4x+4}\\)",
+        "style": "wave",
+        "at": {"section": "intro", "sentence": 1, "frac": 0.2}
+      },
+      {
+        "text": "\\(\\div \\frac{x+2}{x-2}\\)",
+        "style": "mark",
+        "at": {"section": "intro", "sentence": 1, "frac": 0.62}
+      },
+      {
+        "text": "其中 \\(x=3\\)",
+        "style": "mark",
+        "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+      }
+    ]
+  },
+  "figure": {"xMin": -5, "xMax": 5, "yMin": -5, "yMax": 5},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路与易错", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "这道题第一步该做什么？",
+        "hint": "题目开头的四个字已经说了",
+        "hintAfter": 3,
+        "answer": "先化简，再代入求值",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看题目。它要求先化简，再求值。式子是 x 平方减四，比上 x 平方减四 x 加四，再除以 x 加二，比上 x 减二，最后把 x 等于三代进去。",
+          "show": "先化简，再求值：\\(\\frac{x^2-4}{x^2-4x+4} \\div \\frac{x+2}{x-2}\\)，其中 \\(x=3\\)。"
+        },
+        {
+          "say": "这类题分两步走：第一步，把式子化成最简；第二步，把 x 等于三代入最简的结果。记住，一定要先化简再代入，直接代数字又慢又容易算错。",
+          "show": "两步走：① 化简 ② 代入。先化到最简，再代值。"
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "phase", "role": "phase", "level": 3, "region": "main", "text": "① 读题：先化简，再求值"},
+        {"sentence": 2, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "口诀：先化到最简，再代入"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "factor",
+      "label": "分解因式",
+      "gap": {
+        "seconds": 11,
+        "label": "分子 x 平方减四、分母 x 平方减四 x 加四，分别怎么分解？",
+        "hint": "一个用平方差公式，一个用完全平方公式",
+        "hintAfter": 4,
+        "answer": "分子是 x 加二乘 x 减二，分母是 x 减二的平方",
+        "answerAfter": 8
+      },
+      "sentences": [
+        {
+          "say": "先看被除式这个分式。分子 x 平方减四，是两个平方相减，用平方差公式，写成 x 加二乘 x 减二。",
+          "show": "\\(x^2-4=(x+2)(x-2)\\)"
+        },
+        {
+          "say": "再看分母，x 平方减四 x 加四，正好是完全平方，写成 x 减二的平方。",
+          "show": "\\(x^2-4x+4=(x-2)^2\\)"
+        },
+        {
+          "say": "于是这个分式就变成 x 加二乘 x 减二，比上 x 减二的平方。分子分母同时约掉一个 x 减二，剩下 x 减二分之 x 加二。",
+          "show": "\\(\\frac{(x+2)(x-2)}{(x-2)^2}=\\frac{x+2}{x-2}\\)"
+        },
+        {
+          "say": "不过约分是有前提的：约掉的那个 x 减二不能等于零，所以这里隐含着 x 不等于二。这个条件后面还要用到。",
+          "show": "约分的前提：\\(x-2\\neq 0\\)，即 \\(x\\neq 2\\)。"
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-4=(x+2)(x-2)\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(x^2-4x+4=(x-2)^2\\)"},
+        {"sentence": 3, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "\\(\\frac{(x+2)(x-2)}{(x-2)^2}=\\frac{x+2}{x-2}\\)"},
+        {"sentence": 4, "kind": "key", "role": "reason", "level": 2, "region": "side", "text": "约分前提：\\(x\\neq 2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "divide",
+      "label": "除法变乘法",
+      "gap": {
+        "seconds": 9,
+        "label": "除以一个分式，应该怎么处理？",
+        "hint": "把除号后面的分式倒过来",
+        "hintAfter": 3,
+        "answer": "乘以它的倒数，再约分",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "接着处理除号。除以一个分式，等于乘它的倒数，所以把后面 x 减二分之 x 加二倒过来，变成 x 加二分之 x 减二。",
+          "show": "原式 \\(=\\frac{x+2}{x-2}\\cdot\\frac{x-2}{x+2}\\)"
+        },
+        {
+          "say": "现在看乘积。上面的 x 减二和下面的 x 减二约掉，上面的 x 加二和下面的 x 加二也约掉。",
+          "show": "约去公因式 \\((x-2)\\) 与 \\((x+2)\\)"
+        },
+        {
+          "say": "约完只剩下一。也就是说，这个式子化简到最后，结果就是一。同样的道理，约掉 x 加二要求 x 不等于负二。",
+          "show": "化简结果：\\(1\\)（且 \\(x\\neq -2\\)）"
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "原式\\(=\\frac{x+2}{x-2}\\cdot\\frac{x-2}{x+2}\\)"},
+        {"sentence": 2, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "约去 \\((x-2)\\)、\\((x+2)\\)，得 \\(1\\)"},
+        {"sentence": 3, "kind": "key", "role": "reason", "level": 2, "region": "side", "text": "除以分式＝乘它的倒数"},
+        {"sentence": 3, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "再补一条：\\(x\\neq -2\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "evaluate",
+      "label": "代入求值",
+      "gap": {
+        "seconds": 9,
+        "label": "x 等于三时原式等于几？还要检验什么？",
+        "hint": "化简结果是常数，另外要看分母",
+        "hintAfter": 3,
+        "answer": "值为 1；还要检验 \\(x=3\\) 时各分母都不为零",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "现在把 x 等于三代入。因为化简的结果恒等于一，跟 x 的取值无关，所以原式的值就是一。",
+          "show": "当 \\(x=3\\) 时，原式 \\(=1\\)。"
+        },
+        {
+          "say": "不过还得检验一下：x 等于三时，x 减二等于一，x 加二等于五，都不等于零，原式是有意义的。",
+          "show": "检验：\\(3-2=1\\neq 0\\)，\\(3+2=5\\neq 0\\)，原式有意义。"
+        },
+        {
+          "say": "所以这道题的答案是 1。写解答时，化简过程要写清因式分解和约分，最后一步再写代值。",
+          "show": "答案：\\(1\\)。"
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "step", "role": "calc", "level": 3, "region": "main", "text": "当 \\(x=3\\) 时，原式\\(=1\\)"},
+        {"sentence": 2, "kind": "key", "role": "reason", "level": 2, "region": "main", "text": "检验：\\(x=3\\neq\\pm 2\\)，原式有意义"},
+        {"sentence": 3, "kind": "answer", "role": "answer", "level": 1, "region": "main", "text": "答案：\\(1\\)"}
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "这种题最容易丢分的地方在哪里？",
+        "hint": "想想约掉的因式",
+        "hintAfter": 3,
+        "answer": "忘了隐含条件，尤其是约掉的因式不能为零",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "回顾一下：这道题的关键有两点，一是平方差和完全平方的因式分解，二是把除法变成乘法再约分。",
+          "show": "关键：① 平方差、完全平方分解因式 ② 除法变乘法再约分。"
+        },
+        {
+          "say": "还有一点别忘：约分时约掉的因式不能为零，代入的 x 要先检验，让式子有意义再下结论。",
+          "show": "易错：约掉的因式不为零，代值前先检验。"
+        }
+      ],
+      "board": [
+        {"sentence": 1, "kind": "key", "role": "tip", "level": 3, "region": "side", "text": "两步：因式分解 → 除法变乘法约分"},
+        {"sentence": 2, "kind": "key", "role": "warn", "level": 3, "region": "side", "text": "易错：约掉的因式不能为零"}
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "代入 x=3 原式的值", "expr": "((3**2-4)/(3**2-4*3+4))/((3+2)/(3-2))", "expect": "1"},
+    {"type": "value_at", "label": "化简结果在 x=3 处", "expr": "((3+2)/(3-2))*((3-2)/(3+2))", "expect": "1"},
+    {"type": "value_at", "label": "分母 x²-4x+4 在 x=3 处", "expr": "3**2-4*3+4", "expect": "1"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "先化简，再求值：\\(\\frac{x^2-9}{x^2-6x+9}\\div\\frac{x+3}{x-3}\\)，其中 \\(x=5\\)。",
+      "hint": "分子是平方差，分母是完全平方。",
+      "answer": "原式 \\(=\\frac{x+3}{x-3}\\cdot\\frac{x-3}{x+3}=1\\)，代入 \\(x=5\\) 得 \\(1\\)。",
+      "seconds": 22,
+      "replay": "factor",
+      "replayLabel": "再听因式分解"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知 \\(\\frac{x^2-4}{x^2-4x+4}\\div\\frac{x+2}{x-2}=1\\)，那么 \\(x\\) 必须满足什么条件？",
+      "hint": "化简后是恒等式，限制全在分母和除式上。",
+      "answer": "\\(x\\neq 2\\) 且 \\(x\\neq -2\\)；化简结果恒为 1，与 \\(x\\) 无关，但这些值会让式子无意义。",
+      "seconds": 25,
+      "replay": "divide",
+      "replayLabel": "回看约分那一步"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "把题中的 2 换成字母 \\(a\\)：化简 \\(\\frac{x^2-a^2}{x^2-2ax+a^2}\\div\\frac{x+a}{x-a}\\)，结果与 \\(a\\) 有关吗？",
+      "hint": "照搬平方差、完全平方两个公式。",
+      "answer": "化简仍得 \\(1\\)，与 \\(a\\) 无关；只要 \\(x\\neq\\pm a\\)，式子就有意义。",
+      "seconds": 28,
+      "replay": "summary",
+      "replayLabel": "回看方法小结"
+    }
+  ]
+}

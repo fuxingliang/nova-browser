@@ -1,0 +1,511 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-201414-75bfc8",
+ "title": "二次函数顶点在定直线上",
+ "subtitle": "配方定顶点 · 列方程求参数",
+ "problem": {
+  "text": "已知二次函数 \\( y=x^2-2mx+3 \\) 的图象顶点在直线 \\( y=-1 \\) 上，求 \\( m \\) 的值。",
+  "condition": "顶点在直线 \\( y=-1 \\) 上",
+  "note": "二次函数参数求值",
+  "marks": [
+   {
+    "text": "顶点在直线 \\( y=-1 \\) 上",
+    "style": "wave",
+    "figure": [
+     "V1",
+     "line"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "求 \\( m \\) 的值",
+    "style": "mark",
+    "figure": [
+     "p1"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.3
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 4,
+  "yMin": -3,
+  "yMax": 8
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "顶点在 y=-1 上，先要表示什么？",
+    "hint": "先配方成顶点式",
+    "hintAfter": 3,
+    "answer": "顶点的纵坐标",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "已知二次函数 y 等于 x 平方减 2mx 加 3，它的图象顶点在直线 y 等于负一上。",
+     "show": "已知二次函数 \\( y=x^2-2mx+3 \\) 的图象顶点在直线 \\( y=-1 \\) 上。"
+    },
+    {
+     "say": "题目要求的是 m 的值。顶点在直线上，意思就是顶点的纵坐标等于负一。",
+     "show": "求 \\( m \\) 的值；顶点在 \\( y=-1 \\) 上 \\(\\Rightarrow\\) 顶点纵坐标为 \\(-1\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "V1",
+      "line"
+     ],
+     "label": "先盯住顶点和这条水平线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "顶点条件",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：顶点在 \\(y=-1\\) 上"
+    },
+    {
+     "sentence": 2,
+     "kind": "tip",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "顶点纵坐标 = 顶点的 y 值"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "p1",
+     "base": "none",
+     "a": 1,
+     "b": -4,
+     "c": 3
+    },
+    {
+     "type": "parabola",
+     "id": "p2",
+     "base": "none",
+     "a": 1,
+     "b": 4,
+     "c": 3
+    },
+    {
+     "type": "line",
+     "id": "line",
+     "base": "none",
+     "k": 0,
+     "m": -1,
+     "dashed": true
+    },
+    {
+     "type": "points",
+     "id": "V1",
+     "points": [
+      {
+       "x": 2,
+       "y": -1,
+       "label": "V1(2,-1)",
+       "dx": 10,
+       "dy": -18
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "V2",
+     "points": [
+      {
+       "x": -2,
+       "y": -1,
+       "label": "V2(-2,-1)",
+       "dx": -10,
+       "dy": -18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "formula",
+   "label": "配方",
+   "gap": {
+    "seconds": 10,
+    "label": "顶点坐标怎么求？",
+    "hint": "配成 a(x-h)²+k 的形式",
+    "hintAfter": 4,
+    "answer": "顶点是 (m,3-m²)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "我们把一般式配方。x 平方减 2mx 加 3，前面两项配上 m 平方，得到 x 减 m 的平方，再减去 m 平方，加 3。",
+     "show": "\\( y=x^2-2mx+3=(x-m)^2+3-m^2 \\)"
+    },
+    {
+     "say": "所以顶点坐标是 m 逗号 3 减 m 平方。",
+     "show": "顶点 \\( (m,\\,3-m^2) \\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "formula",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "p1",
+      "V1"
+     ],
+     "label": "配方后看顶点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "配方定顶点",
+     "tone": "key",
+     "at": {
+      "section": "formula",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=x^2-2mx+3=(x-m)^2+3-m^2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "顶点 \\((m,\\,3-m^2)\\)"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "formula",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "V1",
+      "line"
+     ]
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "equation",
+   "label": "列方程",
+   "gap": {
+    "seconds": 8,
+    "label": "顶点纵坐标等于负一，方程怎么列？",
+    "hint": "令 3 减 m 平方等于负一",
+    "hintAfter": 3,
+    "answer": "m 平方等于 4",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "顶点在直线 y 等于负一上，所以顶点的纵坐标 3 减 m 平方等于负一。",
+     "show": "\\(3-m^2=-1\\)"
+    },
+    {
+     "say": "移项得到 m 平方等于 4，所以 m 等于正二或负二。两个值都不能丢。",
+     "show": "\\(m^2=4\\)，所以 \\(m=\\pm2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "equation",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "V1",
+      "V2",
+      "line"
+     ],
+     "label": "两个顶点都落在同一条水平线上"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "两解都保留",
+     "tone": "warn",
+     "at": {
+      "section": "equation",
+      "sentence": 2,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "顶点纵坐标 \\(3-m^2=-1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(m^2=4\\)，\\(m=\\pm2\\)"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "equation",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "V1",
+      "V2",
+      "line"
+     ]
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "conclusion",
+   "label": "结论",
+   "gap": {
+    "seconds": 6,
+    "label": "答案写几个值？",
+    "hint": "m 的平方等于 4 有两个根",
+    "hintAfter": 2,
+    "answer": "m 等于正二或负二",
+    "answerAfter": 3
+   },
+   "sentences": [
+    {
+     "say": "检验一下：m 等于二时，抛物线是 x 减二的平方减一；m 等于负二时，是 x 加二的平方减一。两个顶点的纵坐标都是负一。",
+     "show": "\\(m=2:\\ y=(x-2)^2-1\\)；\\(m=-2:\\ y=(x+2)^2-1\\)"
+    },
+    {
+     "say": "所以 m 的值是正二或负二。注意这里有两个答案。",
+     "show": "所以 \\(m=\\pm2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "conclusion",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "p1",
+      "p2",
+      "V1",
+      "V2"
+     ],
+     "label": "两条抛物线，顶点都在 y=-1"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "两条都成立",
+     "tone": "key",
+     "at": {
+      "section": "conclusion",
+      "sentence": 1,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(m=2:\\ y=(x-2)^2-1\\)；\\(m=-2:\\ y=(x+2)^2-1\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(m=\\pm2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "warn",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "平方根有正负，别漏负根"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "conclusion",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "p2"
+     ]
+    },
+    {
+     "at": {
+      "section": "conclusion",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "V1",
+      "V2",
+      "line"
+     ]
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "m=2 时顶点纵坐标",
+   "expr": "3-2**2",
+   "expect": "-1"
+  },
+  {
+   "type": "value_at",
+   "label": "m=-2 时顶点纵坐标",
+   "expr": "3-(-2)**2",
+   "expect": "-1"
+  },
+  {
+   "type": "value_at",
+   "label": "m=2 时 m²-4",
+   "expr": "2**2-4",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "card": "parabola-vertex",
+   "params": {
+    "m": 1,
+    "n": 5
+   },
+   "stem": "已知二次函数 \\( y=x^2-6x+5 \\)，求图象的顶点坐标。",
+   "hint": "先求两根 1 和 5，顶点横坐标取平均。",
+   "answer": "顶点是 \\((3,-4)\\)。两根中点横坐标为 3，代入得纵坐标 -4。",
+   "seconds": 22,
+   "replay": "formula",
+   "replayLabel": "回看配方"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知二次函数 \\( y=x^2-2mx+3 \\) 的图象顶点在 \\(x\\) 轴上，求 \\(m\\) 的值。",
+   "hint": "顶点纵坐标等于 0。",
+   "answer": "\\(m=\\pm\\sqrt3\\)。由 \\(3-m^2=0\\) 得 \\(m^2=3\\)。",
+   "seconds": 22,
+   "replay": "equation",
+   "replayLabel": "回看列方程"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "已知二次函数 \\( y=x^2-2mx+3 \\) 的图象顶点在直线 \\( y=-1 \\) 上，且与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，求线段 \\(AB\\) 的长。",
+   "hint": "先由顶点条件求出 \\(m\\)，再求两根之差。",
+   "answer": "\\(AB=2\\)。由 \\(m=\\pm2\\)，两根分别为 1、3 或 -3、-1，间距都是 2。",
+   "seconds": 22,
+   "replay": "conclusion",
+   "replayLabel": "回看结论"
+  }
+ ],
+ "output": "g5-g5-20261025-201414-75bfc8.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AnswerKeyParse</AssemblyName>
+    <RootNamespace>AnswerKeyParse</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 直接编译主项目的解析源码，独立于 WPF 外壳做回归验证 -->
+    <Compile Include="..\..\src\Nova.Browser\DocxReader.cs" Link="DocxReader.cs" />
+    <Compile Include="..\..\src\Nova.Browser\AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="..\..\src\Nova.Browser\SmallExam\SmallExamModels.cs" Link="SmallExamModels.cs" />
+    <!-- 成绩上云打包（纯逻辑）：口径必须和「导出成绩表」一致，家长看到的分数才对得上 -->
+    <Compile Include="..\..\src\Nova.Browser\SmallExam\SmallExamScorePayload.cs" Link="SmallExamScorePayload.cs" />
+    <!-- 整卷流程：验证「参考答案 → 每题得分点对齐」用的真实代码（AutoMarkingService 依赖 WPF，见 Stubs.cs 的最小桩） -->
+    <Compile Include="..\..\src\Nova.Browser\SmallExam\SmallExamGrader.cs" Link="SmallExamGrader.cs" />
+    <Compile Include="..\..\src\Nova.Browser\SmallExam\SmallExamStore.cs" Link="SmallExamStore.cs" />
+    <Compile Include="..\..\src\Nova.Browser\SmallExam\SmallExamRoster.cs" Link="SmallExamRoster.cs" />
+    <Compile Include="..\..\src\Nova.Browser\LlmClient.cs" Link="LlmClient.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DocxReader 里把 WMF/EMF 矢量公式图渲染成 PNG 用到 GDI+；主项目由 Windows Desktop 框架提供，这里用包引用 -->
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+</Project>

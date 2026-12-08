@@ -1,0 +1,145 @@
+{
+  "note": "G5 压轴题库：20 道综合题（二次函数综合 6 / 圆综合 6 / 几何变换与最值 4 / 含参与新定义 4）。known_answer 只用于事后人工核对，不发给模型。",
+  "problems": [
+    {
+      "id": "d01-quad-triangle-area",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=x^2-2x-3 与 x 轴交于 A、B 两点（A 在 B 左侧），顶点为 D。求三角形 ABD 的面积。",
+      "known_answer": "A(-1,0)、B(3,0)、D(1,-4)，面积 = 1/2×4×4 = 8。"
+    },
+    {
+      "id": "d02-quad-max-area",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=-x^2+2x+3 与 x 轴交于 A、B 两点，点 P 在抛物线上且在第一象限。求三角形 PAB 面积的最大值，并求此时点 P 的坐标。",
+      "known_answer": "A(-1,0)、B(3,0)，AB=4；P(1,4) 时高最大为 4，面积最大 8。"
+    },
+    {
+      "id": "d03-quad-vertex-form",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "已知抛物线 y=x^2+bx+c 的顶点是 (2,-1)，求 b、c 的值以及它与 y 轴交点的坐标。",
+      "known_answer": "y=(x-2)^2-1=x^2-4x+3，b=-4，c=3，与 y 轴交于 (0,3)。"
+    },
+    {
+      "id": "d04-quad-three-points",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "已知抛物线经过点 (-1,0)、(3,0)、(0,-3)，求它的表达式和顶点坐标。",
+      "known_answer": "y=(x+1)(x-3)=x^2-2x-3，顶点 (1,-4)。"
+    },
+    {
+      "id": "d05-quad-line-distance",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=x^2-4x+3 与直线 y=x-1 交于 A、B 两点，求 A、B 的坐标以及线段 AB 的长度。",
+      "known_answer": "x^2-5x+4=0，x=1 或 4；A(1,0)、B(4,3)；AB=3√2。"
+    },
+    {
+      "id": "d06-quad-vertex-on-line",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "已知二次函数 y=x^2-2mx+3 的图象顶点在直线 y=-1 上，求 m 的值。",
+      "known_answer": "顶点 (m, 3-m^2)，3-m^2=-1，m^2=4，m=±2。"
+    },
+    {
+      "id": "d07-circle-central-angle",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "⊙O 的半径为 5，弦 AB=5，求圆心角 ∠AOB 的度数。",
+      "known_answer": "OA=OB=AB=5，三角形 OAB 是等边三角形，∠AOB=60°。"
+    },
+    {
+      "id": "d08-circle-tangent-angle",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "PA、PB 分别切 ⊙O 于 A、B 两点，∠APB=60°，PA=3。求 ⊙O 的半径和 ∠AOB 的度数。",
+      "known_answer": "∠APO=30°，r=PA·tan30°=√3；∠AOB=180°-60°=120°。"
+    },
+    {
+      "id": "d09-circle-inscribed-quad",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "四边形 ABCD 内接于 ⊙O，∠A=80°，求 ∠C 的度数，并说明理由。",
+      "known_answer": "圆内接四边形对角互补，∠C=180°-80°=100°。"
+    },
+    {
+      "id": "d10-circle-arc-height",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "⊙O 的半径为 13，弦 AB=24，求弦 AB 所对的劣弧的高（即弦到劣弧中点的距离）。",
+      "known_answer": "圆心到弦的距离为 5，弓形高 = 13-5 = 8。"
+    },
+    {
+      "id": "d11-circle-sector",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "扇形的半径为 4，圆心角为 90°，求它的弧长和面积（结果保留 π）。",
+      "known_answer": "弧长 = 2π，面积 = 4π。"
+    },
+    {
+      "id": "d12-circle-two-circles",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "两圆的半径分别是 3 和 5，若两圆外切，求圆心距；若两圆内切，求圆心距。",
+      "known_answer": "外切圆心距 = 3+5 = 8；内切圆心距 = 5-3 = 2。"
+    },
+    {
+      "id": "d13-square-min-path",
+      "type": "几何",
+      "grade": "八年级",
+      "problem": "正方形 ABCD 的边长为 6，E 是 BC 的中点，P 是正方形对角线 BD 上一动点。求 PE+PC 的最小值。",
+      "known_answer": "C 关于 BD 的对称点是 A，PE+PC ≥ AE = √(6^2+3^2)=3√5。"
+    },
+    {
+      "id": "d14-equilateral-min",
+      "type": "几何",
+      "grade": "八年级",
+      "problem": "等边三角形 ABC 的边长为 4，P 是 BC 边上一动点，求 AP 的最小值。",
+      "known_answer": "AP 最小为 BC 边上的高，等于 2√3。"
+    },
+    {
+      "id": "d15-right-min-distance",
+      "type": "几何",
+      "grade": "九年级",
+      "problem": "在 Rt△ABC 中，∠C=90°，AC=6，BC=8，P 是斜边 AB 上一动点，求 CP 的最小值。",
+      "known_answer": "AB=10，CP 最小等于斜边上的高，为 AC×BC/AB = 4.8。"
+    },
+    {
+      "id": "d16-rhombus-area",
+      "type": "几何",
+      "grade": "八年级",
+      "problem": "菱形 ABCD 的边长为 5，对角线 AC=6，求它的面积。",
+      "known_answer": "对角线互相垂直平分，另一条对角线 BD=8，面积 = 1/2×6×8 = 24。"
+    },
+    {
+      "id": "d17-quad-positive-roots",
+      "type": "代数",
+      "grade": "九年级",
+      "problem": "若抛物线 y=x^2-2x+m 与 x 轴有两个交点，且两个交点都在 x 轴正半轴上，求 m 的取值范围。",
+      "known_answer": "Δ=4-4m>0 得 m<1；两根和 2>0；两根积 m>0，所以 0<m<1。"
+    },
+    {
+      "id": "d18-linear-decreasing",
+      "type": "代数",
+      "grade": "八年级",
+      "problem": "一次函数 y=(3-m)x+2 中，y 随 x 的增大而减小，求 m 的取值范围。",
+      "known_answer": "3-m<0，所以 m>3。"
+    },
+    {
+      "id": "d19-quad-pass-one",
+      "type": "代数",
+      "grade": "九年级",
+      "problem": "已知抛物线 y=ax^2+bx+c 满足 a+b+c=0。求证：它的图象一定经过点 (1,0)。若 a=1、b=-3，求 c 的值。",
+      "known_answer": "x=1 时 y=a+b+c=0，所以必过 (1,0)；a=1、b=-3 时 c=2。"
+    },
+    {
+      "id": "d20-eq-consecutive-roots",
+      "type": "代数",
+      "grade": "九年级",
+      "problem": "已知关于 x 的方程 x^2-(2k+1)x+k^2+k=0。求证：它的两个实数根是连续整数。",
+      "known_answer": "x^2-(2k+1)x+k(k+1)=(x-k)(x-k-1)，两根为 k 与 k+1，相差 1。"
+    }
+  ]
+}

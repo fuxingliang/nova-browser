@@ -1,0 +1,37 @@
+{
+  "schema": "nova.skeleton/0",
+  "id": "geo-proof",
+  "label": "几何证明",
+  "summary": "读图标注 → 条件逐个展开（划线 / 指图 / 记号 / 设问）→ 找桥梁 → 规范三段论 → 回看辅助线 → 当堂小测",
+  "beats": [
+    "① 读题：在题干原文上画波浪线，讲到哪标到哪",
+    "② 条件一：划线 → 请看图形 → 图上记号 → 设问 → 提示 → 答案",
+    "③ 条件二：重复上面一拍，一次只展开一个条件",
+    "④ 目标：把要证的写在题干上，并说清先证什么",
+    "⑤ 连辅助线：先说'我们试着连一下'，线跟着句子出现",
+    "⑥ 证全等 / 相似：规范 ∵ ∴，每行只写一步",
+    "⑦ 得结论：角等 → 邻补角 → 垂直，或直接落到目标",
+    "⑧ 小结：用一句话复述'看到什么条件就想什么'",
+    "⑨ 当堂小测：同构 / 变式 / 拓展各一道"
+  ],
+  "requires": {
+    "sections": { "min": 7, "max": 11 },
+    "marks": { "min": 2 },
+    "focus": { "min": 3 },
+    "gaps": { "min": 4 },
+    "tones": { "min": 2 },
+    "boardMain": { "min": 4 },
+    "boardSide": { "min": 1 },
+    "geomChecks": { "min": 4 },
+    "quizKinds": ["same", "variant", "extend"]
+  },
+  "order": ["marks-before-focus", "focus-before-ticks"],
+  "board": {
+    "layout": "split",
+    "regions": [
+      { "id": "main", "title": "主板书 · 规范过程", "width": 0.62 },
+      { "id": "side", "title": "副板书 · 思路", "width": 0.38 }
+    ]
+  },
+  "voice": { "rate": "-12%" }
+}

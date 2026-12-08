@@ -1,0 +1,165 @@
+{
+ "meta": {
+  "model": "deepseek-flash",
+  "base": "https://api.deepseek.com",
+  "set": "G:\\Nova\\research\\video-lesson\\batches\\problems-20.json",
+  "run_dir": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230",
+  "started": "2026-10-25 17:12:30"
+ },
+ "records": [
+  {
+   "id": "b16-geo-isosceles",
+   "type": "几何",
+   "grade": "八年级",
+   "problem": "在三角形 ABC 中，AB=AC，AD 是底边 BC 上的中线。求证：AD 垂直 BC，且角 BAD 等于角 CAD。",
+   "known_answer": "用 SSS 证三角形 ABD 全等于 ACD，得 AD⊥BC，且两角相等。",
+   "json_ok_first": true,
+   "repair_used": false,
+   "normalize_ok": true,
+   "checks_total": 9,
+   "checks_failed": 0,
+   "lint_ok": true,
+   "lint_errors": [],
+   "lint_warnings": [
+    {
+     "level": "warn",
+     "rule": "quiz-answer",
+     "detail": "第 1 题答案与题卡重算不一致：答案里缺少 20（按卡重算），实际写了 40、180、-2、70"
+    }
+   ],
+   "warnings": [],
+   "first_pass": true,
+   "final_pass": true,
+   "retry_used": false,
+   "retry_ok": false,
+   "llm_sec": 83.3,
+   "raw": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230\\raw\\b16-geo-isosceles.txt",
+   "lesson_id": "g5-20261025-171354-a80be7",
+   "failed_checks": [],
+   "skeleton": "",
+   "metrics": {
+    "sections": 5,
+    "sentences": 14,
+    "marks": 4,
+    "focus": 9,
+    "gaps": 5,
+    "tones": 4,
+    "figures": 17,
+    "boardMain": 13,
+    "boardSide": 1,
+    "checks": 6,
+    "geomChecks": 6,
+    "quiz": 3
+   },
+   "first_issues": [],
+   "storyboard": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230\\storyboards\\b16-geo-isosceles.json",
+   "total_sec": 83.3
+  },
+  {
+   "id": "b17-geo-midline",
+   "type": "几何",
+   "grade": "八年级",
+   "problem": "在三角形 ABC 中，D、E 分别是 AB、AC 的中点。求证：DE 平行 BC，且 DE 等于 BC 的一半。",
+   "known_answer": "构造平行四边形或中线倍长，证 DE 是中位线。",
+   "json_ok_first": true,
+   "repair_used": false,
+   "normalize_ok": true,
+   "checks_total": 15,
+   "checks_failed": 0,
+   "lint_ok": true,
+   "lint_errors": [],
+   "lint_warnings": [],
+   "warnings": [],
+   "first_pass": true,
+   "final_pass": true,
+   "retry_used": false,
+   "retry_ok": false,
+   "llm_sec": 109.4,
+   "raw": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230\\raw\\b17-geo-midline.txt",
+   "lesson_id": "g5-20261025-171420-62c47b",
+   "failed_checks": [],
+   "skeleton": "",
+   "metrics": {
+    "sections": 6,
+    "sentences": 20,
+    "marks": 3,
+    "focus": 5,
+    "gaps": 6,
+    "tones": 0,
+    "figures": 12,
+    "boardMain": 16,
+    "boardSide": 6,
+    "checks": 11,
+    "geomChecks": 11,
+    "quiz": 3
+   },
+   "first_issues": [],
+   "storyboard": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230\\storyboards\\b17-geo-midline.json",
+   "total_sec": 109.4
+  },
+  {
+   "id": "b19-geo-parallelogram",
+   "type": "几何",
+   "grade": "八年级",
+   "problem": "在平行四边形 ABCD 中，对角线 AC、BD 交于点 O。求证：OA=OC，OB=OD。",
+   "known_answer": "用 AAS/ASA 证三角形 AOB 与 COD 全等，得 OA=OC，OB=OD。",
+   "json_ok_first": true,
+   "repair_used": false,
+   "normalize_ok": true,
+   "checks_total": 11,
+   "checks_failed": 2,
+   "lint_ok": true,
+   "lint_errors": [],
+   "lint_warnings": [
+    {
+     "level": "warn",
+     "rule": "quiz-variant",
+     "detail": "第 1 题是同构题，但既没换数也没换所求，看起来就是原题"
+    }
+   ],
+   "warnings": [],
+   "first_pass": false,
+   "final_pass": true,
+   "retry_used": true,
+   "retry_ok": true,
+   "llm_sec": 71.8,
+   "raw": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230\\raw\\b19-geo-parallelogram.txt",
+   "lesson_id": "g5-20261025-171342-46b3fb",
+   "failed_checks": [
+    {
+     "label": "同标记（1 道）线段等长：AB = OA",
+     "detail": "AB = 6, OA = 4.272"
+    },
+    {
+     "label": "同标记（1 道）线段等长：AB = OC",
+     "detail": "AB = 6, OC = 4.272"
+    }
+   ],
+   "skeleton": "",
+   "metrics": {
+    "sections": 5,
+    "sentences": 12,
+    "marks": 3,
+    "focus": 8,
+    "gaps": 5,
+    "tones": 5,
+    "figures": 21,
+    "boardMain": 14,
+    "boardSide": 3,
+    "checks": 7,
+    "geomChecks": 7,
+    "quiz": 3
+   },
+   "first_issues": [
+    "校验 同标记（1 道）线段等长：AB = OA：AB = 6, OA = 4.272",
+    "校验 同标记（1 道）线段等长：AB = OC：AB = 6, OC = 4.272"
+   ],
+   "retry_sec": 23.5,
+   "retry_checks_failed": 0,
+   "retry_lint_errors": [],
+   "retry_issues": [],
+   "storyboard": "G:\\Nova\\research\\video-lesson\\batches\\run-20261025-171230\\storyboards\\b19-geo-parallelogram.json",
+   "total_sec": 95.3
+  }
+ ]
+}

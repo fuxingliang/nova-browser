@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -31,6 +32,18 @@ public partial class DownloadWindow : Window
         if (sender is Button { DataContext: DownloadItem item }) DownloadManager.OpenFile(item);
     }
 
+    /// <summary>删除已下载文件到回收站，并移除记录。</summary>
+    private void DeleteButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: DownloadItem item })
+        {
+            var res = MessageBox.Show(
+                $"确定删除到回收站？\n{item.FileName}",
+                "删除下载文件", MessageBoxButton.OKCancel, MessageBoxImage.Question);
+            if (res == MessageBoxResult.OK) DownloadManager.Delete(item);
+        }
+    }
+
     private void OpenFolderButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: DownloadItem item }) DownloadManager.OpenFolder(item);
@@ -62,7 +75,19 @@ public partial class DownloadWindow : Window
         catch { /* 剪贴板被占用等 */ }
     }
 
-    private void ClearButton_Click(object sender, RoutedEventArgs e) => DownloadManager.ClearFinished();
+    private void ClearButton_Click(object sender, RoutedEventArgs e)
+    {
+        var finished = DownloadManager.Items.Where(i => i.State is "已完成" or "已取消" or "失败").Count();
+        if (finished == 0) return;
+
+        var res = MessageBox.Show(
+            $"将移除 {finished} 条已结束记录（文件保留在磁盘，不受影响）。\n\n" +
+            "「是」= 只清除成功的记录　「否」= 连同取消/失败的一并清除　「取消」= 不操作",
+            "清除已完成", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+
+        if (res == MessageBoxResult.Yes) DownloadManager.ClearFinished(clearFailed: false);
+        else if (res == MessageBoxResult.No) DownloadManager.ClearFinished(clearFailed: true);
+    }
 
     /// <summary>自绘标题栏关闭按钮。</summary>
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();

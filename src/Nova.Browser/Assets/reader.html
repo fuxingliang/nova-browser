@@ -31,13 +31,33 @@
     --link: #4DD8DC; --accent: #00C2C7; --quote: #9FB8C0;
   }
   :root[data-theme="purple"] {
+    color-scheme: dark;
     --bg: #12101A; --text: #E9E2F8; --muted: #9C8FC4;
     --bar-bg: rgba(18,16,26,.94); --border: #2E2850;
     --panel: #262142; --panel-alt: #1E1A2E;
     --btn-text: #D3C9EC; --btn-border: #352E54; --btn-hover: #2E2850;
     --link: #A78BFA; --accent: #8B5CF6; --quote: #B9A8E0;
   }
+  :root[data-theme="green"] {
+    color-scheme: light;
+    /* 护眼绿：浅绿底 + 深灰绿字，长时间阅读不易疲劳 */
+    --bg: #DFF0DC; --text: #2F3B33; --muted: #67786C;
+    --bar-bg: rgba(223,240,220,.95); --border: #BCD5BA;
+    --panel: #CDE3CA; --panel-alt: #D4E8CF;
+    --btn-text: #3A4A3F; --btn-border: #A6C4A1; --btn-hover: #BFD9BB;
+    --link: #2E7D5B; --accent: #2E7D5B; --quote: #55685C;
+  }
+  :root[data-theme="sepia"] {
+    color-scheme: light;
+    /* 泛黄纸：模拟旧书纸张，小说阅读经典配色 */
+    --bg: #F4EEE0; --text: #3B3228; --muted: #8A7E6B;
+    --bar-bg: rgba(244,238,224,.95); --border: #D9CFBC;
+    --panel: #EAE1CE; --panel-alt: #EFE7D6;
+    --btn-text: #5A4F40; --btn-border: #C4B79E; --btn-hover: #DDD2BA;
+    --link: #8A5A2B; --accent: #A0522D; --quote: #6E6152;
+  }
 
+  /* 栏宽 / 字号缩放：外壳经 ?w=em&fs=百分比 传入，JS 写入 CSS 变量（--colw 默认 46em） */
   body {
     margin: 0;
     background: var(--bg);
@@ -59,7 +79,7 @@
     border-radius: 6px; padding: 5px 14px; font-size: 13px; cursor: pointer;
   }
   .nav button:hover { background: var(--btn-hover); }
-  article { max-width: 46em; margin: 0 auto; padding: 36px 28px 90px; }
+  article { max-width: var(--colw, 46em); margin: 0 auto; padding: 36px 28px 90px; }
   h1 { font-size: 1.7em; line-height: 1.35; margin: 0 0 10px; }
   #byline { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
   #content { font-size: 1.02em; }
@@ -93,6 +113,12 @@
 <div id="bar">
   <span id="site"></span>
   <span class="nav">
+    <button id="qTheme" title="切换配色（点击循环：跟随主题 → 深色 → 浅色 → 护眼绿 → 泛黄纸）">配色</button>
+    <button id="qWidth" title="切换栏宽（窄 / 标准 / 宽 / 不限）">栏宽</button>
+    <button id="qMinus" title="缩小字号">A−</button>
+    <button id="qPlus" title="放大字号">A+</button>
+  </span>
+  <span class="nav">
     <button id="prev" hidden>上一章</button>
     <button id="back">返回原文</button>
     <button id="next" hidden>下一章</button>
@@ -104,9 +130,47 @@
   <div id="content"></div>
 </article>
 <script>
-  // 主题：外壳带 ?theme=dark|light|cyan|purple，配色由 CSS 变量切换
-  var theme = new URLSearchParams(location.search).get('theme') || 'dark';
+  // 偏好：外壳带 ?theme=&w=栏宽em&fs=字号百分比，配色由 CSS 变量切换；缺省时 dark / 46em / 100%
+  var params = new URLSearchParams(location.search);
+  var theme = params.get('theme') || 'dark';
   document.documentElement.dataset.theme = theme;
+  var curW = Math.max(0, parseInt(params.get('w'), 10) || 46);
+  var curFs = Math.min(160, Math.max(80, parseInt(params.get('fs'), 10) || 100));
+
+  function applyPrefs() {
+    document.documentElement.dataset.theme = theme; // green/sepia 等新配色即时切换
+    document.documentElement.style.setProperty('--colw', curW > 0 ? curW + 'em' : 'none');
+    document.body.style.fontSize = Math.round(16 * curFs / 100) + 'px'; // 正文及其 em 排版整体缩放
+
+    var tName = { '': '跟随主题', dark: '深色', light: '浅色', cyan: '青色', purple: '紫色', green: '护眼绿', sepia: '泛黄纸' }[theme] || theme;
+    var wMatch = [[35, '窄'], [46, '标准'], [70, '宽'], [0, '不限']].filter(function (x) { return x[0] === curW; })[0];
+    document.getElementById('qTheme').textContent = tName;
+    document.getElementById('qWidth').textContent = wMatch ? '栏宽·' + wMatch[1] : '栏宽·' + curW;
+  }
+  // 偏好变更通知外壳持久化（reader-pref），阅读页内即时生效、不刷新不丢滚动位置
+  function postPref() {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify({ kind: 'reader-pref', theme: theme, w: curW, fs: curFs }));
+    }
+  }
+
+  // 配色 / 栏宽：点一下循环切换（页内只循环具体配色；"跟随浏览器主题"在设置页选）
+  var THEME_CYCLE = ['dark', 'light', 'cyan', 'purple', 'green', 'sepia'];
+  var WIDTH_CYCLE = [35, 46, 70, 0];
+  document.getElementById('qTheme').addEventListener('click', function () {
+    theme = THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length]; // 未命中回退深色
+    applyPrefs(); postPref();
+  });
+  document.getElementById('qWidth').addEventListener('click', function () {
+    curW = WIDTH_CYCLE[(WIDTH_CYCLE.indexOf(curW) + 1) % WIDTH_CYCLE.length];
+    if (WIDTH_CYCLE.indexOf(curW) < 0 || curW === undefined) curW = 46;
+    applyPrefs(); postPref();
+  });
+  // A− / A+：字号 ±5%，范围 80%~160%
+  function bumpFs(d) { curFs = Math.min(160, Math.max(80, curFs + d)); applyPrefs(); postPref(); }
+  document.getElementById('qMinus').addEventListener('click', function () { bumpFs(-5); });
+  document.getElementById('qPlus').addEventListener('click', function () { bumpFs(5); });
+  applyPrefs();
 
   // 把相对地址补全成绝对地址（图片跨域防盗链时 Referer 由外壳带原页面域名）
   function absUrl(href, base) {

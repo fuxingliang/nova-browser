@@ -55,7 +55,7 @@ public partial class PasswordManagerWindow : Window
     private void OpenSite(PasswordEntry entry)
     {
         if (string.IsNullOrWhiteSpace(entry.Host)) return;
-        _main.OpenUrl("https://" + entry.Host); // 交给 Nova 在前台新标签打开
+        _main.OpenUrlInNewTab("https://" + entry.Host); // 交给 Nova 在前台新标签打开
     }
 
     private void AddButton_Click(object sender, RoutedEventArgs e)

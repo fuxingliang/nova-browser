@@ -1,0 +1,780 @@
+using System.IO;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Nova.Browser;
+
+/// <summary>
+/// 写作规范包（contract/）：从注册表 + 模型反射 + 随包示例编译出来的单一真源。
+/// 外部作者（WPS 灵犀等）读安装目录 contract/；内置模型读嵌入资源；两者同一份内容。
+/// 真源只读：发行包只由本类原子替换（写临时→rename），用户改动走导出工作副本。
+/// 格式约定：md = UTF-8 带 BOM（防 WPS/记事本猜成 GBK），json/yaml = UTF-8 无 BOM；全部 LF。
+/// </summary>
+public static class ContractPack
+{
+    public const string ContractVersion = "1.0.0";
+    public static string InstallDir => Path.Combine(AppContext.BaseDirectory, "contract");
+    public static string PointerPath => Path.Combine(AppContext.BaseDirectory, "NOVA-CONTRACT.md");
+
+    private static readonly string[] ExampleNames =
+    [
+        "lesson-5.1.1", "widget-slider", "widget-slider-geo", "widget-slider-orbit",
+        "geo-transform", "geo-fold", "geo-net", "geo-radius-reflect", "geo-width",
+        "geo-anim", "geo-anim-point", "compare", "cardgrid", "steps", "table",
+        "figures", "distribute", "movevisual", "errorpair", "journey",
+    ];
+
+    // ── 作者面（yaml）页级键：与 DeckPlan.YamlPage 消费的一致；回归用金标准实测键覆盖它 ──
+    private static readonly string[] PageKeys =
+    [
+        "title", "type", "cycle", "do", "minutes", "core", "cut", "stem", "reveals", "items",
+        "geo", "widget", "figures", "table", "steps", "steps_layout", "compare", "cardGrid",
+        "footer", "distribute", "moveVisual", "errorPair", "notes",
+    ];
+    private static readonly string[] GeoKeys =
+    [
+        "caption", "anim", "duration", "preset", "r", "h", "r1", "r2", "sweep", "angle",
+        "endLabel", "imageLabels", "axis", "side", "foldAngle", "overlap", "crease",
+        "net", "dims", "which", "mode", "center", "dx", "dy", "from", "to", "k",
+        "objects", "shapes", "marks", "step",
+    ];
+
+    private static readonly Dictionary<string, string[]> Enums = new()
+    {
+        ["page.type"] = ["cover", "demo", "compare", "cardgrid", "predict", "drag-sort", "define", "practice", "layered", "summary", "homework", "generic"],
+        ["geo.anim"] = ["point", "line", "plane", "rotate", "reflect", "net", "translate", "spin", "dilate"],
+        ["shape.type"] = ["point", "segment", "line", "ray", "polygon", "polyline", "rect", "circle", "arc", "axes", "numberline", "func"],
+        ["mark.type"] = ["right", "angle", "tick", "len"],
+        ["object.type"] = ["point", "midpoint", "divide", "foot", "intersection", "circleintersect", "linecircleintersect", "translate", "spin", "dilate"],
+        ["widget.kind"] = ["slider", "drag-sort"],
+        ["tone"] = ["blue", "green", "red", "amber"],
+        ["steps_layout"] = ["horizontal", "vertical"],
+        ["geo.net"] = ["cube", "cuboid"],
+        ["geo.mode"] = ["fold", "unfold"],
+        ["geo.preset"] = ["rect-rotate-cylinder", "right-triangle-rotate-cone", "trapezoid-rotate-frustum", "semicircle-rotate-sphere"],
+        ["coverVariant"] = ["A", "B"],
+        ["moves.tone"] = ["hot", "accent"],
+    };
+
+    /// <summary>字段中文说明（schema description = 模型提示词文本；回归断言每个字段都有说明）。</summary>
+    private static readonly Dictionary<string, string> Desc = new()
+    {
+        ["meta.title"] = "整课课题（封面与页眉）",
+        ["meta.grade"] = "年级，如 七年级",
+        ["meta.subject"] = "学科，如 数学",
+        ["meta.textbook"] = "教材版本，如 人教版（2024 新教材）",
+        ["meta.chapter"] = "章节名",
+        ["meta.duration"] = "课时总分钟（与页分钟合计差 >1 会报）",
+        ["meta.brand"] = "封面品牌行（新式封面）",
+        ["meta.edition"] = "封面版本行",
+        ["meta.lessonNo"] = "封面节号",
+        ["meta.lessonName"] = "封面课题（新式封面必填）",
+        ["meta.period"] = "封面课时胶囊（新式封面必填）",
+        ["meta.org"] = "封面单位行",
+        ["meta.coverVariant"] = "封面版式 A/B；不写按课题长度自动",
+        ["meta.coverWatermark"] = "封面右下水印公式",
+        ["page.title"] = "页标题（页头淡色小字；重复标题会报）",
+        ["page.type"] = "页型（课堂动作）；白名单见 enum",
+        ["page.cycle"] = "环节名（同名页归一组；不写跟上一页）",
+        ["page.do"] = "「学生做」条：这一页学生动手做什么",
+        ["page.minutes"] = "本页分钟",
+        ["page.core"] = "核心页标记（不可删）",
+        ["page.cut"] = "可删减标记",
+        ["page.stem"] = "题干/主内容：define→定义框、summary/homework→段落、其余→题目块；双引号内 \\n 换行",
+        ["page.reveals"] = "揭示卡＝规范解答（解：开头、一行一步）；字符串或 {on,text}；走揭示闸门",
+        ["page.items"] = "并列条目「徽章｜正文」（全角竖线）；一次全显示、不进揭示；>6 条必须拆页",
+        ["page.geo"] = "页级几何图（画布）；widget 页同挂时进页全画",
+        ["page.widget"] = "交互件：slider 滑块 / drag-sort 拖拽分类",
+        ["page.figures"] = "教材插图（相对 lesson.yaml 目录的图片，装配时转 data URI）",
+        ["page.table"] = "表格（题干的一部分，不是页型）",
+        ["page.steps"] = "流程条＝式子变形链（2–8 步）",
+        ["page.steps_layout"] = "流程条布局；不写按步数自动（≤2 横、≥3 纵）",
+        ["page.compare"] = "对比卡：恰好 2 张 + 中间 VS",
+        ["page.cardGrid"] = "卡片网格 1–8 张自动布局；vs:true 仅 2 张",
+        ["page.footer"] = "结论条（一句话收口）",
+        ["page.distribute"] = "分配律展开图（2–4 项；animate A/B）",
+        ["page.moveVisual"] = "移项搬家图（上下两行方程 + 交叉变号箭头）",
+        ["page.errorPair"] = "易错对比卡（正绿误红 + 铁律）",
+        ["page.notes"] = "教师讲解提示（编辑态可见）",
+        ["geo.caption"] = "图注（居中；题干写「图 x-y」时按它认图号）",
+        ["geo.anim"] = "动画类型；不写=静图",
+        ["geo.duration"] = "动画毫秒 500–10000",
+        ["geo.step"] = "动画那一拍（图从第 1 拍就在场）",
+        ["geo.center"] = "spin/dilate 的中心点名",
+        ["geo.angle"] = "spin 角度（逆时针为正）",
+        ["geo.k"] = "dilate 比（可负；|k| 夹 0.2–5）",
+        ["geo.dx"] = "translate 向量 x（版面单位）",
+        ["geo.dy"] = "translate 向量 y",
+        ["geo.from"] = "translate 向量起点名（与 to 成对，优先于 dx/dy）",
+        ["geo.to"] = "translate 向量终点名",
+        ["geo.objects"] = "构造点声明（≤16）；坐标一律 Nova 解算",
+        ["geo.shapes"] = "图元；names 引用点名优先于 pts",
+        ["geo.marks"] = "标注：直角/角弧/等长刻线/长度",
+        ["object.id"] = "点名（图元/标注按它引用）",
+        ["object.type"] = "点类型；translate/spin/dilate 为变换生成点（Nova 自动写）",
+        ["object.x"] = "版面百分比 0–100；可写引用 v 的算式字符串",
+        ["object.y"] = "同 x",
+        ["object.orbit"] = "轨道绑定：绕 center 按 r/deg 转；与 x/y 互斥；不 clamp",
+        ["orbit.center"] = "轨道中心点名（不能是另一个 orbit 点）",
+        ["orbit.r"] = "半径（版面单位，(0,100]）",
+        ["orbit.deg"] = "角度算式（数字+v+四则+括号）；正=逆时针、0°=正东",
+        ["shape.names"] = "按名字引用构造点（顺序保留）",
+        ["shape.labels"] = "字母标注；'' = 这一位不标",
+        ["shape.fixed"] = "变换动画里不动的参照（不生成像、不参与移动）",
+        ["shape.width"] = "线宽 CSS px，夹 2–12",
+        ["shape.dot"] = "点半径 CSS px，夹 4–16",
+        ["shape.color"] = "线色（留空跟随主题）",
+        ["shape.step"] = "第几档画出（1=静图；widget 页忽略）",
+        ["mark.at"] = "角/直角顶点点名",
+        ["mark.from"] = "角边/刻线/长度起点名",
+        ["mark.to"] = "角边/刻线/长度终点名",
+        ["mark.label"] = "度数/刻线组号/长度文字",
+        ["widget.kind"] = "slider / drag-sort",
+        ["widget.label"] = "滑块名 ≤12 字",
+        ["widget.min"] = "下限（< max）",
+        ["widget.max"] = "上限",
+        ["widget.step"] = "步长（>0，(max-min) 须整除；用 0.5/0.25 二进制精确值）",
+        ["widget.initial"] = "初值（∈[min,max] 且对齐 step）",
+        ["widget.unit"] = "单位 ≤4 字",
+        ["widget.readouts"] = "读数 1–4 条；expr 白名单 k±v/v±k/k×v/纯常数",
+        ["widget.foot"] = "不变量结论 ≤40 字（并入揭示走闸门）",
+        ["readout.label"] = "读数标签",
+        ["readout.expr"] = "读数算式（防注入白名单）",
+        ["reveal.on"] = "揭示绑定对象（式子→结论时左半边须在本页题干/卡片里）",
+        ["reveal.text"] = "揭示正文",
+        ["figure.src"] = "图片路径（相对 lesson.yaml 目录）",
+        ["figure.caption"] = "图注",
+        ["figure.layout"] = "right/left/top/bottom",
+        ["figure.width"] = "并排时宽度占比 0.15–0.45",
+        ["table.head"] = "表头 ≤2 行；省略时首行提升为表头",
+        ["table.rows"] = "数据行 ≤8；单元格字符串或 {t,span}",
+        ["table.highlight"] = "高亮 rows/cols/cells（1 基）",
+        ["step.label"] = "动作胶囊名",
+        ["step.title"] = "动作名",
+        ["step.formula"] = "原式（第 k 步应等于上一步 result）",
+        ["step.result"] = "结果",
+        ["step.note"] = "依据 ≤40 字",
+        ["card.head"] = "卡标题",
+        ["card.mark"] = "圆徽章 ≤2 字符",
+        ["card.tag"] = "标题下胶囊",
+        ["card.tone"] = "配色 blue/green/red/amber",
+        ["card.body"] = "卡正文",
+        ["card.rows"] = "卡内行列表",
+        ["card.formula"] = "贴底公式条",
+        ["card.result"] = "结果行",
+        ["card.verdict"] = "结论胶囊",
+    };
+
+    // ── 生成 ──
+    public static Dictionary<string, byte[]> Build()
+    {
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var schema = BuildSchema();
+        var schemaText = schema.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+        var examples = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var n in ExampleNames)
+        {
+            var t = ReadEmbedded("Nova.Contract.examples." + n + ".yaml");
+            if (t is not null) examples[n] = t.Replace("\r\n", "\n");
+        }
+        var guide = BuildGuide(schema, examples);
+        files["schema.json"] = Utf8(schemaText, false);
+        files["guide.md"] = Utf8(guide, true);
+        foreach (var (k, card) in BuildCards(schema)) files["cards/" + k + ".md"] = Utf8(card, true);
+        foreach (var (n, t) in examples) files["examples/" + n + ".yaml"] = Utf8(t, false);
+        files["bundle.md"] = Utf8(BuildBundle(guide, schemaText, examples), true);
+        var manifest = new JsonObject
+        {
+            ["contractVersion"] = ContractVersion,
+            ["novaVersion"] = typeof(ContractPack).Assembly.GetName().Version?.ToString() ?? "",
+            ["templateVersion"] = WholeLessonHtml.TemplateVersion,
+            ["generatedAtUtc"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+            ["encoding"] = "md=UTF-8(BOM); json/yaml=UTF-8(no BOM); all LF",
+            ["elements"] = new JsonArray(DeckExtras.All.Select(e => (JsonNode)new JsonObject
+            { ["key"] = e.Key, ["name"] = e.Name, ["order"] = e.Order }).ToArray()),
+            ["files"] = new JsonArray(files.Select(kv => (JsonNode)new JsonObject
+            {
+                ["path"] = kv.Key,
+                ["bytes"] = kv.Value.Length,
+                ["sha256"] = Sha(kv.Value),
+            }).ToArray()),
+        };
+        files["manifest.json"] = Utf8(manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), false);
+        return files;
+    }
+
+    private static byte[] Utf8(string s, bool bom)
+    {
+        var body = Encoding.UTF8.GetBytes(s.Replace("\r\n", "\n"));
+        if (!bom) return body;
+        var pre = Encoding.UTF8.GetPreamble();
+        var outp = new byte[pre.Length + body.Length];
+        pre.CopyTo(outp, 0); body.CopyTo(outp, pre.Length);
+        return outp;
+    }
+    private static string Sha(byte[] b) => Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant();
+
+    private static string? ReadEmbedded(string name)
+    {
+        using var s = typeof(ContractPack).Assembly.GetManifestResourceStream(name);
+        if (s is null) return null;
+        using var r = new StreamReader(s, Encoding.UTF8);
+        return r.ReadToEnd();
+    }
+
+    // ── schema：作者面骨架 + 嵌套类型反射 ──
+    private static JsonObject BuildSchema()
+    {
+        var root = new JsonObject
+        {
+            ["$schema"] = "https://json-schema.org/draft/2020-12/schema",
+            ["$id"] = "nova-contract/" + ContractVersion,
+            ["title"] = "Nova 整课课件 lesson.yaml（解析为 JSON 后）",
+            ["type"] = "object",
+            ["additionalProperties"] = false,
+            ["properties"] = new JsonObject
+            {
+                ["meta"] = MetaSchema(),
+                ["slides"] = new JsonObject
+                {
+                    ["type"] = "array",
+                    ["items"] = PageSchema(),
+                },
+            },
+            ["required"] = new JsonArray("meta", "slides"),
+            // 根级允许信息块（textbook / source_of_truth 等，Nova 忽略）；页/geo/widget 内部严格禁未知键
+            ["additionalProperties"] = true,
+        };
+        return root;
+    }
+
+    private static JsonObject MetaSchema()
+    {
+        var props = new JsonObject();
+        foreach (var p in typeof(WholeLesson).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (p.Name == "Cycles") continue;
+            var name = JsonName(p);
+            props[name] = PropSchema(p.PropertyType, "meta." + name, null);
+        }
+        props["minutes"] = Num("课时总分钟（duration 的别名）");
+        // meta 允许信息性键（book_range / canvas / source_of_truth…Nova 忽略）；消费键见上表
+        return new JsonObject { ["type"] = "object", ["additionalProperties"] = true, ["properties"] = props };
+    }
+
+    private static JsonObject PageSchema()
+    {
+        var props = new JsonObject();
+        foreach (var k in PageKeys)
+        {
+            props[k] = k switch
+            {
+                "type" => EnumSchema("page.type", "页型"),
+                "steps_layout" => EnumSchema("steps_layout", "流程条布局"),
+                "core" or "cut" => new JsonObject { ["type"] = new JsonArray("boolean", "number"), ["description"] = Desc["page." + k] },
+                "minutes" => new JsonObject { ["type"] = "number", ["description"] = Desc["page.minutes"] },
+                "reveals" => new JsonObject
+                {
+                    ["type"] = "array",
+                    ["description"] = Desc["page.reveals"],
+                    ["items"] = new JsonObject
+                    {
+                        ["type"] = new JsonArray("string", "object"),
+                        ["properties"] = new JsonObject
+                        {
+                            ["on"] = Str("reveal.on"), ["text"] = Str("reveal.text"),
+                            ["content"] = Str("reveal.text"), ["step"] = Num("步号（0=自动）"),
+                            ["scale"] = Num("字号倍率"), ["font"] = Str("字体"), ["color"] = Str("语义色"),
+                        },
+                        ["additionalProperties"] = false,
+                    },
+                },
+                "items" => new JsonObject { ["type"] = "array", ["items"] = Str("并列条目「徽章｜正文」"), ["description"] = Desc["page.items"] },
+                "geo" => GeoSchema(),
+                "widget" => Reflect(typeof(WholeWidget), "widget"),
+                "figures" => Arr(Reflect(typeof(WholeFigure), "figure"), Desc["page.figures"]),
+                "table" => Reflect(typeof(WholeTable), "table"),
+                "steps" => Arr(Reflect(typeof(WholeStep), "step"), Desc["page.steps"]),
+                "compare" => Arr(Reflect(typeof(WholeCompareCard), "card"), Desc["page.compare"]),
+                "cardGrid" => new JsonObject
+                {
+                    ["type"] = new JsonArray("array", "object"),
+                    ["description"] = Desc["page.cardGrid"],
+                    ["items"] = Reflect(typeof(WholeCompareCard), "card"),
+                    ["properties"] = new JsonObject
+                    {
+                        ["vs"] = new JsonObject { ["type"] = "boolean" },
+                        ["each"] = new JsonObject { ["type"] = "boolean" },
+                        ["cards"] = Arr(Reflect(typeof(WholeCompareCard), "card"), ""),
+                    },
+                    ["additionalProperties"] = false,
+                },
+                "distribute" => Reflect(typeof(WholeDistribute), "distribute"),
+                "moveVisual" => Reflect(typeof(WholeMoveVisual), "moveVisual"),
+                "errorPair" => Reflect(typeof(WholeErrorPair), "errorPair"),
+                "footer" => Str("page.footer"),
+                "notes" => Str("page.notes"),
+                _ => Str("page." + k),
+            };
+        }
+        // 渲染器插件页级键（journey 等）随 manifest 自动进 schema；别名同收
+        foreach (var pl in RendererPlugins.All)
+            props[pl.Type] = PluginSchema(pl.Name);
+        foreach (var al in RendererPlugins.Aliases)
+            props[al.Key] = PluginSchema(RendererPlugins.Find(al.Value)?.Name ?? al.Value);
+        return new JsonObject { ["type"] = "object", ["additionalProperties"] = false, ["properties"] = props };
+    }
+
+    private static JsonObject PluginSchema(string name) => new()
+    {
+        ["type"] = "object",
+        ["description"] = "渲染器插件：" + name + "（字段见插件 editor.json / 契约插件章）",
+        ["additionalProperties"] = true,
+    };
+
+    private static JsonObject GeoSchema()
+    {
+        var props = new JsonObject();
+        foreach (var k in GeoKeys)
+        {
+            props[k] = k switch
+            {
+                "anim" => EnumSchema("geo.anim", "动画类型"),
+                "net" => EnumSchema("geo.net", "立体种类"),
+                "mode" => EnumSchema("geo.mode", "展开方向"),
+                "preset" => EnumSchema("geo.preset", "旋转体预设"),
+                "objects" => Arr(DualXY(Reflect(typeof(GeoObject), "object")), Desc["geo.objects"]),
+                "shapes" => Arr(Reflect(typeof(GeoShape), "shape"), Desc["geo.shapes"]),
+                "marks" => Arr(Reflect(typeof(GeoMark), "mark"), Desc["geo.marks"]),
+                "axis" or "imageLabels" or "dims" => new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = new JsonArray("string", "number") } },
+                "crease" => Reflect(typeof(WholeCrease), "crease"),
+                "overlap" => new JsonObject { ["type"] = "boolean" },
+                "duration" or "r" or "h" or "r1" or "r2" or "sweep" or "angle" or "foldAngle" or "dx" or "dy" or "k" or "which" or "step" => Num(Desc.GetValueOrDefault("geo." + k, k)),
+                _ => Str(Desc.GetValueOrDefault("geo." + k, k)),
+            };
+        }
+        return new JsonObject { ["type"] = "object", ["additionalProperties"] = false, ["properties"] = props, ["description"] = Desc["page.geo"] };
+    }
+
+    /// <summary>坐标 x/y：数字或算式字符串都合法。</summary>
+    private static JsonObject DualXY(JsonObject o)
+    {
+        if (o["properties"] is JsonObject ps)
+            foreach (var k in new[] { "x", "y" })
+                if (ps[k] is JsonObject po) po["type"] = new JsonArray("number", "string");
+        return o;
+    }
+
+    /// <summary>表格单元格：字符串或 {t,span}（LenientTableCellConverter 同口径）。</summary>
+    private static JsonObject CellSchema()
+    {
+        var o = Reflect(typeof(WholeTableCell), "cell");
+        o["type"] = new JsonArray("string", "number", "object");
+        return o;
+    }
+
+    private static JsonObject Reflect(Type t, string prefix)
+    {
+        var props = new JsonObject();
+        foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (p.GetCustomAttribute<System.Text.Json.Serialization.JsonExtensionDataAttribute>() is not null) continue;
+            if (p.Name == "Gen") continue;   // 自动产物，作者不写
+            var name = JsonName(p);
+            props[name] = PropSchema(p.PropertyType, prefix + "." + name, p);
+        }
+        return new JsonObject { ["type"] = "object", ["additionalProperties"] = false, ["properties"] = props };
+    }
+
+    private static JsonNode PropSchema(Type t, string key, PropertyInfo? p)
+    {
+        var d = Desc.GetValueOrDefault(key, "");
+        if (d.Length == 0 && p is not null) d = p.Name;
+        var parts = key.Split('.');
+        var enumKey = Enums.ContainsKey(key) ? key
+            : Enums.ContainsKey(parts[^1]) ? parts[^1]
+            : parts[0] + "." + parts[^1];
+        if (t == typeof(string) && Enums.ContainsKey(enumKey)) return EnumSchema(enumKey, d);
+        if (t == typeof(string))
+        {
+            var so = Str(d);
+            // 算式字段（坐标 x/y、orbit deg、读数 expr）：数字或字符串都合法（NormalizeYamlJson 会把纯数字转数值）
+            var leaf = key.Split('.').Last();
+            if (leaf is "x" or "y" or "deg" or "expr") so["type"] = new JsonArray("string", "number");
+            return so;
+        }
+        if (t == typeof(bool)) return new JsonObject { ["type"] = "boolean", ["description"] = d };
+        if (t == typeof(double) || t == typeof(int) || t == typeof(long)) return Num(d);
+        if (t == typeof(List<string>)) return Arr(Str(""), d);
+        if (t == typeof(List<double>)) return Arr(Num(""), d);
+        if (t == typeof(List<int>) || t == typeof(List<long>)) return Arr(Num(""), d);
+        if (t == typeof(List<List<double>>)) return Arr(Arr(Num(""), ""), d);
+        if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>))
+        {
+            var arg = t.GetGenericArguments()[0];
+            if (arg.IsGenericType && arg.GetGenericTypeDefinition() == typeof(List<>))
+            {
+                var inner = arg.GetGenericArguments()[0];
+                return Arr(Arr(inner == typeof(WholeTableCell) ? CellSchema() : Reflect(inner, parts[^1]), ""), d);
+            }
+            return Arr(Reflect(arg, parts[^1]), d);
+        }
+        if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Dictionary<,>))
+            return new JsonObject { ["type"] = "object", ["description"] = d, ["additionalProperties"] = Num("") };
+        if (t.IsClass && t != typeof(object))
+        {
+            var o = Reflect(t, parts[^1]);
+            o["description"] = d;
+            return o;
+        }
+        return Str(d);
+    }
+
+    private static string JsonName(PropertyInfo p) =>
+        p.GetCustomAttribute<System.Text.Json.Serialization.JsonPropertyNameAttribute>()?.Name
+        ?? System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(p.Name);
+
+    private static JsonObject Str(string d) => new() { ["type"] = "string", ["description"] = d };
+    private static JsonObject Num(string d) => new() { ["type"] = "number", ["description"] = d };
+    private static JsonObject Arr(JsonNode items, string d) => new() { ["type"] = "array", ["items"] = items, ["description"] = d };
+    private static JsonObject EnumSchema(string key, string d)
+    {
+        var o = new JsonObject { ["type"] = "string", ["description"] = d };
+        if (Enums.TryGetValue(key, out var vals)) o["enum"] = new JsonArray(vals.Select(v => (JsonNode)v).ToArray());
+        return o;
+    }
+
+    // ── guide / cards / bundle ──
+    private static string BuildGuide(JsonObject schema, Dictionary<string, string> examples)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("# Nova 课件写作规范（guide）");
+        sb.AppendLine();
+        sb.AppendLine($"contractVersion {ContractVersion} · Nova {typeof(ContractPack).Assembly.GetName().Version} · 模板 {WholeLessonHtml.TemplateVersion}");
+        sb.AppendLine("本文件由 Nova 从注册表/模型编译生成，**不要手改**；升级后自动更新。机器校验用 schema.json，示例见 examples/。");
+        sb.AppendLine();
+        sb.AppendLine("## 1. 流程与双闸校验");
+        sb.AppendLine("教案 md（可选）→ lesson.yaml（本规范）→ Nova「按规格装配」0 模型调用 → 播放/编辑。");
+        sb.AppendLine("交付前两道闸：① schema.json 结构校验（未知键/类型/enum）；② Nova Check 语义校验（点名解不到、互斥、画读一致、版面预算）。两者都过才算合规。");
+        sb.AppendLine();
+        sb.AppendLine("## 2. YAML 子集（Nova 只认这些写法）");
+        sb.AppendLine("- 映射/列表/标量/`|`与`>`块文本/行内 `{k: v}` 与 `[a, b]`；**无锚点/别名/标签/多文档**。");
+        sb.AppendLine("- 列表项可与父键同缩进；多行引号标量允许（双引号内 `\\n` 换行、`\\\\(` 还原 LaTeX）。");
+        sb.AppendLine("- 行内列表里可套行内映射：`- [\"年级\", {t: \"课外小组\", span: 2}]`。");
+        sb.AppendLine("- 数字字符串会被转数值；坐标算式/deg 算式保持字符串（含 v 或运算符）。");
+        sb.AppendLine("- 反例：`&anchor`/`*ref`、`!!str`、tab 缩进、`---` 多文档 → 解析失败整页丢。");
+        sb.AppendLine();
+        sb.AppendLine("## 3. meta 与页级字段");
+        sb.AppendLine(FieldTable(schema, "meta"));
+        sb.AppendLine(FieldTable(schema, "page"));
+        sb.AppendLine();
+        sb.AppendLine("## 4. 元素卡片索引");
+        foreach (var e in DeckExtras.All) sb.AppendLine($"- cards/{e.Key}.md — {e.Name}");
+        sb.AppendLine("- cards/geo.md — 几何画布（构造点/图元/标注/动画/orbit/变换）");
+        sb.AppendLine("- cards/widget.md — 交互件（slider/drag-sort）");
+        sb.AppendLine("- cards/reveals.md — 揭示卡（规范解答）");
+        sb.AppendLine();
+        sb.AppendLine("## 5. Check 报错 → 规则 → 修法");
+        sb.AppendLine("| 报错前缀 | 修法 |");
+        sb.AppendLine("|---|---|");
+        sb.AppendLine("| 坐标算式不对 | 坐标/deg 只许数字+v+四则+括号；orbit 要 center 可解、r∈(0,100]、与 x/y 二选一 |");
+        sb.AppendLine("| 变换点名解不到 | center/from/to 先在 objects 声明 |");
+        sb.AppendLine("| 折痕点名解不到 | axis/crease/side 引用的点名先声明 |");
+        sb.AppendLine("| 几何动画参数不对 | 按 anim 种类补参数（见 cards/geo.md） |");
+        sb.AppendLine("| 滑块探究件参数不对 | min<max、step 整除、initial 对齐、字数上限、expr 白名单 |");
+        sb.AppendLine("| 揭示对不上题干 | reveal.on / 箭头左半边须在本页题干或卡片里 |");
+        sb.AppendLine("| 标题重复 | 改页标题 |");
+        sb.AppendLine("| 并列条目过多 | >6 条拆页 |");
+        sb.AppendLine("| 对比卡不是两张 | compare 恰好 2 张；3 张以上用 cardGrid |");
+        sb.AppendLine("| 表格… | 每行列跨度之和相等、列 2–7、含表头 ≤10 行、span 只在表头 |");
+        sb.AppendLine("| 缺图 / 图宽 | figures 与题干图号对应；并排 width 0.15–0.45 |");
+        sb.AppendLine("| 时长偏差 | 页分钟合计与 meta.duration 差 >1 |");
+        sb.AppendLine();
+        sb.AppendLine("## 6. 自检清单");
+        sb.AppendLine("1. schema 校验 0 error；2. Nova 装配日志 Check 0 issue；3. 播放逐页：揭示闸门/交互/动画终帧不泄底；");
+        sb.AppendLine("4. 滑块页画读一致（画出的角/长度 == 读数）；5. 1600×900 展开到末步无溢出角标；6. 老课件零影响（只加可选字段）。");
+        sb.AppendLine();
+        sb.AppendLine("## 7. 随包示例");
+        foreach (var n in examples.Keys) sb.AppendLine($"- examples/{n}.yaml");
+        return sb.ToString();
+    }
+
+    private static string FieldTable(JsonObject schema, string layer)
+    {
+        var props = layer == "meta"
+            ? (JsonObject)schema["properties"]!["meta"]!["properties"]!
+            : (JsonObject)schema["properties"]!["slides"]!["items"]!["properties"]!;
+        var sb = new StringBuilder();
+        sb.AppendLine($"### {layer}");
+        sb.AppendLine("| 键 | 类型 | 说明 |");
+        sb.AppendLine("|---|---|---|");
+        foreach (var (k, v) in props)
+        {
+            var o = (JsonObject)v!;
+            var ty = o["type"]?.ToString() ?? "object";
+            if (o["enum"] is JsonArray en) ty = "enum: " + string.Join("/", en.Select(x => x!.ToString()));
+            sb.AppendLine($"| {k} | {ty} | {o["description"]} |");
+        }
+        return sb.ToString();
+    }
+
+    private static Dictionary<string, string> BuildCards(JsonObject schema)
+    {
+        var cards = new Dictionary<string, string>(StringComparer.Ordinal);
+        var pageProps = (JsonObject)schema["properties"]!["slides"]!["items"]!["properties"]!;
+        foreach (var e in DeckExtras.All)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"# {e.Name}（{e.Key}）");
+            sb.AppendLine($"编步顺序 {e.Order}；{(e.BeforeReveal ? "排在揭示之前" : "排在揭示之后")}。");
+            if (pageProps[e.Key] is JsonObject ps) sb.AppendLine(FieldTableOf(ps));
+            sb.AppendLine("示例：见 examples/ 与金标准；字段语义以 schema.json 的 description 为准。");
+            cards[e.Key] = sb.ToString();
+        }
+        var geo = new StringBuilder();
+        geo.AppendLine("# 几何画布（geo）");
+        geo.AppendLine(FieldTableOf((JsonObject)pageProps["geo"]!));
+        geo.AppendLine("## 硬规则");
+        geo.AppendLine("- 坐标一律 Nova 解算：构造点写 type+引用，别手算；names 优先于 pts。");
+        geo.AppendLine("- orbit：B = O + r·(cos deg°, −sin deg°)，deg 正=逆时针、0°=正东；不 clamp；与 x/y 互斥；禁嵌套。");
+        geo.AppendLine("- 变换 translate/spin/dilate：像由 Nova 生成（A′）；fixed:true = 不动参照；被变换图元用 names。");
+        geo.AppendLine("- 动画拍序：原图第 1 拍、动画第 2 拍；像/结果进页不泄底；widget 页 geo 进页全画。");
+        geo.AppendLine("- 滑块联动：坐标/deg 算式只许数字+v+四则+括号；读数 expr 另限 k±v/v±k/k×v/纯常数。");
+        cards["geo"] = geo.ToString();
+        var w = new StringBuilder();
+        w.AppendLine("# 交互件（widget）");
+        w.AppendLine(FieldTableOf((JsonObject)pageProps["widget"]!));
+        w.AppendLine("slider 常驻进页就在、foot 走揭示、翻页值保留；drag-sort 到步才出现、检查三次才标错。");
+        cards["widget"] = w.ToString();
+        var rv = new StringBuilder();
+        rv.AppendLine("# 揭示卡（reveals）");
+        rv.AppendLine("规范解答：解：开头、一行一步、末条结论；学生先做的页 steps/answer 留空。");
+        rv.AppendLine("字符串或 {on, text}；on/箭头左半边须在本页题干或卡片里（否则 Check 报配错题）。");
+        cards["reveals"] = rv.ToString();
+        return cards;
+    }
+
+    private static string FieldTableOf(JsonObject o)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("| 键 | 类型 | 说明 |");
+        sb.AppendLine("|---|---|---|");
+        if (o["properties"] is JsonObject props)
+            foreach (var (k, v) in props)
+            {
+                var vo = (JsonObject)v!;
+                var ty = vo["type"]?.ToString() ?? "object";
+                if (vo["enum"] is JsonArray en) ty = "enum: " + string.Join("/", en.Select(x => x!.ToString()));
+                sb.AppendLine($"| {k} | {ty} | {vo["description"]} |");
+            }
+        return sb.ToString();
+    }
+
+    private static string BuildBundle(string guide, string schemaText, Dictionary<string, string> examples)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine(guide);
+        sb.AppendLine();
+        sb.AppendLine("## 附 A：schema.json（机器校验）");
+        sb.AppendLine("```json");
+        sb.AppendLine(schemaText);
+        sb.AppendLine("```");
+        sb.AppendLine();
+        sb.AppendLine("## 附 B：精选示例");
+        foreach (var n in new[] { "lesson-5.1.1", "widget-slider-orbit", "geo-transform" })
+            if (examples.TryGetValue(n, out var t))
+            {
+                sb.AppendLine($"### examples/{n}.yaml");
+                sb.AppendLine("```yaml");
+                sb.AppendLine(t);
+                sb.AppendLine("```");
+            }
+        return sb.ToString();
+    }
+
+    // ── 提示词出口（P1：内置模型与外部作者消费同一份规范）──
+    public static string[] PageTypeWhitelist => Enums["page.type"];
+
+    /// <summary>元素/几何/交互的硬规则块（从 Enums + 注册表派生）；注入 JSON 正文提示词。</summary>
+    public static string PromptRules()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("【Nova 契约硬规则（编译自规范包 v" + ContractVersion + "）】");
+        sb.AppendLine("- 页型白名单：" + string.Join(" / ", Enums["page.type"]) + "。");
+        sb.AppendLine("- 页级元素：" + string.Join("、", DeckExtras.All.Select(e => e.Key + "(" + e.Name + ")")) + "；插件：" + string.Join("、", RendererPlugins.All.Select(p => p.Type)) + "。");
+        sb.AppendLine("- geo.anim 白名单：" + string.Join(" / ", Enums["geo.anim"]) + "；图元类型：" + string.Join(" / ", Enums["shape.type"]) + "；标注：" + string.Join(" / ", Enums["mark.type"]) + "。");
+        sb.AppendLine("- 构造点类型：" + string.Join(" / ", Enums["object.type"]) + "；坐标一律 Nova 解算，图元用 names 引用点名，别手算坐标。");
+        sb.AppendLine("- orbit：{center,r,deg}，deg 正=逆时针、0°=正东；与 x/y 互斥；center 禁嵌套；r∈(0,100]。");
+        sb.AppendLine("- 变换 translate/spin/dilate：像由 Nova 生成；fixed:true=不动参照；被变换图元必须 names。");
+        sb.AppendLine("- widget.kind：" + string.Join(" / ", Enums["widget.kind"]) + "；slider 读数 expr 只许 k±v / v±k / k×v / 纯常数；坐标/deg 算式只许数字+v+四则+括号。");
+        sb.AppendLine("- 滑块页 geo 进页全画（step 忽略）；reveals 走揭示闸门＝规范解答（解：开头、一行一步、末条结论）。");
+        sb.AppendLine("- 题面三要素：条件 + 明确问句 + 答案；items 用全角｜徽章；>6 条拆页；compare 恰好 2 张、3 张以上用 cardGrid。");
+        return sb.ToString();
+    }
+
+    /// <summary>「模型写规格」上下文：guide + schema + 一份完整示例（单源，随升级自动变）。</summary>
+    public static string SpecContext()
+    {
+        var files = Build();
+        var sb = new StringBuilder();
+        sb.AppendLine(Encoding.UTF8.GetString(files["guide.md"]).TrimStart('\uFEFF'));
+        sb.AppendLine();
+        sb.AppendLine("【schema.json（机器校验口径，未知键/类型/enum 都按它拒）】");
+        sb.AppendLine(Encoding.UTF8.GetString(files["schema.json"]));
+        sb.AppendLine();
+        sb.AppendLine("【完整示例（照这个结构写）】");
+        sb.AppendLine(Encoding.UTF8.GetString(files["examples/lesson-5.1.1.yaml"]));
+        return sb.ToString();
+    }
+
+    /// <summary>修复轮提示词：把双闸报错喂回模型，只要求输出修正后的完整 yaml。</summary>
+    public static string RepairPrompt(string yaml, List<string> errors)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("上一版 lesson.yaml 未通过 Nova 双闸校验，报错如下：");
+        foreach (var e in errors.Take(20)) sb.AppendLine("- " + e);
+        sb.AppendLine();
+        sb.AppendLine("请只输出修正后的**完整** lesson.yaml（不要围栏、不要解释、不要省略未改部分）。");
+        sb.AppendLine("修报错的同时保持其余内容逐字不变。上一版：");
+        sb.AppendLine(yaml);
+        return sb.ToString();
+    }
+
+    // ── 落盘：原子替换 + 自检自愈 ──
+    public static void EnsureInstalled()
+    {
+        try
+        {
+            var files = Build();
+            WriteAtomic(InstallDir, files);
+            var pointer = "# Nova 写作规范入口\n\n" +
+                $"contractVersion {ContractVersion} · Nova {typeof(ContractPack).Assembly.GetName().Version}\n\n" +
+                "任何写作智能体（WPS 灵犀等）请读：\n" +
+                "1. `contract/manifest.json` — 版本与文件清单（sha256 可自检）\n" +
+                "2. `contract/guide.md` — 人读/模型读指南（YAML 子集、字段表、报错对照）\n" +
+                "3. `contract/schema.json` — 机器校验\n" +
+                "4. `contract/examples/*.yaml` — 随包示例（装配 0 issue 才随包）\n" +
+                "5. `contract/bundle.md` — 单文件携带版（粘进任何大模型上下文即可写）\n\n" +
+                "本目录为只读真源，随 Nova 更新原子替换；请勿手改。工作副本用教学平台「写作规范」面板导出。\n";
+            WriteAtomic(AppContext.BaseDirectory, new Dictionary<string, byte[]> { ["NOVA-CONTRACT.md"] = Utf8(pointer, true) });
+        }
+        catch { /* 规范落盘失败不挡启动 */ }
+    }
+
+    public static void ExportTo(string dir)
+    {
+        var files = Build();
+        WriteAtomic(dir, files);
+        File.WriteAllText(Path.Combine(dir, "工作副本说明.md"),
+            "这是导出的工作副本，可随意改/加自己的示例；真源在安装目录 contract/，随 Nova 更新。\n",
+            Encoding.UTF8);
+    }
+
+    private static void WriteAtomic(string dir, Dictionary<string, byte[]> files)
+    {
+        Directory.CreateDirectory(dir);
+        foreach (var (rel, bytes) in files)
+        {
+            var path = Path.Combine(dir, rel.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var tmp = path + ".tmp";
+            File.WriteAllBytes(tmp, bytes);
+            if (File.Exists(path)) File.Replace(tmp, path, null);
+            else File.Move(tmp, path);
+        }
+    }
+
+    /// <summary>自检：manifest 哈希对不上 = 坏/旧，返回需重写的文件数。</summary>
+    public static int Verify()
+    {
+        try
+        {
+            var mf = Path.Combine(InstallDir, "manifest.json");
+            if (!File.Exists(mf)) return -1;
+            using var doc = JsonDocument.Parse(File.ReadAllText(mf));
+            var bad = 0;
+            foreach (var f in doc.RootElement.GetProperty("files").EnumerateArray())
+            {
+                var rel = f.GetProperty("path").GetString()!;
+                var path = Path.Combine(InstallDir, rel.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(path) || Sha(File.ReadAllBytes(path)) != f.GetProperty("sha256").GetString()) bad++;
+            }
+            return bad;
+        }
+        catch { return -1; }
+    }
+
+    // ── 双闸校验：schema 结构 + Check 语义 ──
+    /// <summary>只跑结构闸（未知键/类型/enum）；金标准里故意带反例页的示例用它断言。</summary>
+    public static List<string> ValidateStructure(string text)
+    {
+        var errs = new List<string>();
+        var json = DeckPlan.YamlToJsonForContract(text);
+        if (json is null) { errs.Add("yaml 解析失败（不在 Nova 子集内或语法错）"); return errs; }
+        WalkSchema(BuildSchema(), json, "$", errs);
+        return errs;
+    }
+
+    public static List<string> ValidateYaml(string text)
+    {
+        var errs = new List<string>();
+        var json = DeckPlan.YamlToJsonForContract(text);
+        if (json is null) { errs.Add("yaml 解析失败（不在 Nova 子集内或语法错）"); return errs; }
+        var schema = BuildSchema();
+        WalkSchema(schema, json, "$", errs);
+        var lesson = DeckPlan.BuildLessonFromYaml(text, "校验");
+        if (lesson is null) errs.Add("装配失败：读不出页（检查 slides/pages 与 YAML 子集）");
+        else errs.AddRange(DeckPlan.Check(lesson, trustPlan: true).Select(x => "Check: " + x));
+        return errs;
+    }
+
+    private static void WalkSchema(JsonNode? schema, JsonNode? node, string path, List<string> errs)
+    {
+        if (schema is not JsonObject s) return;
+        if (node is null)
+        {
+            if (s["required"] is JsonArray req && req.Count > 0) errs.Add($"{path}: 必填缺失");
+            return;
+        }
+        var ty = s["type"];
+        var kinds = ty is JsonArray ta ? ta.Select(x => x!.ToString()).ToList() : new List<string> { ty?.ToString() ?? "" };
+        bool Ok(string k) => k switch
+        {
+            "object" => node is JsonObject,
+            "array" => node is JsonArray,
+            "string" => node is JsonValue sv && sv.TryGetValue(out string? _),
+            "number" => node is JsonValue nv && (nv.TryGetValue(out double _) || nv.TryGetValue(out long _)),
+            "integer" => node is JsonValue iv && iv.TryGetValue(out long _),
+            "boolean" => node is JsonValue bv && bv.TryGetValue(out bool _),
+            _ => true,
+        };
+        if (!kinds.Any(Ok))
+        {
+            errs.Add($"{path}: 类型应为 {string.Join("/", kinds)}");
+            return;
+        }
+        if (s["enum"] is JsonArray en && node is JsonValue ev2 &&
+            !en.Any(x => string.Equals(x!.ToString(), ev2.ToString(), StringComparison.OrdinalIgnoreCase)))
+            errs.Add($"{path}: 取值不在白名单（{string.Join("/", en.Select(x => x!.ToString()))}）");
+        if (node is JsonObject obj)
+        {
+            var props = s["properties"] as JsonObject;
+            var addl = s["additionalProperties"];
+            foreach (var (k, v) in obj)
+            {
+                if (props is not null && props[k] is { } ps) WalkSchema(ps, v, path + "." + k, errs);
+                else if (addl is JsonValue av && av.TryGetValue(out bool ab) && !ab)
+                    errs.Add($"{path}.{k}: 未知键（规范没有这个字段）");
+                else if (addl is JsonObject asch) WalkSchema(asch, v, path + "." + k, errs);
+            }
+            if (s["required"] is JsonArray req)
+                foreach (var r in req)
+                    if (!obj.ContainsKey(r!.ToString())) errs.Add($"{path}.{r}: 必填缺失");
+        }
+        if (node is JsonArray arr && s["items"] is { } items)
+            for (var i = 0; i < arr.Count; i++) WalkSchema(items, arr[i], path + "[" + i + "]", errs);
+    }
+}

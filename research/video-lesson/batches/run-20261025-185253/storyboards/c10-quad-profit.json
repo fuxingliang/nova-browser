@@ -1,0 +1,533 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-185601-883a16",
+ "title": "售价定多少，利润最大",
+ "subtitle": "单件利润 × 销量，二次函数求最值",
+ "problem": {
+  "text": "某商品成本每件 20 元，售价为 \\(x\\) 元时每天可卖出 \\((80-x)\\) 件。求售价定为多少元时每天利润最大，最大利润是多少。",
+  "condition": "成本 20 元/件，售价 \\(x\\) 元，日销量 \\((80-x)\\) 件",
+  "note": "二次函数最值应用",
+  "marks": [
+   {
+    "text": "每件 20 元",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\((80-x)\\) 件",
+    "style": "wave",
+    "figure": [
+     "roots"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.55
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": 0,
+  "xMax": 90,
+  "yMin": -200,
+  "yMax": 1000
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题列式",
+   "gap": {
+    "seconds": 8,
+    "label": "每件利润怎么表示？",
+    "hint": "售价减去成本",
+    "hintAfter": 3,
+    "answer": "\\(x-20\\) 元",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先读题。成本每件二十元，售价定为 x 元，那每卖出一件，能赚多少呢？",
+     "show": "成本每件 20 元，售价为 \\(x\\) 元，每件利润是多少？"
+    },
+    {
+     "say": "赚的就是售价减成本，每件利润是 x 减二十元；再看销量，每天能卖出八十减 x 件。",
+     "show": "每件利润 \\((x-20)\\) 元，每天销量 \\((80-x)\\) 件。"
+    },
+    {
+     "say": "每天的总利润，等于每件利润乘每天销量，写成式子就是 W 等于 x 减二十的差，乘上八十减 x。",
+     "show": "\\(W=(x-20)(80-x)\\)"
+    },
+    {
+     "say": "我们把利润随售价变化的图象画出来，是一条开口向下的抛物线。",
+     "show": "利润随售价变化的图象"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 4,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "curve"
+     ],
+     "label": "这条曲线就是利润随售价的变化"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "利润相乘",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.6
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "设售价为 \\(x\\) 元，单件利润为 \\((x-20)\\) 元"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "每天销量为 \\((80-x)\\) 件"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "每天利润 \\(W=(x-20)(80-x)\\)"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "利润 = 单件利润 × 销量"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": -1,
+     "b": 100,
+     "c": -1600
+    },
+    {
+     "type": "points",
+     "id": "roots",
+     "points": [
+      {
+       "x": 20,
+       "y": 0,
+       "label": "(20,0)",
+       "dx": -10,
+       "dy": -24
+      },
+      {
+       "x": 80,
+       "y": 0,
+       "label": "(80,0)",
+       "dx": 10,
+       "dy": -24
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 50,
+       "y": 900,
+       "label": "(50,900)",
+       "dx": 0,
+       "dy": -28
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "id": "horizon",
+     "base": "none",
+     "k": 0,
+     "m": 900,
+     "dashed": true
+    }
+   ],
+   "tones": []
+  },
+  {
+   "id": "expand",
+   "label": "展开定开口",
+   "gap": {
+    "seconds": 8,
+    "label": "这个二次函数有最大值还是最小值？",
+    "hint": "看二次项系数的正负",
+    "hintAfter": 3,
+    "answer": "开口向下，有最大值",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先把括号展开：W 等于负 x 平方，加一百 x，减一千六百。",
+     "show": "\\(W=-x^2+100x-1600\\)"
+    },
+    {
+     "say": "这是一个二次函数，二次项系数是负一，小于零，所以抛物线开口向下，有最大值。",
+     "show": "二次项系数 \\(a=-1<0\\)，开口向下，有最大值。"
+    },
+    {
+     "say": "对称轴是 x 等于负二 a 分之 b，代入算得 x 等于五十。",
+     "show": "对称轴 \\(x=-\\dfrac{b}{2a}=50\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "expand",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "整条曲线开口向下"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "开口向下",
+     "tone": "key",
+     "at": {
+      "section": "expand",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "展开：\\(W=-x^2+100x-1600\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(a=-1<0\\)，开口向下，有最大值"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "对称轴 \\(x=\\dfrac{100}{2}=50\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "开口看向哪里，最值看顶点"
+    }
+   ],
+   "figures": [],
+   "tones": [
+    {
+     "at": {
+      "section": "expand",
+      "sentence": 2,
+      "frac": 0.25
+     },
+     "tone": "angle",
+     "figure": [
+      "curve"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vertex",
+   "label": "配方求顶点",
+   "gap": {
+    "seconds": 10,
+    "label": "最大利润是多少？",
+    "hint": "配方后看常数项",
+    "hintAfter": 4,
+    "answer": "900 元",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "再用配方法：W 等于负的，x 减五十的平方，加九百。",
+     "show": "\\(W=-(x-50)^2+900\\)"
+    },
+    {
+     "say": "因为平方项总是大于等于零，前面又有负号，所以 W 不超过九百。",
+     "show": "\\(-(x-50)^2\\le 0\\)，所以 \\(W\\le 900\\)。"
+    },
+    {
+     "say": "当 x 等于五十时取到最大值九百；而且五十在二十到八十之间，符合销量非负。",
+     "show": "\\(x=50\\in[20,80]\\)，最大值 900 元。"
+    },
+    {
+     "say": "图象上这个点就是顶点，是整条抛物线的最高点。",
+     "show": "顶点是抛物线的最高点"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "vertex",
+      "horizon"
+     ],
+     "label": "最高点对应的纵坐标就是最大利润"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "顶点最高",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "配方：\\(W=-(x-50)^2+900\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(x=50\\) 时，\\(W_{\\max}=900\\)（元）"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "别忘了 20 ≤ x ≤ 80"
+    }
+   ],
+   "figures": [],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "vertex",
+      "horizon"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "label": "作答与回看",
+   "gap": {
+    "seconds": 8,
+    "label": "这类题最容易漏掉什么？",
+    "hint": "销量不能是负数",
+    "hintAfter": 3,
+    "answer": "售价的取值范围",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "所以，售价定为五十元时，每天利润最大，最大利润是九百元。",
+     "show": "售价 50 元时利润最大，最大利润 900 元。"
+    },
+    {
+     "say": "回头总结：先设售价，列利润等于单件利润乘销量，再把二次函数配方或求顶点。",
+     "show": "列式 → 配方（或顶点公式）→ 取最值"
+    },
+    {
+     "say": "别忘记检验售价范围，要让销量八十减 x 不小于零。",
+     "show": "\\(80-x\\ge 0\\)，即 \\(x\\le 80\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "answer",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "seconds": 5,
+     "figure": [
+      "vertex"
+     ],
+     "label": "答案就落在这个顶点上"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "售价五十",
+     "tone": "key",
+     "at": {
+      "section": "answer",
+      "sentence": 1,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "当售价为 50 元时，每天利润最大，最大利润为 900 元"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "先列式，再配方"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "销量非负，售价有范围"
+    }
+   ],
+   "figures": [],
+   "tones": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "顶点处最大利润",
+   "expr": "-(50)**2+100*50-1600",
+   "expect": "900"
+  },
+  {
+   "type": "value_at",
+   "label": "售价 30 元时利润",
+   "expr": "-(30)**2+100*30-1600",
+   "expect": "500"
+  },
+  {
+   "type": "value_at",
+   "label": "售价 20 元时利润为零",
+   "expr": "-(20)**2+100*20-1600",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "成本每件 30 元，售价 \\(x\\) 元时每天卖出 \\((100-x)\\) 件。售价定为多少元时每天利润最大？最大利润是多少？",
+   "hint": "单件利润是 \\(x-30\\)，销量是 \\(100-x\\)。",
+   "answer": "售价 65 元，最大利润 1225 元。\\(W=(x-30)(100-x)=-(x-65)^2+1225\\)。",
+   "seconds": 30,
+   "replay": "vertex",
+   "replayLabel": "回看配方法"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "成本仍是 20 元，售价 \\(x\\) 元时每天卖出 \\((80-x)\\) 件。若每天想获得 800 元利润，售价应定为多少元？",
+   "hint": "令 \\((x-20)(80-x)=800\\)，整理成一般式再因式分解。",
+   "answer": "40 元或 60 元。整理得 \\(x^2-100x+2400=0\\)，即 \\((x-40)(x-60)=0\\)。",
+   "seconds": 35,
+   "replay": "intro",
+   "replayLabel": "回看列式"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在原来基础上，每卖出一件还要交 2 元税，其他条件不变。售价定为多少元时每天利润最大？最大利润是多少？",
+   "hint": "单件利润变成 \\(x-20-2\\) 元。",
+   "answer": "售价 51 元，最大利润 841 元。\\(W=(x-22)(80-x)=-(x-51)^2+841\\)。",
+   "seconds": 35,
+   "replay": "expand",
+   "replayLabel": "回看列式与配方"
+  }
+ ],
+ "output": "g5-g5-20261025-185601-883a16.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

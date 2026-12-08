@@ -1,0 +1,1 @@
+ALTER TABLE nova_bind_codes ADD COLUMN invited_by INTEGER NOT NULL DEFAULT 0

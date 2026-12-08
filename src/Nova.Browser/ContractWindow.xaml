@@ -1,0 +1,36 @@
+<Window x:Class="Nova.Browser.ContractWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="写作规范 · Nova 课件契约" Width="860" Height="640"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Theme.Bg}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="180"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="HeadText" Grid.Row="0" FontSize="14" FontWeight="Bold"
+                   Foreground="{DynamicResource Theme.Text}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="1" Margin="0,6,0,8" FontSize="12" TextWrapping="Wrap"
+                   Foreground="{DynamicResource Theme.TextSecondary}"
+                   Text="安装目录 contract/ 是只读真源（随 Nova 更新原子替换）；灵犀等外部智能体读它或 NOVA-CONTRACT.md 指针。导出副本可改。校验＝schema 结构 + Check 语义双闸。"/>
+        <TextBox x:Name="YamlBox" Grid.Row="2" AcceptsReturn="True" AcceptsTab="True"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                 FontFamily="Consolas" FontSize="12.5"
+                 Background="{DynamicResource Theme.Card}" Foreground="{DynamicResource Theme.Text}"
+                 BorderBrush="{DynamicResource Theme.Line}" BorderThickness="1"
+                 Text="把 lesson.yaml 贴进来点「校验」，或点「选文件…」"/>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,10">
+            <Button x:Name="ValidateBtn" Content="校验" Padding="14,6" Click="Validate_Click"/>
+            <Button Content="选文件…" Padding="14,6" Margin="8,0,0,0" Click="Pick_Click"/>
+            <Button Content="导出工作副本" Padding="14,6" Margin="8,0,0,0" Click="Export_Click"/>
+            <Button Content="打开安装目录" Padding="14,6" Margin="8,0,0,0" Click="OpenDir_Click"/>
+            <Button Content="复制单文件 bundle" Padding="14,6" Margin="8,0,0,0" Click="CopyBundle_Click"/>
+        </StackPanel>
+        <ListBox x:Name="ResultList" Grid.Row="4" FontFamily="Consolas" FontSize="12"
+                 Background="{DynamicResource Theme.Card}" Foreground="{DynamicResource Theme.Text}"
+                 BorderBrush="{DynamicResource Theme.Line}" BorderThickness="1"/>
+    </Grid>
+</Window>

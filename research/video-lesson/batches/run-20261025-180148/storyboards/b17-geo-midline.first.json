@@ -1,0 +1,914 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180724-62c47b",
+ "title": "三角形中位线定理",
+ "subtitle": "倍长中位线，构造全等证平行与一半",
+ "problem": {
+  "text": "在三角形 \\(ABC\\) 中，\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点。求证：\\(DE \\parallel BC\\)，且 \\(DE=\\frac{1}{2}BC\\)。",
+  "condition": "\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点",
+  "note": "几何证明题 · 三角形中位线定理",
+  "marks": [
+   {
+    "text": "\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点",
+    "style": "wave",
+    "figure": [
+     "D",
+     "E",
+     "AD",
+     "BD",
+     "AE",
+     "EC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "\\(DE \\parallel BC\\)，且 \\(DE=\\frac{1}{2}BC\\)",
+    "style": "mark",
+    "figure": [
+     "DE",
+     "BC"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.2
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -1,
+  "xMax": 8,
+  "yMin": -1,
+  "yMax": 4
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "D、E 是中点，能得到哪两对相等的线段？",
+    "hint": "看 A B 和 A C 上的小段",
+    "hintAfter": 3,
+    "answer": "AD=DB，AE=EC",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看题目。在三角形 A B C 中，D、E 分别是 A B、A C 的中点。要证 D E 平行 B C，并且 D E 等于 B C 的一半。",
+     "show": "在三角形 \\(ABC\\) 中，\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点。求证：\\(DE\\parallel BC\\)，且 \\(DE=\\frac{1}{2}BC\\)。"
+    },
+    {
+     "say": "看到两个中点，先在图上把相等的小段标出来：A D 等于 D B，A E 等于 E C。",
+     "show": "\\(AD=DB\\)，\\(AE=EC\\)。"
+    },
+    {
+     "say": "题目要证的两件事，一件是平行，一件是长度的一半，这就是三角形中位线定理。",
+     "show": "求证：\\(DE\\parallel BC\\)，\\(DE=\\frac{1}{2}BC\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "D",
+      "E",
+      "DE"
+     ],
+     "label": "先盯住两个中点和它们的连线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 两中点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.2
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(D,E\\) 分别是 \\(AB,AC\\) 中点"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AD=DB,\\ AE=EC\\)",
+     "figure": [
+      "AD",
+      "BD",
+      "AE",
+      "EC"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：见两中点，想中位线"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "目标：平行 + 一半"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.2
+     },
+     "tone": "equal",
+     "figure": [
+      "AD",
+      "BD",
+      "tick-ad",
+      "tick-bd"
+     ]
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.55
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "AE",
+      "EC",
+      "tick-ae",
+      "tick-ec"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "id": "A",
+     "type": "point",
+     "x": 2,
+     "y": 2,
+     "label": "A",
+     "sentence": 1
+    },
+    {
+     "id": "B",
+     "type": "point",
+     "x": 0,
+     "y": 0,
+     "label": "B",
+     "sentence": 1
+    },
+    {
+     "id": "C",
+     "type": "point",
+     "x": 6,
+     "y": 0,
+     "label": "C",
+     "sentence": 1
+    },
+    {
+     "id": "BC",
+     "type": "segment",
+     "a": "B",
+     "b": "C",
+     "sentence": 1
+    },
+    {
+     "id": "D",
+     "type": "midpoint",
+     "a": "A",
+     "b": "B",
+     "label": "D",
+     "sentence": 1
+    },
+    {
+     "id": "E",
+     "type": "midpoint",
+     "a": "A",
+     "b": "C",
+     "label": "E",
+     "sentence": 1
+    },
+    {
+     "id": "AD",
+     "type": "segment",
+     "a": "A",
+     "b": "D",
+     "sentence": 1
+    },
+    {
+     "id": "BD",
+     "type": "segment",
+     "a": "B",
+     "b": "D",
+     "sentence": 1
+    },
+    {
+     "id": "AE",
+     "type": "segment",
+     "a": "A",
+     "b": "E",
+     "sentence": 1
+    },
+    {
+     "id": "EC",
+     "type": "segment",
+     "a": "E",
+     "b": "C",
+     "sentence": 1
+    },
+    {
+     "id": "DE",
+     "type": "segment",
+     "a": "D",
+     "b": "E",
+     "sentence": 1
+    },
+    {
+     "id": "tick-ad",
+     "type": "ticks",
+     "from": "A",
+     "to": "D",
+     "count": 1,
+     "sentence": 2
+    },
+    {
+     "id": "tick-bd",
+     "type": "ticks",
+     "from": "B",
+     "to": "D",
+     "count": 1,
+     "sentence": 2
+    },
+    {
+     "id": "tick-ae",
+     "type": "ticks",
+     "from": "A",
+     "to": "E",
+     "count": 2,
+     "sentence": 2
+    },
+    {
+     "id": "tick-ec",
+     "type": "ticks",
+     "from": "E",
+     "to": "C",
+     "count": 2,
+     "sentence": 2
+    }
+   ]
+  },
+  {
+   "id": "aux",
+   "label": "构造辅助线",
+   "gap": {
+    "seconds": 10,
+    "label": "三角形 A D E 和三角形 C F E 已经有哪些相等条件？",
+    "hint": "E 是中点，D E 又等于 E F，还有对顶角",
+    "hintAfter": 3,
+    "answer": "AE=EC，DE=EF，∠AED=∠CEF，可证 SAS 全等",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "要证平行和一半，单看原来的图不够，我们试着把 D E 延长一倍，造一对全等三角形。",
+     "show": "延长 \\(DE\\) 到 \\(F\\)，使 \\(EF=DE\\)。"
+    },
+    {
+     "say": "延长 D E 到 F，让 E F 等于 D E，这样 E 就是 D F 的中点。",
+     "show": "\\(EF=DE\\)，即 \\(E\\) 是 \\(DF\\) 的中点。"
+    },
+    {
+     "say": "再连接 C F，看三角形 A D E 和三角形 C F E。",
+     "show": "连接 \\(CF\\)，观察 \\(\\triangle ADE\\) 与 \\(\\triangle CFE\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "aux",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "DE",
+      "EF",
+      "F"
+     ],
+     "label": "看，D E 被延长到 F"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 延长一倍",
+     "tone": "key",
+     "at": {
+      "section": "aux",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "辅助线：延长 \\(DE\\) 到 \\(F\\)，使 \\(EF=DE\\)",
+     "figure": [
+      "DE",
+      "F",
+      "EF"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(E\\) 是 \\(DF\\) 中点",
+     "figure": [
+      "DF"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "连接 \\(CF\\)，构造 \\(\\triangle CFE\\)",
+     "figure": [
+      "CF"
+     ]
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "延长一倍，造全等"
+    }
+   ],
+   "figures": [
+    {
+     "id": "F",
+     "type": "point",
+     "x": 7,
+     "y": 1,
+     "label": "F",
+     "sentence": 2
+    },
+    {
+     "id": "EF",
+     "type": "segment",
+     "a": "E",
+     "b": "F",
+     "aux": true,
+     "sentence": 2
+    },
+    {
+     "id": "DF",
+     "type": "segment",
+     "a": "D",
+     "b": "F",
+     "aux": true,
+     "sentence": 2
+    },
+    {
+     "id": "tick-de",
+     "type": "ticks",
+     "from": "D",
+     "to": "E",
+     "count": 3,
+     "sentence": 2
+    },
+    {
+     "id": "tick-ef",
+     "type": "ticks",
+     "from": "E",
+     "to": "F",
+     "count": 3,
+     "sentence": 2
+    },
+    {
+     "id": "CF",
+     "type": "segment",
+     "a": "C",
+     "b": "F",
+     "aux": true,
+     "sentence": 3
+    }
+   ]
+  },
+  {
+   "id": "cong",
+   "label": "证全等",
+   "gap": {
+    "seconds": 8,
+    "label": "全等以后，能推出哪组对边平行且相等？",
+    "hint": "看对应边 A D 和 C F",
+    "hintAfter": 3,
+    "answer": "AD=CF，且 AD∥CF",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看这一对对顶角：角 A E D 和角 C E F 相等。",
+     "show": "\\(\\angle AED=\\angle CEF\\)。"
+    },
+    {
+     "say": "再加上 E 是 A C 的中点，A E 等于 E C；E 又是 D F 的中点，D E 等于 E F。",
+     "show": "\\(AE=EC\\)，\\(DE=EF\\)。"
+    },
+    {
+     "say": "两边夹一角，所以三角形 A D E 全等于三角形 C F E，依据是边角边。",
+     "show": "\\(\\triangle ADE\\cong\\triangle CFE\\)（SAS）。"
+    },
+    {
+     "say": "全等以后，对应边 A D 等于 C F，对应角也相等，这就为下一步平行做准备。",
+     "show": "\\(AD=CF\\)，\\(\\angle A=\\angle ECF\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cong",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "angle-aed",
+      "angle-cef"
+     ],
+     "label": "这两个角是对顶角"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 对顶角",
+     "tone": "key",
+     "at": {
+      "section": "cong",
+      "sentence": 1,
+      "frac": 0.2
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "对顶角相等：\\(\\angle AED=\\angle CEF\\)",
+     "figure": [
+      "angle-aed",
+      "angle-cef"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(AE=EC,\\ DE=EF\\)",
+     "figure": [
+      "AE",
+      "EC",
+      "DE",
+      "EF"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "claim",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(\\triangle ADE\\cong\\triangle CFE\\)（SAS）",
+     "figure": [
+      "AD",
+      "DE",
+      "AE",
+      "CF",
+      "EF",
+      "EC"
+     ]
+    },
+    {
+     "sentence": 4,
+     "kind": "claim",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(AD=CF,\\ AD\\parallel CF\\)",
+     "figure": [
+      "AD",
+      "CF"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "全等三条件：边角边"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cong",
+      "sentence": 1,
+      "frac": 0.2
+     },
+     "tone": "angle",
+     "figure": [
+      "angle-aed",
+      "angle-cef"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "id": "angle-aed",
+     "type": "angle",
+     "atPoint": "E",
+     "from": "A",
+     "to": "D",
+     "radius": 0.8,
+     "count": 1,
+     "label": "",
+     "sentence": 1
+    },
+    {
+     "id": "angle-cef",
+     "type": "angle",
+     "atPoint": "E",
+     "from": "C",
+     "to": "F",
+     "radius": 1.1,
+     "count": 1,
+     "label": "",
+     "sentence": 1
+    }
+   ]
+  },
+  {
+   "id": "para",
+   "label": "证平行四边形",
+   "gap": {
+    "seconds": 6,
+    "label": "D F 和 D E 有什么关系？",
+    "hint": "E 是 D F 的中点",
+    "hintAfter": 2,
+    "answer": "DF=2DE",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "又因为 D 是 A B 的中点，A D 等于 D B，所以 B D 也等于 C F。",
+     "show": "\\(AD=DB\\)，\\(AD=CF\\)，所以 \\(BD=CF\\)。"
+    },
+    {
+     "say": "而 A D 和 C F 平行，B D 和 A D 在同一条直线上，所以 B D 也平行 C F。",
+     "show": "\\(AD\\parallel CF\\)，\\(B,D,A\\) 共线，所以 \\(BD\\parallel CF\\)。"
+    },
+    {
+     "say": "一组对边 B D 和 C F 平行且相等，所以四边形 B D F C 是平行四边形。",
+     "show": "\\(BD\\parallel CF\\)，\\(BD=CF\\)，所以四边形 \\(BDFC\\) 是平行四边形。"
+    },
+    {
+     "say": "平行四边形对边平行且相等，所以 D F 平行 B C，D F 等于 B C。",
+     "show": "\\(DF\\parallel BC\\)，\\(DF=BC\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "para",
+      "sentence": 3,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "BD",
+      "CF",
+      "DF",
+      "BC"
+     ],
+     "label": "看四边形 B D F C 的一组对边"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 平行四边形",
+     "tone": "key",
+     "at": {
+      "section": "para",
+      "sentence": 3,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(BD=AD=CF\\)",
+     "figure": [
+      "BD",
+      "AD",
+      "CF"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(BD\\parallel CF\\)",
+     "figure": [
+      "BD",
+      "CF"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "claim",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "四边形 \\(BDFC\\) 是平行四边形",
+     "figure": [
+      "BD",
+      "DF",
+      "CF",
+      "BC"
+     ]
+    },
+    {
+     "sentence": 4,
+     "kind": "claim",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "\\(DF\\parallel BC,\\ DF=BC\\)",
+     "figure": [
+      "DF",
+      "BC"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "一组对边平行且相等 → 平行四边形"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "concl",
+   "label": "得结论",
+   "sentences": [
+    {
+     "say": "刚才已经得到 D F 等于 B C，而 E 是 D F 的中点，所以 D F 等于两个 D E。",
+     "show": "\\(DF=BC\\)，\\(DF=2DE\\)。"
+    },
+    {
+     "say": "因此 D E 等于 B C 的一半，再结合 D F 平行 B C，就得到 D E 也平行 B C。",
+     "show": "\\(DE=\\frac{1}{2}BC\\)，\\(DE\\parallel BC\\)。"
+    },
+    {
+     "say": "这就是三角形中位线定理：中位线平行第三边，并且等于第三边的一半。注意，长度关系里别忘了除以二。",
+     "show": "三角形中位线定理：\\(DE\\parallel BC\\)，\\(DE=\\frac{1}{2}BC\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "concl",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "DE",
+      "BC"
+     ],
+     "label": "最后盯住 D E 和 B C 的关系"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(DF=2DE=BC\\)",
+     "figure": [
+      "DF",
+      "DE",
+      "BC"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(DE\\parallel BC,\\ DE=\\frac{1}{2}BC\\)",
+     "figure": [
+      "DE",
+      "BC"
+     ]
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "易错：\\(DF=2DE\\)，别忘除以 2"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "D 是 AB 中点",
+   "point": "D",
+   "a": "A",
+   "b": "B"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "E 是 AC 中点",
+   "point": "E",
+   "a": "A",
+   "b": "C"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "D、E、F 共线",
+   "points": [
+    "D",
+    "E",
+    "F"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "E 是 DF 中点",
+   "point": "E",
+   "a": "D",
+   "b": "F"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "DF = BC",
+   "a": "D",
+   "b": "F",
+   "c": "B",
+   "d": "C"
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ADE = 45°",
+   "at": "D",
+   "from": "A",
+   "to": "E",
+   "expect": 45
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠ABC = 45°",
+   "at": "B",
+   "from": "A",
+   "to": "C",
+   "expect": 45
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、C 不共线",
+   "points": [
+    "A",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "在三角形 \\(ABC\\) 中，\\(D\\)、\\(E\\) 分别是 \\(AB\\)、\\(AC\\) 的中点。若 \\(BC=10\\)，求 \\(DE\\) 的长。",
+   "hint": "中位线等于第三边的一半。",
+   "answer": "DE=5。由中位线定理，DE=\\frac{1}{2}BC=5。",
+   "seconds": 20,
+   "replay": "concl",
+   "replayLabel": "看中位线结论"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "在三角形 \\(ABC\\) 中，\\(D\\) 是 \\(AB\\) 的中点，过 \\(D\\) 作 \\(DE\\parallel BC\\) 交 \\(AC\\) 于 \\(E\\)。若 \\(DE=4\\)，求 \\(BC\\)。",
+   "hint": "先由平行推 E 是 AC 中点，再用中位线定理。",
+   "answer": "BC=8。DE 是中位线，所以 DE=\\frac{1}{2}BC。",
+   "seconds": 25,
+   "replay": "concl",
+   "replayLabel": "逆用中位线"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在三角形 \\(ABC\\) 中，\\(D\\)、\\(E\\)、\\(F\\) 分别是 \\(AB\\)、\\(AC\\)、\\(BC\\) 的中点。若三角形 \\(ABC\\) 的周长为 20，求三角形 \\(DEF\\) 的周长。",
+   "hint": "三条中位线把原三角形周长分成两半。",
+   "answer": "周长=10。DE、EF、FD 分别等于 BC、AB、CA 的一半，相加得原周长的一半。",
+   "seconds": 28,
+   "replay": "para",
+   "replayLabel": "看平行四边形与中位线"
+  }
+ ],
+ "output": "g5-g5-20261025-180724-62c47b.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

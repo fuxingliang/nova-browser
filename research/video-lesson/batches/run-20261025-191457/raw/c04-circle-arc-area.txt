@@ -1,0 +1,459 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "sector-arc-length",
+  "title": "弧长与扇形面积",
+  "subtitle": "用圆心角和半径直接代入公式",
+  "problem": {
+    "text": "\\( \\odot O \\) 的半径为 6，圆心角 \\( \\angle AOB=60^\\circ \\)，求弧 \\( AB \\) 的长度和扇形 \\( AOB \\) 的面积（结果保留 \\( \\pi \\)）。",
+    "condition": "半径 \\(r=6\\)，圆心角 \\(n=60^\\circ\\)",
+    "note": "圆的弧长与扇形面积计算",
+    "marks": [
+      {
+        "text": "半径为 6",
+        "style": "wave",
+        "figure": ["OA", "OB"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "圆心角 \\( \\angle AOB=60^\\circ \\)",
+        "style": "wave",
+        "figure": ["OA", "OB", "angleO"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.65}
+      },
+      {
+        "text": "弧 \\( AB \\) 的长度",
+        "style": "mark",
+        "figure": ["arcAB"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.25}
+      },
+      {
+        "text": "扇形 \\( AOB \\) 的面积",
+        "style": "mark",
+        "figure": ["OA", "OB", "arcAB"],
+        "at": {"section": "intro", "sentence": 3, "frac": 0.65}
+      }
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 8, "yMin": -2, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "求弧长和扇形面积，需要用到哪两个公式？",
+        "hint": "两个公式里都有圆心角 n 和半径 r",
+        "hintAfter": 3,
+        "answer": "弧长公式和扇形面积公式",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "题目告诉我们，圆 O 的半径是六，圆心角 AOB 是六十度，要求弧 AB 的长度和扇形 AOB 的面积。",
+          "show": "\\( \\odot O \\) 的半径 \\( r=6 \\)，圆心角 \\( \\angle AOB=60^\\circ \\)。"
+        },
+        {
+          "say": "先看图形：OA 和 OB 都是半径，所以都等于六，它们之间的夹角就是圆心角六十度。",
+          "show": "OA = OB = 6，\\( \\angle AOB=60^\\circ \\)。"
+        },
+        {
+          "say": "要求的弧 AB 是这段圆弧，扇形 AOB 是由两条半径和这段弧围成的图形。",
+          "show": "求弧 \\( AB \\) 的长和扇形 \\( AOB \\) 的面积。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["OA", "OB", "angleO"],
+          "label": "两条半径和圆心角"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "半径 6",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+        },
+        {
+          "text": "圆心角 60°",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+        },
+        {
+          "text": "求弧长",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 3, "frac": 0.2}
+        },
+        {
+          "text": "求扇形面积",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 3, "frac": 0.6}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "已知：\\( r=6 \\)，\\( \\angle AOB=60^\\circ \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "弧长、扇形面积都与圆心角和半径有关"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["OA", "OB", "tickOA", "tickOB"]
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.55},
+          "tone": "angle",
+          "figure": ["angleO"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "O", "type": "point", "x": 0, "y": 0, "label": "O", "sentence": 1},
+            {"id": "A", "type": "point", "x": 6, "y": 0, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": 3, "y": 5.196152422706632, "label": "B", "sentence": 1},
+            {"id": "OA", "type": "segment", "a": "O", "b": "A", "sentence": 1},
+            {"id": "OB", "type": "segment", "a": "O", "b": "B", "sentence": 1},
+            {"id": "arcAB", "type": "arc", "center": "O", "from": "A", "to": "B", "sentence": 1},
+            {"id": "arcBA", "type": "arc", "center": "O", "from": "B", "to": "A", "sentence": 1},
+            {"id": "tickOA", "type": "ticks", "from": "O", "to": "A", "count": 1, "sentence": 2},
+            {"id": "tickOB", "type": "ticks", "from": "O", "to": "B", "count": 1, "sentence": 2},
+            {
+              "id": "angleO",
+              "type": "angle",
+              "atPoint": "O",
+              "from": "A",
+              "to": "B",
+              "radius": 1.2,
+              "count": 1,
+              "label": "60°",
+              "sentence": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arc",
+      "label": "弧长",
+      "gap": {
+        "seconds": 8,
+        "label": "一百八十分之六十乘派乘六，先约分哪两个数？",
+        "hint": "分子六十，分母一百八十",
+        "hintAfter": 3,
+        "answer": "约分后等于二派",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "弧长公式是 l 等于一百八十分之 n 派 r，这里的 n 是圆心角的度数。",
+          "show": "弧长公式：\\( l=\\dfrac{n\\pi r}{180} \\)。"
+        },
+        {
+          "say": "把 n 等于六十，r 等于六代进去，l 等于一百八十分之六十乘派乘六。",
+          "show": "\\( l=\\dfrac{60\\pi\\times 6}{180} \\)。"
+        },
+        {
+          "say": "六十和一百八十约分得三分之一，再乘六得二，所以弧 AB 的长是二派。",
+          "show": "\\( l=2\\pi \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "arc", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["arcAB"],
+          "label": "这一段就是弧 AB"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "弧长公式：\\( l=\\dfrac{n\\pi r}{180} \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( l=\\dfrac{60\\pi\\times 6}{180} \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\( l=2\\pi \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先约分 60 与 180，再算"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "area",
+      "label": "扇形面积",
+      "gap": {
+        "seconds": 8,
+        "label": "扇形面积能不能用刚求出的弧长来验算？",
+        "hint": "公式 S 等于二分之一 l r",
+        "hintAfter": 3,
+        "answer": "可以，结果同样是六派",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "扇形面积公式是 S 等于三百六十分之 n 派 r 平方。",
+          "show": "\\( S=\\dfrac{n\\pi r^2}{360} \\)。"
+        },
+        {
+          "say": "代入 n 等于六十，r 等于六，S 等于三百六十分之六十乘派乘三十六。",
+          "show": "\\( S=\\dfrac{60\\pi\\times 6^2}{360} \\)。"
+        },
+        {
+          "say": "约分后得到六派，所以扇形 AOB 的面积是六派。",
+          "show": "\\( S=6\\pi \\)。"
+        },
+        {
+          "say": "我们还可以用 S 等于二分之一 l r 来验算：二分之一乘二派乘六，结果也是六派。",
+          "show": "\\( S=\\dfrac12 lr=\\dfrac12\\times 2\\pi\\times 6=6\\pi \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "area", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["OA", "OB", "arcAB"],
+          "label": "两条半径和弧围成扇形"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "扇形面积：\\( S=\\dfrac{n\\pi r^2}{360} \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( S=\\dfrac{60\\pi\\times 6^2}{360} \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\( S=6\\pi \\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "验算：\\( S=\\dfrac12 lr=\\dfrac12\\times 2\\pi\\times 6=6\\pi \\)"
+        },
+        {
+          "sentence": 4,
+          "kind": "step",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "\\( S=\\frac12 lr \\) 可用来验算"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结与变式",
+      "gap": {
+        "seconds": 8,
+        "label": "圆心角翻倍，弧长和面积分别怎么变？",
+        "hint": "公式里 n 都是一次方",
+        "hintAfter": 3,
+        "answer": "弧长变为四派，面积变为十二派，都翻倍",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "总结一下：弧长公式和扇形面积公式里的 n 都是圆心角的度数，r 是半径，结果要保留派。",
+          "show": "\\( l=\\dfrac{n\\pi r}{180} \\)，\\( S=\\dfrac{n\\pi r^2}{360} \\)。"
+        },
+        {
+          "say": "计算时先代公式，再约分，最后检查单位。",
+          "show": "先代入，再约分，结果保留 \\( \\pi \\)。"
+        },
+        {
+          "say": "如果圆心角变成一百二十度，半径仍是六，弧长和面积会怎样变化？",
+          "show": "若 \\( \\angle AOB=120^\\circ \\)，\\( r=6 \\)，求 \\( l \\) 和 \\( S \\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "n 是圆心角度数，r 是半径；结果保留 \\( \\pi \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "圆心角翻倍，弧长、面积都翻倍（n 为一次方）"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "弧长 60°、r=6",
+      "expr": "60*pi*6/180",
+      "expect": "2*pi"
+    },
+    {
+      "type": "value_at",
+      "label": "扇形面积 60°、r=6",
+      "expr": "60*pi*6**2/360",
+      "expect": "6*pi"
+    },
+    {
+      "type": "value_at",
+      "label": "半径9、圆心角120°的弧长",
+      "expr": "120*pi*9/180",
+      "expect": "6*pi"
+    },
+    {
+      "type": "value_at",
+      "label": "半径9、圆心角120°的扇形面积",
+      "expr": "120*pi*9**2/360",
+      "expect": "27*pi"
+    },
+    {
+      "type": "geom",
+      "op": "equal_length",
+      "label": "OA = OB",
+      "a": "O",
+      "b": "A",
+      "c": "O",
+      "d": "B"
+    },
+    {
+      "type": "geom",
+      "op": "angle",
+      "label": "∠AOB = 60°",
+      "at": "O",
+      "from": "A",
+      "to": "B",
+      "expect": 60
+    },
+    {
+      "type": "geom",
+      "op": "nondegenerate",
+      "label": "O、A、B 不共线",
+      "points": ["O", "A", "B"]
+    },
+    {
+      "type": "geom",
+      "op": "angle",
+      "label": "∠OAB = 60°",
+      "at": "A",
+      "from": "O",
+      "to": "B",
+      "expect": 60
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "半径为 9，圆心角为 \\(120^\\circ\\)，求弧 \\(AB\\) 的长和扇形 \\(AOB\\) 的面积（结果保留 \\(\\pi\\)）。",
+      "hint": "套用弧长公式和扇形面积公式，先代 n 和 r",
+      "answer": "弧长 \\(6\\pi\\)，面积 \\(27\\pi\\)。代入 \\(l=\\frac{n\\pi r}{180}\\)，\\(S=\\frac{n\\pi r^2}{360}\\) 即可。",
+      "seconds": 22,
+      "replay": "arc",
+      "replayLabel": "回看弧长公式"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知半径为 6 的圆中，弧 \\(AB\\) 的长为 \\(4\\pi\\)，求这条弧所对的圆心角 \\(\\angle AOB\\) 的度数。",
+      "hint": "把弧长公式反过来，解出 n",
+      "answer": "\\(120^\\circ\\)。由 \\(4\\pi=\\frac{n\\pi\\times6}{180}\\)，解得 \\(n=120\\)。",
+      "seconds": 22,
+      "replay": "arc",
+      "replayLabel": "回看弧长公式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "在半径为 6、圆心角为 \\(60^\\circ\\) 的扇形 \\(AOB\\) 中，作半径 \\(OC\\) 平分 \\(\\angle AOB\\)，求扇形 \\(AOC\\) 的弧长和面积。",
+      "hint": "先求 \\(\\angle AOC\\)，再套公式",
+      "answer": "弧长 \\(\\pi\\)，面积 \\(3\\pi\\)。因为 \\(\\angle AOC=30^\\circ\\)，代入公式得 \\(l=\\frac{30\\pi\\times6}{180}=\\pi\\)，\\(S=\\frac{30\\pi\\times36}{360}=3\\pi\\)。",
+      "seconds": 25,
+      "replay": "area",
+      "replayLabel": "回看扇形面积"
+    }
+  ]
+}

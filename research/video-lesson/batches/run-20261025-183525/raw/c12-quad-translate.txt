@@ -1,0 +1,449 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-shift-right-up",
+  "title": "抛物线的平移",
+  "subtitle": "顶点跟着走：右减左加，上加下减",
+  "problem": {
+    "text": "把抛物线 \\( y=x^2 \\) 先向右平移 2 个单位，再向上平移 3 个单位，求平移后抛物线的表达式，以及它与 \\( y \\) 轴交点的坐标。",
+    "condition": "抛物线 \\( y=x^2 \\)，向右 2 个单位，向上 3 个单位",
+    "note": "二次函数图象平移",
+    "marks": [
+      {
+        "text": "\\( y=x^2 \\)",
+        "style": "wave",
+        "figure": ["curve0"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "向右平移 2 个单位",
+        "style": "wave",
+        "at": {"section": "intro", "sentence": 2, "frac": 0.35}
+      },
+      {
+        "text": "向上平移 3 个单位",
+        "style": "wave",
+        "at": {"section": "intro", "sentence": 2, "frac": 0.7}
+      }
+    ]
+  },
+  "figure": {"xMin": -3, "xMax": 6, "yMin": -2, "yMax": 13},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "先猜一猜：平移后顶点会跑到哪里？",
+        "hint": "顶点也跟着平移",
+        "hintAfter": 3,
+        "answer": "顶点在 \\((2,3)\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目给的抛物线是 y 等于 x 平方，它的顶点在原点。",
+          "show": "题目给的抛物线是 \\( y=x^2 \\)，顶点在原点。"
+        },
+        {
+          "say": "接着看两个平移：先向右平移 2 个单位，再向上平移 3 个单位。",
+          "show": "先向右平移 \\(2\\) 个单位，再向上平移 \\(3\\) 个单位。"
+        },
+        {
+          "say": "平移后的抛物线就是我们要求的。",
+          "show": "求平移后的表达式，以及与 \\(y\\) 轴交点的坐标。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["curve0"],
+          "label": "先看原抛物线"
+        }
+      ],
+      "figureNotes": [
+        {"text": "原曲线", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.4}},
+        {"text": "右移 2", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.3}},
+        {"text": "上移 3", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.75}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5},
+          "tone": "equal-alt",
+          "figure": ["curve0"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(y=x^2\\)，右 2、上 3"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "question",
+          "level": 3,
+          "region": "side",
+          "text": "顶点怎么走？"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve0", "base": "none", "a": 1, "b": 0, "c": 0},
+        {
+          "type": "points",
+          "id": "v0",
+          "points": [
+            {"x": 0, "y": 0, "label": "O(0,0)", "dx": -16, "dy": 20}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vertex",
+      "label": "找新顶点",
+      "gap": {
+        "seconds": 8,
+        "label": "新抛物线的顶点式应该写成什么形式？",
+        "hint": "顶点式 y=a(x−h)²+k",
+        "hintAfter": 3,
+        "answer": "\\(y=(x-2)^2+3\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "原来顶点在原点，向右 2 个单位，横坐标变成 2。",
+          "show": "原点 \\((0,0)\\) 向右 \\(2\\) 个单位，横坐标变为 \\(2\\)。"
+        },
+        {
+          "say": "再向上 3 个单位，纵坐标变成 3，所以新顶点是 2 逗号 3。",
+          "show": "再向上 \\(3\\) 个单位，纵坐标变为 \\(3\\)，新顶点 \\((2,3)\\)。"
+        },
+        {
+          "say": "平移不改变开口方向和大小，所以二次项系数还是 1。",
+          "show": "平移不改变开口方向与大小，所以二次项系数仍是 \\(1\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "vertex", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["v1", "curve1"],
+          "label": "新顶点在这里"
+        }
+      ],
+      "figureNotes": [
+        {"text": "顶点跟着走", "tone": "key", "at": {"section": "vertex", "sentence": 1, "frac": 0.5}},
+        {"text": "开口不变", "tone": "key", "at": {"section": "vertex", "sentence": 3, "frac": 0.5}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "vertex", "sentence": 2, "frac": 0.2},
+          "tone": "right",
+          "figure": ["v1"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "原顶点 \\((0,0)\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "新顶点 \\((2,3)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "平移不改变 \\(a\\)"
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve1", "base": "none", "a": 1, "b": -4, "c": 7},
+        {
+          "type": "points",
+          "id": "v1",
+          "points": [
+            {"x": 2, "y": 3, "label": "V(2,3)", "dx": -10, "dy": 30}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equation",
+      "label": "写表达式",
+      "gap": {
+        "seconds": 8,
+        "label": "展开后的一次项系数是多少？",
+        "hint": "\\((x-2)^2=x^2-4x+4\\)",
+        "hintAfter": 3,
+        "answer": "\\(-4\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "用顶点式，设 y 等于 a 乘以 x 减 h 的平方再加 k。",
+          "show": "设顶点式 \\(y=a(x-h)^2+k\\)。"
+        },
+        {
+          "say": "把 a 等于 1，h 等于 2，k 等于 3 代进去，得到 y 等于 x 减 2 的平方加 3。",
+          "show": "代入 \\(a=1,\\ h=2,\\ k=3\\)，得 \\(y=(x-2)^2+3\\)。"
+        },
+        {
+          "say": "把它展开，就是 y 等于 x 平方减 4x 加 7。",
+          "show": "展开得 \\(y=x^2-4x+7\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "equation", "sentence": 2, "frac": 0.6},
+          "seconds": 5,
+          "figure": ["curve1"],
+          "label": "新抛物线的表达式"
+        }
+      ],
+      "figureNotes": [
+        {"text": "顶点式", "tone": "key", "at": {"section": "equation", "sentence": 1, "frac": 0.5}},
+        {"text": "a 不变", "tone": "key", "at": {"section": "equation", "sentence": 2, "frac": 0.4}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "设 \\(y=a(x-h)^2+k\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=(x-2)^2+3\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=x^2-4x+7\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "yint",
+      "label": "求 y 轴交点",
+      "gap": {
+        "seconds": 8,
+        "label": "如果令 y=0，求的是与谁的交点？",
+        "hint": "令 \\(y=0\\) 求的是 x 轴交点",
+        "hintAfter": 3,
+        "answer": "与 \\(x\\) 轴的交点",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "与 y 轴交点，就是令 x 等于 0。",
+          "show": "令 \\(x=0\\)。"
+        },
+        {
+          "say": "代入 y 等于 x 减 2 的平方加 3，得到 y 等于 4 加 3，等于 7。",
+          "show": "\\(y=(0-2)^2+3=4+3=7\\)。"
+        },
+        {
+          "say": "所以交点是 0 逗号 7。",
+          "show": "所以与 \\(y\\) 轴交点为 \\((0,7)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "yint", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["p1"],
+          "label": "交点在 y 轴上"
+        }
+      ],
+      "figureNotes": [
+        {"text": "令 x=0", "tone": "key", "at": {"section": "yint", "sentence": 1, "frac": 0.5}},
+        {"text": "交点 (0,7)", "tone": "key", "at": {"section": "yint", "sentence": 3, "frac": 0.2}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "yint", "sentence": 3, "frac": 0.1},
+          "tone": "equal",
+          "figure": ["p1"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "令 \\(x=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(y=(0-2)^2+3=7\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "与 \\(y\\) 轴交点 \\((0,7)\\)"
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "p1",
+          "points": [
+            {"x": 0, "y": 7, "label": "P(0,7)", "dx": 12, "dy": -8}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 7,
+        "label": "如果把“向上 3”改成“向下 3”，顶点会变成什么？",
+        "hint": "纵坐标减 3",
+        "hintAfter": 3,
+        "answer": "\\((2,0)\\)",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后记口诀：左右平移改 x，右减左加；上下平移改整体，上加下减。",
+          "show": "口诀：左右平移改 \\(x\\)（右减左加），上下平移改整体（上加下减）。"
+        },
+        {
+          "say": "顶点式是最快的路：先找新顶点，再写 y 等于 a 乘以 x 减 h 的平方加 k。",
+          "show": "先找新顶点，再写顶点式 \\(y=a(x-h)^2+k\\)。"
+        },
+        {
+          "say": "注意不要漏掉 a，也不要把顶点式和展开式混着代。",
+          "show": "注意：\\(a\\) 不能漏，顶点式与一般式不要混用。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.6},
+          "seconds": 4,
+          "figure": ["curve1", "v1"],
+          "label": "先顶点，后写式"
+        }
+      ],
+      "figureNotes": [
+        {"text": "右减左加", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.3}},
+        {"text": "上加下减", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.7}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "口诀：右减左加，上加下减"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "顶点式：先顶点，后写式"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "新顶点纵坐标",
+      "expr": "(2-2)**2+3",
+      "expect": "3"
+    },
+    {
+      "type": "value_at",
+      "label": "y 轴交点纵坐标",
+      "expr": "(0-2)**2+3",
+      "expect": "7"
+    },
+    {
+      "type": "value_at",
+      "label": "顶点式与展开式在 x=0 时一致",
+      "expr": "(0-2)**2+3-(0**2-4*0+7)",
+      "expect": "0"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "把抛物线 \\(y=x^2\\) 向右平移 3 个单位，再向下平移 1 个单位，求平移后的表达式。",
+      "hint": "顶点从 \\((0,0)\\) 移到 \\((3,-1)\\)",
+      "answer": "\\(y=(x-3)^2-1=x^2-6x+8\\)",
+      "seconds": 22,
+      "replay": "vertex",
+      "replayLabel": "看顶点法"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知抛物线 \\(y=(x+1)^2-4\\) 是由 \\(y=x^2\\) 平移得到的，说出平移的方向和距离。",
+      "hint": "把 \\(x+1\\) 看成 \\(x-(-1)\\)",
+      "answer": "向左 1 个单位，再向下 4 个单位",
+      "seconds": 22,
+      "replay": "equation",
+      "replayLabel": "看顶点式"
+    },
+    {
+      "kind": "extend",
+      "operator": "generalize",
+      "stem": "把抛物线 \\(y=2x^2\\) 向右平移 1 个单位，再向上平移 2 个单位，求表达式及与 \\(y\\) 轴交点的坐标。",
+      "hint": "顶点式里 \\(a=2\\) 也要保留",
+      "answer": "\\(y=2(x-1)^2+2=2x^2-4x+4\\)，与 \\(y\\) 轴交点 \\((0,4)\\)",
+      "seconds": 25,
+      "replay": "equation",
+      "replayLabel": "看顶点式"
+    }
+  ]
+}

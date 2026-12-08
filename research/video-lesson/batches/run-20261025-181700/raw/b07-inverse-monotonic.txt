@@ -1,0 +1,417 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "inverse-proportion-compare",
+  "title": "反比例函数的增减性",
+  "subtitle": "看 k 的符号，用分母变大说理",
+  "problem": {
+    "text": "已知反比例函数 \\(y=\\frac{6}{x}\\)，点 \\(A(1,6)\\)、\\(B(2,3)\\) 在图象上。比较当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化，并说明理由。",
+    "condition": "k=6>0，x>0",
+    "note": "反比例函数图象与性质",
+    "marks": [
+      {
+        "text": "反比例函数 \\(y=\\frac{6}{x}\\)",
+        "style": "wave",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.3}
+      },
+      {
+        "text": "点 \\(A(1,6)\\)、\\(B(2,3)\\)",
+        "style": "wave",
+        "figure": ["pts"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+      },
+      {
+        "text": "比较当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化",
+        "style": "mark",
+        "figure": ["curve"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 7, "yMin": -1, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "x 从 1 到 2 时，y 从 6 到 3，y 是增大还是减小？",
+        "hint": "看纵坐标的变化",
+        "hintAfter": 3,
+        "answer": "减小",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "已知反比例函数 y 等于 x 分之六，点 A 是一逗号六，点 B 是二逗号三，都在图象上。",
+          "show": "已知反比例函数 \\(y=\\frac{6}{x}\\)，点 \\(A(1,6)\\)、\\(B(2,3)\\) 在图象上。"
+        },
+        {
+          "say": "题目要我们比较，当 x 大于零时，y 随 x 增大怎样变化，并说明理由。",
+          "show": "比较当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化，并说明理由。"
+        },
+        {
+          "say": "先看这两个点的横坐标和纵坐标，你发现了什么？",
+          "show": "先看 \\(A\\)、\\(B\\) 两点的坐标。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["curve", "pts"],
+          "label": "请看反比例函数的图象和 A、B 两点"
+        }
+      ],
+      "figureNotes": [
+        {"text": "k 大于零", "tone": "key", "at": {"section": "intro", "sentence": 1, "frac": 0.5}},
+        {"text": "x 大于零", "tone": "key", "at": {"section": "intro", "sentence": 2, "frac": 0.4}},
+        {"text": "A、B 两点", "tone": "key", "at": {"section": "intro", "sentence": 3, "frac": 0.3}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(y=\\frac{6}{x}\\)，\\(A(1,6)\\)，\\(B(2,3)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "x 增大，y 怎样变？"
+        }
+      ],
+      "figures": [
+        {"type": "hyperbola", "id": "curve", "base": "none", "k": 6},
+        {
+          "type": "points",
+          "id": "pts",
+          "points": [
+            {"x": 1, "y": 6, "label": "A(1,6)", "dx": -10, "dy": -18},
+            {"x": 2, "y": 3, "label": "B(2,3)", "dx": 10, "dy": -18}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "label": "观察",
+      "gap": {
+        "seconds": 9,
+        "label": "是不是所有 x>0 的点都满足“x 增大，y 减小”？",
+        "hint": "观察整条曲线",
+        "hintAfter": 3,
+        "answer": "是，整条曲线从左到右下降",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "请看图象，随着 x 从一增大到二，对应的 y 从六降到了三。",
+          "show": "\\(x\\) 从 \\(1\\) 增大到 \\(2\\)，\\(y\\) 从 \\(6\\) 减小到 \\(3\\)。"
+        },
+        {
+          "say": "再把 x 取三，y 等于六除以三，得二；x 取六，y 等于一。",
+          "show": "\\(x=3\\) 时 \\(y=6÷3=2\\)，\\(x=6\\) 时 \\(y=6÷6=1\\)。"
+        },
+        {
+          "say": "所以在这条曲线上，x 越大，y 反而越小。",
+          "show": "\\(x\\) 越大，\\(y\\) 越小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "observe", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "比较 A、B 两点的纵坐标"
+        }
+      ],
+      "figureNotes": [
+        {"text": "x 增大", "tone": "key", "at": {"section": "observe", "sentence": 1, "frac": 0.4}},
+        {"text": "y 减小", "tone": "key", "at": {"section": "observe", "sentence": 1, "frac": 0.7}},
+        {"text": "曲线下降", "tone": "key", "at": {"section": "observe", "sentence": 3, "frac": 0.4}}
+      ],
+      "tones": [
+        {
+          "at": {"section": "observe", "sentence": 1, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["pts"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x:1\\to2\\)，\\(y:6\\to3\\)，y 减小"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "x>0 时，y 随 x 增大而减小"
+        },
+        {
+          "sentence": 3,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "看坐标变化，猜趋势"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "reason",
+      "label": "说理",
+      "gap": {
+        "seconds": 10,
+        "label": "如果 k 小于零，x>0 时 y 还随 x 增大而减小吗？",
+        "hint": "想一想负号",
+        "hintAfter": 4,
+        "answer": "不，k<0 时 y 随 x 增大而增大",
+        "answerAfter": 7
+      },
+      "sentences": [
+        {
+          "say": "为什么呢？因为 y 等于 x 分之六，k 等于六，大于零。",
+          "show": "因为 \\(y=\\frac{6}{x}\\)，且 \\(k=6>0\\)。"
+        },
+        {
+          "say": "当 x 大于零时，x 增大，分母就增大，六除以一个更大的数，商反而变小。",
+          "show": "\\(x>0\\) 时，\\(x\\) 增大，分母增大，\\(\\frac{6}{x}\\) 减小。"
+        },
+        {
+          "say": "所以 y 随 x 增大而减小，这就是反比例函数在 k 大于零时的性质。",
+          "show": "所以 \\(y\\) 随 \\(x\\) 增大而减小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "reason", "sentence": 2, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["curve"],
+          "label": "看整条曲线从左到右下降"
+        }
+      ],
+      "figureNotes": [
+        {"text": "k>0", "tone": "key", "at": {"section": "reason", "sentence": 1, "frac": 0.4}},
+        {"text": "分母变大", "tone": "key", "at": {"section": "reason", "sentence": 2, "frac": 0.4}},
+        {"text": "y 变小", "tone": "key", "at": {"section": "reason", "sentence": 3, "frac": 0.4}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(k=6>0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "x>0 时，x 增大 ⇒ \\(\\frac{6}{x}\\) 减小"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "所以 y 随 x 增大而减小"
+        },
+        {
+          "sentence": 2,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "别漏了 x>0 这个范围"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "verify",
+      "label": "验证",
+      "gap": {
+        "seconds": 8,
+        "label": "如果 x 取 0.5，y 是多少？它比 6 大还是小？",
+        "hint": "代入 y=6/x",
+        "hintAfter": 3,
+        "answer": "y=12，比 6 大",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们列一个表验证一下：x 取一、二、三、六，y 分别是六、三、二、一。",
+          "show": "列表：\\(x=1,2,3,6\\)；\\(y=6,3,2,1\\)。"
+        },
+        {
+          "say": "可以看到，x 越大，y 越小，而且一直保持这个趋势。",
+          "show": "\\(x\\) 增大，\\(y\\) 减小。"
+        },
+        {
+          "say": "所以结论是：当 x 大于零时，y 随 x 增大而减小。",
+          "show": "结论：\\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大而减小。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "verify", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["pts"],
+          "label": "看表格和图象对应"
+        }
+      ],
+      "figureNotes": [
+        {"text": "列表验证", "tone": "key", "at": {"section": "verify", "sentence": 1, "frac": 0.4}},
+        {"text": "趋势不变", "tone": "key", "at": {"section": "verify", "sentence": 2, "frac": 0.4}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "x=1,2,3,6 时，y=6,3,2,1"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "结论：x>0 时，y 随 x 增大而减小"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "列表验证，趋势一致"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 7,
+        "label": "k>0 时，图象在哪两个象限？",
+        "hint": "x、y 同号",
+        "hintAfter": 3,
+        "answer": "第一、三象限",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "最后记住：反比例函数 y 等于 x 分之 k，当 k 大于零时，在 x 大于零的范围内，y 随 x 增大而减小。",
+          "show": "\\(k>0\\) 时，\\(x>0\\) 范围内，\\(y\\) 随 \\(x\\) 增大而减小。"
+        },
+        {
+          "say": "判断时先看 k 的符号，再看 x 所在的范围，理由要写清楚分母变大、商变小。",
+          "show": "先看 \\(k\\) 的符号，再说理。"
+        },
+        {
+          "say": "下面三道小测，换数、逆问、换表征，试试看。",
+          "show": "当堂小测：换数、逆问、换表征。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve"],
+          "label": "整条曲线在第一、三象限"
+        }
+      ],
+      "figureNotes": [
+        {"text": "k>0", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.3}},
+        {"text": "一、三象限", "tone": "key", "at": {"section": "summary", "sentence": 1, "frac": 0.7}}
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "k>0，x>0 时，y 随 x 增大而减小"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "先看 k 的符号，再说理"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "A 的纵坐标 6/1", "expr": "6/1", "expect": "6"},
+    {"type": "value_at", "label": "B 的纵坐标 6/2", "expr": "6/2", "expect": "3"},
+    {"type": "value_at", "label": "x=3 时 y=6/3", "expr": "6/3", "expect": "2"},
+    {"type": "value_at", "label": "x=6 时 y=6/6", "expr": "6/6", "expect": "1"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "已知反比例函数 \\(y=\\frac{12}{x}\\)，点 \\(A(2,6)\\)、\\(B(3,4)\\) 在图象上。比较当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大如何变化。",
+      "hint": "看 k 的符号，再代一组数试试。",
+      "answer": "y 随 x 增大而减小。因为 k=12>0，x>0 时 12/x 随 x 增大而减小。",
+      "seconds": 22,
+      "replay": "observe",
+      "replayLabel": "看坐标变化"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知反比例函数 \\(y=\\frac{k}{x}\\) 的图象上，当 \\(x>0\\) 时，\\(y\\) 随 \\(x\\) 增大而减小。判断 \\(k\\) 的符号，并说明理由。",
+      "hint": "想想 k>0 时图象在第一象限的走向。",
+      "answer": "k>0。因为 x>0 时 y 随 x 增大而减小，这正是 k>0 时反比例函数的性质。",
+      "seconds": 22,
+      "replay": "reason",
+      "replayLabel": "回顾说理"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "已知某反比例函数的部分对应值：\\(x=1,2,3,6\\) 时，\\(y=6,3,2,1\\)。写出函数解析式，并说明当 \\(x>0\\) 时 \\(y\\) 随 \\(x\\) 增大如何变化。",
+      "hint": "算一算 x 与 y 的乘积。",
+      "answer": "y=6/x。因为 xy=6，k=6>0，所以 x>0 时 y 随 x 增大而减小。",
+      "seconds": 24,
+      "replay": "verify",
+      "replayLabel": "看列表验证"
+    }
+  ]
+}

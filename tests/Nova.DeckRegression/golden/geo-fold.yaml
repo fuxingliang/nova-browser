@@ -1,0 +1,95 @@
+meta: {title: 一般折叠, grade: 八年级, subject: 数学, minutes: 16}
+slides:
+  - title: 矩形折一个角
+    type: demo
+    cycle: 探究
+    do: 看折过去的角与重叠部分
+    minutes: 4
+    core: true
+    stem: 把矩形 ABCD 沿 EF 折叠，使点 A 落在矩形内部
+    geo:
+      anim: reflect
+      axis: [E, F]
+      side: A
+      overlap: true
+      step: 2
+      caption: 红色是折过去的角，黄色是重叠部分
+      objects:
+        - {id: A, type: point, x: 20, y: 20}
+        - {id: B, type: point, x: 80, y: 20}
+        - {id: C, type: point, x: 80, y: 80}
+        - {id: D, type: point, x: 20, y: 80}
+        - {id: E, type: divide, a: A, b: D, ratio: "1:1"}
+        - {id: F, type: divide, a: A, b: B, ratio: "1:2"}
+      shapes:
+        - {type: polygon, names: [A, B, C, D], step: 1}
+        - {type: segment, names: [E, F], step: 1, dash: true}
+    reveals:
+      - "折痕 EF 是 AA′ 的垂直平分线，A′ 是 A 的落点"
+  - title: 把 A 折到 C
+    type: demo
+    cycle: 探究
+    do: 看折痕是对角线的垂直平分线
+    minutes: 4
+    stem: 折叠矩形使点 A 与点 C 重合，折痕是什么线
+    geo:
+      anim: reflect
+      crease: {perpBisector: [A, C]}
+      side: B
+      step: 2
+      caption: 折痕 = AC 的垂直平分线
+      objects:
+        - {id: A, type: point, x: 20, y: 20}
+        - {id: B, type: point, x: 80, y: 20}
+        - {id: C, type: point, x: 80, y: 80}
+        - {id: D, type: point, x: 20, y: 80}
+      shapes:
+        - {type: polygon, names: [A, B, C, D], step: 1}
+        - {type: segment, names: [A, C], step: 1, dash: true}
+    reveals:
+      - "A 与 C 重合，折痕是 AC 的垂直平分线"
+  - title: 把 D 折到 AB 边上
+    type: demo
+    cycle: 探究
+    do: 看落点怎么定出来
+    minutes: 4
+    stem: 折痕过点 A，把点 D 折到 AB 边上，落点在哪里
+    geo:
+      anim: reflect
+      crease: {vertex: D, onto: [A, B], through: A, near: B}
+      side: D
+      step: 2
+      caption: 落点由 |AD′| = |AD| 定出
+      objects:
+        - {id: A, type: point, x: 10, y: 20}
+        - {id: B, type: point, x: 90, y: 20}
+        - {id: C, type: point, x: 90, y: 80}
+        - {id: D, type: point, x: 10, y: 80}
+      shapes:
+        - {type: polygon, names: [A, B, C, D], step: 1}
+    reveals:
+      - "折痕过 A，|AD′| = |AD| = 60，D′ 在 AB 上，落点唯一确定"
+  - title: 两边同时立起
+    type: demo
+    cycle: 探究
+    do: 看折痕两侧合成一个帐篷
+    minutes: 4
+    stem: 等腰三角形沿底边上的高，两侧同时折 90°
+    geo:
+      anim: reflect
+      axis: [O, M]
+      side: both
+      foldAngle: 90
+      step: 2
+      caption: 两侧立起后在空中相遇（二面角）
+      objects:
+        - {id: P1, type: point, x: 50, y: 20}
+        - {id: P2, type: point, x: 25, y: 75}
+        - {id: P3, type: point, x: 75, y: 75}
+        - {id: O, type: point, x: 50, y: 12}
+        - {id: M, type: midpoint, a: P2, b: P3}
+      shapes:
+        - {type: polygon, names: [P1, P2, P3], step: 1}
+        - {type: segment, names: [O, M], step: 1, dash: true}
+    reveals:
+      - "两个底角顶点绕折痕各转 90°，在空中相遇"

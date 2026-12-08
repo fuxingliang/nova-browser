@@ -13,6 +13,7 @@
     <Compile Include="..\..\src\Nova.Browser\DownloadTask.cs" Link="DownloadTask.cs" />
     <Compile Include="..\..\src\Nova.Browser\XetDownloader.cs" Link="XetDownloader.cs" />
     <Compile Include="..\..\src\Nova.Browser\SecretStore.cs" Link="SecretStore.cs" />
+    <Compile Include="..\..\src\Nova.Browser\AppSettings.cs" Link="AppSettings.cs" />
     <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
     <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />

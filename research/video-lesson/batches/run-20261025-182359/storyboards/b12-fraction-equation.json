@@ -1,0 +1,348 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-182714-4e90ac",
+ "title": "解分式方程",
+ "subtitle": "去分母 · 检验增根",
+ "problem": {
+  "text": "解分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)。",
+  "condition": "分母不为零：\\(x\\ne 1\\) 且 \\(x\\ne -1\\)",
+  "note": "分式方程 · 去分母 · 检验",
+  "marks": [
+   {
+    "text": "\\frac{1}{x-1}=\\frac{2}{x+1}",
+    "style": "wave",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "分式方程",
+    "style": "mark",
+    "figure": [],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.1
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -5,
+  "xMax": 5,
+  "yMin": -5,
+  "yMax": 5
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这个方程和整式方程最大的不同在哪里？",
+    "hint": "分母里含有未知数",
+    "hintAfter": 3,
+    "answer": "它是分式方程，要去分母",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看题目，要求解分式方程，一除以 x 减一，等于二除以 x 加一。",
+     "show": "解分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)。"
+    },
+    {
+     "say": "注意两个分母都含有未知数，所以先要保证分母不为零，也就是未知数 x 不能等于一，也不能等于负一。",
+     "show": "分母不为零：\\(x\\ne 1\\) 且 \\(x\\ne -1\\)。"
+    },
+    {
+     "say": "所以我们的目标很明确：去分母，把它化成整式方程。",
+     "show": "目标：去分母，化为整式方程。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 1,
+     "region": "main",
+     "text": "① 读题：解分式方程"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "分母不为零：\\(x\\ne 1,\\ x\\ne -1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "目标：去分母，化分式方程为整式方程"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "plan",
+   "label": "去分母",
+   "gap": {
+    "seconds": 10,
+    "label": "两边应该同乘什么，才能同时去掉两个分母？",
+    "hint": "找最简公分母",
+    "hintAfter": 3,
+    "answer": "同乘 x 减一乘 x 加一",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "请看原方程，左边分母是 x 减一，右边分母是 x 加一。",
+     "show": "原方程：\\(\\frac{1}{x-1}=\\frac{2}{x+1}\\)。"
+    },
+    {
+     "say": "最简公分母就是 x 减一乘 x 加一；因为 x 不等于正负一，所以这个式子不为零，可以在两边同时乘它。",
+     "show": "两边同乘 \\((x-1)(x+1)\\)（\\(x\\ne\\pm1\\)）。"
+    },
+    {
+     "say": "乘的时候每一项都要乘到，左边的分母约掉后剩 x 加一，右边约掉后剩二倍的 x 减一。",
+     "show": "\\(x+1=2(x-1)\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 1,
+     "region": "main",
+     "text": "② 去分母"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "两边同乘 \\((x-1)(x+1)\\)（不为零）"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "最简公分母：各分母的乘积"
+    },
+    {
+     "sentence": 3,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x+1=2(x-1)\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "解整式方程",
+   "gap": {
+    "seconds": 8,
+    "label": "这个整式方程的解是多少？",
+    "hint": "先去括号，再移项合并",
+    "hintAfter": 3,
+    "answer": "x 等于三",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "现在方程已经变成整式方程，先去掉右边的括号，得到 x 加一等于二 x 减二。",
+     "show": "\\(x+1=2x-2\\)。"
+    },
+    {
+     "say": "把含 x 的项移到左边，常数移到右边，得到负 x 等于负三，所以 x 等于三。",
+     "show": "\\(-x=-3\\)，所以 \\(x=3\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "去括号：\\(x+1=2x-2\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "移项合并：\\(-x=-3\\)，所以 \\(x=3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "移项要变号"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "check",
+   "label": "检验写答",
+   "gap": {
+    "seconds": 10,
+    "label": "x 等于三一定是原方程的解吗？为什么？",
+    "hint": "去分母可能产生增根",
+    "hintAfter": 3,
+    "answer": "要代回原方程或看分母，x 等于三时分母不为零，成立",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "把 x 等于三代回原方程，左边是一除以二，右边是二除以四，都等于二分之一。",
+     "show": "左边 \\(\\frac{1}{3-1}=\\frac12\\)，右边 \\(\\frac{2}{3+1}=\\frac12\\)。"
+    },
+    {
+     "say": "并且 x 等于三不等于一，也不等于负一，分母都不为零，所以三不是增根。",
+     "show": "\\(x=3\\ne\\pm1\\)，分母不为零。"
+    },
+    {
+     "say": "因此原分式方程的解是 x 等于三；分式方程一定要检验，最后再写结论。",
+     "show": "所以原方程的解为 \\(x=3\\)。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "calc",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "检验：左边 \\(=\\frac{1}{2}\\)，右边 \\(=\\frac{1}{2}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\(x=3\\) 时分母不为零，不是增根"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "分式方程必须检验：去分母可能产生增根"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "原方程的解：\\(x=3\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "代入左边",
+   "expr": "1/(3-1)",
+   "expect": "1/2"
+  },
+  {
+   "type": "value_at",
+   "label": "代入右边",
+   "expr": "2/(3+1)",
+   "expect": "1/2"
+  },
+  {
+   "type": "value_at",
+   "label": "去分母后整式方程移项",
+   "expr": "(3+1)-2*(3-1)",
+   "expect": "0"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "解方程 \\(\\frac{1}{x-2}=\\frac{2}{x+2}\\)。",
+   "hint": "先找最简公分母，再两边同乘。",
+   "answer": "x=6；去分母得 x+2=2(x-2)，解得 x=6，且分母不为0。",
+   "seconds": 22,
+   "replay": "plan",
+   "replayLabel": "去分母"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "若分式方程 \\(\\frac{1}{x-1}=\\frac{2}{x+a}\\) 的解是 \\(x=3\\)，求 a。",
+   "hint": "把 x=3 代回原方程。",
+   "answer": "a=1；代入得 \\(\\frac12=\\frac{2}{3+a}\\)，所以 3+a=4。",
+   "seconds": 25,
+   "replay": "check",
+   "replayLabel": "代回检验"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "若关于 x 的方程 \\(\\frac{1}{x-1}=\\frac{2}{x+a}\\) 无解，求 a 的值。",
+   "hint": "先正常去分母，再看解是否让分母为零。",
+   "answer": "a=-1；去分母得 \\(x=a+2\\)，当 a=-1 时 x=1 是增根，原方程无解。",
+   "seconds": 35,
+   "replay": "check",
+   "replayLabel": "检验增根"
+  }
+ ],
+ "output": "g5-g5-20261025-182714-4e90ac.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

@@ -1,0 +1,870 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-185516-fc7216",
+ "title": "圆内平行弦的距离",
+ "subtitle": "垂径定理 + 勾股定理：同侧相减",
+ "problem": {
+  "text": "⊙O 的半径为 10，弦 \\(AB\\parallel CD\\)，\\(AB=16\\)，\\(CD=12\\)，且两条弦在圆心同侧，求两弦之间的距离。",
+  "condition": "AB∥CD，AB=16，CD=12，两弦同侧，半径 10",
+  "note": "圆内平行弦 · 求弦间距",
+  "marks": [
+   {
+    "text": "半径为 10",
+    "style": "wave",
+    "figure": [
+     "O",
+     "A"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.15
+    }
+   },
+   {
+    "text": "AB=16",
+    "style": "wave",
+    "figure": [
+     "AB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "CD=12",
+    "style": "wave",
+    "figure": [
+     "CD"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "两条弦在圆心同侧",
+    "style": "mark",
+    "figure": [
+     "AB",
+     "CD"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.8
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -12,
+  "xMax": 12,
+  "yMin": -12,
+  "yMax": 12
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "AB 到圆心的距离怎么求？",
+    "hint": "半弦、半径、弦心距构成直角三角形",
+    "hintAfter": 3,
+    "answer": "6",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "题目说，圆 O 的半径是十，弦 AB 平行于弦 CD，AB 长十六，CD 长十二，两条弦在圆心同侧，要求两弦之间的距离。",
+     "show": "⊙O 的半径为 10，弦 \\(AB\\parallel CD\\)，\\(AB=16\\)，\\(CD=12\\)，且两条弦在圆心同侧，求两弦之间的距离。"
+    },
+    {
+     "say": "看到圆里的弦，第一反应是垂径定理：从圆心向弦作垂线，垂足会把弦平分。",
+     "show": "垂径定理：圆心到弦的垂线平分这条弦。"
+    },
+    {
+     "say": "所以关键是，先求出每条弦到圆心 O 的距离，两条弦在同侧，距离就是两个距离之差。",
+     "show": "先求弦心距，再判断同侧相减还是异侧相加。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.45
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "CD"
+     ],
+     "label": "请看这两条平行弦"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "半径10",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.15
+     }
+    },
+    {
+     "text": "AB=16",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.35
+     }
+    },
+    {
+     "text": "CD=12",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.55
+     }
+    },
+    {
+     "text": "两弦同侧",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.8
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：半径 10，\\(AB=16\\)，\\(CD=12\\)，两弦同侧"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "弦心距：圆心到弦的距离"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "O",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "O"
+      },
+      {
+       "id": "circle-O",
+       "type": "circle",
+       "center": "O",
+       "r": 10
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": -8,
+       "y": 6,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 8,
+       "y": 6,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "type": "point",
+       "x": -6,
+       "y": 8,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "type": "point",
+       "x": 6,
+       "y": 8,
+       "label": "D"
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B"
+      },
+      {
+       "id": "CD",
+       "type": "segment",
+       "a": "C",
+       "b": "D"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond1",
+   "label": "作垂线求弦心距",
+   "gap": {
+    "seconds": 8,
+    "label": "OM 等于多少？",
+    "hint": "\\(OA=10\\)，\\(AM=8\\)",
+    "hintAfter": 3,
+    "answer": "6",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们试着从圆心 O 向 AB 作垂线，垂足记作 M。",
+     "show": "过 O 作 \\(OM\\perp AB\\) 于 \\(M\\)。"
+    },
+    {
+     "say": "由垂径定理，M 是 AB 的中点，所以 AM 等于 AB 的一半，也就是八。",
+     "show": "由垂径定理，\\(AM=MB=\\frac{1}{2}AB=8\\)。"
+    },
+    {
+     "say": "我们再把 OA 连起来，在直角三角形 OMA 中，OA 是半径十，AM 是八，用勾股定理算出 OM 等于六。",
+     "show": "在 \\(Rt\\triangle OMA\\) 中，\\(OM=\\sqrt{OA^2-AM^2}=\\sqrt{10^2-8^2}=6\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "O",
+      "AB"
+     ],
+     "label": "从圆心向 AB 作垂线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "垂足M",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.7
+     }
+    },
+    {
+     "text": "弦心距6",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 3,
+      "frac": 0.85
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "tick-am",
+      "tick-mb"
+     ]
+    },
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "tone": "equal",
+     "figure": [
+      "OA",
+      "OB",
+      "tick-oa",
+      "tick-ob"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "作 \\(OM\\perp AB\\) 于 \\(M\\)",
+     "figure": [
+      "OM",
+      "M"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "垂径定理：\\(AM=MB=8\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(OM=\\sqrt{10^2-8^2}=6\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "M",
+       "type": "midpoint",
+       "a": "A",
+       "b": "B",
+       "label": "M",
+       "sentence": 1
+      },
+      {
+       "id": "OM",
+       "type": "segment",
+       "a": "O",
+       "b": "M",
+       "aux": true,
+       "sentence": 1
+      },
+      {
+       "type": "rightAngle",
+       "atPoint": "M",
+       "from": "O",
+       "to": "A",
+       "sentence": 1
+      },
+      {
+       "id": "tick-am",
+       "type": "ticks",
+       "from": "A",
+       "to": "M",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "id": "tick-mb",
+       "type": "ticks",
+       "from": "M",
+       "to": "B",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "id": "OA",
+       "type": "segment",
+       "a": "O",
+       "b": "A",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "OB",
+       "type": "segment",
+       "a": "O",
+       "b": "B",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "tick-oa",
+       "type": "ticks",
+       "from": "O",
+       "to": "A",
+       "count": 3,
+       "sentence": 3
+      },
+      {
+       "id": "tick-ob",
+       "type": "ticks",
+       "from": "O",
+       "to": "B",
+       "count": 3,
+       "sentence": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond2",
+   "label": "求另一条弦心距",
+   "gap": {
+    "seconds": 8,
+    "label": "ON 等于多少？",
+    "hint": "\\(OC=10\\)，\\(CN=6\\)",
+    "hintAfter": 3,
+    "answer": "8",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "同样的方法，从 O 向 CD 作垂线，垂足记作 N，N 是 CD 的中点。",
+     "show": "过 O 作 \\(ON\\perp CD\\) 于 \\(N\\)。"
+    },
+    {
+     "say": "CN 等于 CD 的一半，也就是六。",
+     "show": "\\(CN=ND=\\frac{1}{2}CD=6\\)。"
+    },
+    {
+     "say": "我们再把 OC 连起来，在直角三角形 ONC 中，OC 等于十，CN 等于六，所以 ON 等于八。",
+     "show": "在 \\(Rt\\triangle ONC\\) 中，\\(ON=\\sqrt{10^2-6^2}=8\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "O",
+      "CD"
+     ],
+     "label": "同样向 CD 作垂线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "垂足N",
+     "tone": "key",
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.7
+     }
+    },
+    {
+     "text": "弦心距8",
+     "tone": "key",
+     "at": {
+      "section": "cond2",
+      "sentence": 3,
+      "frac": 0.85
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 2,
+      "frac": 0.4
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "tick-cn",
+      "tick-nd"
+     ]
+    },
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 3,
+      "frac": 0.4
+     },
+     "tone": "equal",
+     "figure": [
+      "OC",
+      "OD",
+      "tick-oc",
+      "tick-od"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 3,
+     "region": "main",
+     "text": "作 \\(ON\\perp CD\\) 于 \\(N\\)",
+     "figure": [
+      "ON",
+      "N"
+     ]
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "垂径定理：\\(CN=ND=6\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(ON=\\sqrt{10^2-6^2}=8\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "N",
+       "type": "midpoint",
+       "a": "C",
+       "b": "D",
+       "label": "N",
+       "sentence": 1
+      },
+      {
+       "id": "ON",
+       "type": "segment",
+       "a": "O",
+       "b": "N",
+       "aux": true,
+       "sentence": 1
+      },
+      {
+       "type": "rightAngle",
+       "atPoint": "N",
+       "from": "O",
+       "to": "C",
+       "sentence": 1
+      },
+      {
+       "id": "tick-cn",
+       "type": "ticks",
+       "from": "C",
+       "to": "N",
+       "count": 2,
+       "sentence": 2
+      },
+      {
+       "id": "tick-nd",
+       "type": "ticks",
+       "from": "N",
+       "to": "D",
+       "count": 2,
+       "sentence": 2
+      },
+      {
+       "id": "OC",
+       "type": "segment",
+       "a": "O",
+       "b": "C",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "OD",
+       "type": "segment",
+       "a": "O",
+       "b": "D",
+       "aux": true,
+       "sentence": 3
+      },
+      {
+       "id": "tick-oc",
+       "type": "ticks",
+       "from": "O",
+       "to": "C",
+       "count": 3,
+       "sentence": 3
+      },
+      {
+       "id": "tick-od",
+       "type": "ticks",
+       "from": "O",
+       "to": "D",
+       "count": 3,
+       "sentence": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "label": "求两弦距离",
+   "gap": {
+    "seconds": 10,
+    "label": "如果两弦在圆心两侧，距离是多少？",
+    "hint": "距离变成两个弦心距之和",
+    "hintAfter": 3,
+    "answer": "14",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "两条弦在圆心同侧，所以 O、M、N 在同一条直线上。",
+     "show": "同侧时，\\(O\\)、\\(M\\)、\\(N\\) 共线。"
+    },
+    {
+     "say": "两弦之间的距离 MN 等于 ON 减去 OM，也就是八减六，等于二。",
+     "show": "\\(MN=ON-OM=8-6=2\\)。"
+    },
+    {
+     "say": "所以两弦之间的距离是二。",
+     "show": "两弦之间的距离为 2。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "answer",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "seconds": 4,
+     "figure": [
+      "O",
+      "M",
+      "N"
+     ],
+     "label": "O、M、N 在同一直线上"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "距离2",
+     "tone": "key",
+     "at": {
+      "section": "answer",
+      "sentence": 2,
+      "frac": 0.8
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "同侧：\\(MN=ON-OM\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(MN=8-6=2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "两弦之间的距离为 2"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 6,
+    "label": "同侧和异侧，距离公式有什么不同？",
+    "hint": "一个是相减，一个是相加",
+    "hintAfter": 2,
+    "answer": "同侧相减，异侧相加",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "回顾一下，圆内平行弦问题，核心就是垂径定理加勾股定理。",
+     "show": "圆内平行弦：垂径定理 + 勾股定理。"
+    },
+    {
+     "say": "同侧时两弦距离等于两个弦心距之差；如果两条弦在圆心两侧，就要相加，答案是十四。",
+     "show": "同侧：\\(d=r_1-r_2\\)；异侧：\\(d=r_1+r_2\\)。"
+    },
+    {
+     "say": "所以动笔之前，一定要先判断两条弦在圆心的同侧还是异侧。",
+     "show": "易错点：先判断同侧还是异侧。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "圆内平行弦：垂径定理 + 勾股定理"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "同侧相减，异侧相加"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OA = OB",
+   "a": "O",
+   "b": "A",
+   "c": "O",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OC = OD",
+   "a": "O",
+   "b": "C",
+   "c": "O",
+   "d": "D"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "OM ⊥ AB",
+   "a": "O",
+   "b": "M",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "ON ⊥ CD",
+   "a": "O",
+   "b": "N",
+   "c": "C",
+   "d": "D"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "O、M、N 共线",
+   "points": [
+    "O",
+    "M",
+    "N"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "M 是 AB 中点",
+   "point": "M",
+   "a": "A",
+   "b": "B"
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "O、A、B 不共线",
+   "points": [
+    "O",
+    "A",
+    "B"
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "⊙O 的半径为 13，弦 \\(AB\\parallel CD\\)，\\(AB=24\\)，\\(CD=10\\)，两弦在圆心同侧，求两弦之间的距离。",
+   "hint": "分别算两条弦的弦心距。",
+   "answer": "7（弦心距分别为 5 和 12，同侧相减）",
+   "seconds": 22,
+   "replay": "cond1",
+   "replayLabel": "看弦心距"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "⊙O 的半径为 10，弦 \\(AB=16\\)，\\(CD\\parallel AB\\)，若 CD 到圆心的距离为 8，求 CD 的长。",
+   "hint": "先用勾股定理求半弦长。",
+   "answer": "12（半弦 \\(=\\sqrt{10^2-8^2}=6\\)，弦长 12）",
+   "seconds": 22,
+   "replay": "cond2",
+   "replayLabel": "看弦心距与半弦"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "⊙O 的半径为 10，弦 \\(AB=16\\)，过圆心 O 作 AB 的垂线，垂足为 M，与圆交于点 P，求 PM 的长。",
+   "hint": "PM 等于半径减去弦心距。",
+   "answer": "4（\\(OP=10\\)，\\(OM=6\\)，\\(PM=10-6=4\\)）",
+   "seconds": 25,
+   "replay": "cond1",
+   "replayLabel": "连辅助线"
+  }
+ ],
+ "output": "g5-g5-20261025-185516-fc7216.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

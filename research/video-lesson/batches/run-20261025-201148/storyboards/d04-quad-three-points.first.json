@@ -1,0 +1,647 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-201259-8e8493",
+ "title": "求二次函数的表达式与顶点",
+ "subtitle": "交点式定式 · 公式法求顶点",
+ "problem": {
+  "text": "已知抛物线经过点 \\((-1,0)\\)、\\((3,0)\\)、\\((0,-3)\\)，求它的表达式和顶点坐标。",
+  "condition": "抛物线与 \\(x\\) 轴交于 \\((-1,0)\\)、\\((3,0)\\)，且过 \\((0,-3)\\)",
+  "note": "二次函数 · 求表达式与顶点",
+  "marks": [
+   {
+    "text": "求它的表达式和顶点坐标",
+    "style": "mark",
+    "figure": [
+     "P1",
+     "P2",
+     "P3"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.6
+    }
+   },
+   {
+    "text": "\\((0,-3)\\)",
+    "style": "wave",
+    "figure": [
+     "P3"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.5
+    }
+   },
+   {
+    "text": "经过点 \\((-1,0)\\)、\\((3,0)\\)",
+    "style": "wave",
+    "figure": [
+     "P1",
+     "P2"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 3,
+     "frac": 0.25
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -4,
+  "xMax": 6,
+  "yMin": -6,
+  "yMax": 8
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "这两个点有什么特点？",
+    "hint": "它们的纵坐标都是零",
+    "hintAfter": 3,
+    "answer": "它们都在 \\(x\\) 轴上",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "题目给了我们三个点的坐标，要求写出抛物线的表达式，再求顶点坐标。",
+     "show": "已知抛物线经过点 \\((-1,0)\\)、\\((3,0)\\)、\\((0,-3)\\)，求表达式和顶点坐标"
+    },
+    {
+     "say": "请看图形，这三个点都落在这条抛物线上。",
+     "show": "三个已知点都在抛物线上"
+    },
+    {
+     "say": "其中有两个点的纵坐标是零，它们正好在横轴上。",
+     "show": "\\((-1,0)\\)、\\((3,0)\\) 在 \\(x\\) 轴上"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 6,
+     "figure": [
+      "P1",
+      "P2",
+      "P3"
+     ],
+     "label": "先看这三个已知点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 三个已知点",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    },
+    {
+     "text": "② 两交点在轴上",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "见轴上两点，先想交点式"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "P1",
+     "points": [
+      {
+       "x": -1,
+       "y": 0,
+       "label": "A(-1,0)",
+       "dx": -6,
+       "dy": 38
+      }
+     ],
+     "sentence": 1
+    },
+    {
+     "type": "points",
+     "id": "P2",
+     "points": [
+      {
+       "x": 3,
+       "y": 0,
+       "label": "B(3,0)",
+       "dx": 12,
+       "dy": 38
+      }
+     ],
+     "sentence": 1
+    },
+    {
+     "type": "points",
+     "id": "P3",
+     "points": [
+      {
+       "x": 0,
+       "y": -3,
+       "label": "C(0,-3)",
+       "dx": -46,
+       "dy": -12
+      }
+     ],
+     "sentence": 1
+    },
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": 1,
+     "b": -2,
+     "c": -3,
+     "sentence": 2
+    }
+   ]
+  },
+  {
+   "id": "cond1",
+   "label": "设式",
+   "gap": {
+    "seconds": 8,
+    "label": "为什么可以设成交点式？",
+    "hint": "因为有两个点是抛物线与 x 轴的交点",
+    "hintAfter": 3,
+    "answer": "根已知，就写成 \\(a(x+1)(x-3)\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "既然有两个点和横轴相交，就可以用交点式来设表达式。",
+     "show": "有两个与 \\(x\\) 轴的交点，考虑交点式"
+    },
+    {
+     "say": "设 y 等于 a 乘以 x 加一的和，再乘以 x 减三的差。",
+     "show": "设 \\(y=a(x+1)(x-3)\\)"
+    },
+    {
+     "say": "这里的 a 是待定的系数，还要再找一个点把它确定下来。",
+     "show": "\\(a\\) 待定，需再代一个点"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 6,
+     "figure": [
+      "P1",
+      "P2"
+     ],
+     "label": "用这两个交点来设式"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 交点式",
+     "tone": "key",
+     "at": {
+      "section": "cond1",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 设交点式"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "设 \\(y=a(x+1)(x-3)\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "\\((-1,0),(3,0)\\) 是与 \\(x\\) 轴的交点"
+    }
+   ],
+   "figures": [],
+   "tones": [
+    {
+     "at": {
+      "section": "cond1",
+      "sentence": 1,
+      "frac": 0.3
+     },
+     "tone": "equal",
+     "figure": [
+      "P1",
+      "P2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond2",
+   "label": "定系数",
+   "gap": {
+    "seconds": 10,
+    "label": "把 \\((0,-3)\\) 代入能求出 a 吗？",
+    "hint": "右边乘起来是负三 a",
+    "hintAfter": 3,
+    "answer": "\\(a=1\\)",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "把第三个点零逗号负三代进去。",
+     "show": "代入 \\((0,-3)\\)"
+    },
+    {
+     "say": "左边是负三，右边是 a 乘一乘负三，也就是负三 a。",
+     "show": "\\(-3=a\\cdot 1\\cdot(-3)=-3a\\)"
+    },
+    {
+     "say": "所以 a 等于一，表达式就是 y 等于 x 平方减二 x 减三。",
+     "show": "\\(a=1\\)，\\(y=x^2-2x-3\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond2",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 6,
+     "figure": [
+      "P3"
+     ],
+     "label": "再代这个点求出 \\(a\\)"
+    }
+   ],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "代入 \\((0,-3)\\)：\\(a(0+1)(0-3)=-3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(-3a=-3\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(a=1\\)，\\(y=x^2-2x-3\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "vertex",
+   "label": "求顶点",
+   "gap": {
+    "seconds": 8,
+    "label": "顶点横坐标怎样算最快？",
+    "hint": "用公式 \\(x=-\\frac{b}{2a}\\)",
+    "hintAfter": 3,
+    "answer": "\\(x=1\\)，顶点 \\((1,-4)\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "现在来求顶点坐标，可以用顶点公式。",
+     "show": "用顶点公式求顶点"
+    },
+    {
+     "say": "横坐标 x 等于负的二 a 分之 b，就是二分之二，等于一。",
+     "show": "\\(x=-\\frac{b}{2a}=\\frac{2}{2}=1\\)"
+    },
+    {
+     "say": "把 x 等于一代回去，y 等于一减二减三，等于负四。",
+     "show": "\\(y=1^2-2\\times1-3=-4\\)"
+    },
+    {
+     "say": "所以顶点坐标是一逗号负四。",
+     "show": "顶点 \\((1,-4)\\)"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.2
+     },
+     "seconds": 6,
+     "figure": [
+      "PV"
+     ],
+     "label": "顶点就在这里"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 顶点",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "③ 求顶点"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=-\\dfrac{b}{2a}=\\dfrac{2}{2}=1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=1^2-2\\times1-3=-4\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "顶点 \\((1,-4)\\)"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "PV",
+     "points": [
+      {
+       "x": 1,
+       "y": -4,
+       "label": "V(1,-4)",
+       "dx": 16,
+       "dy": -18
+      }
+     ],
+     "sentence": 4
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 4,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "PV"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "check",
+   "label": "检验小结",
+   "gap": {
+    "seconds": 8,
+    "label": "对称轴为什么正好在两个交点的中间？",
+    "hint": "抛物线关于对称轴对称，两根被它平分",
+    "hintAfter": 3,
+    "answer": "所以对称轴是直线 \\(x=1\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "最后用图检验一下：两个交点连线的中点，横坐标是二分之负一加三，等于一。",
+     "show": "\\(\\frac{-1+3}{2}=1\\)"
+    },
+    {
+     "say": "它正好等于顶点的横坐标，说明抛物线关于直线 x 等于一对称。",
+     "show": "对称轴是直线 \\(x=1\\)"
+    },
+    {
+     "say": "所以表达式是 y 等于 x 平方减二 x 减三，顶点是一逗号负四。",
+     "show": "\\(y=x^2-2x-3\\)，顶点 \\((1,-4)\\)"
+    },
+    {
+     "say": "记住：知道两个与横轴的交点，优先用交点式。",
+     "show": "口诀：两点在轴上，优先交点式"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "check",
+      "sentence": 2,
+      "frac": 0.3
+     },
+     "seconds": 6,
+     "figure": [
+      "P1",
+      "P2",
+      "PV"
+     ],
+     "label": "顶点正落在两交点的正中间"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 对称轴",
+     "tone": "key",
+     "at": {
+      "section": "check",
+      "sentence": 2,
+      "frac": 0.3
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "对称轴 \\(x=\\frac{-1+3}{2}=1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(y=x^2-2x-3\\)，顶点 \\((1,-4)\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "两点在轴上 → 交点式"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "x=-1 时 y=0",
+   "expr": "(-1)**2-2*(-1)-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=3 时 y=0",
+   "expr": "3**2-2*3-3",
+   "expect": "0"
+  },
+  {
+   "type": "value_at",
+   "label": "x=0 时 y=-3",
+   "expr": "0**2-2*0-3",
+   "expect": "-3"
+  },
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标",
+   "expr": "1**2-2*1-3",
+   "expect": "-4"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "card": "parabola-vertex",
+   "params": {
+    "m": 1,
+    "n": 5
+   },
+   "stem": "已知抛物线与 \\(x\\) 轴交于 \\((1,0)\\)、\\((5,0)\\)，且过点 \\((0,5)\\)，求这条抛物线的顶点坐标。",
+   "hint": "顶点横坐标就是两个交点的中点",
+   "answer": "\\((3,-4)\\)。思路：设 \\(y=a(x-1)(x-5)\\)，代 \\((0,5)\\) 得 \\(a=1\\)，对称轴 \\(x=3\\)，回代得 \\(y=-4\\)。",
+   "seconds": 22,
+   "replay": "vertex",
+   "replayLabel": "看顶点公式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "card": "parabola-roots",
+   "params": {
+    "m": -3,
+    "n": 1
+   },
+   "stem": "已知抛物线 \\(y=(x+3)(x-1)\\)，求它与 \\(x\\) 轴交点的坐标。",
+   "hint": "与 \\(x\\) 轴相交时纵坐标等于零",
+   "answer": "\\((-3,0)\\)、\\((1,0)\\)。思路：令 \\(y=0\\)，得 \\(x+3=0\\) 或 \\(x-1=0\\)。",
+   "seconds": 22,
+   "replay": "cond1",
+   "replayLabel": "回顾交点式"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在原抛物线 \\(y=x^2-2x-3\\) 上再画一条直线 \\(y=-3\\)，求这条直线与抛物线的交点坐标。",
+   "hint": "令 \\(x^2-2x-3=-3\\)，先化简再解",
+   "answer": "\\((0,-3)\\)、\\((2,-3)\\)。思路：\\(x^2-2x=0\\)，得 \\(x=0\\) 或 \\(x=2\\)。",
+   "seconds": 24,
+   "replay": "cond2",
+   "replayLabel": "回看表达式"
+  }
+ ],
+ "output": "g5-g5-20261025-201259-8e8493.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

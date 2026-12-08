@@ -1,0 +1,489 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "parabola-vertex-yint",
+  "title": "已知顶点求 b、c 与 y 轴交点",
+  "subtitle": "顶点式 · 展开对照系数",
+  "problem": {
+    "text": "已知抛物线 \\( y=x^2+bx+c \\) 的顶点是 \\( (2,-1) \\)，求 \\( b \\)、\\( c \\) 的值以及它与 \\( y \\) 轴交点的坐标。",
+    "condition": "顶点 \\( (2,-1) \\)；求 \\( b,c \\) 及 \\( y \\) 轴交点",
+    "note": "二次函数 · 顶点式",
+    "marks": [
+      {
+        "text": "顶点是 \\( (2,-1) \\)",
+        "style": "wave",
+        "figure": ["vertex"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+      },
+      {
+        "text": "与 \\( y \\) 轴交点的坐标",
+        "style": "mark",
+        "figure": ["y-int"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.5}
+      }
+    ]
+  },
+  "figure": {"xMin": -1, "xMax": 5, "yMin": -2, "yMax": 8},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "看到“顶点”，应该先想到什么？",
+        "hint": "顶点式：y 等于 a 乘 x 减 h 的平方再加 k",
+        "hintAfter": 3,
+        "answer": "先写顶点式",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先读题：抛物线的解析式是 y 等于 x 平方加 b x 加 c，题目告诉我们顶点是二逗号负一。",
+          "show": "已知抛物线 \\( y=x^2+bx+c \\)，顶点是 \\( (2,-1) \\)。"
+        },
+        {
+          "say": "要求两件事：一是 b、c 的值，二是它与 y 轴交点的坐标。",
+          "show": "求 \\( b \\)、\\( c \\)，以及与 \\( y \\) 轴交点的坐标。"
+        },
+        {
+          "say": "看到顶点，马上想到顶点式，这是破题的入口。",
+          "show": "看到“顶点”，优先联想顶点式。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["curve", "vertex"],
+          "label": "先看抛物线的大致形状"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "开口向上",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.7}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：已知顶点 \\( (2,-1) \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "question",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "求 \\( b,c \\) 与 \\( y \\) 轴交点"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "看到顶点 → 想顶点式"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.8},
+          "tone": "right",
+          "figure": ["vertex"]
+        }
+      ],
+      "figures": [
+        {"type": "parabola", "id": "curve", "base": "none", "a": 1, "b": -4, "c": 3},
+        {
+          "type": "points",
+          "id": "vertex",
+          "points": [{"x": 2, "y": -1, "label": "V(2,-1)", "dx": 10, "dy": -18}]
+        },
+        {
+          "type": "points",
+          "id": "y-int",
+          "points": [{"x": 0, "y": 3, "label": "P", "dx": -12, "dy": 10}]
+        }
+      ]
+    },
+    {
+      "id": "vertex",
+      "label": "顶点式",
+      "gap": {
+        "seconds": 8,
+        "label": "顶点式展开后，b、c 分别是多少？",
+        "hint": "先把 x 减二的平方展开",
+        "hintAfter": 3,
+        "answer": "b 等于负四，c 等于三",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "因为顶点是二逗号负一，我们可以把抛物线写成顶点式：y 等于 x 减二的平方再减一。",
+          "show": "顶点式：\\( y=(x-2)^2-1 \\)。"
+        },
+        {
+          "say": "把它展开，得到 y 等于 x 平方减四 x 加三，对照原式就能读出 b 等于负四，c 等于三。",
+          "show": "展开：\\( y=x^2-4x+3 \\)，所以 \\( b=-4,\\ c=3 \\)。"
+        },
+        {
+          "say": "这里 a 等于一，开口向上，顶点式里的减一就是顶点的纵坐标。",
+          "show": "\\( a=1>0 \\)，顶点纵坐标为 \\( -1 \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "vertex", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["curve", "vertex"],
+          "label": "盯住顶点，先写顶点式"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "顶点式",
+          "tone": "key",
+          "at": {"section": "vertex", "sentence": 1, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "设 \\( y=(x-2)^2-1 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "展开得 \\( y=x^2-4x+3 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "\\( b=-4,\\ c=3 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "\\( a=1>0 \\) 开口向上"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "vertex", "sentence": 2, "frac": 0.5},
+          "tone": "right",
+          "figure": ["vertex"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "yint",
+      "label": "y 轴交点",
+      "gap": {
+        "seconds": 8,
+        "label": "为什么令 x 等于零就能求 y 轴交点？",
+        "hint": "y 轴上的点横坐标都是零",
+        "hintAfter": 3,
+        "answer": "因为 y 轴上 x 等于零，代入得 y 等于三",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "题目还问与 y 轴交点的坐标。与 y 轴相交，就是让 x 等于零。",
+          "show": "令 \\( x=0 \\)，求 \\( y \\)。"
+        },
+        {
+          "say": "把 x 等于零代入 y 等于 x 平方减四 x 加三，得到 y 等于三。",
+          "show": "\\( y=0^2-4\\times0+3=3 \\)。"
+        },
+        {
+          "say": "所以与 y 轴交点的坐标是零逗号三，图上就是点 P。",
+          "show": "交点为 \\( (0,3) \\)，即点 \\( P \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "yint", "sentence": 3, "frac": 0.4},
+          "seconds": 5,
+          "figure": ["y-int", "curve"],
+          "label": "看点 P 落在 y 轴上"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "y 轴交点",
+          "tone": "key",
+          "at": {"section": "yint", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "与 \\( y \\) 轴相交：令 \\( x=0 \\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\( y=0^2-4\\times0+3=3 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "交点为 \\( (0,3) \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "y 轴上的点：\\( x=0 \\)"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "yint", "sentence": 3, "frac": 0.5},
+          "tone": "equal",
+          "figure": ["y-int"]
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "graph",
+      "label": "看图象",
+      "gap": {
+        "seconds": 8,
+        "label": "对称轴和顶点横坐标有什么关系？",
+        "hint": "对称轴一定穿过顶点",
+        "hintAfter": 3,
+        "answer": "对称轴是 x 等于二，正好过顶点",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "我们把解析式写成 y 等于 x 减二的平方再减一，可以看到抛物线开口向上，对称轴是直线 x 等于二。",
+          "show": "\\( y=(x-2)^2-1 \\)，对称轴 \\( x=2 \\)。"
+        },
+        {
+          "say": "它和 x 轴也有两个交点，分别是 A 一逗号零和 B 三逗号零；这两个点等会儿拓展题会用到。",
+          "show": "与 \\( x \\) 轴交于 \\( A(1,0) \\)、\\( B(3,0) \\)。"
+        },
+        {
+          "say": "现在图上顶点、y 轴交点和两个 x 轴交点都齐了，检查一下：顶点二逗号负一，y 轴交点零逗号三，关系一致。",
+          "show": "顶点 \\( (2,-1) \\)，\\( y \\) 轴交点 \\( (0,3) \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "graph", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve", "vertex"],
+          "label": "看对称轴穿过顶点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两个交点",
+          "tone": "key",
+          "at": {"section": "graph", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "配方：\\( y=(x-2)^2-1 \\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "对称轴 \\( x=2 \\)，开口向上"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "与 \\( x \\) 轴交点 \\( A(1,0),B(3,0) \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "顶点、交点互相对照"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "graph", "sentence": 2, "frac": 0.5},
+          "tone": "equal",
+          "figure": ["x-roots"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "x-roots",
+          "points": [
+            {"x": 1, "y": 0, "label": "A", "dx": -8, "dy": -18},
+            {"x": 3, "y": 0, "label": "B", "dx": 8, "dy": -18}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 8,
+        "label": "这节课最关键的一步是什么？",
+        "hint": "把顶点条件翻译成顶点式",
+        "hintAfter": 3,
+        "answer": "由顶点写顶点式，再展开对照系数",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "回顾一下：已知顶点，先写顶点式，再展开对照系数，b 和 c 就出来了。",
+          "show": "已知顶点 → 顶点式 → 展开定系数。"
+        },
+        {
+          "say": "求 y 轴交点，记住令 x 等于零；求 x 轴交点，就令 y 等于零。",
+          "show": "y 轴交点：\\( x=0 \\)；x 轴交点：\\( y=0 \\)。"
+        },
+        {
+          "say": "所以本题答案是 b 等于负四，c 等于三，与 y 轴交于零逗号三。",
+          "show": "\\( b=-4,\\ c=3 \\)，交点为 \\( (0,3) \\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 1, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["curve", "vertex", "y-int"],
+          "label": "图、式、点对上了吗"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "先顶点式",
+          "tone": "key",
+          "at": {"section": "summary", "sentence": 1, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "② 方法：顶点 → 顶点式"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "side",
+          "text": "y 轴令 \\( x=0 \\)；x 轴令 \\( y=0 \\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\( b=-4,\\ c=3 \\)，交点 \\( (0,3) \\)"
+        }
+      ],
+      "tones": [],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {"type": "value_at", "label": "b=-4", "expr": "-2*2", "expect": "-4"},
+    {"type": "value_at", "label": "c=3", "expr": "(-1)+(4)**2/(4*1)", "expect": "3"},
+    {"type": "value_at", "label": "y 轴交点纵坐标", "expr": "0**2-4*0+3", "expect": "3"}
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "抛物线 \\( y=x^2+bx+c \\) 的顶点是 \\( (3,2) \\)，求 \\( b \\)、\\( c \\) 的值。",
+      "hint": "先写顶点式 y 等于 x 减三的平方再加二，再展开。",
+      "answer": "b=-6，c=11。顶点式展开后对照系数。",
+      "seconds": 22,
+      "replay": "vertex",
+      "replayLabel": "回看顶点式",
+      "card": "parabola-vertex",
+      "params": {"m": 3, "n": 2}
+    },
+    {
+      "kind": "variant",
+      "operator": "weaken",
+      "stem": "已知抛物线 \\( y=x^2+bx+c \\) 经过点 \\( (0,3) \\)，且对称轴是直线 \\( x=2 \\)，求 \\( b \\)、\\( c \\) 的值。",
+      "hint": "对称轴公式是 x 等于负 b 除以二 a。",
+      "answer": "b=-4，c=3。由对称轴得 b=-4，再代入点求 c。",
+      "seconds": 22,
+      "replay": "vertex",
+      "replayLabel": "回看对称轴"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "抛物线 \\( y=x^2-4x+3 \\) 与 \\( x \\) 轴交于 \\( A \\)、\\( B \\) 两点，与 \\( y \\) 轴交于 \\( C \\)，求 \\( \\triangle ABC \\) 的面积。",
+      "hint": "先求出 A、B、C 的坐标，再找底和高。",
+      "answer": "A(1,0)，B(3,0)，C(0,3)，底 AB=2，高 3，面积 3。",
+      "seconds": 22,
+      "replay": "graph",
+      "replayLabel": "看交点"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "note": "G5 加压题库：20 道更难的中考常见题（圆 6 / 二次函数综合 6 / 含参分类讨论 4 / 几何综合 4）。known_answer 只用于事后人工核对，不发给模型。",
+  "problems": [
+    {
+      "id": "c01-circle-chord",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "⊙O 的半径为 5，弦 AB=8，求圆心 O 到弦 AB 的距离。",
+      "known_answer": "作 OC⊥AB 于 C，AC=4，OC=√(25-16)=3。"
+    },
+    {
+      "id": "c02-circle-tangent",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "PA 切 ⊙O 于点 A，PA=4，PO=5，求 ⊙O 的半径。",
+      "known_answer": "切线垂直于过切点的半径，∠OAP=90°，r=OA=√(25-16)=3。"
+    },
+    {
+      "id": "c03-circle-diameter-angle",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "AB 是 ⊙O 的直径，点 C 在 ⊙O 上，∠ABC=35°，求 ∠BAC 的度数。",
+      "known_answer": "直径所对的圆周角是 90°，∠ACB=90°，∠BAC=90°-35°=55°。"
+    },
+    {
+      "id": "c04-circle-arc-area",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "⊙O 的半径为 6，圆心角 ∠AOB=60°，求弧 AB 的长度和扇形 AOB 的面积（结果保留 π）。",
+      "known_answer": "弧长 = 2π，扇形面积 = 6π。"
+    },
+    {
+      "id": "c05-circle-incircle",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "在 Rt△ABC 中，∠C=90°，AC=3，BC=4，⊙O 是 △ABC 的内切圆，求 ⊙O 的半径。",
+      "known_answer": "AB=5，r=(AC+BC-AB)/2=(3+4-5)/2=1。"
+    },
+    {
+      "id": "c06-circle-two-chords",
+      "type": "圆",
+      "grade": "九年级",
+      "problem": "⊙O 的半径为 10，弦 AB∥CD，AB=16，CD=12，且两条弦在圆心同侧，求两弦之间的距离。",
+      "known_answer": "到 AB 的距离 6，到 CD 的距离 8，同侧相减得 2。"
+    },
+    {
+      "id": "c07-quad-through-two-points",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=x^2+bx+c 经过点 A(1,0)、B(3,0)，求 b、c 的值及顶点坐标。",
+      "known_answer": "y=x^2-4x+3，b=-4，c=3，顶点 (2,-1)。"
+    },
+    {
+      "id": "c08-quad-triangle-area",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=-x^2+2x+3 与 x 轴交于 A、B 两点，顶点为 C，求三角形 ABC 的面积。",
+      "known_answer": "A(-1,0)、B(3,0)、C(1,4)，面积 = 1/2×4×4 = 8。"
+    },
+    {
+      "id": "c09-quad-area-unknown",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=x^2-2x-3 与 x 轴交于 A、B 两点，点 P 在抛物线上，且三角形 PAB 的面积为 8，求点 P 的纵坐标。",
+      "known_answer": "AB=4，高为 4，所以 P 的纵坐标为 4 或 -4。"
+    },
+    {
+      "id": "c10-quad-profit",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "某商品成本每件 20 元，售价为 x 元时每天可卖出 (80-x) 件。求售价定为多少元时每天利润最大，最大利润是多少。",
+      "known_answer": "利润 W=(x-20)(80-x)=-x^2+100x-1600，x=50 时最大，最大利润 900 元。"
+    },
+    {
+      "id": "c11-quad-line-param",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "抛物线 y=x^2-2x+3 与直线 y=x+m 有两个不同的交点，求 m 的取值范围。",
+      "known_answer": "x^2-3x+3-m=0，Δ=4m-3>0，所以 m>3/4。"
+    },
+    {
+      "id": "c12-quad-translate",
+      "type": "函数",
+      "grade": "九年级",
+      "problem": "把抛物线 y=x^2 先向右平移 2 个单位，再向上平移 3 个单位，求平移后抛物线的表达式，以及它与 y 轴交点的坐标。",
+      "known_answer": "y=(x-2)^2+3，与 y 轴交于 (0,7)。"
+    },
+    {
+      "id": "c13-eq-param-roots",
+      "type": "代数",
+      "grade": "九年级",
+      "problem": "已知关于 x 的方程 (m-1)x^2-2x+1=0 有两个实数根，求 m 的取值范围。",
+      "known_answer": "m≠1 且 Δ=4-4(m-1)≥0，所以 m≤2 且 m≠1。"
+    },
+    {
+      "id": "c14-linear-quadrant",
+      "type": "代数",
+      "grade": "八年级",
+      "problem": "一次函数 y=(2m-3)x+m-1 的图象经过第一、二、四象限，求 m 的取值范围。",
+      "known_answer": "斜率小于 0 得 m<3/2，截距大于 0 得 m>1，所以 1<m<3/2。"
+    },
+    {
+      "id": "c15-eq-positive-roots",
+      "type": "代数",
+      "grade": "九年级",
+      "problem": "关于 x 的方程 x^2-2x+m=0 的两个实数根都是正数，求 m 的取值范围。",
+      "known_answer": "Δ=4-4m≥0 得 m≤1；两根和 2>0；两根积 m>0，所以 0<m≤1。"
+    },
+    {
+      "id": "c16-inverse-param",
+      "type": "代数",
+      "grade": "九年级",
+      "problem": "反比例函数 y=(k-1)/x 的图象在每个象限内，y 随 x 的增大而减小，求 k 的取值范围。",
+      "known_answer": "k-1>0，所以 k>1。"
+    },
+    {
+      "id": "c17-trapezoid-midline",
+      "type": "几何",
+      "grade": "八年级",
+      "problem": "梯形 ABCD 中，AD∥BC，AD=4，BC=10，E、F 分别是 AB、CD 的中点，求 EF 的长。",
+      "known_answer": "梯形中位线等于两底和的一半，EF=(4+10)/2=7。"
+    },
+    {
+      "id": "c18-double-median",
+      "type": "几何",
+      "grade": "八年级",
+      "problem": "在 △ABC 中，AB=5，AC=3，AD 是 BC 边上的中线，求 AD 的取值范围。",
+      "known_answer": "倍长中线构造三角形，2<2AD<8，所以 1<AD<4。"
+    },
+    {
+      "id": "c19-angle-bisector",
+      "type": "几何",
+      "grade": "八年级",
+      "problem": "在 △ABC 中，∠ABC 与 ∠ACB 的平分线交于点 I，∠A=80°，求 ∠BIC 的度数。",
+      "known_answer": "∠BIC=90°+∠A/2=130°。"
+    },
+    {
+      "id": "c20-right-altitude",
+      "type": "几何",
+      "grade": "九年级",
+      "problem": "在 Rt△ABC 中，∠C=90°，CD⊥AB 于点 D，AC=3，BC=4，求 CD 的长。",
+      "known_answer": "AB=5，用面积法 CD=AC×BC/AB=12/5=2.4。"
+    }
+  ]
+}

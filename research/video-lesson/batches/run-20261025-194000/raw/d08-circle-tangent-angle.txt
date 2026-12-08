@@ -1,0 +1,549 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "tangent-radius-aperture",
+  "title": "切线长定理与直角三角形",
+  "subtitle": "两条切线 · 一个等边三角形",
+  "problem": {
+    "text": "PA、PB 分别切 ⊙O 于 A、B 两点，\\(\\angle APB=60^\\circ\\)，\\(PA=3\\)。求 ⊙O 的半径和 \\(\\angle AOB\\) 的度数。",
+    "condition": "PA、PB 为切线，\\(\\angle APB=60^\\circ\\)，\\(PA=3\\)",
+    "note": "几何题 · 切线长定理",
+    "marks": [
+      {
+        "text": "PA、PB 分别切 ⊙O 于 A、B 两点",
+        "style": "wave",
+        "figure": ["PA", "PB", "A", "B", "O"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "\\(\\angle APB=60^\\circ\\)",
+        "style": "mark",
+        "figure": ["angle-p"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.35}
+      },
+      {
+        "text": "\\(PA=3\\)",
+        "style": "wave",
+        "figure": ["PA"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.65}
+      },
+      {
+        "text": "\\(\\angle AOB\\)",
+        "style": "mark",
+        "figure": ["OA", "OB"],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.85}
+      }
+    ]
+  },
+  "figure": {"xMin": -2, "xMax": 5, "yMin": -3, "yMax": 3},
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "图中哪两条线段是半径？",
+        "hint": "从圆心连到切点",
+        "hintAfter": 3,
+        "answer": "OA 和 OB",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看题：PA、PB 分别切圆 O 于 A、B 两点，这两条都是切线。",
+          "show": "PA、PB 分别切 ⊙O 于 A、B 两点。"
+        },
+        {
+          "say": "再看已知：角 APB 等于六十度，PA 等于三。要求的是半径和角 AOB。",
+          "show": "已知 \\(\\angle APB=60^\\circ\\)，\\(PA=3\\)；求半径和 \\(\\angle AOB\\)。"
+        },
+        {
+          "say": "先把图补齐：圆心 O、切点 A、B 和点 P 连起来，两条切线画出来。",
+          "show": "如图，画出 ⊙O、点 P 以及切线 PA、PB。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["PA", "PB", "A", "B", "O"],
+          "label": "两条切线，两个切点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两条切线",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题 · 标已知"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "已知：\\(\\angle APB=60^\\circ\\)，\\(PA=3\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "见切线，先连半径"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "O", "type": "point", "x": 0, "y": 0, "label": "O", "sentence": 1},
+            {"id": "P", "type": "point", "x": 3.464101615, "y": 0, "label": "P", "sentence": 1},
+            {"id": "A", "type": "point", "x": 0.866025404, "y": 1.5, "label": "A", "sentence": 1},
+            {"id": "B", "type": "point", "x": 0.866025404, "y": -1.5, "label": "B", "sentence": 1},
+            {"id": "circleO", "type": "circle", "center": "O", "through": "A", "label": "⊙O", "sentence": 1},
+            {"id": "PA", "type": "segment", "a": "P", "b": "A", "sentence": 1},
+            {"id": "PB", "type": "segment", "a": "P", "b": "B", "sentence": 1},
+            {"id": "angle-p", "type": "angle", "atPoint": "P", "from": "A", "to": "B", "label": "60°", "radius": 0.9, "sentence": 2},
+            {"id": "OA", "type": "segment", "a": "O", "b": "A", "sentence": 2},
+            {"id": "OB", "type": "segment", "a": "O", "b": "B", "sentence": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond1",
+      "label": "切线性质",
+      "gap": {
+        "seconds": 8,
+        "label": "切线 PA 与半径 OA 有什么位置关系？",
+        "hint": "切线的性质",
+        "hintAfter": 3,
+        "answer": "OA⊥PA，同理 OB⊥PB",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "切线有一个关键性质：切线垂直于过切点的半径。",
+          "show": "切线性质：\\(OA\\perp PA\\)，\\(OB\\perp PB\\)。"
+        },
+        {
+          "say": "所以角 OAP 和角 OBP 都是九十度。",
+          "show": "\\(\\angle OAP=\\angle OBP=90^\\circ\\)。"
+        },
+        {
+          "say": "看四边形 AOBP，它已经有了两个直角，这对求角 AOB 很关键。",
+          "show": "四边形 AOBP 中已有两个直角。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["OA", "PA", "OB", "PB"],
+          "label": "半径与切线垂直"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两个直角",
+          "tone": "key",
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(OA\\perp PA\\)，\\(OB\\perp PB\\)",
+          "figure": ["OA", "PA", "OB", "PB"]
+        },
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "依据：切线垂直于过切点的半径"
+        },
+        {
+          "sentence": 1,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "两个直角是突破口"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond1", "sentence": 1, "frac": 0.5},
+          "tone": "right",
+          "figure": ["right-a", "right-b", "OA", "OB", "PA", "PB"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "right-a", "type": "rightAngle", "atPoint": "A", "from": "O", "to": "P", "sentence": 1},
+            {"id": "right-b", "type": "rightAngle", "atPoint": "B", "from": "O", "to": "P", "sentence": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cond2",
+      "label": "等边三角形",
+      "gap": {
+        "seconds": 8,
+        "label": "△APB 是什么特殊三角形？",
+        "hint": "PA=PB，且顶角是 60°",
+        "hintAfter": 3,
+        "answer": "等边三角形，所以 OP 平分∠APB",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "由切线长定理，PA 等于 PB，都等于三。",
+          "show": "切线长定理：\\(PA=PB=3\\)。"
+        },
+        {
+          "say": "我们连一下 AB，看看三角形 APB。因为角 APB 等于六十度，所以它是等边三角形。",
+          "show": "\\(\\triangle APB\\) 中，\\(PA=PB=3\\)，\\(\\angle APB=60^\\circ\\)，所以 \\(\\triangle APB\\) 是等边三角形。"
+        },
+        {
+          "say": "再连一下 OP，它平分角 APB，所以角 APO 和角 BPO 都等于三十度。",
+          "show": "OP 平分 \\(\\angle APB\\)，\\(\\angle APO=\\angle BPO=30^\\circ\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["PA", "PB", "AB"],
+          "label": "连 AB，看等边三角形"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "等边三角",
+          "tone": "key",
+          "at": {"section": "cond2", "sentence": 2, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(PA=PB=3\\)",
+          "figure": ["PA", "PB", "tick-pa", "tick-pb"]
+        },
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "依据：切线长定理"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(\\triangle APB\\) 为等边三角形",
+          "figure": ["PA", "PB", "AB"]
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "依据：\\(PA=PB\\)，\\(\\angle APB=60^\\circ\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 2,
+          "region": "main",
+          "text": "\\(OP\\) 平分 \\(\\angle APB\\)，\\(\\angle APO=\\angle BPO=30^\\circ\\)",
+          "figure": ["OP", "angle-apo", "angle-bpo"]
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "依据：等腰三角形三线合一"
+        },
+        {
+          "sentence": 2,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "60° + 等腰 ⇒ 等边"
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "cond2", "sentence": 1, "frac": 0.5},
+          "tone": "equal",
+          "figure": ["PA", "PB", "tick-pa", "tick-pb"]
+        },
+        {
+          "at": {"section": "cond2", "sentence": 3, "frac": 0.45},
+          "tone": "angle",
+          "figure": ["angle-apo", "angle-bpo"]
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "tick-pa", "type": "ticks", "from": "P", "to": "A", "count": 1, "sentence": 1},
+            {"id": "tick-pb", "type": "ticks", "from": "P", "to": "B", "count": 1, "sentence": 1},
+            {"id": "AB", "type": "segment", "a": "A", "b": "B", "aux": true, "sentence": 2},
+            {"id": "OP", "type": "segment", "a": "O", "b": "P", "aux": true, "sentence": 3},
+            {"id": "angle-apo", "type": "angle", "atPoint": "P", "from": "A", "to": "O", "label": "30°", "radius": 0.7, "sentence": 3},
+            {"id": "angle-bpo", "type": "angle", "atPoint": "P", "from": "O", "to": "B", "label": "30°", "radius": 0.7, "sentence": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calc",
+      "label": "求半径",
+      "gap": {
+        "seconds": 8,
+        "label": "在 Rt△OAP 中，怎样求半径 OA？",
+        "hint": "∠APO=30°，PA 是邻边",
+        "hintAfter": 3,
+        "answer": "tan30°=OA/PA，得 OA=√3",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "现在看直角三角形 OAP，角 APO 是三十度，PA 是三。",
+          "show": "在 \\(Rt\\triangle OAP\\) 中，\\(\\angle APO=30^\\circ\\)，\\(PA=3\\)。"
+        },
+        {
+          "say": "半径 OA 是三十度角的对边，PA 是邻边，所以用正切。",
+          "show": "\\(\\tan30^\\circ=\\dfrac{OA}{PA}\\)。"
+        },
+        {
+          "say": "代入得 OA 等于三乘三分之根号三，也就是根号三。",
+          "show": "\\(OA=3\\cdot\\dfrac{\\sqrt3}{3}=\\sqrt3\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "calc", "sentence": 1, "frac": 0.6},
+          "seconds": 6,
+          "figure": ["OA", "PA", "P"],
+          "label": "锁定这个直角三角形"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "半径根三",
+          "tone": "key",
+          "at": {"section": "calc", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "在 \\(Rt\\triangle OAP\\) 中，\\(\\tan30^\\circ=\\dfrac{OA}{PA}\\)",
+          "figure": ["OA", "PA", "P"]
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(OA=\\sqrt3\\)，即半径为 \\(\\sqrt3\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "warn",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "tan 是对边比邻边，别用反"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "angle",
+      "label": "求圆心角",
+      "gap": {
+        "seconds": 8,
+        "label": "∠AOB 和 ∠APB 有什么数量关系？",
+        "hint": "四边形 AOBP 内角和 360°，已有两个直角",
+        "hintAfter": 3,
+        "answer": "∠AOB+∠APB=180°，所以 ∠AOB=120°",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "最后求角 AOB。看四边形 AOBP，它有两个直角，内角和是三百六十度。",
+          "show": "四边形 AOBP 中，\\(\\angle OAP=\\angle OBP=90^\\circ\\)。"
+        },
+        {
+          "say": "所以角 AOB 加角 APB 等于一百八十度。",
+          "show": "\\(\\angle AOB+\\angle APB=180^\\circ\\)。"
+        },
+        {
+          "say": "角 APB 是六十度，因此角 AOB 等于一百二十度。",
+          "show": "\\(\\angle AOB=180^\\circ-60^\\circ=120^\\circ\\)。"
+        },
+        {
+          "say": "所以半径是根号三，角 AOB 是一百二十度。",
+          "show": "答：半径 \\(\\sqrt3\\)，\\(\\angle AOB=120^\\circ\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "angle", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["OA", "OB", "right-a", "right-b"],
+          "label": "两个直角撑起四边形"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两角互补",
+          "tone": "key",
+          "at": {"section": "angle", "sentence": 3, "frac": 0.5}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "四边形 AOBP 内角和 \\(360^\\circ\\)，已有两个直角"
+        },
+        {
+          "sentence": 2,
+          "kind": "calc",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\angle AOB+\\angle APB=180^\\circ\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(\\angle AOB=180^\\circ-60^\\circ=120^\\circ\\)",
+          "figure": ["angle-aob", "angle-p"]
+        },
+        {
+          "sentence": 4,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "答：半径 \\(\\sqrt3\\)，\\(\\angle AOB=120^\\circ\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "tip",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "两直角 ⇒ 另两角互补"
+        }
+      ],
+      "figures": [
+        {
+          "type": "construction",
+          "objects": [
+            {"id": "angle-aob", "type": "angle", "atPoint": "O", "from": "B", "to": "A", "label": "120°", "radius": 0.8, "sentence": 3}
+          ]
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "PA、PB 分别切 ⊙O 于 A、B 两点，∠APB=60°，PA=6。求 ⊙O 的半径和 ∠AOB 的度数。",
+      "hint": "先想切线长定理，再找 30° 的直角三角形。",
+      "answer": "半径 2√3，∠AOB=120°。OP 平分 60° 得 30°，r=PA·tan30°=6×√3/3=2√3。",
+      "seconds": 22,
+      "replay": "cond2",
+      "replayLabel": "回看等边三角形与 30°"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "PA、PB 分别切 ⊙O 于 A、B 两点，∠AOB=120°，⊙O 的半径为 √3。求 PA 和 ∠APB。",
+      "hint": "四边形 AOBP 中两个直角，先求 ∠APB。",
+      "answer": "PA=3，∠APB=60°。由两直角得 ∠APB=180°−120°=60°，Rt△OAP 中 PA=OA/tan30°=3。",
+      "seconds": 24,
+      "replay": "cond1",
+      "replayLabel": "回看切线垂直"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "原题中，连接 OP 交 AB 于 C。若 PA=3，∠APB=60°，求 OC。",
+      "hint": "先看等边三角形 APB 的高 PC。",
+      "answer": "OC=√3/2。△APB 等边，PC=3√3/2；OP=2√3，所以 OC=OP−PC=√3/2。",
+      "seconds": 26,
+      "replay": "cond2",
+      "replayLabel": "回看 OP 与 AB"
+    }
+  ],
+  "checks": [
+    {"type": "geom", "op": "equal_length", "label": "PA = PB", "a": "P", "b": "A", "c": "P", "d": "B"},
+    {"type": "geom", "op": "perpendicular", "label": "OA ⊥ PA", "a": "O", "b": "A", "c": "P", "d": "A"},
+    {"type": "geom", "op": "perpendicular", "label": "OB ⊥ PB", "a": "O", "b": "B", "c": "P", "d": "B"},
+    {"type": "geom", "op": "angle", "label": "∠APB = 60°", "at": "P", "from": "A", "to": "B", "expect": 60},
+    {"type": "geom", "op": "angle", "label": "∠AOB = 120°", "at": "O", "from": "A", "to": "B", "expect": 120},
+    {"type": "geom", "op": "equal_length", "label": "OA = OB", "a": "O", "b": "A", "c": "O", "d": "B"},
+    {"type": "geom", "op": "nondegenerate", "label": "A、B、P 不共线", "points": ["A", "B", "P"]}
+  ]
+}

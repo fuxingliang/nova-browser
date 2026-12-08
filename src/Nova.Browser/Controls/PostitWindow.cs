@@ -39,7 +39,10 @@ public sealed class PostitWindow : Window
     private double _scale = 1.0;
     private double _dpiScale = 1.0; // 显示器 DPI 缩放：物理像素 → WPF DIP（仅整页截图无选区尺寸时用）
     private bool _dragging;
-    private Point _dragStart;
+    private Point _dragScreen;      // 鼠标拖拽：上一帧指针的屏幕坐标
+    private Point _touchScreen;     // 触摸：上一帧触点的屏幕坐标
+    private bool _touchOnToolbar;   // 这一指按在工具条上：点按钮时不许把贴图挪走
+    private StackPanel _toolbar = null!;
 
     public PostitWindow(BitmapSource source, double? dipWidth = null, double? dipHeight = null)
     {
@@ -91,6 +94,28 @@ public sealed class PostitWindow : Window
         grid.Children.Add(_image);
         grid.Children.Add(_ink);
 
+        // 右下角拖拽柄：鼠标拖动改变贴图大小（等比），触摸屏双指捏合也走同一套 _scale
+        var gripHost = new Border
+        {
+            Width = 18,
+            Height = 18,
+            Background = new SolidColorBrush(Color.FromArgb(0x55, 0x2A, 0x34, 0x40)),
+            CornerRadius = new CornerRadius(3),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 3, 3),
+            ToolTip = "拖动改大小"
+        };
+        var grip = new Thumb
+        {
+            Background = Brushes.Transparent,
+            Cursor = Cursors.SizeNWSE,
+            ToolTip = "拖动改大小"
+        };
+        grip.DragDelta += OnResizeDrag;
+        gripHost.Child = grip;
+        grid.Children.Add(gripHost);
+
         var border = new Border
         {
             Background = new SolidColorBrush(Color.FromRgb(0x10, 0x15, 0x1A)),
@@ -102,7 +127,7 @@ public sealed class PostitWindow : Window
         };
 
         // ---- 底部工具条（Snipaste 风格：截图下方一排实用按钮） ----
-        var toolbar = new StackPanel
+        _toolbar = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Background = new SolidColorBrush(Color.FromRgb(0x17, 0x1D, 0x24)),
@@ -120,23 +145,37 @@ public sealed class PostitWindow : Window
         _drawButton = MakeToolButton("\uE70F", "写字");
         _drawButton.Checked += (_, _) => EnterDrawing();
         _drawButton.Unchecked += (_, _) => ExitDrawing();
-        toolbar.Children.Add(pinButton);
-        toolbar.Children.Add(MakeToolButton("\uE74E", "存盘", () => Save()));
-        toolbar.Children.Add(MakeToolButton("\uE8C8", "复制", () => Copy()));
-        toolbar.Children.Add(_drawButton);
-        toolbar.Children.Add(MakeToolButton("\uE711", "关闭", () => Close()));
+        _toolbar.Children.Add(pinButton);
+        _toolbar.Children.Add(MakeToolButton("\uE74E", "存盘", () => Save()));
+        _toolbar.Children.Add(MakeToolButton("\uE8C8", "复制", () => Copy()));
+        _toolbar.Children.Add(_drawButton);
+        _toolbar.Children.Add(MakeToolButton("\uE711", "关闭", () => Close()));
 
         var dock = new DockPanel();
         DockPanel.SetDock(border, Dock.Top);
-        DockPanel.SetDock(toolbar, Dock.Bottom);
+        DockPanel.SetDock(_toolbar, Dock.Bottom);
         dock.Children.Add(border);
-        dock.Children.Add(toolbar);
+        dock.Children.Add(_toolbar);
         Content = dock;
 
         _image.MouseLeftButtonDown += OnDragStart;
         _image.MouseMove += OnDragMove;
         _image.MouseLeftButtonUp += OnDragEnd;
         _image.MouseWheel += OnZoom;
+
+        // 触摸屏：单指拖动 / 双指捏合缩放（鼠标仍走上面的拖拽和滚轮，两条路共享 _scale）
+        // 统一以窗口为坐标容器，并记录触点屏幕坐标：窗口一移动，窗口内坐标就变，
+        // 用窗口坐标做差值会"自己追自己"，在一体机上表现为贴图左右乱跳。
+        IsManipulationEnabled = true;
+        ManipulationStarting += (_, e) => e.ManipulationContainer = this;
+        ManipulationStarted += (_, e) =>
+        {
+            _dragging = false;
+            _touchOnToolbar = HitToolbar(e.ManipulationOrigin);
+            _touchScreen = ScreenDip(e.ManipulationOrigin);
+        };
+        ManipulationDelta += OnManipulate;
+        ManipulationCompleted += (_, _) => _touchOnToolbar = false;
 
         // 窗口任意位置点击都激活贴图（可接收键盘 Esc 删除），包括工具条按钮
         PreviewMouseLeftButtonDown += (_, _) => OnActivateForKeyboard(this, null!);
@@ -183,20 +222,34 @@ public sealed class PostitWindow : Window
         Activate();
     }
 
-    /// <summary>贴到鼠标附近（截图完成后光标就在截图区域旁），并保证不超出工作区。</summary>
+    /// <summary>贴到鼠标附近（截图完成后光标就在截图区域旁），并保证不超出工作区。
+    /// GetCursorPos 给的是物理像素，Left/Top 是 WPF DIP，150% 缩放下要先换算。</summary>
     private void PositionNearCursor()
     {
         GetCursorPos(out var pt);
         const int offset = 14;
+        var scale = SystemDpiScale();
         var w = Math.Max(_image.Width + 4, ToolbarWidth);   // 窗口实际宽可能被工具条撑大
         var h = _image.Height;
         var wa = SystemParameters.WorkArea;
-        double x = pt.X + offset;
-        double y = pt.Y + offset;
+        double x = pt.X / scale + offset;
+        double y = pt.Y / scale + offset;
         if (x + w > wa.Right) x = wa.Right - w - offset;
         if (y + h > wa.Bottom) y = wa.Bottom - h - offset;
         Left = Math.Max(wa.Left, x);
         Top = Math.Max(wa.Top, y);
+    }
+
+    /// <summary>系统 DPI 缩放（物理像素 ÷ DIP）：虚拟屏幕物理宽 ÷ WPF 虚拟屏幕宽。</summary>
+    private static double SystemDpiScale()
+    {
+        try
+        {
+            var physical = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+            var dip = SystemParameters.VirtualScreenWidth;
+            return physical > 0 && dip > 0 ? physical / dip : 1.0;
+        }
+        catch { return 1.0; }
     }
 
     /// <summary>
@@ -259,7 +312,11 @@ public sealed class PostitWindow : Window
     private void OnDragStart(object sender, MouseButtonEventArgs e)
     {
         _dragging = true;
-        _dragStart = e.GetPosition(this);
+        // 记「屏幕 DIP」坐标而不是窗口内坐标：拖拽时窗口自己在动，窗口内坐标跟着变，
+        // 差值会反复叠加（一体机触屏上尤其明显，贴图会左右乱跳）。
+        // 用 Left/Top + 窗口内坐标得到屏幕 DIP，而不是 PointToScreen（它给物理像素，
+        // 150% 缩放下差值会大 1.5 倍，贴图比鼠标跑得快）。
+        _dragScreen = ScreenDip(e.GetPosition(this));
         _image.CaptureMouse();
         e.Handled = true;
     }
@@ -267,9 +324,13 @@ public sealed class PostitWindow : Window
     private void OnDragMove(object sender, MouseEventArgs e)
     {
         if (!_dragging) return;
-        var p = e.GetPosition(this);
-        Left += p.X - _dragStart.X;
-        Top += p.Y - _dragStart.Y;
+        var now = ScreenDip(e.GetPosition(this));
+        var dx = now.X - _dragScreen.X;
+        var dy = now.Y - _dragScreen.Y;
+        if (dx == 0 && dy == 0) return;
+        _dragScreen = now;
+        Left += dx;
+        Top += dy;
     }
 
     private void OnDragEnd(object sender, MouseButtonEventArgs e)
@@ -278,12 +339,93 @@ public sealed class PostitWindow : Window
         _image.ReleaseMouseCapture();
     }
 
+    /// <summary>窗口内 DIP 坐标 → 屏幕 DIP 坐标（Left/Top 本身就是 DIP）。</summary>
+    private Point ScreenDip(Point local) => new(Left + local.X, Top + local.Y);
+
     private void OnZoom(object sender, MouseWheelEventArgs e)
     {
         if (_drawButton.IsChecked == true) return; // 写字标注中不缩放
         _scale = Math.Clamp(_scale * (e.Delta > 0 ? 1.1 : 1 / 1.1), 0.1, 4.0);
         UpdateImageSize();
     }
+
+    /// <summary>右下角拖拽柄：按宽度变化等比缩放（鼠标 / 触摸都生效）。</summary>
+    private void OnResizeDrag(object sender, DragDeltaEventArgs e)
+    {
+        if (_image.Width <= 1) return;
+        var target = Math.Max(48, _image.Width + e.HorizontalChange);
+        _scale = Math.Clamp(target / _image.Width * _scale, 0.1, 4.0);
+        UpdateImageSize();
+    }
+
+    /// <summary>触摸屏双指捏合缩放 + 单指拖动，围绕手指位置缩放。</summary>
+    private void OnManipulate(object? sender, ManipulationDeltaEventArgs e)
+    {
+        if (_drawButton.IsChecked == true || _dragging || _touchOnToolbar)
+        {
+            e.Handled = true;
+            return;
+        }
+        // 松手后的惯性会继续推窗口（贴图被甩飞 / 来回抖），直接结束：贴图不需要惯性
+        if (e.IsInertial)
+        {
+            e.Complete();
+            e.Handled = true;
+            return;
+        }
+
+        // 触点屏幕 DIP：窗口移动不会改变它，用它算位移不会形成"窗口追指针"的正反馈
+        var screen = ScreenDip(e.ManipulationOrigin);
+        var d = e.DeltaManipulation;
+        var pinch = (d.Scale.X + d.Scale.Y) / 2;   // WPF 的 Scale 是 Vector，取两轴均值做等比
+        if (Math.Abs(pinch - 1) > 0.0005 && _image.Width > 1)
+        {
+            var oldW = _image.Width;
+            _scale = Math.Clamp(_scale * pinch, 0.1, 4.0);
+            UpdateImageSize();
+            var ratio = _image.Width / oldW;
+            // 以手指位置为锚点：手指下的那块图不动
+            Left -= (screen.X - Left) * (ratio - 1);
+            Top -= (screen.Y - Top) * (ratio - 1);
+        }
+
+        var dx = screen.X - _touchScreen.X;
+        var dy = screen.Y - _touchScreen.Y;
+        _touchScreen = screen;
+        if (dx != 0 || dy != 0)
+        {
+            Left += dx;
+            Top += dy;
+        }
+        e.Handled = true;
+    }
+
+    /// <summary>触点是否落在底部工具条上（点按钮时不能当成拖动贴图）。</summary>
+    private bool HitToolbar(Point p)
+    {
+        if (_toolbar.ActualWidth <= 0 || _toolbar.ActualHeight <= 0) return false;
+        var origin = _toolbar.TranslatePoint(new Point(0, 0), this);
+        return new Rect(origin, new Size(_toolbar.ActualWidth, _toolbar.ActualHeight)).Contains(p);
+    }
+
+    /// <summary>
+    /// 重新压到最上层（HWND_TOPMOST + 不激活）。全屏课堂播放器本身也是 Topmost，
+    /// 老师点了播放页之后会把贴图压到下面，播放器定时调用它把贴图再抬回来。
+    /// </summary>
+    public void KeepOnTop()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        SetWindowPos(hwnd, HwndTopmost, 0, 0, 0, 0,
+            SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
+    }
+
+    private static readonly IntPtr HwndTopmost = new(-1);
+    private const uint SwpNoSize = 0x0001, SwpNoMove = 0x0002, SwpNoActivate = 0x0010, SwpShowWindow = 0x0040;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
+        int x, int y, int cx, int cy, uint flags);
 
     private void EnterDrawing()
     {
@@ -417,6 +559,11 @@ public sealed class PostitWindow : Window
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetCursorPos(out POINT lpPoint);
+
+    private const int SM_CXVIRTUALSCREEN = 78;
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
 
     [DllImport("user32.dll")]
     private static extern IntPtr WindowFromPoint(POINT pt);

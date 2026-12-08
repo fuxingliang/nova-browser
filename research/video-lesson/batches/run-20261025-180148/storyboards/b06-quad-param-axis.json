@@ -1,0 +1,421 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-180341-e79649",
+ "title": "二次函数对称轴与最值",
+ "subtitle": "由对称轴定参数，用配方求最值",
+ "problem": {
+  "text": "已知二次函数 \\(y=x^2-2mx+3\\)，其图象的对称轴为直线 \\(x=2\\)。求 \\(m\\) 的值及函数的最小值。",
+  "condition": "对称轴为直线 \\(x=2\\)",
+  "note": "二次函数 · 参数与最值",
+  "marks": [
+   {
+    "text": "对称轴为直线 \\(x=2\\)",
+    "style": "wave",
+    "figure": [
+     "curve"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.6
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -2,
+  "xMax": 6,
+  "yMin": -3,
+  "yMax": 6
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "二次函数的对称轴公式是什么？",
+    "hint": "负 b 除以二 a",
+    "hintAfter": 3,
+    "answer": "x 等于负 b 除以二 a，其中 a=1，b=-2m",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "已知二次函数 y 等于 x 平方减二 m x 加三，它的图象对称轴是直线 x 等于二。",
+     "show": "已知二次函数 \\(y=x^2-2mx+3\\)，对称轴为直线 \\(x=2\\)。"
+    },
+    {
+     "say": "题目要求两件事：求 m 的值，以及函数的最小值。",
+     "show": "求 \\(m\\) 的值及函数的最小值。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.7
+     },
+     "seconds": 4,
+     "figure": [
+      "curve"
+     ],
+     "label": "先看这条抛物线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "开口向上",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.2
+     }
+    },
+    {
+     "text": "对称轴",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.7
+     }
+    },
+    {
+     "text": "求最小值",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "目标：定参数、求最值"
+    }
+   ],
+   "figures": [
+    {
+     "type": "parabola",
+     "id": "curve",
+     "base": "none",
+     "a": 1,
+     "b": -4,
+     "c": 3
+    }
+   ]
+  },
+  {
+   "id": "derive",
+   "label": "定参数",
+   "gap": {
+    "seconds": 10,
+    "label": "把 a 和 b 代入对称轴公式，能得到什么？",
+    "hint": "x 等于负的负二 m 除以二",
+    "hintAfter": 4,
+    "answer": "x 等于 m，所以 m 等于二",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "二次函数 y 等于 a x 平方加 b x 加 c 的对称轴是直线 x 等于负 b 除以二 a。",
+     "show": "对称轴：\\(x=-\\dfrac{b}{2a}\\)。"
+    },
+    {
+     "say": "这里 a 等于一，b 等于负二 m，代入后对称轴是 x 等于 m。",
+     "show": "\\(a=1,\\ b=-2m\\)，所以 \\(x=-\\dfrac{-2m}{2}=m\\)。"
+    },
+    {
+     "say": "题设说对称轴是 x 等于二，于是 m 等于二。",
+     "show": "\\(m=2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "derive",
+      "sentence": 2,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "curve"
+     ],
+     "label": "对称轴的位置由系数决定"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "代入公式",
+     "tone": "key",
+     "at": {
+      "section": "derive",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "对称轴 \\(x=-\\dfrac{b}{2a}\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=-\\dfrac{-2m}{2}=m\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "\\(m=2\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "vertex",
+   "label": "求最值",
+   "gap": {
+    "seconds": 10,
+    "label": "配方后，函数的最小值是多少？",
+    "hint": "平方项最小为零",
+    "hintAfter": 3,
+    "answer": "当 x=2 时，最小值是 -1",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "把 m 等于二代回函数，得到 y 等于 x 平方减四 x 加三。",
+     "show": "\\(y=x^2-4x+3\\)。"
+    },
+    {
+     "say": "配方：y 等于 x 减二的平方减一。",
+     "show": "\\(y=(x-2)^2-1\\)。"
+    },
+    {
+     "say": "所以当 x 等于二时，函数取得最小值负一。",
+     "show": "当 \\(x=2\\) 时，\\(y_{\\min}=-1\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "vertex"
+     ],
+     "label": "顶点就是最低点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "最小值负一",
+     "tone": "key",
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=x^2-4x+3\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(y=(x-2)^2-1\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "最小值 \\(-1\\)（\\(x=2\\) 时）"
+    }
+   ],
+   "figures": [
+    {
+     "type": "points",
+     "id": "vertex",
+     "points": [
+      {
+       "x": 2,
+       "y": -1,
+       "label": "顶点(2,−1)",
+       "dx": 12,
+       "dy": -16
+      }
+     ]
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "vertex",
+      "sentence": 3,
+      "frac": 0.2
+     },
+     "tone": "right",
+     "figure": [
+      "vertex"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "对称轴公式和配方，各自解决什么问题？",
+    "hint": "一个定参数，一个求最值",
+    "hintAfter": 3,
+    "answer": "对称轴公式定 m，配方求顶点与最值",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "回顾一下：对称轴公式用来求参数，配方用来求最值。",
+     "show": "对称轴定参数，配方求最值。"
+    },
+    {
+     "say": "这类题先由对称轴定出 m，再代回函数求顶点。",
+     "show": "先定 \\(m\\)，再求顶点。"
+    }
+   ],
+   "focus": [],
+   "figureNotes": [],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "口诀：轴定参数，配方求最值"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "易错：配方别漏常数项"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "顶点纵坐标 y=-1",
+   "expr": "2**2-4*2+3",
+   "expect": "-1"
+  },
+  {
+   "type": "value_at",
+   "label": "对称轴 m=2",
+   "expr": "(-(-2*2))/(2*1)",
+   "expect": "2"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "已知二次函数 \\(y=x^2-2mx+5\\) 的图象对称轴为直线 \\(x=3\\)，求 \\(m\\) 的值及函数的最小值。",
+   "hint": "对称轴 \\(x=-\\dfrac{b}{2a}=m\\)，再代回求顶点。",
+   "answer": "\\(m=3\\)，最小值是 \\(-4\\)（\\(x=3\\) 时）。",
+   "seconds": 22,
+   "replay": "derive",
+   "replayLabel": "再看对称轴公式"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "已知二次函数 \\(y=x^2-2mx+3\\) 的最小值为 \\(-1\\)，求 \\(m\\) 的值。",
+   "hint": "顶点纵坐标是 \\(3-m^2\\)。",
+   "answer": "\\(m=2\\) 或 \\(m=-2\\)。",
+   "seconds": 22,
+   "replay": "vertex",
+   "replayLabel": "再看配方"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "已知抛物线 \\(y=x^2-2mx+3\\) 与 \\(x\\) 轴交于 \\(A\\)、\\(B\\) 两点，且 \\(AB=2\\)，求 \\(m\\) 的值。",
+   "hint": "用两根之差表示 \\(AB\\)。",
+   "answer": "\\(m=2\\) 或 \\(m=-2\\)（需判别式大于零）。",
+   "seconds": 25,
+   "replay": "intro",
+   "replayLabel": "回看题设"
+  }
+ ],
+ "output": "g5-g5-20261025-180341-e79649.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

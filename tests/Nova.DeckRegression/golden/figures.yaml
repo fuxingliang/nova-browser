@@ -1,0 +1,25 @@
+meta: {title: 插图测试, minutes: 45}
+slides:
+  - title: 封面
+    type: cover
+    cycle: 情境导入
+    stem: 插图测试
+    do: 看课题
+    minutes: 1
+  - title: 正方形绿地
+    type: practice
+    cycle: 例题精讲
+    stem: （2）如图 5.1-2，一块正方形绿地沿某一方向加宽 5 m，扩大后的绿地面积是 500 m²。求正方形绿地的边长，设边长为 x m。
+    do: 列式并说清 5 m 加在哪里
+    minutes: 44
+    figures:
+      - id: fig-5.1-2
+        src: assets/dot.png
+        caption: 图 5.1-2
+        anchor: 正方形绿地
+        layout: right
+        width: 0.30
+        alt: 正方形加宽示意图
+    reveals:
+      - on: 正方形绿地
+        text: 设边长 x m，加宽后为 x(x+5)=500

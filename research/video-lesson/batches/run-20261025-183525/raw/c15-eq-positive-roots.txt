@@ -1,0 +1,386 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "quadratic-positive-roots",
+  "title": "两根为正，求参数范围",
+  "subtitle": "判别式与韦达定理联手",
+  "problem": {
+    "text": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。",
+    "condition": "方程有两个实数根，且两根都为正数",
+    "note": "一元二次方程根的分布",
+    "marks": [
+      {
+        "text": "两个实数根",
+        "style": "wave",
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.35
+        }
+      },
+      {
+        "text": "都是正数",
+        "style": "wave",
+        "at": {
+          "section": "intro",
+          "sentence": 1,
+          "frac": 0.68
+        }
+      },
+      {
+        "text": "\\(m\\)",
+        "style": "mark",
+        "at": {
+          "section": "intro",
+          "sentence": 2,
+          "frac": 0.4
+        }
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -5,
+    "xMax": 5,
+    "yMin": -5,
+    "yMax": 5
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "single",
+    "regions": [
+      {
+        "id": "main",
+        "title": "主板书 · 规范过程",
+        "width": 1
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "两个根都是正数，先能推出和与积满足什么？",
+        "hint": "和正、积正",
+        "hintAfter": 3,
+        "answer": "和大于零，积大于零",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们先读题。关于 x 的方程 x 方减二 x 加 m 等于零，有两个实数根，而且这两个根都是正数。",
+          "show": "关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 有两个实数根，且两根都是正数。"
+        },
+        {
+          "say": "二次项系数是一，一次项系数是负二，常数项是 m，所以这是关于 x 的一元二次方程。",
+          "show": "二次项系数为 \\(1\\)，一次项系数为 \\(-2\\)，常数项为 \\(m\\)。"
+        },
+        {
+          "say": "题目没有给具体的根，只要求根的正负，这提示我们去看根与系数的关系。",
+          "show": "只研究根的正负，想到根与系数的关系。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：\\(x^2-2x+m=0\\)，两根均为正"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(a=1,\\ b=-2,\\ c=m\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "question",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "根与系数关系：和、积、判别式"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "condition",
+      "label": "转译条件",
+      "gap": {
+        "seconds": 8,
+        "label": "判别式非负先能推出什么？",
+        "hint": "四减四 m 大于等于零",
+        "hintAfter": 3,
+        "answer": "m 小于等于一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "设方程的两个实数根为 x 一和 x 二。",
+          "show": "设两根为 \\(x_1,x_2\\)。"
+        },
+        {
+          "say": "两个实数根，先要保证判别式等于 b 方减四 a c，也就是四减四 m 大于等于零。",
+          "show": "两个实数根：\\(\\Delta=(-2)^2-4m=4-4m\\ge0\\)。"
+        },
+        {
+          "say": "两根都是正数，还要满足 x 一加 x 二大于零，x 一乘 x 二大于零。",
+          "show": "两根为正：\\(x_1+x_2>0\\)，\\(x_1x_2>0\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "设两根为 \\(x_1,x_2\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(\\Delta=(-2)^2-4m=4-4m\\ge0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "step",
+          "role": "claim",
+          "level": 3,
+          "region": "main",
+          "text": "\\(x_1+x_2>0,\\ x_1x_2>0\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "vieta",
+      "label": "韦达定理",
+      "gap": {
+        "seconds": 8,
+        "label": "m 大于零够了吗？还要不要管判别式？",
+        "hint": "别漏判别式非负",
+        "hintAfter": 3,
+        "answer": "还要 m 小于等于一",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "由韦达定理，x 一加 x 二等于负 a 分之 b，也就是二。",
+          "show": "由韦达定理：\\(x_1+x_2=-\\frac{b}{a}=2\\)。"
+        },
+        {
+          "say": "x 一乘 x 二等于 a 分之 c，也就是 m。",
+          "show": "\\(x_1x_2=\\frac{c}{a}=m\\)。"
+        },
+        {
+          "say": "所以和为正自动成立，真正要管的是积为正，也就是 m 大于零。",
+          "show": "和 \\(2>0\\) 自动成立；积 \\(m>0\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(x_1+x_2=2>0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "\\(x_1x_2=m>0\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "积为正给出 \\(m>0\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "solve",
+      "label": "合并范围",
+      "gap": {
+        "seconds": 6,
+        "label": "m 能不能等于一？",
+        "hint": "看判别式是否为零",
+        "hintAfter": 2,
+        "answer": "能，重根 1",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "把积大于零和判别式非负合起来，得到 m 大于零且 m 小于等于一。",
+          "show": "\\(m>0\\) 且 \\(4-4m\\ge0\\)，所以 \\(0<m\\le1\\)。"
+        },
+        {
+          "say": "所以 m 的取值范围是大于零、小于等于一。",
+          "show": "\\(m\\) 的取值范围是 \\((0,1]\\)。"
+        },
+        {
+          "say": "我们代边界检查。m 等于一时，方程变为 x 减一的平方等于零，根是一和一，都是正数；m 等于零时，根是零和二，不都正。",
+          "show": "检验：\\(m=1\\) 时 \\(x_1=x_2=1\\)；\\(m=0\\) 时根为 \\(0,2\\)。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(4-4m\\ge0\\) 且 \\(m>0\\Rightarrow 0<m\\le1\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "\\(m\\) 的取值范围是 \\((0,1]\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "warn",
+          "level": 3,
+          "region": "main",
+          "text": "\\(m=1\\)：\\(x_1=x_2=1\\)；\\(m=0\\)：根 \\(0,2\\)"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "如果改成两根都是负数，和要满足什么？",
+        "hint": "和应为负",
+        "hintAfter": 2,
+        "answer": "本题和恒为 2，不可能",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "这道题的关键，是把“两根都是正数”翻译成三个条件：判别式非负、和正、积正。",
+          "show": "“两根都是正数”转成：\\(\\Delta\\ge0\\)，和 \\(>0\\)，积 \\(>0\\)。"
+        },
+        {
+          "say": "其中和为正由一次项系数直接保证，积为正给出了 m 大于零，判别式给出 m 小于等于一。",
+          "show": "和 \\(=2>0\\) 自动成立；积 \\(m>0\\)；\\(\\Delta\\ge0\\Rightarrow m\\le1\\)。"
+        },
+        {
+          "say": "做题时一定要记得检查判别式，不能只写积大于零。",
+          "show": "易错：漏掉判别式，会多出负数根的情况。"
+        }
+      ],
+      "focus": [],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "正根三条件：\\(\\Delta\\ge0\\)，和 \\(>0\\)，积 \\(>0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 2,
+          "region": "main",
+          "text": "和 \\(=2>0\\) 自动；积 \\(m>0\\)；\\(\\Delta\\ge0\\) 得 \\(m\\le1\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "warn",
+          "level": 2,
+          "region": "main",
+          "text": "易错：漏 \\(\\Delta\\ge0\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "m=1 时 x=1 满足方程",
+      "expr": "1**2-2*1+1",
+      "expect": "0"
+    },
+    {
+      "type": "value_at",
+      "label": "m=0 时判别式为正",
+      "expr": "4-4*0",
+      "expect": "4"
+    },
+    {
+      "type": "value_at",
+      "label": "m=2 时判别式为负",
+      "expr": "4-4*2",
+      "expect": "-4"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "关于 \\(x\\) 的方程 \\(x^2-4x+m=0\\) 的两个实数根都是正数，求 \\(m\\) 的取值范围。",
+      "hint": "先写判别式，再用两根和与积。",
+      "answer": "\\(0<m\\le4\\)。判别式 \\(16-4m\\ge0\\)，积 \\(m>0\\)，和 \\(4>0\\) 自动成立。",
+      "seconds": 22,
+      "replay": "vieta",
+      "replayLabel": "回看韦达定理"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "若关于 \\(x\\) 的方程 \\(x^2-2x+m=0\\) 的两个实数根都是正数，请写出一个符合条件的 \\(m\\) 值，并说明理由。",
+      "hint": "在 \\(0<m\\le1\\) 中任取一个数。",
+      "answer": "如 \\(m=\\frac12\\)。此时和 \\(2>0\\)，积 \\(\\frac12>0\\)，判别式 \\(4-2>0\\)。",
+      "seconds": 22,
+      "replay": "solve",
+      "replayLabel": "回看范围"
+    },
+    {
+      "kind": "extend",
+      "operator": "representation",
+      "stem": "二次函数 \\(y=x^2-2x+m\\) 的图象与 \\(x\\) 轴有两个交点，且两个交点的横坐标都是正数，求 \\(m\\) 的取值范围。",
+      "hint": "交点横坐标就是方程 \\(x^2-2x+m=0\\) 的根。",
+      "answer": "\\(0<m\\le1\\)。把图象交点问题转成方程两根为正的问题。",
+      "seconds": 24,
+      "replay": "condition",
+      "replayLabel": "回看转译"
+    }
+  ]
+}

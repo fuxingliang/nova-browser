@@ -1,0 +1,27 @@
+meta: {title: 搬家图测试, grade: 七年级, subject: 数学, minutes: 8}
+slides:
+  - title: 移项：变号后搬家
+    type: define
+    cycle: 探究新知
+    minutes: 4
+    reveals:
+      - "原方程左边的 20 变为 -20 移到右边"
+      - "原方程右边的 4x 变为 -4x 移到左边"
+    moveVisual:
+      before: '3x {a}+ 20{/a} = {b}4x{/b} − 25'
+      after: '3x {b}− 4x{/b} = −25 {a}− 20{/a}'
+      moves:
+        - { id: a, tone: hot }
+        - { id: b, tone: accent }
+      definition: '像这样把等式一边的某项**变号**后移到另一边，叫作**移项**。'
+      basis: '依据：等式的性质 1。移项必须变号，不变号就是错。'
+  - title: 连线对不上
+    type: define
+    cycle: 探究新知
+    minutes: 2
+    moveVisual:
+      before: 'a = b'
+      after: 'a = b'
+      moves:
+        - { id: c, tone: hot }
+      definition: 定义

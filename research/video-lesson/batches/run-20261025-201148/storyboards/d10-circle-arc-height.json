@@ -1,0 +1,838 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-201625-45b1a3",
+ "title": "圆的弓形高：弦到劣弧中点的距离",
+ "subtitle": "垂径定理 + 勾股定理，拆成 R-d",
+ "problem": {
+  "text": "\\(\\odot O\\) 的半径为 \\(13\\)，弦 \\(AB=24\\)，求弦 \\(AB\\) 所对的劣弧的高（即弦到劣弧中点的距离）。",
+  "condition": "半径 \\(13\\)，弦 \\(AB=24\\)，求劣弧的高",
+  "note": "几何综合 · 垂径定理与勾股定理",
+  "marks": [
+   {
+    "text": "半径为 \\(13\\)",
+    "style": "wave",
+    "figure": [
+     "OA",
+     "OB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "弦 \\(AB=24\\)",
+    "style": "wave",
+    "figure": [
+     "AB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "劣弧的高",
+    "style": "mark",
+    "figure": [
+     "M",
+     "arc-ab",
+     "AB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   },
+   {
+    "text": "弦到劣弧中点的距离",
+    "style": "mark",
+    "figure": [
+     "M",
+     "AB"
+    ],
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.7
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -15,
+  "xMax": 15,
+  "yMin": -15,
+  "yMax": 15
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "劣弧的高对应图中的哪一段？",
+    "hint": "从弦的中点到弧的中点",
+    "hintAfter": 3,
+    "answer": "弦中点到劣弧中点的那一段",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "圆 O 的半径是十三，弦 AB 长二十四，要求的是这条弦所对劣弧的高，也就是弓形的高。",
+     "show": "\\(\\odot O\\) 的半径 \\(13\\)，弦 \\(AB=24\\)，求劣弧的高。"
+    },
+    {
+     "say": "劣弧的高，就是弦到劣弧中点的距离，先找到这条弦和它对应的劣弧。",
+     "show": "劣弧的高 = 弦到劣弧中点的距离。"
+    },
+    {
+     "say": "我们把劣弧的中点记作 M，要求的长度就是弦的中点到 M 的距离。",
+     "show": "记 \\(M\\) 为劣弧 \\(AB\\) 的中点，求弦中点到 \\(M\\) 的距离。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "AB",
+      "arc-ab"
+     ],
+     "label": "先看弦和劣弧"
+    },
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "M",
+      "AB"
+     ],
+     "label": "这一段就是劣弧的高"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 半径十三",
+     "tone": "key",
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.4
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：\\(R=13\\)，\\(AB=24\\)，求弓形高"
+    },
+    {
+     "sentence": 1,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "劣弧的高 = 弦中点到弧中点"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "设 \\(M\\) 为劣弧 \\(AB\\) 中点；下一步取弦中点 \\(H\\)"
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "intro",
+      "sentence": 1,
+      "frac": 0.8
+     },
+     "tone": "equal",
+     "figure": [
+      "OA",
+      "OB"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "O",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "O",
+       "sentence": 1
+      },
+      {
+       "id": "A",
+       "type": "point",
+       "x": 5,
+       "y": 12,
+       "label": "A",
+       "sentence": 1
+      },
+      {
+       "id": "B",
+       "type": "point",
+       "x": 5,
+       "y": -12,
+       "label": "B",
+       "sentence": 1
+      },
+      {
+       "id": "AB",
+       "type": "segment",
+       "a": "A",
+       "b": "B",
+       "sentence": 1
+      },
+      {
+       "id": "OA",
+       "type": "segment",
+       "a": "O",
+       "b": "A",
+       "sentence": 1
+      },
+      {
+       "id": "OB",
+       "type": "segment",
+       "a": "O",
+       "b": "B",
+       "sentence": 1
+      },
+      {
+       "id": "arc-ab",
+       "type": "arc",
+       "center": "O",
+       "from": "A",
+       "to": "B",
+       "cw": true,
+       "label": "劣弧",
+       "sentence": 1
+      },
+      {
+       "id": "arc-ab-major",
+       "type": "arc",
+       "center": "O",
+       "from": "A",
+       "to": "B",
+       "sentence": 1
+      },
+      {
+       "id": "M",
+       "type": "point",
+       "x": 13,
+       "y": 0,
+       "label": "M",
+       "sentence": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cond-midpoint",
+   "label": "取中点",
+   "gap": {
+    "seconds": 8,
+    "label": "AH 等于多少？",
+    "hint": "AB=24，H 是 AB 中点",
+    "hintAfter": 3,
+    "answer": "12",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "要求距离，先取弦 AB 的中点，记作 H，再连接圆心 O 和 H。",
+     "show": "取 \\(AB\\) 的中点 \\(H\\)，连接 \\(OH\\)。"
+    },
+    {
+     "say": "由垂径定理，OH 垂直于弦 AB，并且 H 平分 AB。",
+     "show": "垂径定理：\\(OH\\perp AB\\)，\\(AH=HB\\)。"
+    },
+    {
+     "say": "所以 AH 等于 AB 的一半，二十四除以二，等于十二。",
+     "show": "\\(AH=\\frac{AB}{2}=12\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "cond-midpoint",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "H",
+      "OH",
+      "AB"
+     ],
+     "label": "取弦的中点 H"
+    },
+    {
+     "at": {
+      "section": "cond-midpoint",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "OH",
+      "AB"
+     ],
+     "label": "OH 垂直弦 AB"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "② 垂径定理",
+     "tone": "key",
+     "at": {
+      "section": "cond-midpoint",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "取 \\(AB\\) 中点 \\(H\\)，连接 \\(OH\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "垂径定理：\\(OH\\perp AB\\)，\\(AH=HB\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(AH=\\frac{AB}{2}=12\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "见弦作垂线，垂足平分弦"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "H",
+       "type": "midpoint",
+       "a": "A",
+       "b": "B",
+       "label": "H",
+       "sentence": 1
+      },
+      {
+       "id": "OH",
+       "type": "segment",
+       "a": "O",
+       "b": "H",
+       "aux": true,
+       "sentence": 1
+      },
+      {
+       "type": "rightAngle",
+       "atPoint": "H",
+       "from": "O",
+       "to": "A",
+       "sentence": 2
+      },
+      {
+       "type": "ticks",
+       "from": "A",
+       "to": "H",
+       "count": 1,
+       "sentence": 2
+      },
+      {
+       "type": "ticks",
+       "from": "H",
+       "to": "B",
+       "count": 1,
+       "sentence": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "calc-oh",
+   "label": "算弦心距",
+   "gap": {
+    "seconds": 8,
+    "label": "OH 是多少？",
+    "hint": "13²−12²=25",
+    "hintAfter": 3,
+    "answer": "5",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "现在看直角三角形 OAH，因为 OH 垂直于 AB，所以角 OHA 是直角。",
+     "show": "在 \\(\\text{Rt}\\triangle OAH\\) 中，\\(\\angle OHA=90^\\circ\\)。"
+    },
+    {
+     "say": "半径 OA 等于十三，AH 等于十二，用勾股定理求 OH。",
+     "show": "\\(OA=13\\)，\\(AH=12\\)，\\(OH=\\sqrt{13^2-12^2}\\)。"
+    },
+    {
+     "say": "十三的平方是一百六十九，十二的平方是一百四十四，差是二十五，所以 OH 等于五。",
+     "show": "\\(OH=\\sqrt{169-144}=5\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "calc-oh",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "O",
+      "A",
+      "H",
+      "OA",
+      "OH"
+     ],
+     "label": "看这个直角三角形"
+    },
+    {
+     "at": {
+      "section": "calc-oh",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "OA",
+      "OH"
+     ],
+     "label": "半径和半弦"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 弦心距五",
+     "tone": "key",
+     "at": {
+      "section": "calc-oh",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "在 \\(\\text{Rt}\\triangle OAH\\) 中，\\(\\angle OHA=90^\\circ\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(OA=13\\)，\\(AH=12\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(OH=\\sqrt{13^2-12^2}=5\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "5、12、13 是一组勾股数"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "arc-height",
+   "label": "求弓形高",
+   "gap": {
+    "seconds": 8,
+    "label": "MH 等于多少？",
+    "hint": "OM 是半径，OH 已经求出",
+    "hintAfter": 3,
+    "answer": "8",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "最后把 M 和 H 连起来。M 是劣弧 AB 的中点，而 OH 所在直线垂直平分弦 AB。",
+     "show": "连接 \\(MH\\)。\\(M\\) 为劣弧 \\(AB\\) 中点。"
+    },
+    {
+     "say": "所以 O、H、M 三点共线，OM 是半径，等于十三。",
+     "show": "由垂径定理推论，\\(O、H、M\\) 共线，\\(OM=13\\)。"
+    },
+    {
+     "say": "于是 MH 等于 OM 减 OH，十三减五，等于八。",
+     "show": "\\(MH=OM-OH=13-5=8\\)。"
+    },
+    {
+     "say": "这就是弦 AB 所对劣弧的高。",
+     "show": "答：弦 \\(AB\\) 所对劣弧的高为 \\(8\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "arc-height",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "H",
+      "M",
+      "HM"
+     ],
+     "label": "连 HM，求这一段"
+    },
+    {
+     "at": {
+      "section": "arc-height",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "O",
+      "H",
+      "M"
+     ],
+     "label": "O、H、M 在同一直线上"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 半径减五",
+     "tone": "key",
+     "at": {
+      "section": "arc-height",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "连接 \\(MH\\)，\\(M\\) 为劣弧 \\(AB\\) 中点"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "垂直于弦的直径平分弦所对的弧，故 \\(O、H、M\\) 共线"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(MH=OM-OH=13-5=8\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答：劣弧的高为 \\(8\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "small",
+     "role": "tip",
+     "level": 3,
+     "region": "side",
+     "text": "高 = 半径 − 弦心距"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "HM",
+       "type": "segment",
+       "a": "H",
+       "b": "M",
+       "sentence": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 6,
+    "label": "如果问优弧的高，应该是多少？",
+    "hint": "优弧的高 = 半径 + 弦心距",
+    "hintAfter": 2,
+    "answer": "18",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "这道题的关键，是把弓形的高拆成半径减去圆心到弦的距离。",
+     "show": "弓形高：劣弧 \\(R-d\\)，优弧 \\(R+d\\)。"
+    },
+    {
+     "say": "本题弦长还是二十四，半径还是十三，圆心到弦的距离 d 就是五。",
+     "show": "\\(R=13\\)，\\(d=OH=5\\)。"
+    },
+    {
+     "say": "所以劣弧的高是八；如果问优弧的高，就是半径加五，等于十八。",
+     "show": "劣弧高 \\(=8\\)，优弧高 \\(=18\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "HM",
+      "OH"
+     ],
+     "label": "记住这个拆分"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 别混了",
+     "tone": "key",
+     "at": {
+      "section": "summary",
+      "sentence": 3,
+      "frac": 0.7
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "⑤ 小结：弓形高"
+    },
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "劣弧高：\\(R-d\\)；优弧高：\\(R+d\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "side",
+     "text": "本题 d=5，劣弧高 8，优弧高 18"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(R-d=13-5=8\\)，\\(R+d=13+5=18\\)"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OA = OB",
+   "a": "O",
+   "b": "A",
+   "c": "O",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "midpoint",
+   "label": "H 是 AB 中点",
+   "point": "H",
+   "a": "A",
+   "b": "B"
+  },
+  {
+   "type": "geom",
+   "op": "perpendicular",
+   "label": "OH ⊥ AB",
+   "a": "O",
+   "b": "H",
+   "c": "A",
+   "d": "B"
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "O、H、M 共线",
+   "points": [
+    "O",
+    "H",
+    "M"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "nondegenerate",
+   "label": "A、B、O 不共线",
+   "points": [
+    "A",
+    "B",
+    "O"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "angle",
+   "label": "∠OHA = 90°",
+   "at": "H",
+   "from": "O",
+   "to": "A",
+   "expect": 90
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "OM = OA",
+   "a": "O",
+   "b": "M",
+   "c": "O",
+   "d": "A"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "\\(\\odot O\\) 的半径为 \\(10\\)，弦 \\(AB=16\\)，求弦 \\(AB\\) 所对劣弧的高。",
+   "hint": "先求圆心到弦的距离，再用半径减。",
+   "answer": "4。半弦为 8，弦心距为 \\(\\sqrt{10^2-8^2}=6\\)，劣弧高 \\(=10-6=4\\)。",
+   "seconds": 22,
+   "replay": "calc-oh",
+   "replayLabel": "回看勾股求弦心距"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "\\(\\odot O\\) 的半径为 \\(13\\)，弦 \\(AB\\) 所对劣弧的高为 \\(8\\)，求弦 \\(AB\\) 的长。",
+   "hint": "先由高求弦心距。",
+   "answer": "24。弦心距 \\(=13-8=5\\)，半弦 \\(=\\sqrt{13^2-5^2}=12\\)，弦长 \\(=24\\)。",
+   "seconds": 24,
+   "replay": "arc-height",
+   "replayLabel": "回看高与半径的关系"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "在本题中，\\(C\\) 是优弧 \\(AB\\) 的中点，求点 \\(C\\) 到弦 \\(AB\\) 的距离。",
+   "hint": "优弧的高等于半径加弦心距。",
+   "answer": "18。弦心距为 5，优弧高 \\(=13+5=18\\)。",
+   "seconds": 24,
+   "replay": "summary",
+   "replayLabel": "回看优弧高"
+  }
+ ],
+ "output": "g5-g5-20261025-201625-45b1a3.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

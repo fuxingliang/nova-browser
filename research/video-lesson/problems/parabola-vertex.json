@@ -1,0 +1,21 @@
+{
+  "schema": "nova.problem/0",
+  "id": "parabola-vertex",
+  "type": "function-graph",
+  "title": "二次函数的顶点",
+  "text_template": "已知二次函数 \\(y=x^2-{s}x+{p}\\)，求它的顶点坐标。",
+  "parameters": {
+    "m": { "choices": [2, 3, 4, 5] },
+    "n": { "choices": [1, 2, 3, 4] },
+    "s": { "expr": "m + n" },
+    "p": { "expr": "m * n" }
+  },
+  "constraints": ["m != n"],
+  "answer_values": {
+    "h": "(m + n) / 2",
+    "k": "-((m - n) ** 2) / 4"
+  },
+  "answer_text": "顶点是 \\(({h},{k})\\)：对称轴 \\(x={h}\\)，代入原式得 \\(y={k}\\)",
+  "hint": "先算对称轴，再代回求纵坐标",
+  "trace": "对称轴 x=(m+n)/2 → 代回 → 顶点"
+}

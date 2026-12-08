@@ -1,0 +1,516 @@
+{
+  "schema": "nova.storyboard/0",
+  "id": "linear-shift-x-intercept",
+  "title": "一次函数图象的上下平移",
+  "subtitle": "上加下减，只改常数项；交点令纵坐标为零",
+  "problem": {
+    "text": "将一次函数 \\(y=2x+1\\) 的图象向上平移 3 个单位。求平移后图象的函数表达式，并求它与 \\(x\\) 轴的交点。",
+    "condition": "一次函数图象向上平移 3 个单位",
+    "note": "函数图象平移 · 求表达式与交点",
+    "marks": [
+      {
+        "text": "\\(y=2x+1\\)",
+        "style": "wave",
+        "figure": ["line-origin"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.35}
+      },
+      {
+        "text": "向上平移 3 个单位",
+        "style": "mark",
+        "figure": ["line-origin"],
+        "at": {"section": "intro", "sentence": 1, "frac": 0.75}
+      },
+      {
+        "text": "与 \\(x\\) 轴的交点",
+        "style": "wave",
+        "figure": [],
+        "at": {"section": "intro", "sentence": 2, "frac": 0.3}
+      }
+    ]
+  },
+  "figure": {
+    "xMin": -5,
+    "xMax": 4,
+    "yMin": -6,
+    "yMax": 10
+  },
+  "boardPersist": true,
+  "boardLayout": {
+    "layout": "split",
+    "regions": [
+      {"id": "main", "title": "主板书 · 规范过程", "width": 0.62},
+      {"id": "side", "title": "副板书 · 思路", "width": 0.38}
+    ]
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "label": "读题",
+      "gap": {
+        "seconds": 8,
+        "label": "向上平移 3 个单位，图象上每个点怎么变？",
+        "hint": "看纵坐标的变化",
+        "hintAfter": 3,
+        "answer": "每个点纵坐标都加 3",
+        "answerAfter": 6
+      },
+      "sentences": [
+        {
+          "say": "我们来看这道题：已知一次函数 y 等于二 x 加一，要把它的图象整体向上平移三个单位。",
+          "show": "已知一次函数 \\(y=2x+1\\)，图象向上平移 3 个单位。"
+        },
+        {
+          "say": "题目还要求平移后图象的表达式，以及它与 x 轴的交点。",
+          "show": "求平移后的表达式，并求它与 \\(x\\) 轴的交点。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intro", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["line-origin"],
+          "label": "先看原来的直线"
+        },
+        {
+          "at": {"section": "intro", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["line-origin"],
+          "label": "最后要找它与 x 轴的交点"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "原直线",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.4}
+        },
+        {
+          "text": "移三格",
+          "tone": "key",
+          "at": {"section": "intro", "sentence": 1, "frac": 0.8}
+        },
+        {
+          "text": "求交点",
+          "tone": "tip",
+          "at": {"section": "intro", "sentence": 2, "frac": 0.4}
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "phase",
+          "role": "phase",
+          "level": 3,
+          "region": "main",
+          "text": "① 读题：一次函数图象上下平移"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "整体移动：每个点纵坐标加 3"
+        }
+      ],
+      "figures": [
+        {
+          "type": "line",
+          "id": "line-origin",
+          "base": "none",
+          "k": 2,
+          "m": 1
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "label": "找规律",
+      "gap": {
+        "seconds": 7,
+        "label": "平移后常数项变成多少？",
+        "hint": "一加三",
+        "hintAfter": 2,
+        "answer": "四",
+        "answerAfter": 5
+      },
+      "sentences": [
+        {
+          "say": "先看平移规律。上下平移只改变图象的高低，不改变倾斜程度，所以比例系数二保持不变。",
+          "show": "上下平移：\\(k\\) 不变，\\(b\\) 改变。"
+        },
+        {
+          "say": "真正变化的是常数项，原来是一，向上平移三个单位，常数项就要加三。",
+          "show": "常数项 \\(b: 1\\to 1+3\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "rule", "sentence": 1, "frac": 0.4},
+          "seconds": 6,
+          "figure": ["line-origin", "line-shift"],
+          "label": "两条直线倾斜程度一样"
+        },
+        {
+          "at": {"section": "rule", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["line-origin"],
+          "label": "原直线的常数项是一"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "两线平行",
+          "tone": "key",
+          "at": {"section": "rule", "sentence": 1, "frac": 0.5}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "rule", "sentence": 1, "frac": 0.35},
+          "tone": "equal-alt",
+          "figure": ["line-shift"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "上下平移不改变比例系数 \\(k\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "上加下减，只改变常数项 \\(b\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "易错：不要把 \\(k\\) 也加 3"
+        }
+      ],
+      "figures": [
+        {
+          "type": "line",
+          "id": "line-shift",
+          "base": "none",
+          "k": 2,
+          "m": 4
+        }
+      ]
+    },
+    {
+      "id": "expr",
+      "label": "求表达式",
+      "gap": {
+        "seconds": 6,
+        "label": "平移后的表达式是什么？",
+        "hint": "只改常数项",
+        "hintAfter": 2,
+        "answer": "y 等于二 x 加四",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "根据上加下减，常数项一加三等于四，所以平移后的表达式是 y 等于二 x 加四。",
+          "show": "常数项：\\(1+3=4\\)，所以 \\(y=2x+4\\)。"
+        },
+        {
+          "say": "注意斜率仍然是二，新直线和原直线是平行的。",
+          "show": "斜率仍为 \\(2\\)，两直线平行。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "expr", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["line-shift"],
+          "label": "新直线整体高了 3 个单位"
+        },
+        {
+          "at": {"section": "expr", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["line-origin", "line-shift"],
+          "label": "两条线保持平行"
+        }
+      ],
+      "figureNotes": [],
+      "tones": [
+        {
+          "at": {"section": "expr", "sentence": 1, "frac": 0.35},
+          "tone": "equal-alt",
+          "figure": ["line-shift"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(b: 1+3=4\\)"
+        },
+        {
+          "sentence": 1,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "平移后：\\(y=2x+4\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "small",
+          "role": "tip",
+          "level": 3,
+          "region": "side",
+          "text": "口诀：上加下减"
+        }
+      ],
+      "figures": []
+    },
+    {
+      "id": "intersect",
+      "label": "求交点",
+      "gap": {
+        "seconds": 7,
+        "label": "与 x 轴交点的纵坐标是多少？",
+        "hint": "x 轴上的点",
+        "hintAfter": 2,
+        "answer": "0",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "再求它和 x 轴的交点。x 轴上的点纵坐标为零，所以令 y 等于零。",
+          "show": "令 \\(y=0\\)。"
+        },
+        {
+          "say": "得到二 x 加四等于零，解得 x 等于负二。",
+          "show": "\\(2x+4=0\\Rightarrow x=-2\\)。"
+        },
+        {
+          "say": "所以交点是横坐标负二、纵坐标零，写成坐标就是负二逗号零。",
+          "show": "交点：\\((-2,0)\\)。"
+        },
+        {
+          "say": "也可以看到，原直线与 x 轴交于负零点五，平移后交点整体左移了。",
+          "show": "原交点 \\((-0.5,0)\\)，新交点 \\((-2,0)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "intersect", "sentence": 1, "frac": 0.5},
+          "seconds": 6,
+          "figure": ["point-x"],
+          "label": "看新直线与 x 轴的交点"
+        },
+        {
+          "at": {"section": "intersect", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["point-origin-x", "point-x"],
+          "label": "两个交点都在 x 轴上"
+        }
+      ],
+      "figureNotes": [
+        {
+          "text": "纵坐标零",
+          "tone": "tip",
+          "at": {"section": "intersect", "sentence": 1, "frac": 0.4}
+        },
+        {
+          "text": "交点负二",
+          "tone": "key",
+          "at": {"section": "intersect", "sentence": 3, "frac": 0.3}
+        }
+      ],
+      "tones": [
+        {
+          "at": {"section": "intersect", "sentence": 3, "frac": 0.2},
+          "tone": "equal",
+          "figure": ["point-origin-x", "point-x"]
+        }
+      ],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "reason",
+          "level": 2,
+          "region": "main",
+          "text": "x 轴上的点：\\(y=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "\\(2x+4=0\\Rightarrow x=-2\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "main",
+          "text": "交点：\\((-2,0)\\)"
+        },
+        {
+          "sentence": 3,
+          "kind": "small",
+          "role": "warn",
+          "level": 3,
+          "region": "side",
+          "text": "交点要写成坐标形式"
+        }
+      ],
+      "figures": [
+        {
+          "type": "points",
+          "id": "point-origin-x",
+          "points": [
+            {"x": -0.5, "y": 0, "label": "A(−0.5,0)", "dx": -12, "dy": 24}
+          ]
+        },
+        {
+          "type": "points",
+          "id": "point-x",
+          "points": [
+            {"x": -2, "y": 0, "label": "B(−2,0)", "dx": -12, "dy": 24}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": "小结",
+      "gap": {
+        "seconds": 6,
+        "label": "平移前后哪一个量保持不变？",
+        "hint": "看 x 前面的系数",
+        "hintAfter": 2,
+        "answer": "比例系数 k",
+        "answerAfter": 4
+      },
+      "sentences": [
+        {
+          "say": "最后检验一下：把 x 等于负二代入 y 等于二 x 加四，得到零，确实在 x 轴上。",
+          "show": "检验：\\(2\\times(-2)+4=0\\)。"
+        },
+        {
+          "say": "平移前后两条直线平行，斜率都是二，常数项从一变成四，正好向上移了三个单位。",
+          "show": "平移前后 \\(k\\) 相同，\\(b\\) 增加 3。"
+        },
+        {
+          "say": "所以答案是 y 等于二 x 加四，交点负二逗号零。",
+          "show": "答案：\\(y=2x+4\\)，交点 \\((-2,0)\\)。"
+        }
+      ],
+      "focus": [
+        {
+          "at": {"section": "summary", "sentence": 2, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["line-origin", "line-shift"],
+          "label": "两条直线平行"
+        },
+        {
+          "at": {"section": "summary", "sentence": 3, "frac": 0.5},
+          "seconds": 5,
+          "figure": ["point-x"],
+          "label": "交点落在 x 轴上"
+        }
+      ],
+      "figureNotes": [],
+      "board": [
+        {
+          "sentence": 1,
+          "kind": "step",
+          "role": "calc",
+          "level": 3,
+          "region": "main",
+          "text": "检验：\\(2\\times(-2)+4=0\\)"
+        },
+        {
+          "sentence": 2,
+          "kind": "key",
+          "role": "claim",
+          "level": 1,
+          "region": "main",
+          "text": "平移前后 \\(k\\) 相同，两直线平行"
+        },
+        {
+          "sentence": 3,
+          "kind": "answer",
+          "role": "answer",
+          "level": 1,
+          "region": "side",
+          "text": "结论：\\(y=2x+4\\)，交点 \\((-2,0)\\)"
+        }
+      ],
+      "figures": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "value_at",
+      "label": "平移后常数项",
+      "expr": "1+3",
+      "expect": "4"
+    },
+    {
+      "type": "value_at",
+      "label": "交点横坐标",
+      "expr": "-4/2",
+      "expect": "-2"
+    },
+    {
+      "type": "value_at",
+      "label": "交点代入检验",
+      "expr": "2*(-2)+4",
+      "expect": "0"
+    }
+  ],
+  "quiz": [
+    {
+      "kind": "same",
+      "operator": "number",
+      "stem": "将一次函数 \\(y=3x-2\\) 的图象向上平移 4 个单位，求平移后的表达式及它与 \\(x\\) 轴的交点。",
+      "hint": "先只改常数项，再令 \\(y=0\\)。",
+      "answer": "\\(y=3x+2\\)，交点 \\((-\\frac{2}{3},0)\\)；常数项 \\(-2+4=2\\)。",
+      "seconds": 22,
+      "replay": "rule",
+      "replayLabel": "回看平移规律"
+    },
+    {
+      "kind": "variant",
+      "operator": "inverse",
+      "stem": "已知将一次函数 \\(y=kx+b\\) 的图象向上平移 3 个单位后得到 \\(y=2x+4\\)，求原函数的表达式。",
+      "hint": "倒推：常数项要减去 3。",
+      "answer": "\\(y=2x+1\\)；因为 \\(b+3=4\\)，所以 \\(b=1\\)，\\(k\\) 不变。",
+      "seconds": 20,
+      "replay": "expr",
+      "replayLabel": "回看求表达式"
+    },
+    {
+      "kind": "extend",
+      "operator": "weaken",
+      "stem": "将 \\(y=2x+1\\) 的图象先向上平移 3 个单位，再向右平移 2 个单位，求最终表达式及它与 \\(x\\) 轴的交点。",
+      "hint": "先算竖直平移，再按“左加右减”处理水平平移。",
+      "answer": "\\(y=2x\\)，交点 \\((0,0)\\)；先得 \\(y=2x+4\\)，向右平移得 \\(y=2(x-2)+4=2x\\)。",
+      "seconds": 30,
+      "replay": "intersect",
+      "replayLabel": "回看求交点"
+    }
+  ]
+}

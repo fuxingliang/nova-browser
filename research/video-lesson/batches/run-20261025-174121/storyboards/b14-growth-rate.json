@@ -1,0 +1,376 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-174625-b21be8",
+ "title": "连续两次降价的百分率",
+ "subtitle": "设元—列式—开方取舍—检验作答",
+ "problem": {
+  "text": "某商品原价 200 元，连续两次降价后售价为 162 元，且两次降价的百分率相同。求每次降价的百分率。",
+  "condition": "原价 200 元，连续两次降价的百分率相同，两次后售价 162 元",
+  "note": "一元二次方程 · 增长率（降价率）模型",
+  "marks": [
+   {
+    "text": "200",
+    "style": "mark",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.3
+    }
+   },
+   {
+    "text": "连续两次降价",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.55
+    }
+   },
+   {
+    "text": "162",
+    "style": "mark",
+    "at": {
+     "section": "intro",
+     "sentence": 1,
+     "frac": 0.78
+    }
+   },
+   {
+    "text": "两次降价的百分率相同",
+    "style": "wave",
+    "at": {
+     "section": "intro",
+     "sentence": 2,
+     "frac": 0.4
+    }
+   }
+  ]
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "full",
+  "regions": [
+   {
+    "id": "main",
+    "title": "解题过程 · 规范书写",
+    "width": 1
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "intro",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "题目要求的是哪个量？该设什么为未知数？",
+    "hint": "问什么就设什么，不必去设降价后的价格",
+    "hintAfter": 3,
+    "answer": "设每次降价的百分率为 \\(x\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "先一起把题目读一遍。某商品原价二百元，连续两次降价后售价是一百六十二元，并且两次降价的百分率相同，问每次降价的百分率是多少。",
+     "show": "某商品原价 200 元，连续两次降价后售价为 162 元，且两次降价的百分率相同。求每次降价的百分率。"
+    },
+    {
+     "say": "题目里有两个关键条件：连续两次降价，以及两次降价的百分率相同。也就是说，第一次降完价之后，第二次是在新的价格上，再按同一个比例往下降。",
+     "show": "连续两次：第二次是在第一次降价后的价格上再降；百分率相同：两次都乘 \\((1-x)\\)"
+    },
+    {
+     "say": "既然问的是每次的百分率，那就把它设成未知数 x，这是解这类题的第一步。",
+     "show": "设每次降价的百分率为 \\(x\\)"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题 · 设元"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "设每次降价的百分率为 \\(x\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "equation",
+   "label": "列式",
+   "gap": {
+    "seconds": 9,
+    "label": "第二次降价是在哪个价格的基础上降的？",
+    "hint": "不是原价，而是第一次降价后的价格",
+    "hintAfter": 3,
+    "answer": "在 \\(200(1-x)\\) 的基础上再降，所以两次合起来是 \\(200(1-x)^2\\)",
+    "answerAfter": 6
+   },
+   "sentences": [
+    {
+     "say": "第一次降价后的售价，就是原价二百元乘以一减 x，也就是二百乘以括号一减 x。",
+     "show": "第一次降价后：\\(200(1-x)\\) 元"
+    },
+    {
+     "say": "第二次降价是在这个价格的基础上再降同样的百分率，所以再乘一次一减 x，得到二百乘以括号一减 x 的平方。",
+     "show": "第二次降价后：\\(200\\times(1-x)\\times(1-x)=200(1-x)^2\\) 元"
+    },
+    {
+     "say": "题目告诉我们两次降价后售价是一百六十二元，把它和刚才的式子相等，就得到方程：二百乘以括号一减 x 的平方等于一百六十二。",
+     "show": "\\(200(1-x)^2=162\\)"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "第一次降价后：\\(200(1-x)\\) 元"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "第二次降价后：\\(200(1-x)^2\\) 元"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "列方程：\\(200(1-x)^2=162\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "solve",
+   "label": "解方程",
+   "gap": {
+    "seconds": 10,
+    "label": "\\(1-x=-0.9\\) 这个结果为什么要舍去？",
+    "hint": "一减 x 表示降价后还剩下原价的百分之几",
+    "hintAfter": 3,
+    "answer": "剩余比例必须大于 0，所以只取 \\(1-x=0.9\\)，得 \\(x=0.1\\)",
+    "answerAfter": 7
+   },
+   "sentences": [
+    {
+     "say": "先看这个方程，两边同时除以二百，左边就剩下括号一减 x 的平方，右边是一百六十二除以二百，等于零点八一。",
+     "show": "\\((1-x)^2=\\frac{162}{200}=0.81\\)"
+    },
+    {
+     "say": "零点八一是零点九的平方，所以两边开平方，一减 x 等于正负零点九。",
+     "show": "\\(1-x=\\pm 0.9\\)"
+    },
+    {
+     "say": "这里要取舍。一减 x 表示降价后价格占原价的比例，一定是正数，所以负的零点九要舍去，只取一减 x 等于零点九。",
+     "show": "\\(1-x>0\\)，舍去 \\(-0.9\\)，得 \\(1-x=0.9\\)"
+    },
+    {
+     "say": "这样 x 就等于零点一，化成百分数就是百分之十。",
+     "show": "\\(x=0.1=10\\%\\)"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\((1-x)^2=\\frac{162}{200}=0.81\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(1-x=\\pm 0.9\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "step",
+     "role": "reason",
+     "level": 2,
+     "region": "main",
+     "text": "剩余比例 \\(1-x>0\\)，舍去 \\(-0.9\\)，得 \\(1-x=0.9\\)"
+    },
+    {
+     "sentence": 4,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(x=0.1=10\\%\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "check",
+   "label": "检验作答",
+   "gap": {
+    "seconds": 7,
+    "label": "为什么最后一定要带回原题检验？",
+    "hint": "两次降价是两个动作，容易只乘一次",
+    "hintAfter": 2,
+    "answer": "可以确认两步降价后正好是 162 元，答案符合实际",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "我们把 x 等于零点一带回去看看：原价二百元降价百分之十后是一百八十元，再降百分之十是一百六十二元，和题目给的售价正好对上。",
+     "show": "\\(200\\times0.9=180\\)，\\(180\\times0.9=162\\)，符合"
+    },
+    {
+     "say": "所以每次降价的百分率是百分之十。答句要写完整，别只写一个零点一。",
+     "show": "答：每次降价的百分率为 \\(10\\%\\)。"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "检验：\\(200\\times0.9=180\\)，\\(180\\times0.9=162\\)"
+    },
+    {
+     "sentence": 2,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "答：每次降价的百分率为 \\(10\\%\\)"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "回顾模型",
+   "gap": {
+    "seconds": 6,
+    "label": "如果是连续三次降价，式子该怎么写？",
+    "hint": "每降一次，就再乘一个一减 x",
+    "hintAfter": 2,
+    "answer": "\\(a(1-x)^3=b\\)",
+    "answerAfter": 4
+   },
+   "sentences": [
+    {
+     "say": "最后回顾一下这类题的骨架：原价 a 元，每次降价百分率都是 x，连续降 n 次后的售价就是 a 乘以括号一减 x 的 n 次方。",
+     "show": "\\(a(1-x)^n=b\\)"
+    },
+    {
+     "say": "如果是连续涨价，括号里就换成一加 x，其它步骤完全一样。",
+     "show": "涨价：\\(a(1+x)^n=b\\)"
+    },
+    {
+     "say": "还有一点要提醒，x 是百分率，结果要满足零小于 x 小于一，算出两个结果时一定要按实际意义取舍。",
+     "show": "\\(0<x<1\\)，结果要检验取舍"
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "claim",
+     "level": 2,
+     "region": "main",
+     "text": "模型：降价 \\(a(1-x)^n=b\\)；涨价 \\(a(1+x)^n=b\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "small",
+     "role": "warn",
+     "level": 3,
+     "region": "main",
+     "text": "注意 \\(0<x<1\\)，两个解按实际意义取一个"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "checks": [
+  {
+   "type": "value_at",
+   "label": "(9/10)² = 81/100",
+   "expr": "(9/10)**2",
+   "expect": "81/100"
+  },
+  {
+   "type": "value_at",
+   "label": "200×(9/10)² = 162",
+   "expr": "200*(9/10)**2",
+   "expect": "162"
+  },
+  {
+   "type": "value_at",
+   "label": "1 − 9/10 = 1/10",
+   "expr": "1-9/10",
+   "expect": "1/10"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "某商品原价 500 元，连续两次降价后售价为 405 元，两次降价的百分率相同。求每次降价的百分率。",
+   "hint": "设百分率为 \\(x\\)，列出 \\(500(1-x)^2=405\\)。",
+   "answer": "10%：\\((1-x)^2=0.81\\)，取 \\(1-x=0.9\\)，\\(x=0.1\\)。",
+   "seconds": 22,
+   "replay": "equation",
+   "replayLabel": "再看一次怎么列方程"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "某商品原价 200 元，连续两次涨价后售价为 242 元，两次涨价的百分率相同。求每次涨价的百分率。",
+   "hint": "降价换成一加：\\(200(1+x)^2=242\\)。",
+   "answer": "10%：\\((1+x)^2=1.21\\)，\\(1+x=1.1\\)，\\(x=0.1\\)（负值舍去）。",
+   "seconds": 25,
+   "replay": "solve",
+   "replayLabel": "看开平方后怎么取舍"
+  },
+  {
+   "kind": "extend",
+   "operator": "generalize",
+   "stem": "某商品原价 \\(a\\) 元，每次降价的百分率都是 \\(x\\)，连续降价三次后的售价是多少元（用 \\(a\\)、\\(x\\) 表示）？",
+   "hint": "每降一次，就再乘一个 \\((1-x)\\)。",
+   "answer": "\\(a(1-x)^3\\) 元，把两次的平方再乘一次一减 x 即可。",
+   "seconds": 22,
+   "replay": "summary",
+   "replayLabel": "看一般模型"
+  }
+ ],
+ "output": "g5-g5-20261025-174625-b21be8.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ },
+ "figure": {
+  "xMin": -6,
+  "xMax": 6,
+  "yMin": -6,
+  "yMax": 6
+ }
+}

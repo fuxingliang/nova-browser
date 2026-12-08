@@ -1,0 +1,672 @@
+{
+ "schema": "nova.storyboard/0",
+ "id": "g5-20261025-201649-bac0c4",
+ "title": "两圆相切求圆心距",
+ "subtitle": "外切取和，内切取差",
+ "problem": {
+  "text": "两圆的半径分别是 \\(3\\) 和 \\(5\\)，若两圆外切，求圆心距；若两圆内切，求圆心距。",
+  "condition": "两圆半径分别为 \\(3\\) 和 \\(5\\)，外切时圆心距为半径和，内切时为半径差。",
+  "note": "圆与圆的位置关系",
+  "marks": [
+   {
+    "text": "两圆的半径分别是 \\(3\\) 和 \\(5\\)",
+    "style": "wave",
+    "figure": [
+     "c1",
+     "c2",
+     "c3",
+     "c4"
+    ],
+    "at": {
+     "section": "read",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "两圆外切",
+    "style": "mark",
+    "figure": [
+     "O1O2",
+     "T1"
+    ],
+    "at": {
+     "section": "outer",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   },
+   {
+    "text": "两圆内切",
+    "style": "mark",
+    "figure": [
+     "O3O4",
+     "T2"
+    ],
+    "at": {
+     "section": "inner",
+     "sentence": 1,
+     "frac": 0.35
+    }
+   }
+  ]
+ },
+ "figure": {
+  "xMin": -6,
+  "xMax": 26,
+  "yMin": -6,
+  "yMax": 6
+ },
+ "boardPersist": true,
+ "boardLayout": {
+  "layout": "split",
+  "regions": [
+   {
+    "id": "main",
+    "title": "主板书 · 规范过程",
+    "width": 0.62
+   },
+   {
+    "id": "side",
+    "title": "副板书 · 思路",
+    "width": 0.38
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "read",
+   "label": "读题",
+   "gap": {
+    "seconds": 8,
+    "label": "外切和内切，圆心距会一样吗？",
+    "hint": "先分别画连心线",
+    "hintAfter": 3,
+    "answer": "不一样，一个取和，一个取差",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "题目说，两个圆的半径分别是三和五，要求两种位置关系下的圆心距。",
+     "show": "两圆的半径分别是 \\(3\\) 和 \\(5\\)，求圆心距。"
+    },
+    {
+     "say": "先分清外切和内切：外切是两圆在外部挨着，内切是一个圆在另一个圆里面挨着。",
+     "show": "外切：两圆在外部相切；内切：一个圆在另一个圆内部相切。"
+    },
+    {
+     "say": "圆心距就是两个圆心之间的距离，我们记作字母 d。",
+     "show": "圆心距 \\(d=O_1O_2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.6
+     },
+     "seconds": 5,
+     "figure": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+     ],
+     "label": "先看两个半径"
+    },
+    {
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "O1O2",
+      "O3O4"
+     ],
+     "label": "外切和内切的连心线"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "① 半径三",
+     "tone": "key",
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.3
+     }
+    },
+    {
+     "text": "② 内切",
+     "tone": "warn",
+     "at": {
+      "section": "read",
+      "sentence": 2,
+      "frac": 0.8
+     }
+    }
+   ],
+   "tones": [
+    {
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "tone": "equal",
+     "figure": [
+      "O1T1",
+      "O3T2"
+     ]
+    },
+    {
+     "at": {
+      "section": "read",
+      "sentence": 1,
+      "frac": 0.75
+     },
+     "tone": "equal-alt",
+     "figure": [
+      "T1O2",
+      "O4T2"
+     ]
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "① 读题：半径 \\(3\\)、\\(5\\)，求圆心距"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "圆心距 = 两圆心之间的距离"
+    }
+   ],
+   "figures": [
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "O1",
+       "type": "point",
+       "x": 0,
+       "y": 0,
+       "label": "O₁"
+      },
+      {
+       "id": "O2",
+       "type": "point",
+       "x": 8,
+       "y": 0,
+       "label": "O₂"
+      },
+      {
+       "id": "T1",
+       "type": "point",
+       "x": 5,
+       "y": 0,
+       "label": "T₁"
+      },
+      {
+       "id": "c1",
+       "type": "circle",
+       "center": "O1",
+       "radius": 5,
+       "label": "半径5"
+      },
+      {
+       "id": "c2",
+       "type": "circle",
+       "center": "O2",
+       "radius": 3,
+       "label": "半径3"
+      },
+      {
+       "id": "O1T1",
+       "type": "segment",
+       "a": "O1",
+       "b": "T1"
+      },
+      {
+       "id": "T1O2",
+       "type": "segment",
+       "a": "T1",
+       "b": "O2"
+      },
+      {
+       "id": "O1O2",
+       "type": "segment",
+       "a": "O1",
+       "b": "O2"
+      },
+      {
+       "type": "ticks",
+       "from": "O1",
+       "to": "T1",
+       "count": 1
+      },
+      {
+       "type": "ticks",
+       "from": "T1",
+       "to": "O2",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "type": "construction",
+     "objects": [
+      {
+       "id": "O3",
+       "type": "point",
+       "x": 20,
+       "y": 0,
+       "label": "O₃"
+      },
+      {
+       "id": "O4",
+       "type": "point",
+       "x": 22,
+       "y": 0,
+       "label": "O₄"
+      },
+      {
+       "id": "T2",
+       "type": "point",
+       "x": 25,
+       "y": 0,
+       "label": "T₂"
+      },
+      {
+       "id": "c3",
+       "type": "circle",
+       "center": "O3",
+       "radius": 5,
+       "label": "半径5"
+      },
+      {
+       "id": "c4",
+       "type": "circle",
+       "center": "O4",
+       "radius": 3,
+       "label": "半径3"
+      },
+      {
+       "id": "O3T2",
+       "type": "segment",
+       "a": "O3",
+       "b": "T2"
+      },
+      {
+       "id": "O4T2",
+       "type": "segment",
+       "a": "O4",
+       "b": "T2"
+      },
+      {
+       "id": "O3O4",
+       "type": "segment",
+       "a": "O3",
+       "b": "O4"
+      },
+      {
+       "type": "ticks",
+       "from": "O3",
+       "to": "T2",
+       "count": 1
+      },
+      {
+       "type": "ticks",
+       "from": "O4",
+       "to": "T2",
+       "count": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "outer",
+   "label": "外切",
+   "gap": {
+    "seconds": 8,
+    "label": "外切时，圆心距等于半径和还是半径差？",
+    "hint": "两个圆在外侧挨着",
+    "hintAfter": 3,
+    "answer": "等于半径和，d=8",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "先看外切。把两个圆心连起来，切点正好落在这条连心线上。",
+     "show": "外切：\\(O_1,T_1,O_2\\) 共线。"
+    },
+    {
+     "say": "从第一个圆心到切点是半径五，从切点到第二个圆心是半径三，所以圆心距就是五加三。",
+     "show": "\\(d=5+3=8\\)。"
+    },
+    {
+     "say": "所以外切时，圆心距等于两半径之和。",
+     "show": "外切：\\(d=r_1+r_2\\)。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "outer",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "O1O2",
+      "T1"
+     ],
+     "label": "连心线经过切点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "③ 外切加",
+     "tone": "key",
+     "at": {
+      "section": "outer",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "外切：\\(O_1,T_1,O_2\\) 共线"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(d=5+3=8\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "外切时 \\(d=r_1+r_2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "外切加"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "inner",
+   "label": "内切",
+   "gap": {
+    "seconds": 8,
+    "label": "内切时，圆心距等于半径和还是半径差？",
+    "hint": "小圆在大圆内部",
+    "hintAfter": 3,
+    "answer": "等于半径差，d=2",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "再看内切。两个圆心和切点仍然在同一条直线上，不过小圆在大圆里面。",
+     "show": "内切：\\(O_3,O_4,T_2\\) 共线。"
+    },
+    {
+     "say": "大圆半径是五，小圆半径是三，圆心距就是五减三。",
+     "show": "\\(d=5-3=2\\)。"
+    },
+    {
+     "say": "所以内切时，圆心距等于两半径之差。",
+     "show": "内切：\\(d=R-r\\)（\\(R>r\\)）。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "inner",
+      "sentence": 1,
+      "frac": 0.5
+     },
+     "seconds": 5,
+     "figure": [
+      "O3O4",
+      "T2"
+     ],
+     "label": "内切的连心线也经过切点"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "④ 内切减",
+     "tone": "key",
+     "at": {
+      "section": "inner",
+      "sentence": 3,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "step",
+     "role": "claim",
+     "level": 1,
+     "region": "main",
+     "text": "内切：\\(O_3,O_4,T_2\\) 共线"
+    },
+    {
+     "sentence": 2,
+     "kind": "step",
+     "role": "calc",
+     "level": 3,
+     "region": "main",
+     "text": "\\(d=5-3=2\\)"
+    },
+    {
+     "sentence": 3,
+     "kind": "answer",
+     "role": "answer",
+     "level": 1,
+     "region": "main",
+     "text": "内切时 \\(d=R-r\\)（\\(R>r\\)）"
+    },
+    {
+     "sentence": 3,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "side",
+     "text": "内切减"
+    }
+   ],
+   "figures": []
+  },
+  {
+   "id": "summary",
+   "label": "小结",
+   "gap": {
+    "seconds": 8,
+    "label": "外切与内切的圆心距相差多少？",
+    "hint": "八减二",
+    "hintAfter": 3,
+    "answer": "相差 6",
+    "answerAfter": 5
+   },
+   "sentences": [
+    {
+     "say": "把两种情况放在一起：外切取半径和，内切取半径差。",
+     "show": "外切：\\(d=r_1+r_2\\)；内切：\\(d=R-r\\)。"
+    },
+    {
+     "say": "做题时先判断位置关系，再决定用加还是用减，不要混。",
+     "show": "先判断位置关系，再选加或减。"
+    },
+    {
+     "say": "下面用三道小测检查一下。",
+     "show": "当堂小测。"
+    }
+   ],
+   "focus": [
+    {
+     "at": {
+      "section": "summary",
+      "sentence": 1,
+      "frac": 0.4
+     },
+     "seconds": 5,
+     "figure": [
+      "O1O2",
+      "O3O4"
+     ],
+     "label": "比较两条圆心距"
+    }
+   ],
+   "figureNotes": [
+    {
+     "text": "⑤ 先判断",
+     "tone": "warn",
+     "at": {
+      "section": "summary",
+      "sentence": 2,
+      "frac": 0.5
+     }
+    }
+   ],
+   "board": [
+    {
+     "sentence": 1,
+     "kind": "key",
+     "role": "tip",
+     "level": 2,
+     "region": "main",
+     "text": "外切取和，内切取差"
+    },
+    {
+     "sentence": 2,
+     "kind": "key",
+     "role": "warn",
+     "level": 2,
+     "region": "side",
+     "text": "先判断位置关系，再加减"
+    },
+    {
+     "sentence": 3,
+     "kind": "phase",
+     "role": "phase",
+     "level": 3,
+     "region": "main",
+     "text": "② 当堂小测"
+    }
+   ],
+   "figures": []
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "same",
+   "operator": "number",
+   "stem": "两圆半径分别为 4 和 7，若两圆外切，求圆心距。",
+   "hint": "外切时圆心距等于半径和。",
+   "answer": "11，外切取半径和：4+7=11。",
+   "seconds": 22,
+   "replay": "outer",
+   "replayLabel": "看外切图"
+  },
+  {
+   "kind": "variant",
+   "operator": "inverse",
+   "stem": "两圆半径分别为 3 和 5，若圆心距为 2，判断两圆的位置关系。",
+   "hint": "比较圆心距与半径差。",
+   "answer": "内切，因为 5−3=2。",
+   "seconds": 24,
+   "replay": "inner",
+   "replayLabel": "看内切图"
+  },
+  {
+   "kind": "extend",
+   "operator": "weaken",
+   "stem": "两圆半径分别为 3 和 5，外切于点 T，过 T 作公切线 l，求连心线 O₁O₂ 与 l 的夹角。",
+   "hint": "连心线过切点，切线垂直于过切点的半径。",
+   "answer": "90°，连心线过切点，且公切线垂直于过切点的半径。",
+   "seconds": 26,
+   "replay": "outer",
+   "replayLabel": "看切点"
+  }
+ ],
+ "checks": [
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "O₁、T₁、O₂ 共线",
+   "points": [
+    "O1",
+    "T1",
+    "O2"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "collinear",
+   "label": "O₃、O₄、T₂ 共线",
+   "points": [
+    "O3",
+    "O4",
+    "T2"
+   ]
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "O₁T₁ = O₃T₂",
+   "a": "O1",
+   "b": "T1",
+   "c": "O3",
+   "d": "T2"
+  },
+  {
+   "type": "geom",
+   "op": "equal_length",
+   "label": "T₁O₂ = O₄T₂",
+   "a": "T1",
+   "b": "O2",
+   "c": "O4",
+   "d": "T2"
+  }
+ ],
+ "output": "g5-g5-20261025-201649-bac0c4.html",
+ "kicker": "NOVA · 讲题课件",
+ "gapSeconds": 10,
+ "voice": {
+  "name": "zh-CN-XiaoxiaoNeural",
+  "rate": "-5%"
+ }
+}

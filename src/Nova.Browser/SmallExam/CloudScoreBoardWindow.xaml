@@ -1,0 +1,304 @@
+<Window x:Class="Nova.Browser.CloudScoreBoardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="成绩看板"
+        Width="1060" Height="720" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" WindowStyle="None"
+        Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
+        FontFamily="Segoe UI">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="1"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="ActBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Theme.PanelDark}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Sec" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+        <Style x:Key="RowItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.AccentSoft}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Bg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}"
+                BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <TextBlock x:Name="HeaderText" Text="成绩看板 · 按学校 / 年级 / 科目 / 班级" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
+                        Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Theme.TextMuted}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.CloseHover}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左：筛选 + 场次列表 -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="筛选" Style="{StaticResource Sec}" Margin="0,0,0,4"/>
+                <Grid DockPanel.Dock="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="GradeBox" Grid.Column="0" Height="28" FontSize="12"
+                              Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                              BorderBrush="{DynamicResource Theme.Border}"
+                              SelectionChanged="Filter_Changed"/>
+                    <ComboBox x:Name="SubjectBox" Grid.Column="2" Height="28" FontSize="12"
+                              Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                              BorderBrush="{DynamicResource Theme.Border}"
+                              SelectionChanged="Filter_Changed"/>
+                </Grid>
+                <Grid DockPanel.Dock="Top" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="TeacherBox" Grid.Column="0" Height="28" FontSize="12"
+                              Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                              BorderBrush="{DynamicResource Theme.Border}"
+                              SelectionChanged="Filter_Changed"/>
+                    <ComboBox x:Name="ClassBox" Grid.Column="2" Height="28" FontSize="12"
+                              Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                              BorderBrush="{DynamicResource Theme.Border}"
+                              SelectionChanged="Filter_Changed"/>
+                </Grid>
+                <Grid DockPanel.Dock="Top" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="KeywordBox" Grid.Column="0" Style="{StaticResource Input}"
+                             ToolTip="按考试名 / 老师名筛选"/>
+                    <Button Grid.Column="1" Content="刷新" Style="{StaticResource ActBtn}" Margin="6,0,0,0"
+                            Padding="10,4" Click="Refresh_Click"/>
+                </Grid>
+                <TextBlock DockPanel.Dock="Top" x:Name="ListStatus" Style="{StaticResource Note}" Margin="0,8,0,6"/>
+                <TextBlock DockPanel.Dock="Top" x:Name="OverviewSummary" Style="{StaticResource Note}"
+                           Margin="0,0,0,6"/>
+                <ListBox x:Name="ExamList" Background="{DynamicResource Theme.PanelAlt}"
+                         BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                         ItemContainerStyle="{StaticResource RowItem}"
+                         SelectionChanged="ExamList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Display}" FontSize="12" TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- 右：看板 -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="ExamTitle" Grid.Row="0" FontSize="15" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap"
+                           Text="请选择左侧的一场考试"/>
+                <TextBlock x:Name="OverviewText" Grid.Row="1" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+
+                <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="班级整体（宏观）" Style="{StaticResource Sec}" Margin="0,0,0,4"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="逐题得分率（微观）" Style="{StaticResource Sec}" Margin="0,0,0,4"/>
+
+                    <ListBox x:Name="ClassList" Grid.Row="1" Grid.Column="0" Height="112"
+                             Background="{DynamicResource Theme.PanelAlt}"
+                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             ItemContainerStyle="{StaticResource RowItem}"
+                             SelectionChanged="ClassList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}" FontSize="11.5" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ListBox x:Name="QuestionList" Grid.Row="1" Grid.Column="2" Height="112"
+                             Background="{DynamicResource Theme.PanelAlt}"
+                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             ItemContainerStyle="{StaticResource RowItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}" FontSize="11.5" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock x:Name="StudentSectionTitle" Grid.Row="2" Grid.ColumnSpan="3"
+                               Text="学生（双击看历次对比）" Style="{StaticResource Sec}"/>
+                    <ListBox x:Name="StudentList" Grid.Row="3" Grid.ColumnSpan="3" Height="170"
+                             Background="{DynamicResource Theme.PanelAlt}"
+                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             ItemContainerStyle="{StaticResource RowItem}"
+                             SelectionChanged="StudentList_SelectionChanged"
+                             MouseDoubleClick="StudentList_MouseDoubleClick"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Rank}" FontSize="11.5"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Display}" FontSize="11.5"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Summary}" FontSize="11"
+                                               Foreground="{DynamicResource Theme.TextMuted}" Margin="8,0,0,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Grid.Row="4" Grid.ColumnSpan="3" x:Name="SuggestionText" Style="{StaticResource Note}"
+                               Margin="0,8,0,0"/>
+                    <TextBlock Grid.Row="5" Grid.ColumnSpan="3" x:Name="StudentQuestionsText" Style="{StaticResource Note}"
+                               Margin="0,6,0,0" MaxHeight="96"/>
+                    <DockPanel Grid.Row="6" Grid.ColumnSpan="3" Margin="0,6,0,0">
+                        <Button x:Name="ImageButton" DockPanel.Dock="Right" Content="看批改图"
+                                Style="{StaticResource ActBtn}" Padding="10,4" Margin="8,0,0,0"
+                                IsEnabled="False" Click="ImageButton_Click"
+                                ToolTip="先看本机已生成的批改图；本机没有时再从云端取（按职务/任教范围校验权限）"/>
+                        <TextBlock x:Name="HistoryHint" Style="{StaticResource Note}"
+                                   VerticalAlignment="Center"
+                                   Text="选中一名学生后双击，可看他的历次考试与趋势建议。"/>
+                    </DockPanel>
+                    <ListBox x:Name="HistoryList" Grid.Row="7" Grid.ColumnSpan="3" Height="96"
+                             Visibility="Collapsed"
+                             Background="{DynamicResource Theme.PanelAlt}"
+                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                             ItemContainerStyle="{StaticResource RowItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}" FontSize="11.5"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Grid.Row="8" Grid.ColumnSpan="3" x:Name="HistorySuggest" Style="{StaticResource Note}"
+                               Margin="0,6,0,0" TextWrapping="Wrap"/>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
