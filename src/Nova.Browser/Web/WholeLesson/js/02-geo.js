@@ -29,6 +29,8 @@
       side: b.side || "", foldAngle: b.foldAngle || 0, overlap: !!b.overlap, crease: b.crease || null,
       // net：立体展开图（cube / cuboid + dims + which + fold/unfold）
       net: b.net || "", dims: b.dims || [], which: b.which || 0, mode: b.mode || "fold",
+      // customNet：任意 6 格布局（cells = 每格 4 点 [[x,y],...]）；布局只给位置，折法与判定在 07-net.js
+      cells: b.cells || [],
       // 图形变换（translate / spin / dilate）：向量 / 中心 / 比；像的点与图元由投影期生成
       center: b.center || "", dx: b.dx || 0, dy: b.dy || 0,
       from: b.from || "", to: b.to || "", k: b.k || 0,
