@@ -543,12 +543,13 @@ public static partial class WholeLessonHtml
         {
             b.Net = ""; b.NetDims = []; b.NetWhich = 0; b.NetMode = "";
         }
-        // 任意 6 格布局（net / stack）：每格 4 个点、坐标夹 0–100；坏格子整组丢弃（退回 which 预设）
+        // 任意 6 格布局（net / stack）：每格 4 个点，坐标只校验有限性并夹到 ±1000；坏格子整组丢弃（退回 which 预设）。
+        // 不能夹 0–100：负数坐标合法（布局可整体平移，引擎按包围盒自动适配），夹成 0 会让格子退化成线段。
         if (anim is "net" or "stack")
         {
             var cells = (b.Cells ?? []).Take(8).Select(c =>
                 (c ?? []).Take(4).Select(p =>
-                    (p ?? []).Take(2).Select(v => Math.Clamp(double.IsFinite(v) ? v : 0, 0, 100)).ToList()).ToList()).ToList();
+                    (p ?? []).Take(2).Select(v => Math.Clamp(double.IsFinite(v) ? v : 0, -1000, 1000)).ToList()).ToList()).ToList();
             b.Cells = cells.Count > 0 && cells.All(c => c.Count == 4) ? cells : [];
         }
         else

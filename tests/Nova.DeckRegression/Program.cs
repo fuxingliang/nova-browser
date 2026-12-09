@@ -3129,6 +3129,38 @@ var stripBack = strip is null ? "" : DeckYaml.Write(strip);
 var stripBackGeo = DeckPlan.BuildLessonFromYaml(stripBack, "直条往返")?.Cycles
     .SelectMany(c => c.Slides).SelectMany(s => s.Blocks).FirstOrDefault(b => b.Type == "geo");
 Check(stripBackGeo is not null && stripBackGeo.Anim == "stack" && stripBackGeo.Cells.Count == 6, "cells 经 DeckYaml 往返不丢");
+// Bug B：cells 负坐标不能夹成 0（布局可整体平移，引擎按包围盒自动适配）
+var negYaml = """
+meta: {title: 负坐标展开图, minutes: 10}
+slides:
+  - title: 负坐标
+    type: demo
+    cycle: 探究
+    do: 看动画
+    minutes: 10
+    stem: 一个六格展开图写成了负坐标，Nova 要能正常折。
+    geo:
+      anim: net
+      step: 2
+      cells:
+        - [[-60, -10], [-50, -10], [-50, 0], [-60, 0]]
+        - [[-50, -10], [-40, -10], [-40, 0], [-50, 0]]
+        - [[-40, -10], [-30, -10], [-30, 0], [-40, 0]]
+        - [[-30, -10], [-20, -10], [-20, 0], [-30, 0]]
+        - [[-50, 0], [-40, 0], [-40, 10], [-50, 10]]
+        - [[-50, -20], [-40, -20], [-40, -10], [-50, -10]]
+""";
+var negLesson = DeckPlan.BuildLessonFromYaml(negYaml, "负坐标");
+var negGeo = negLesson?.Cycles.SelectMany(c => c.Slides).SelectMany(s => s.Blocks).FirstOrDefault(b => b.Type == "geo");
+Check(negGeo is not null && negGeo.Cells.Count == 6 && Math.Abs(negGeo.Cells[0][0][0] + 60) < 1e-6,
+    "cells 负坐标原样保留（不夹成 0）：" + (negGeo is null ? "geo=null" : negGeo.Cells[0][0][0].ToString()));
+var negBackGeo = negLesson is null ? null : DeckPlan.BuildLessonFromYaml(DeckYaml.Write(negLesson), "负坐标往返")?.Cycles
+    .SelectMany(c => c.Slides).SelectMany(s => s.Blocks).FirstOrDefault(b => b.Type == "geo");
+Check(negBackGeo is not null && Math.Abs(negBackGeo.Cells[0][0][0] + 60) < 1e-6, "cells 负坐标经 DeckYaml 往返不丢");
+// Bug A：geoHtml 白名单必须把 cells 下发到 data-geo（漏了就静默回落 cube which:0）
+var negHtml = negLesson is null ? "" : WholeLessonHtml.Build(negLesson);
+Check(negHtml.Contains("cells: b.cells || []"), "播放器 geoHtml 把 cells 写进播放数据");
+Check(negHtml.Contains("\"cells\":[[[-60,-10]"), "cells 六格进 data-geo 且保留负号");
 // 逐格折回写错动画：Check 必须点名要 stack
 var stepBad = foldBadYaml.Replace("把这六个正方形折成正方体，观察哪些面相对。", "沿五条虚线每次只折一个正方形，六个面能各占一个位置吗？");
 var stepBadLesson = DeckPlan.BuildLessonFromYaml(stepBad, "逐格");

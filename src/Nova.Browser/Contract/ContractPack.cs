@@ -104,7 +104,7 @@ public static class ContractPack
         ["geo.net"] = "net 的立体种类：cube 正方体 / cuboid 长方体（长方体要 dims）",
         ["geo.mode"] = "net 方向：fold 展开图→立体 / unfold 立体→展开图",
         ["geo.which"] = "第几种展开图（cube 0–10，cuboid 0–53）；1×6 长条不是合法展开图，折不成正方体",
-        ["geo.cells"] = "任意 6 格展开图：6 个四点多边形；每点写 [x,y] 或点名（如 [A,B,C,D]，用 objects 里的坐标）。给了 cells 就不用 which，Nova 自动判合法/反例；stack 用 2–8 格逐格叠回",
+        ["geo.cells"] = "任意 6 格展开图：6 个四点多边形；每点写 [x,y] 或点名（如 [A,B,C,D]，用 objects 里的坐标）。坐标量级任意，可为负（Nova 按包围盒自动适配并居中）。给了 cells 就不用 which，Nova 自动判合法/反例；stack 用 2–8 格逐格叠回",
         ["geo.duration"] = "动画毫秒 500–10000",
         ["geo.step"] = "动画那一拍（图从第 1 拍就在场）",
         ["geo.center"] = "spin/dilate 的中心点名",
