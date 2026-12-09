@@ -685,8 +685,17 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
                 }
                 else
                 {
-                    // blob:/data: 无法用 HttpClient 取：让内核照常下载，
-                    // 完成后由 DownloadManager 移动到老师选定的路径。
+                    // blob:/data: 无法用 HttpClient 取：让内核照常下载。
+                    // 直接把内核的保存路径指向老师选的位置——若先落默认下载目录再跨盘搬移，
+                    // 完成回调与文件落盘存在时序竞争，会被误判为“失败”（文件其实已下完）。
+                    path = DownloadManager.UniqueDownloadPath(path);
+                    try
+                    {
+                        var dir = System.IO.Path.GetDirectoryName(path);
+                        if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
+                        e.ResultFilePath = path;
+                    }
+                    catch { /* 目标不可写：退回内核默认目录，由 AttachNative 兜底搬移 */ }
                     e.Cancel = false;
                     DownloadManager.AttachNative(op, path);
                 }

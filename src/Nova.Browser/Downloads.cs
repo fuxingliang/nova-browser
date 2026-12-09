@@ -7,6 +7,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Windows;
 using System.Windows.Data;
 using Microsoft.Web.WebView2.Core;
@@ -212,7 +213,9 @@ public static class DownloadManager
 
     /// <summary>
     /// 接管 WebView2 原生下载（blob: / data: 等自研引擎无法发 HTTP 请求的地址）：
-    /// 内核照常下载，但隐藏默认下载 UI；完成后把文件移动到老师选定的路径。
+    /// 内核照常下载，但隐藏默认下载 UI。调用方会在 DownloadStarting 里把
+    /// e.ResultFilePath 指向目标路径，让内核直接写到老师选定的位置；若内核仍落在
+    /// 默认下载目录，则在此处兜底搬移。
     /// </summary>
     public static void AttachNative(CoreWebView2DownloadOperation op, string targetPath)
     {
@@ -271,8 +274,12 @@ public static class DownloadManager
 
             item.TotalBytes = Clamp(op.TotalBytesToReceive ?? 0);
             item.ReceivedBytes = Math.Max(0, op.BytesReceived);
-            // 跨盘/跨 WSL 移动可能耗时，放到后台线程，避免每张图完成时 UI 冻结一下
-            var (ok, _) = await System.Threading.Tasks.Task.Run(MoveResult);
+            // CoreWebView2DownloadOperation 只能在 UI 线程访问：先在 UI 线程取出保存路径，
+            // 跨盘/跨 WSL 的搬移再丢到后台线程，避免完成回调时 UI 冻一下。
+            // （直接在后台线程读 op.ResultFilePath 会抛 “members can only be accessed from the UI thread”，
+            //   这正是此前 blob 下载（网页生成的 PDF 等）一律失败的原因。）
+            var resultPath = op.ResultFilePath;
+            var (ok, _) = await System.Threading.Tasks.Task.Run(() => MoveResult(resultPath));
             item.State = ok ? "已完成" : "失败";
             Persist();
         }
@@ -287,25 +294,36 @@ public static class DownloadManager
             catch { /* 内核会自行清理 */ }
         }
 
-        (bool Ok, string Error) MoveResult()
+        (bool Ok, string Error) MoveResult(string src)
         {
-            try
+            // src 由 UI 线程取出（CoreWebView2DownloadOperation 不能跨线程访问），这里只做文件 IO。
+            // 内核 Completed 回调可能早于文件最终落盘：最多等约 10 秒再放弃。
+            var lastError = "文件尚未就绪";
+            for (var attempt = 0; attempt < 50; attempt++)
             {
-                var src = op.ResultFilePath;
-                if (string.IsNullOrEmpty(src) || !File.Exists(src))
-                    return (false, "内核临时文件不存在");
-                if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(targetPath),
-                        StringComparison.OrdinalIgnoreCase))
-                    return (true, "");
-                var dir = Path.GetDirectoryName(targetPath);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                File.Move(src, targetPath, overwrite: true);
-                return (true, "");
+                try
+                {
+                    if (!string.IsNullOrEmpty(src) && File.Exists(src))
+                    {
+                        if (string.Equals(Path.GetFullPath(src), Path.GetFullPath(targetPath),
+                                StringComparison.OrdinalIgnoreCase))
+                            return (true, "");
+                        var dir = Path.GetDirectoryName(targetPath);
+                        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                        File.Move(src, targetPath, overwrite: true);
+                        return (true, "");
+                    }
+                    // 内核已按 DownloadStarting 里设置的 ResultFilePath 直接写到目标位置
+                    if (File.Exists(targetPath)) return (true, "");
+                    lastError = "文件尚未就绪";
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex.Message; // 被内核短暂占用：稍后重试
+                }
+                Thread.Sleep(200);
             }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
-            }
+            return (false, lastError);
         }
 
         op.StateChanged += OnStateChanged;
@@ -532,7 +550,7 @@ public static class DownloadManager
     }
 
     /// <summary>同名文件自动加编号（a.txt → a (1).txt），避免覆盖。</summary>
-    private static string UniqueDownloadPath(string path)
+    public static string UniqueDownloadPath(string path)
     {
         if (!File.Exists(path)) return path;
         var dir = Path.GetDirectoryName(path) ?? "";
