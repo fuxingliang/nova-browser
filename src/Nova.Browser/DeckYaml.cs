@@ -139,9 +139,63 @@ public static class DeckYaml
           .Append(", body: ").Append(Q(c.Body));
         if (c.Rows.Count > 0) sb.Append(", rows: [").Append(string.Join(", ", c.Rows.Select(Q))).Append(']');
         sb.Append(", formula: ").Append(Q(c.Formula)).Append(", result: ").Append(Q(c.Result))
-          .Append(", verdict: ").Append(Q(c.Verdict)).Append('}');
+          .Append(", verdict: ").Append(Q(c.Verdict));
+        if (c.Geo is { } g && (g.Shapes.Count > 0 || g.Marks.Count > 0))
+            sb.Append(", geo: ").Append(CardGeoFlow(g));
+        sb.Append('}');
         return sb.ToString();
     }
+
+    /// <summary>卡片小图（cards[].geo）写成 flow 映射：开关往返不丢图。</summary>
+    private static string CardGeoFlow(WholeCardGeo g)
+    {
+        var parts = new List<string>();
+        if (g.Caption.Length > 0) parts.Add("caption: " + Q(g.Caption));
+        if (g.Objects.Count > 0)
+            parts.Add("objects: [" + string.Join(", ", g.Objects.Select(o =>
+                "{id: " + Q(o.Id) + ", type: point, x: " + N(o.X) + ", y: " + N(o.Y) + "}")) + "]");
+        if (g.Shapes.Count > 0)
+            parts.Add("shapes: [" + string.Join(", ", g.Shapes.Select(GeoShapeFlow)) + "]");
+        if (g.Marks.Count > 0)
+            parts.Add("marks: [" + string.Join(", ", g.Marks.Select(m =>
+                "{type: " + (m.Type.Length > 0 ? m.Type : "angle") + ", at: " + Q(m.At) +
+                ", from: " + Q(m.From) + ", to: " + Q(m.To) +
+                (m.Label.Length > 0 ? ", label: " + Q(m.Label) : "") +
+                (m.Until > 0 ? ", until: " + m.Until : "") +
+                (m.Radius > 0 ? ", radius: " + N(m.Radius) : "") +
+                (m.LabelDx != 0 ? ", labelDx: " + N(m.LabelDx) : "") +
+                (m.LabelDy != 0 ? ", labelDy: " + N(m.LabelDy) : "") + "}")) + "]");
+        return "{" + string.Join(", ", parts) + "}";
+    }
+
+    private static string GeoShapeFlow(GeoShape sh)
+    {
+        var parts = new List<string> { "type: " + (sh.Type.Length > 0 ? sh.Type : "segment") };
+        if (sh.Names.Count > 0) parts.Add("names: [" + string.Join(", ", sh.Names.Select(Q)) + "]");
+        if (sh.Labels.Count > 0) parts.Add("labels: [" + string.Join(", ", sh.Labels.Select(Q)) + "]");
+        if (sh.Pts.Count > 0)
+            parts.Add("pts: [" + string.Join(", ", sh.Pts.Select(p =>
+                "[" + string.Join(", ", p.Select(N)) + "]")) + "]");
+        if (sh.Label.Length > 0) parts.Add("label: " + Q(sh.Label));
+        if (sh.Dash) parts.Add("dash: true");
+        if (sh.Center.Length > 0) parts.Add("center: " + Q(sh.Center));
+        if (sh.R > 0) parts.Add("r: " + N(sh.R));
+        if (sh.FromDeg != 0) parts.Add("from: " + N(sh.FromDeg));
+        if (sh.ToDeg != 0) parts.Add("to: " + N(sh.ToDeg));
+        if (sh.Through.Count > 0) parts.Add("through: [" + string.Join(", ", sh.Through.Select(Q)) + "]");
+        if (sh.Near.Length > 0) parts.Add("near: " + Q(sh.Near));
+        if (sh.Span > 0) parts.Add("span: " + N(sh.Span));
+        if (sh.Width > 0) parts.Add("width: " + N(sh.Width));
+        if (sh.Dot > 0) parts.Add("dot: " + N(sh.Dot));
+        if (sh.Color.Length > 0) parts.Add("color: " + Q(sh.Color));
+        if (sh.Until > 0) parts.Add("until: " + sh.Until);
+        if (sh.LabelDx.Count > 0 && sh.LabelDx.Any(v => v != 0)) parts.Add("labelDx: " + DList(sh.LabelDx));
+        if (sh.LabelDy.Count > 0 && sh.LabelDy.Any(v => v != 0)) parts.Add("labelDy: " + DList(sh.LabelDy));
+        return "{" + string.Join(", ", parts) + "}";
+    }
+
+    /// <summary>数值列表（顶点字母偏移）：与 labels 一一对应的数组写法。</summary>
+    private static string DList(List<double> xs) => "[" + string.Join(", ", xs.Select(N)) + "]";
 
     private static void Table(StringBuilder sb, WholeTable t)
     {
@@ -199,6 +253,13 @@ public static class DeckYaml
             foreach (var (k, v) in new[] { ("r", g.R), ("h", g.H), ("r1", g.R1), ("r2", g.R2), ("sweep", (double)g.Sweep), ("angle", (double)g.Angle), ("foldAngle", g.FoldAngle), ("dx", g.Dx), ("dy", g.Dy), ("k", g.K) })
                 if (v != 0) sb.Append("      ").Append(k).Append(": ").Append(N(v)).Append('\n');
             if (g.NetDims.Count > 0) sb.Append("      dims: [").Append(string.Join(", ", g.NetDims.Select(N))).Append("]\n");
+            if (g.NetWhich > 0) sb.Append("      which: ").Append(g.NetWhich).Append('\n');
+            if (g.Cells.Count > 0)
+            {
+                sb.Append("      cells:\n");
+                foreach (var cell in g.Cells)
+                    sb.Append("        - [").Append(string.Join(", ", cell.Select(p => "[" + string.Join(", ", p.Select(N)) + "]"))).Append("]\n");
+            }
             if (g.Axis.Count > 0) sb.Append("      axis: [").Append(string.Join(", ", g.Axis.Select(Q))).Append("]\n");
         }
         if (g.Objects.Count > 0)
@@ -248,7 +309,12 @@ public static class DeckYaml
                 if (sh.Dash) sb.Append(", dash: true");
                 if (sh.Fixed) sb.Append(", fixed: true");
                 if (sh.Step > 1) sb.Append(", step: ").Append(sh.Step);
+                if (sh.Until > 0) sb.Append(", until: ").Append(sh.Until);
                 if (sh.Expr.Length > 0) sb.Append(", expr: ").Append(Q(sh.Expr));
+                if (sh.LabelDx.Count > 0 && sh.LabelDx.Any(v => v != 0))
+                    sb.Append(", labelDx: ").Append(DList(sh.LabelDx));
+                if (sh.LabelDy.Count > 0 && sh.LabelDy.Any(v => v != 0))
+                    sb.Append(", labelDy: ").Append(DList(sh.LabelDy));
                 sb.Append("}\n");
             }
         }
@@ -261,7 +327,10 @@ public static class DeckYaml
                 foreach (var (k, v) in new[] { ("at", m.At), ("from", m.From), ("to", m.To), ("label", m.Label) })
                     if (v.Length > 0) sb.Append(", ").Append(k).Append(": ").Append(Q(v));
                 if (m.Color.Length > 0) sb.Append(", color: ").Append(Q(m.Color));
+                if (m.LabelDx != 0) sb.Append(", labelDx: ").Append(N(m.LabelDx));
+                if (m.LabelDy != 0) sb.Append(", labelDy: ").Append(N(m.LabelDy));
                 if (m.Step > 1) sb.Append(", step: ").Append(m.Step);
+                if (m.Until > 0) sb.Append(", until: ").Append(m.Until);
                 sb.Append("}\n");
             }
         }

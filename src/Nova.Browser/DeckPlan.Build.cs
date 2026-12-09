@@ -89,6 +89,7 @@ public static partial class DeckPlan
                         Head = c.Head, Mark = c.Mark, Tag = c.Tag, Tone = c.Tone,
                         Body = c.Body, Rows = new List<string>(c.Rows), Formula = c.Formula,
                         Result = c.Result, Verdict = c.Verdict,
+                        Geo = CopyCardGeo(c.Geo),
                     }).ToList();
                     s.CardGridVs = p.CardGridVs;
                     s.CardGridEach = p.CardGridEach;

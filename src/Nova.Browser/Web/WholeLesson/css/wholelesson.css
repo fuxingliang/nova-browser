@@ -551,6 +551,16 @@
   #body .cg .cmp-res{font-size:calc(var(--t4) * var(--scale) * var(--cgk))}
   #body .cg .cmp-verdict{font-size:calc(var(--t6) * var(--scale) * var(--cgk));padding:4px calc(20px * var(--cgk))}
   #body .cg .cmp-f{min-height:calc(56px * var(--cgk));font-size:calc(var(--t3) * var(--scale) * var(--cgk))}
+  /* 卡片小图（cards[].geo）：固定高度预算（约卡高 35–45%），宽度撑满卡内宽；
+     画布随卡等比缩放，线宽 / 点径 / 字号在 02-geo.js 里按小图高度缩档。图注叠在图区底部，不占额外高度 */
+  #body .cg .cmp-fig{position:relative;width:100%;
+                     height:clamp(92px,13.5vh,132px);
+                     background:transparent;border-radius:calc(10px * var(--cgk));
+                     overflow:hidden;margin:calc(2px * var(--cgk)) 0}
+  #body .cg .cmp-fig canvas{display:block;width:100%;height:100%}
+  #body .cg .cmp-fig-cap{position:absolute;left:0;right:0;bottom:3px;text-align:center;
+                         font-size:calc(var(--t6) * var(--scale) * var(--cgk) * .8);
+                         color:var(--muted);pointer-events:none;line-height:1.2}
   /* ── 表格（table，灵犀《Nova-table 表格元素规范》）：border-collapse:separate 才能保留圆角；
         空格子用 &nbsp; 兜底不塌；数字等宽；高亮浅黄（暗色暖褐），红只留给易错 ── */
   #body .tbl-wrap{display:flex;flex-direction:column;align-items:center;margin-top:6px}

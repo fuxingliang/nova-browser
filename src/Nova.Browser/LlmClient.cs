@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Text;
@@ -52,7 +53,7 @@ public static class LlmClient
 
         public static readonly LlmPreset[] All =
         [
-            new("local", "本地模型（llama.cpp / vLLM）", "http://localhost:8000/v1", "",
+            new("local", "本地模型（llama.cpp / vLLM）", "http://127.0.0.1:8000/v1", "",
                 "本机 llama.cpp 统一入口；模型名留空时自动探测翻译专用模型"),
             new("zhipu", "智谱 GLM-4-Flash（永久免费·直答快）",
                 "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash",
@@ -212,10 +213,27 @@ public static class LlmClient
             req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
     }
 
+    /// <summary>
+    /// 本机回环统一用 127.0.0.1：Windows 上 localhost 先解析成 ::1，而本地网关通常只监听 IPv4，
+    /// 每次新建连接都要等约 2 秒才回退到 IPv4；整课生成的多轮串行调用会累计成「prefill 很慢」。
+    /// </summary>
+    private static string NormalizeLoopback(string baseUrl)
+    {
+        var b = (baseUrl ?? "").Trim().TrimEnd('/');
+        if (b.Length == 0) return b;
+        if (Uri.TryCreate(b, UriKind.Absolute, out var uri) &&
+            uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            var ub = new UriBuilder(uri) { Host = "127.0.0.1" };
+            return ub.Uri.ToString().TrimEnd('/');
+        }
+        return b;
+    }
+
     /// <summary>获取该服务下的全部模型名（OpenAI 兼容 GET {base}/models）。失败/无数据返回空列表。</summary>
     public static async Task<List<string>> ListModelsAsync(string baseUrl, string apiKey)
     {
-        var url = (baseUrl ?? "").Trim().TrimEnd('/');
+        var url = NormalizeLoopback(baseUrl);
         if (url.Length == 0) return [];
         try
         {
@@ -243,7 +261,7 @@ public static class LlmClient
     /// </summary>
     public static async Task<(bool Ok, string Detail)> ProbeAsync(string baseUrl, string apiKey)
     {
-        var url = (baseUrl ?? "").Trim().TrimEnd('/');
+        var url = NormalizeLoopback(baseUrl);
         if (url.Length == 0) return (false, "服务地址为空");
         try
         {
@@ -283,8 +301,8 @@ public static class LlmClient
         LlmEndpoint? endpoint = null)
     {
         var configured = (endpoint?.BaseUrl ?? "").Trim();
-        var baseUrl = (configured.Length > 0 ? configured : AppSettings.LlmBaseUrl).Trim().TrimEnd('/');
-        if (baseUrl.Length == 0) baseUrl = "http://localhost:8000/v1";
+        var baseUrl = NormalizeLoopback(configured.Length > 0 ? configured : AppSettings.LlmBaseUrl);
+        if (baseUrl.Length == 0) baseUrl = "http://127.0.0.1:8000/v1";
         var apiKey = AppSettings.LlmKeyFor(baseUrl).Trim();
 
         var useModel = (model ?? "").Trim();
@@ -359,8 +377,8 @@ public static class LlmClient
         LlmEndpoint? endpoint = null, string? system = null, int maxTokens = 8000, bool disableThinking = false)
     {
         var configured = (endpoint?.BaseUrl ?? "").Trim();
-        var baseUrl = (configured.Length > 0 ? configured : AppSettings.LlmBaseUrl).Trim().TrimEnd('/');
-        if (baseUrl.Length == 0) baseUrl = "http://localhost:8000/v1";
+        var baseUrl = NormalizeLoopback(configured.Length > 0 ? configured : AppSettings.LlmBaseUrl);
+        if (baseUrl.Length == 0) baseUrl = "http://127.0.0.1:8000/v1";
         var apiKey = AppSettings.LlmKeyFor(baseUrl).Trim();
         var useModel = (model ?? "").Trim();
         if (useModel.Length == 0 && endpoint is null) useModel = AppSettings.LlmModel.Trim();
@@ -451,11 +469,11 @@ public static class LlmClient
     public static async Task<(string? Text, string Error)> ChatAsync(
         string prompt, string model, CancellationToken ct, LlmEndpoint? endpoint = null, string? system = null,
         int maxTokens = 65536, Action<LlmUsage>? onUsage = null, bool completeOutput = false,
-        bool enableThinking = false)
+        bool enableThinking = false, Action<int>? onProgress = null)
     {
         var configured = (endpoint?.BaseUrl ?? "").Trim();
-        var baseUrl = (configured.Length > 0 ? configured : AppSettings.LlmBaseUrl).Trim().TrimEnd('/');
-        if (baseUrl.Length == 0) baseUrl = "http://localhost:8000/v1";
+        var baseUrl = NormalizeLoopback(configured.Length > 0 ? configured : AppSettings.LlmBaseUrl);
+        if (baseUrl.Length == 0) baseUrl = "http://127.0.0.1:8000/v1";
         var apiKey = AppSettings.LlmKeyFor(baseUrl).Trim();
 
         var useModel = (model ?? "").Trim();
@@ -471,6 +489,12 @@ public static class LlmClient
         // 除了加倍预算，还会在一轮「直接输出」的指令下重试一次（见下方 direct）。
         const string directRule = "直接输出最终结果，不要写思考过程、不要复述题目、不要解释，只输出要求的 JSON。";
         var systemText = system ?? "";
+        #region debug-point llm-prefill
+        var dbgId = Environment.GetEnvironmentVariable("NOVA_DEBUG_LOG") is { Length: > 0 } ? Guid.NewGuid().ToString("N")[..8] : "";
+        var dbgSw = Stopwatch.StartNew();
+        if (dbgId.Length > 0)
+            DbgPrefill($"{{\"ev\":\"start\",\"id\":\"{dbgId}\",\"url\":\"{baseUrl}\",\"model\":\"{useModel}\",\"chars\":{prompt.Length},\"sysChars\":{systemText.Length},\"max\":{maxTokens},\"t\":\"{DateTime.Now:O}\"}}");
+        #endregion
         List<object> Messages(bool direct)
         {
             var list = new List<object>();
@@ -501,6 +525,7 @@ public static class LlmClient
         var direct = false;   // 是否已经用过「直接输出、不许思考」这一轮
         var lastCompletion = 0;
         var lastReasoning = 0;
+        var lastPromptTokens = 0;
         // 结构化输出（整课课件 JSON 等）默认关思考：DeepSeek V4 默认 thinking=enabled，
         // 思考与正文共用输出预算，8K 很容易被思考吃光。端点不认这个参数时下面会自动去掉。
         // 解析失败时上层会带 enableThinking:true 再试一次（质量兜底），见 WholeLessonWindow。
@@ -517,6 +542,7 @@ public static class LlmClient
             _ => !(completeOutput && !enableThinking),
         };
         bool? thinkingMode = isDeepSeek ? thinkingWanted : null;   // null = 不发这个字段
+        var streamMode = true;   // 老端点不认 stream / stream_options 时自动退回非流式
 
         for (var attempt = 0; attempt < 4; attempt++)
         {
@@ -526,7 +552,10 @@ public static class LlmClient
                 var body = new
                 {
                     model = useModel,
-                    stream = false,
+                    // 流式：网关/本地模型一边算一边把 token 交回来，界面能显示进度；
+                    // 非流式时网关要等整份输出写完才收到第一个字节，悬浮窗会一直显示「处理 prompt…」。
+                    stream = streamMode,
+                    stream_options = streamMode ? new { include_usage = true } : null,
                     temperature = 0.3,
                     max_tokens = budget,
                     messages = Messages(direct).ToArray(),
@@ -543,9 +572,9 @@ public static class LlmClient
                 AttachAuth(req, apiKey);
                 req.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
                 using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-                var resJson = await resp.Content.ReadAsStringAsync(ct);
                 if (!resp.IsSuccessStatusCode)
                 {
+                    var resJson = await resp.Content.ReadAsStringAsync(ct);
                     lastErr = $"模型「{useModel}」返回 HTTP {(int)resp.StatusCode}：{Snippet(resJson)}";
                     // 有端点不认 thinking 参数（老版本 / 代理）：去掉再来一次，不要因此折预算
                     if ((int)resp.StatusCode is 400 or 422 && thinkingMode is not null && attempt < 3)
@@ -555,6 +584,12 @@ public static class LlmClient
                         continue;
                     }
                     // 有的厂商把 max_tokens 限得低（常见 8K），给大了会直接 400：折半重试并记住上限
+                    if ((int)resp.StatusCode is 400 or 422 && streamMode && attempt < 3)
+                    {
+                        streamMode = false;
+                        lastErr = $"模型「{useModel}」不支持流式（HTTP {(int)resp.StatusCode}），已改为非流式重试";
+                        continue;
+                    }
                     if ((int)resp.StatusCode is 400 or 422 && budget > 2048 && attempt < 3)
                     {
                         var sent = budget;
@@ -572,30 +607,20 @@ public static class LlmClient
                     }
                     return (partial?.Trim(), lastErr);
                 }
-                using var doc = JsonDocument.Parse(resJson);
-                if (doc.RootElement.TryGetProperty("usage", out var usage))
+                var reply = await ReadChatResponseAsync(resp, ct, onProgress);
+                lastPromptTokens = reply.PromptTokens;
+                lastCompletion = reply.CompletionTokens;
+                lastReasoning = reply.ReasoningTokens;
+                if (onUsage is not null && (reply.PromptTokens > 0 || reply.CompletionTokens > 0))
+                    onUsage(new LlmUsage(reply.PromptTokens, reply.CompletionTokens,
+                        reply.PromptTokens + reply.CompletionTokens));
+                if (reply.Text.Length > 0)
                 {
-                    var p = usage.TryGetProperty("prompt_tokens", out var pe) && pe.TryGetInt32(out var pv) ? pv : 0;
-                    var c = usage.TryGetProperty("completion_tokens", out var ce) && ce.TryGetInt32(out var cv) ? cv : 0;
-                    var t = usage.TryGetProperty("total_tokens", out var te) && te.TryGetInt32(out var tv) ? tv : p + c;
-                    lastCompletion = c;
-                    if (usage.TryGetProperty("completion_tokens_details", out var cdet) &&
-                        cdet.TryGetProperty("reasoning_tokens", out var rt) && rt.TryGetInt32(out var rv))
-                        lastReasoning = rv;
-                    if (onUsage is not null) onUsage(new LlmUsage(p, c, t));
-                }
-                if (doc.RootElement.TryGetProperty("choices", out var choices) &&
-                    choices.GetArrayLength() > 0 &&
-                    choices[0].TryGetProperty("message", out var msg) &&
-                    msg.TryGetProperty("content", out var content) &&
-                    content.GetString() is { Length: > 0 } text)
-                {
-                    var finish = choices[0].TryGetProperty("finish_reason", out var fr) ? fr.GetString() ?? "" : "";
-                    if (finish == "length")
+                    if (reply.FinishReason == "length")
                     {
                         // 需要完整输出（整课课件这类 JSON）时，截断的结果不能直接交差：
                         // 先留作兜底，再加大预算重写一遍
-                        partial ??= text;
+                        partial ??= reply.Text;
                         // 本次只用了 lastCompletion 就停了（< budget），说明是厂商在偷偷限流，
                         // 再往上要也没用，直接用这份截断结果（上层能逐页补写）
                         var capped = lastCompletion > 0 && lastCompletion < budget;
@@ -608,34 +633,36 @@ public static class LlmClient
                         }
                     }
                     TokenCeiling.AddOrUpdate(cacheKey, budget, (_, old) => Math.Max(old, budget));
-                    return (text.Trim(), "");
+                    #region debug-point llm-prefill
+                    if (dbgId.Length > 0)
+                        DbgPrefill($"{{\"ev\":\"ok\",\"id\":\"{dbgId}\",\"attempt\":{attempt},\"totalMs\":{dbgSw.Elapsed.TotalMilliseconds:F0},\"ttftMs\":{reply.FirstTokenMs},\"promptTokens\":{lastPromptTokens},\"completionTokens\":{lastCompletion},\"outChars\":{reply.Text.Length}}}");
+                    #endregion
+                    return (reply.Text.Trim(), "");
                 }
                 // 推理类模型（deepseek-flash 等）思考 token 与正文共用 max_tokens：
                 // 预算被思考吃光时 content 是空的、finish_reason=length——先加大预算，
                 // 预算已经顶到这家上限时，再要求它「直接输出、不许写思考」重试一轮。
-                var finishReason = choices.GetArrayLength() > 0 &&
-                             choices[0].TryGetProperty("finish_reason", out var fr2) ? fr2.GetString() ?? "" : "";
                 // 用了不到我们给的预算就停了 → 厂商在偷偷限流，再加预算没用，直接换「直接输出」重试
                 var providerCapped = lastCompletion > 0 && lastCompletion < budget;
-                if (finishReason == "length" && !providerCapped && budget < ceiling && attempt < 3)
+                if (reply.FinishReason == "length" && !providerCapped && budget < ceiling && attempt < 3)
                 {
                     var before = budget;
                     budget = Math.Min(budget * 2, ceiling);
                     lastErr = $"模型「{useModel}」把 {before} tokens 全用在思考上了（没有正文），已加大到 {budget} 重试";
                     continue;
                 }
-                if (finishReason == "length" && !direct && attempt < 3)
+                if (reply.FinishReason == "length" && !direct && attempt < 3)
                 {
                     if (providerCapped) ceiling = Math.Min(ceiling, lastCompletion);
                     direct = true;
                     lastErr = "模型的思考占满了输出预算（没有正文），已要求它直接输出结果重试";
                     continue;
                 }
-                LogLlmFailure(useModel, budget, lastCompletion, lastReasoning, resJson);
+                LogLlmFailure(useModel, budget, lastCompletion, lastReasoning, reply.Raw);
                 lastErr = "模型「" + useModel + "」没有返回正文" +
                           (lastReasoning > 0
                               ? $"：思考用了 {lastReasoning} tokens（本次输出 {lastCompletion}/{budget}）"
-                              : $"（finish_reason={finishReason}，本次输出 {lastCompletion}/{budget}）") +
+                              : $"（finish_reason={reply.FinishReason}，本次输出 {lastCompletion}/{budget}）") +
                           "。这多半是这个模型单次输出上限较小、被思考吃光了；请在「管理模型」里换一个直答模型（如 deepseek-chat / glm-4-flash）。原始响应已记录到 logs。";
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
@@ -647,7 +674,132 @@ public static class LlmClient
                 try { await Task.Delay(500, ct); } catch { /* 取消 */ }
         }
         // 重试都失败时，把截断前已写好的正文交回去（上层能救回 JSON、逐页补写）
+        #region debug-point llm-prefill
+        if (dbgId.Length > 0)
+        {
+            var safeErr = lastErr.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ");
+            DbgPrefill($"{{\"ev\":\"fail\",\"id\":\"{dbgId}\",\"totalMs\":{dbgSw.Elapsed.TotalMilliseconds:F0},\"promptTokens\":{lastPromptTokens},\"completionTokens\":{lastCompletion},\"err\":\"{safeErr}\"}}");
+        }
+        #endregion
         return (partial?.Trim(), lastErr);
+    }
+
+    /// <summary>一次对话响应的统一结果（非流式 JSON 与 SSE 流式解析后形状一致）。</summary>
+    private readonly record struct ChatReply(
+        string Text, string FinishReason, int PromptTokens, int CompletionTokens,
+        int ReasoningTokens, string Raw, int FirstTokenMs);
+
+    /// <summary>
+    /// 读取 /chat/completions 响应：SSE（stream=true）逐块拼接，非流式 JSON 一次性解析。
+    /// onProgress 收到已累计的字符数（渲染进度用，内部按 200 字符节流）。
+    /// </summary>
+    private static async Task<ChatReply> ReadChatResponseAsync(
+        HttpResponseMessage resp, CancellationToken ct, Action<int>? onProgress)
+    {
+        var media = resp.Content.Headers.ContentType?.MediaType ?? "";
+        if (media.Contains("event-stream", StringComparison.OrdinalIgnoreCase))
+        {
+            using var stream = await resp.Content.ReadAsStreamAsync(ct);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            return await ReadSseAsync(reader, ct, onProgress);
+        }
+        var json = await resp.Content.ReadAsStringAsync(ct);
+        return ParseChatJson(json);
+    }
+
+    private static async Task<ChatReply> ReadSseAsync(
+        TextReader reader, CancellationToken ct, Action<int>? onProgress)
+    {
+        var sb = new StringBuilder();
+        var sw = Stopwatch.StartNew();
+        var firstMs = 0;
+        var reported = 0;
+        string finish = "", raw = "";
+        var promptTokens = 0;
+        var completionTokens = 0;
+        var reasoningTokens = 0;
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            var line = await reader.ReadLineAsync(ct);
+            if (line is null) break;
+            if (line.Length == 0 || !line.StartsWith("data:", StringComparison.Ordinal)) continue;
+            var data = line[5..].Trim();
+            if (data.Length == 0) continue;
+            if (data == "[DONE]") break;
+            raw = data;
+            try
+            {
+                using var doc = JsonDocument.Parse(data);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
+                {
+                    if (usage.TryGetProperty("prompt_tokens", out var pe) && pe.TryGetInt32(out var pv)) promptTokens = pv;
+                    if (usage.TryGetProperty("completion_tokens", out var ce) && ce.TryGetInt32(out var cv)) completionTokens = cv;
+                    if (usage.TryGetProperty("completion_tokens_details", out var cdet) &&
+                        cdet.TryGetProperty("reasoning_tokens", out var rt) && rt.TryGetInt32(out var rv))
+                        reasoningTokens = rv;
+                }
+                if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array ||
+                    choices.GetArrayLength() == 0) continue;
+                var choice = choices[0];
+                if (choice.TryGetProperty("finish_reason", out var fr) && fr.ValueKind == JsonValueKind.String)
+                    finish = fr.GetString() ?? finish;
+                if (choice.TryGetProperty("delta", out var delta) && delta.ValueKind == JsonValueKind.Object &&
+                    delta.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String &&
+                    content.GetString() is { Length: > 0 } piece)
+                {
+                    if (firstMs == 0) firstMs = (int)sw.Elapsed.TotalMilliseconds;
+                    sb.Append(piece);
+                    if (onProgress is not null && sb.Length - reported >= 200)
+                    {
+                        reported = sb.Length;
+                        onProgress(sb.Length);
+                    }
+                }
+            }
+            catch { /* 单个事件解析失败不影响整段 */ }
+        }
+        if (onProgress is not null && sb.Length > reported) onProgress(sb.Length);
+        return new ChatReply(sb.ToString(), finish, promptTokens, completionTokens, reasoningTokens, raw, firstMs);
+    }
+
+    /// <summary>非流式 JSON 响应解析（老端点不支持 stream 时走这里）。</summary>
+    private static ChatReply ParseChatJson(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            var promptTokens = 0;
+            var completionTokens = 0;
+            var reasoningTokens = 0;
+            if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
+            {
+                if (usage.TryGetProperty("prompt_tokens", out var pe) && pe.TryGetInt32(out var pv)) promptTokens = pv;
+                if (usage.TryGetProperty("completion_tokens", out var ce) && ce.TryGetInt32(out var cv)) completionTokens = cv;
+                if (usage.TryGetProperty("completion_tokens_details", out var cdet) &&
+                    cdet.TryGetProperty("reasoning_tokens", out var rt) && rt.TryGetInt32(out var rv))
+                    reasoningTokens = rv;
+            }
+            var text = "";
+            var finish = "";
+            if (root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array &&
+                choices.GetArrayLength() > 0)
+            {
+                var choice = choices[0];
+                if (choice.TryGetProperty("message", out var msg) &&
+                    msg.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String)
+                    text = content.GetString() ?? "";
+                if (choice.TryGetProperty("finish_reason", out var fr) && fr.ValueKind == JsonValueKind.String)
+                    finish = fr.GetString() ?? "";
+            }
+            return new ChatReply(text, finish, promptTokens, completionTokens, reasoningTokens, json, 0);
+        }
+        catch
+        {
+            return new ChatReply("", "", 0, 0, 0, json, 0);
+        }
     }
 
     /// <summary>
@@ -658,7 +810,7 @@ public static class LlmClient
     {
         try
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, baseUrl.TrimEnd('/') + "/models");
+            using var req = new HttpRequestMessage(HttpMethod.Get, NormalizeLoopback(baseUrl) + "/models");
             AttachAuth(req, apiKey);
             using var resp = Http.SendAsync(req).WaitAsync(TimeSpan.FromSeconds(8)).GetAwaiter().GetResult();
             if (!resp.IsSuccessStatusCode) return "";
@@ -721,8 +873,8 @@ public static class LlmClient
         lock (ResolveLock)
         {
             if (_resolvedBase.Length > 0) return;
-            var baseUrl = AppSettings.LlmBaseUrl.Trim().TrimEnd('/');
-            if (baseUrl.Length == 0) baseUrl = "http://localhost:8000/v1";
+            var baseUrl = NormalizeLoopback(AppSettings.LlmBaseUrl);
+            if (baseUrl.Length == 0) baseUrl = "http://127.0.0.1:8000/v1";
             var wantModel = AppSettings.LlmModel.Trim();
             // Key 按服务地址独立保存：取当前地址对应的密钥（各厂商互不串扰）
             var apiKey = AppSettings.LlmKeyFor(baseUrl).Trim();
@@ -894,4 +1046,22 @@ public static class LlmClient
         var b = (baseAddr ?? "").ToLowerInvariant();
         return b.Contains("localhost") || b.Contains("127.0.0.1");
     }
+
+    #region debug-point llm-prefill
+    private static readonly string? DbgPath = Environment.GetEnvironmentVariable("NOVA_DEBUG_LOG");
+    private static readonly object DbgLock = new();
+    private static void DbgPrefill(string line)
+    {
+        if (string.IsNullOrEmpty(DbgPath)) return;
+        try
+        {
+            lock (DbgLock)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(DbgPath)!);
+                File.AppendAllText(DbgPath, line + "\n");
+            }
+        }
+        catch { /* 调试日志失败不影响主流程 */ }
+    }
+    #endregion
 }

@@ -22,10 +22,11 @@ public static partial class WholeLessonHtml
             shapes = GeoTransform.WithGen(b).Shapes.Select(x => new
             {
                 type = x.Type, pts = x.Pts, names = x.Names, label = x.Label, labels = x.Labels,
-                expr = x.Expr, range = x.Range, step = x.Step, dash = x.Dash, major = x.Major,
+                expr = x.Expr, range = x.Range, step = x.Step, until = x.Until, dash = x.Dash, major = x.Major,
                 center = x.Center, r = x.R, from = x.FromDeg, to = x.ToDeg,
                 through = x.Through, near = x.Near, span = x.Span, color = x.Color,
                 width = x.Width, dot = x.Dot, gen = x.Gen, @fixed = x.Fixed,
+                labelDx = x.LabelDx, labelDy = x.LabelDy,
             }).ToList(),
             objects = GeoTransform.WithGen(b).Objects.Select(o => new
             {
@@ -40,13 +41,15 @@ public static partial class WholeLessonHtml
             marks = b.Marks.Select(m => new
             {
                 type = m.Type, at = m.At, from = m.From, to = m.To, label = m.Label, side = m.Side, step = m.Step,
-                radius = m.Radius, color = m.Color,
+                until = m.Until,
+                radius = m.Radius, color = m.Color, labelDx = m.LabelDx, labelDy = m.LabelDy,
             }).ToList(),
             anim = b.Anim, duration = b.Duration, preset = b.Preset,
             r = b.R, h = b.H, r1 = b.R1, r2 = b.R2,
             sweep = b.Sweep, endLabel = b.EndLabel, axis = b.Axis,
             side = b.Side, foldAngle = b.FoldAngle, overlap = b.Overlap,
             net = b.Net, dims = b.NetDims, which = b.NetWhich, mode = b.NetMode,
+            cells = b.Cells,
             angle = b.Angle, center = b.Center, dx = b.Dx, dy = b.Dy, from = b.From, to = b.To, k = b.K,
             crease = b.Crease is null ? null : new
             {
@@ -115,4 +118,49 @@ public static partial class WholeLessonHtml
         return t;
     }
 
+    /// <summary>卡片小图允许的图元 / 标注（与 DeckPlan.Check 的白名单同源）。</summary>
+    private static readonly string[] CardGeoShapes =
+        ["point", "segment", "line", "ray", "polygon", "polyline", "rect", "circle", "arc"];
+    private static readonly string[] CardGeoMarks = ["angle", "right", "tick"];
+
+    /// <summary>
+    /// 播放数据里的卡片小图：只下发白名单内容（点只认 point + 字面 x/y，去掉 anim / step），
+    /// 模型写歪了也不会把构造点 / 动画带进迷你画布；不合规由 DeckPlan.Check 报错。
+    /// </summary>
+    private static object? CardGeoPayload(WholeCardGeo? g)
+    {
+        if (g is null) return null;
+        var objects = (g.Objects ?? [])
+            .Where(o => o is not null && string.Equals((o.Type ?? "point").Trim(), "point", StringComparison.OrdinalIgnoreCase) &&
+                        string.IsNullOrWhiteSpace(o.XExpr) && string.IsNullOrWhiteSpace(o.YExpr) && o.Orbit is null)
+            .Take(16)
+            .Select(o => new { id = o.Id, type = "point", x = o.X, y = o.Y })
+            .ToList();
+        var shapes = (g.Shapes ?? [])
+            .Where(sh => sh is not null && CardGeoShapes.Contains((sh.Type ?? "").Trim().ToLowerInvariant()))
+            .Take(24)
+            .Select(sh => new
+            {
+                type = (sh.Type ?? "").Trim().ToLowerInvariant(),
+                pts = sh.Pts, names = sh.Names, labels = sh.Labels, label = sh.Label,
+                dash = sh.Dash, center = sh.Center, r = sh.R, from = sh.FromDeg, to = sh.ToDeg,
+                through = sh.Through, near = sh.Near, span = sh.Span,
+                color = sh.Color, width = sh.Width, dot = sh.Dot,
+                labelDx = sh.LabelDx, labelDy = sh.LabelDy,
+            })
+            .ToList();
+        var marks = (g.Marks ?? [])
+            .Where(m => m is not null && CardGeoMarks.Contains((m.Type ?? "").Trim().ToLowerInvariant()))
+            .Take(12)
+            .Select(m => new
+            {
+                type = (m.Type ?? "").Trim().ToLowerInvariant(),
+                at = m.At, from = m.From, to = m.To, label = m.Label,
+                side = m.Side, radius = m.Radius, color = m.Color,
+                labelDx = m.LabelDx, labelDy = m.LabelDy,
+            })
+            .ToList();
+        if (shapes.Count == 0 && marks.Count == 0) return null;
+        return new { caption = g.Caption, objects, shapes, marks };
+    }
 }

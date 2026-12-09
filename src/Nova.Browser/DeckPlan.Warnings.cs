@@ -41,7 +41,9 @@ public static partial class DeckPlan
                 var cgTallest = s.CardGrid.Take(8).Max(c =>
                     56 + ((c.Body ?? "").Length / 26 + 1) * 34 +
                     c.Rows.Sum(r => ((r ?? "").Length / 26 + 1) * 28) +
-                    (c.Formula.Length > 0 ? 51 : 0) + (c.Result.Length > 0 ? 38 : 0));
+                    (c.Formula.Length > 0 ? 51 : 0) + (c.Result.Length > 0 ? 38 : 0) +
+                    // 卡片小图：固定图区高度（CSS clamp 上限 132px）
+                    (c.Geo is not null ? 132 : 0));
                 var cgRows = s.CardGrid.Count <= 3 ? 1 : 2;
                 est += cgTallest * cgRows + (cgRows - 1) * 14;
             }
@@ -503,10 +505,17 @@ public static partial class DeckPlan
         if (b.Type == "geo")
         {
             var n = 1;
+            // until（显隐窗口终点）：设了 until 的图元 / 标注要多占一拍，页面才到得了「擦掉之后」的终态
             foreach (var s in b.Shapes ?? [])
+            {
                 n = Math.Max(n, Math.Clamp(s.Step <= 0 ? 1 : s.Step, 1, 9));
+                if (s.Until > 0) n = Math.Max(n, Math.Min(9, s.Until + 1));
+            }
             foreach (var m in b.Marks ?? [])
+            {
                 n = Math.Max(n, Math.Clamp(m.Step <= 0 ? 1 : m.Step, 1, 9));
+                if (m.Until > 0) n = Math.Max(n, Math.Min(9, m.Until + 1));
+            }
             // 动画块：图从第 1 拍就在场，b.Step 是动画那一拍；shapes 的 step 2 是终帧，不另占一步
             if (string.IsNullOrEmpty(b.Anim)) return n;
             var start = Math.Clamp(b.Step <= 0 ? 1 : b.Step, 1, 9);

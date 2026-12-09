@@ -223,7 +223,7 @@
     <sys:String x:Key="Str.LlmCustom">Custom (enter URL below)</sys:String>
     <sys:String x:Key="Str.LlmPresetNote">Cloud presets auto-fill the URL and model name; register for free at the provider site and enter an API Key. Page content is sent to the chosen cloud — use a local model for sensitive pages</sys:String>
     <sys:String x:Key="Str.LlmServiceAddr">Service URL</sys:String>
-    <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI-compatible base URL, e.g. http://localhost:8000/v1</sys:String>
+    <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI-compatible base URL, e.g. http://127.0.0.1:8000/v1</sys:String>
     <sys:String x:Key="Str.LlmModelName">Model (pick from list or type below)</sys:String>
     <sys:String x:Key="Str.LlmModelNameTip">e.g. Hy-MT2-1.8B; blank uses the server default model</sys:String>
     <sys:String x:Key="Str.LlmModelManualNote">Active model name: picking from the list above fills it in; you can also type a name not in the list (this box wins on save)</sys:String>

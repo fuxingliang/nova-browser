@@ -612,11 +612,13 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <TextBlock Text="模型" FontSize="12" VerticalAlignment="Center"
                                                Foreground="{DynamicResource Theme.TextMuted}" Margin="0,0,6,0"/>
-                                    <ComboBox x:Name="RevModelBox" Width="180" FontSize="12"
+                                    <ComboBox x:Name="RevModelBox" Width="170" Height="30" FontSize="12"
                                               SelectionChanged="RevModelBox_Changed"/>
-                                    <TextBox x:Name="RevModelName" Width="150" Margin="6,0,0,0" FontSize="12"
-                                             TextChanged="RevModelName_Changed"
-                                             ToolTip="模型名（与上方表单同步，改这里即可）"/>
+                                    <TextBlock Text="模型名" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Theme.TextMuted}" Margin="10,0,6,0"/>
+                                    <TextBox x:Name="RevModelName" Width="140" Height="30" Style="{StaticResource Input}"
+                                             Padding="8,4" FontSize="12" TextChanged="RevModelName_Changed"
+                                             ToolTip="覆盖端点默认模型名；清空 = 用端点记住的模型"/>
                                     <Button Content="修订选中课件" Style="{StaticResource ActBtn}" Margin="10,0,0,0"
                                             Padding="10,4" FontSize="12" Click="RevLoadSelected_Click"
                                             ToolTip="把上方列表选中的已有课件载入为修订对象"/>
@@ -625,9 +627,32 @@
                                 </StackPanel>
                                 <TextBox x:Name="RevInput" AcceptsReturn="True" Height="52" FontSize="12.5"
                                          VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
-                                         Background="{DynamicResource Theme.Card}" Foreground="{DynamicResource Theme.Text}"
-                                         BorderBrush="{DynamicResource Theme.Line}" BorderThickness="1"
+                                         Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextPrimary}"
+                                         BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                                         CaretBrush="{DynamicResource Theme.TextPrimary}"
                                          ToolTip="例：第 3 页改成拖拽分类；例题换一道移项的；分钟重排；加一页易错对比"/>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="本轮改动" FontSize="12"
+                                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                                    <TextBlock Grid.Column="1" Margin="6,0,0,0" FontSize="11"
+                                               Foreground="{DynamicResource Theme.TextMuted}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="+新增  −删除  改：题干/揭示/分钟/页型/交互/几何/条目"/>
+                                </Grid>
+                                <Border Margin="0,4,0,0" Padding="8,6" CornerRadius="6" MaxHeight="118"
+                                        Background="{DynamicResource Theme.PanelAlt}"
+                                        BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <TextBlock x:Name="RevDiffText" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                                   LineHeight="18" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource Theme.TextSecondary}"
+                                                   Text="提意见并点「按意见修改」后，这里逐行显示本轮改了什么。"/>
+                                    </ScrollViewer>
+                                </Border>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <Button x:Name="RevApplyButton" Content="按意见修改" Style="{StaticResource ActBtn}"
                                             Padding="12,5" Click="RevApply_Click"/>
@@ -639,11 +664,12 @@
                                     <Button x:Name="RevUndoButton" Content="回退上一接受版" Style="{StaticResource ActBtn}"
                                             Margin="8,0,0,0" Padding="12,5" Click="RevUndo_Click"/>
                                 </StackPanel>
-                                <TextBlock x:Name="RevDiffText" Margin="0,6,0,0" FontSize="12" LineHeight="17"
-                                           Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap"/>
-                                <ListBox x:Name="RevHistory" Height="104" Margin="0,6,0,0" FontSize="11.5"
-                                         Background="{DynamicResource Theme.Card}" Foreground="{DynamicResource Theme.TextMuted}"
-                                         BorderBrush="{DynamicResource Theme.Line}" BorderThickness="1"/>
+                                <Expander Header="修订历史（最近 12 轮）" Margin="0,6,0,0" FontSize="11.5"
+                                          Foreground="{DynamicResource Theme.TextMuted}" IsExpanded="False">
+                                    <ListBox x:Name="RevHistory" Height="88" Margin="0,4,0,0" FontSize="11.5"
+                                             Background="{DynamicResource Theme.BgAlt}" Foreground="{DynamicResource Theme.TextMuted}"
+                                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"/>
+                                </Expander>
                             </StackPanel>
                         </StackPanel>
                     </Grid>

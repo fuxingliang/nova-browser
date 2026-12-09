@@ -283,6 +283,27 @@ public sealed class WholeCompareCard
     public string Formula { get; set; } = "";
     public string Result { get; set; } = "";
     public string Verdict { get; set; } = "";
+
+    /// <summary>
+    /// 卡片小图（可选）：页级 geo 的静态子集，画在 head 之下、body 之上。
+    /// 判断题「看图判断」用；恒为全画，不支持 anim / step / duration。
+    /// </summary>
+    public WholeCardGeo? Geo { get; set; }
+}
+
+/// <summary>
+/// 卡片小图：结构与页级 geo 同构（caption / objects / shapes / marks），但只收静态子集。
+/// objects 只许 point + 字面 x/y；shapes / marks 的白名单见 DeckPlan.Check。
+/// Anim / Duration 只为校验保留（写了会被 Check 报错），渲染端一律忽略。
+/// </summary>
+public sealed class WholeCardGeo
+{
+    public string Caption { get; set; } = "";
+    public List<GeoObject> Objects { get; set; } = [];
+    public List<GeoShape> Shapes { get; set; } = [];
+    public List<GeoMark> Marks { get; set; } = [];
+    public string Anim { get; set; } = "";
+    public double Duration { get; set; }
 }
 
 /// <summary>
@@ -868,6 +889,13 @@ public sealed class WholeBlock
     /// <summary>net 播放方向：fold = 展开图折成立体（默认），unfold = 立体拆成展开图。</summary>
     [JsonPropertyName("mode")]
     public string NetMode { get; set; } = "";
+    /// <summary>
+    /// 任意 6 格展开图（net / stack）：cells = 6 个四点多边形，每点 [x,y]（坐标 0–100）。
+    /// 给了 cells 就不再依赖 which：Nova 自动识别相邻边当铰链、逐面折 90°（合法成体 / 非法重叠）；
+    /// stack 模式按 cells 顺序一格一格折 180° 叠回（直条/田字/凹字反例）。
+    /// </summary>
+    [JsonPropertyName("cells")]
+    public List<List<List<double>>> Cells { get; set; } = [];
     /// <summary>reflect 折痕的推导给法（与 axis 二选一）：垂直平分线 / 把某顶点折到某边上。</summary>
     public WholeCrease? Crease { get; set; }
     /// <summary>spin / dilate 的中心（点名）。</summary>
@@ -916,6 +944,11 @@ public sealed class GeoShape
     public double Range { get; set; }
     /// <summary>第几档出现（1 起）。</summary>
     public int Step { get; set; } = 1;
+    /// <summary>
+    /// 第几档消失（可选，0 = 永久可见）：与 step 合成显隐窗口，step ≤ 当前拍 ≤ until 时可见。
+    /// 「先画辅助线、到点擦掉、只留结果」（五角星擦去多余的线）用；设了 until 页面会自动多给一拍。
+    /// </summary>
+    public int Until { get; set; }
     /// <summary>虚线（辅助线）。</summary>
     public bool Dash { get; set; }
     /// <summary>arc 画优弧（默认画劣弧）。</summary>
@@ -953,6 +986,12 @@ public sealed class GeoShape
     public bool Gen { get; set; }
     /// <summary>变换动画里保持不动的参照图元（「动一个、静一个」）：不生成像、不参与移动。</summary>
     public bool Fixed { get; set; }
+    /// <summary>
+    /// 顶点字母的手动微调（版面百分比，-40–40，0 = 自动），与 labels 一一对应；
+    /// point 图元的单字母（label）用第 0 位。编辑器里直接在画布上拖动字母写入。
+    /// </summary>
+    public List<double> LabelDx { get; set; } = [];
+    public List<double> LabelDy { get; set; } = [];
 }
 
 /// <summary>orbit 轨道参数。deg 是算式字符串（数字+v+四则+括号），三角函数在渲染器内部算。</summary>
@@ -979,6 +1018,8 @@ public sealed class GeoMark
     public int Side { get; set; } = 1;
     /// <summary>第几档出现（1 起）。</summary>
     public int Step { get; set; } = 1;
+    /// <summary>第几档消失（可选，0 = 永久可见）：与 step 合成显隐窗口，用法同 GeoShape.Until。</summary>
+    public int Until { get; set; }
     /// <summary>
     /// angle 角弧半径（画布局部像素，0 = 默认 max(16, 线宽×7)）。
     /// 同一顶点引出的相邻角必须给不同半径，否则两条弧衔接成一条大弧，学生分不清是两个角。
@@ -986,6 +1027,12 @@ public sealed class GeoMark
     public double Radius { get; set; }
     /// <summary>标注颜色（hex，可选）；不填继承所属图元的 color，再退回主题辅助色。</summary>
     public string Color { get; set; } = "";
+    /// <summary>
+    /// 标注文字的手动微调（版面百分比，-40–40，0 = 自动位置）：度数 / 长度文字压线时，
+    /// 老师在编辑器里用箭头挪开；渲染时叠加在自动位置上。
+    /// </summary>
+    public double LabelDx { get; set; }
+    public double LabelDy { get; set; }
 }
 
 /// <summary>

@@ -88,9 +88,7 @@ public static partial class WholeLessonHtml
                 // 卡片网格：只去掉空卡，条数不在 Normalize 截断（>8 由校验器提示拆页，渲染只画前 8 张）；
                 // 配色收敛到四色；VS 只在正好 2 张时生效
                 s.CardGrid = (s.CardGrid ?? [])
-                    .Where(c => c is not null && (c.Head.Trim().Length > 0 || c.Mark.Trim().Length > 0 ||
-                                                  c.Body.Trim().Length > 0 || c.Rows.Count > 0 ||
-                                                  c.Formula.Trim().Length > 0))
+                    .Where(c => c is not null)
                     .Select(c =>
                     {
                         var tone = (c.Tone ?? "").Trim().ToLowerInvariant();
@@ -107,8 +105,11 @@ public static partial class WholeLessonHtml
                             Formula = (c.Formula ?? "").Trim(),
                             Result = (c.Result ?? "").Trim(),
                             Verdict = (c.Verdict ?? "").Trim(),
+                            Geo = NormalizeCardGeo(c.Geo),
                         };
                     })
+                    .Where(c => c.Head.Length > 0 || c.Mark.Length > 0 || c.Body.Length > 0 ||
+                                c.Rows.Count > 0 || c.Formula.Length > 0 || c.Geo is not null)
                     .ToList();
                 s.CardGridScale = s.CardGridScale > 0 ? Math.Clamp(s.CardGridScale, 0.6, 2) : 1.0;
                 s.CardGridFont = (s.CardGridFont ?? "").Trim();
@@ -291,6 +292,41 @@ public static partial class WholeLessonHtml
     }
 
     /// <summary>
+    /// 卡片小图：复用页级 geo 的清洗（坐标 clamp / 空图元丢弃），但**不清 anim/duration**——
+    /// 那是校验器的证据（卡片小图不支持动画，写了要报错），渲染端自己忽略。
+    /// 图元类型白名单也在 Check 里判，这里不悄悄删（否则「写了不支持的类型」永远报不出来）。
+    /// </summary>
+    private static WholeCardGeo? NormalizeCardGeo(WholeCardGeo? g)
+    {
+        if (g is null) return null;
+        g.Caption = Trim(g.Caption ?? "", 16);
+        g.Objects ??= [];
+        g.Shapes ??= [];
+        g.Marks ??= [];
+        var anim = (g.Anim ?? "").Trim();
+        var duration = g.Duration;
+        var b = new WholeBlock
+        {
+            Caption = g.Caption, Anim = anim, Duration = duration,
+            Objects = g.Objects, Shapes = g.Shapes, Marks = g.Marks,
+        };
+        NormalizeGeo(b);
+        // 还原动画字段：NormalizeGeo 会把「没有 anim」的 duration 清零，校验器就看不到作者写了什么
+        b.Anim = anim;
+        b.Duration = duration;
+        if (b.Shapes.Count == 0 && b.Marks.Count == 0) return null;
+        return new WholeCardGeo
+        {
+            Caption = b.Caption,
+            Anim = b.Anim,
+            Duration = b.Duration,
+            Objects = b.Objects,
+            Shapes = b.Shapes,
+            Marks = b.Marks,
+        };
+    }
+
+    /// <summary>
     /// 几何图整理：坐标夹到 0–100、档号夹到 1–9、按类型检查点数，
     /// 点数不够的图元直接丢掉（宁缺勿画出乱七八糟的线）。
     /// </summary>
@@ -386,7 +422,18 @@ public static partial class WholeLessonHtml
             if (!double.IsFinite(sh.Span) || sh.Span <= 0) sh.Span = 0;
             else sh.Span = Math.Clamp(sh.Span, 1, 360);
             sh.Labels = (sh.Labels ?? []).Select(x => (x ?? "").Trim()).Take(Math.Max(pts.Count, sh.Names.Count)).ToList();
+            // 顶点字母的手动微调：与 labels / 点名一一对应（point 的单字母用第 0 位），
+            // 编辑器里在画布上拖动字母写入；0 = 自动位置。长度按顶点数补齐，渲染端按索引取。
+            var nLab = Math.Max(Math.Max(pts.Count, sh.Names.Count), sh.Label.Length > 0 ? 1 : 0);
+            sh.LabelDx = (sh.LabelDx ?? []).Take(nLab)
+                .Select(v => double.IsFinite(v) ? Math.Clamp(v, -40, 40) : 0).ToList();
+            sh.LabelDy = (sh.LabelDy ?? []).Take(nLab)
+                .Select(v => double.IsFinite(v) ? Math.Clamp(v, -40, 40) : 0).ToList();
+            while (sh.LabelDx.Count < nLab) sh.LabelDx.Add(0);
+            while (sh.LabelDy.Count < nLab) sh.LabelDy.Add(0);
             sh.Step = Math.Clamp(sh.Step <= 0 ? 1 : sh.Step, 1, 9);
+            // 显隐窗口终点：0 = 永久可见；负数当没写。上界（≤8）交给 Check 报，别在这里悄悄改掉
+            if (sh.Until < 0) sh.Until = 0;
             var need = sh.Type switch
             {
                 "point" => 1,
@@ -424,9 +471,14 @@ public static partial class WholeLessonHtml
             m.Label = (m.Label ?? "").Trim();
             m.Side = m.Side < 0 ? -1 : 1;
             m.Step = Math.Clamp(m.Step <= 0 ? 1 : m.Step, 1, 9);
+            // 显隐窗口终点：0 = 永久可见；负数当没写（上界由 Check 报）
+            if (m.Until < 0) m.Until = 0;
             // 角弧半径：0 = 用默认；给了就夹到 6–200（写 0 / 负数当没给，写太大把弧画出图外）
             m.Radius = m.Radius > 0 ? Math.Clamp(m.Radius, 6, 200) : 0;
             m.Color = (m.Color ?? "").Trim();
+            // 标注文字微调（度数 / 长度压线时老师手动挪）：-40–40 版面百分比，0 = 自动
+            m.LabelDx = double.IsFinite(m.LabelDx) ? Math.Clamp(m.LabelDx, -40, 40) : 0;
+            m.LabelDy = double.IsFinite(m.LabelDy) ? Math.Clamp(m.LabelDy, -40, 40) : 0;
             // tick 两种写法：at（顶点到下一点的边）或 from+to（指定线段，如 AM = MB）
             // len（长度标注，教材「线段和差」的画法）必须给 from+to，文字写在这一段中点上方
             var okMark = m.Type switch
@@ -444,7 +496,7 @@ public static partial class WholeLessonHtml
         // reflect = 轴对称折纸；类型不认就清空（退回静态图），preset 只认四种旋转预设，参数只收正数。
         // 这份白名单必须与 DeckPlan.Check 的那份一致：漏一个就会「校验通过但渲染成静态图」。
         var anim = (b.Anim ?? "").Trim().ToLowerInvariant();
-        if (anim is not ("point" or "line" or "plane" or "rotate" or "reflect" or "net" or "translate" or "spin" or "dilate")) anim = "";
+        if (anim is not ("point" or "line" or "plane" or "rotate" or "reflect" or "net" or "stack" or "translate" or "spin" or "dilate")) anim = "";
         b.Anim = anim;
         if (anim.Length > 0) b.Duration = b.Duration <= 0 ? 3000 : Math.Clamp(b.Duration, 500, 10000);
         else b.Duration = 0;
@@ -490,6 +542,18 @@ public static partial class WholeLessonHtml
         else
         {
             b.Net = ""; b.NetDims = []; b.NetWhich = 0; b.NetMode = "";
+        }
+        // 任意 6 格布局（net / stack）：每格 4 个点、坐标夹 0–100；坏格子整组丢弃（退回 which 预设）
+        if (anim is "net" or "stack")
+        {
+            var cells = (b.Cells ?? []).Take(8).Select(c =>
+                (c ?? []).Take(4).Select(p =>
+                    (p ?? []).Take(2).Select(v => Math.Clamp(double.IsFinite(v) ? v : 0, 0, 100)).ToList()).ToList()).ToList();
+            b.Cells = cells.Count > 0 && cells.All(c => c.Count == 4) ? cells : [];
+        }
+        else
+        {
+            b.Cells = [];
         }
         var preset = (b.Preset ?? "").Trim().ToLowerInvariant();
         if (anim != "plane" || preset is not ("rect-rotate-cylinder" or "right-triangle-rotate-cone" or

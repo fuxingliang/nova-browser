@@ -104,6 +104,7 @@ public static partial class DeckPlan
         try
         {
             PreprocessGeoCoordExprs(m);
+            ResolveCellNames(m);
             var json = JsonSerializer.Serialize(NormalizeYamlJson(m));
             var b = JsonSerializer.Deserialize<WholeBlock>(json, JsonOpts);
             if (b is null) return null;
@@ -119,6 +120,38 @@ public static partial class DeckPlan
         catch { return null; }
     }
 
+    /// <summary>
+    /// 任意展开图 cells 允许写点名（[[A,B,C,D],…]）而不是坐标：用同一 geo 块里的 point 定义换成 [x,y]，
+    /// 模型不用手抄 24 个坐标，相邻格也天然共用同一点（铰链识别不会因四舍五入断掉）。
+    /// </summary>
+    private static void ResolveCellNames(Dictionary<string, object?> m)
+    {
+        if (!m.TryGetValue("cells", out var co) || co is not List<object?> cells) return;
+        var ids = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
+        if (m.TryGetValue("objects", out var oo) && oo is List<object?> objects)
+        {
+            foreach (var o in objects)
+            {
+                if (o is not Dictionary<string, object?> om) continue;
+                var id = YamlStr(om, "id").Trim();
+                var type = YamlStr(om, "type").Trim().ToLowerInvariant();
+                if (id.Length == 0 || (type.Length > 0 && type != "point")) continue;
+                if (double.TryParse(YamlStr(om, "x"), out var x) && double.TryParse(YamlStr(om, "y"), out var y))
+                    ids[id] = (x, y);
+            }
+        }
+        foreach (var c in cells)
+        {
+            if (c is not List<object?> pts) continue;
+            for (var i = 0; i < pts.Count; i++)
+            {
+                if (pts[i] is not string sid) continue;
+                if (ids.TryGetValue(sid.Trim(), out var q))
+                    pts[i] = new List<object?> { q.X, q.Y };
+            }
+        }
+    }
+
     /// <summary>深拷贝一个 geo 块（导入的规划可能被多页 / 多次装配共用）。</summary>
     private static WholeBlock CopyGeo(WholeBlock g) => new()
     {
@@ -132,6 +165,7 @@ public static partial class DeckPlan
         Axis = new List<string>(g.Axis),
         Side = g.Side, FoldAngle = g.FoldAngle, Overlap = g.Overlap,
         Net = g.Net, NetDims = new List<double>(g.NetDims), NetWhich = g.NetWhich, NetMode = g.NetMode,
+        Cells = g.Cells.Select(c => c.Select(p => new List<double>(p)).ToList()).ToList(),
         Center = g.Center, Dx = g.Dx, Dy = g.Dy, From = g.From, To = g.To, K = g.K,
         Crease = g.Crease is null ? null : new WholeCrease
         {
@@ -154,17 +188,34 @@ public static partial class DeckPlan
         {
             Type = sh.Type, Pts = sh.Pts.Select(p => new List<double>(p)).ToList(),
             Names = new List<string>(sh.Names), Label = sh.Label, Labels = new List<string>(sh.Labels),
-            Expr = sh.Expr, Range = sh.Range, Step = sh.Step, Dash = sh.Dash, Major = sh.Major,
+            Expr = sh.Expr, Range = sh.Range, Step = sh.Step, Until = sh.Until, Dash = sh.Dash, Major = sh.Major,
             Center = sh.Center, R = sh.R, FromDeg = sh.FromDeg, ToDeg = sh.ToDeg,
             Through = new List<string>(sh.Through), Near = sh.Near, Span = sh.Span, Color = sh.Color,
             Width = sh.Width, Dot = sh.Dot, Gen = sh.Gen, Fixed = sh.Fixed,
+            LabelDx = new List<double>(sh.LabelDx), LabelDy = new List<double>(sh.LabelDy),
         }).ToList(),
         Marks = g.Marks.Select(mk => new GeoMark
         {
             Type = mk.Type, At = mk.At, From = mk.From, To = mk.To, Label = mk.Label, Side = mk.Side, Step = mk.Step,
-            Radius = mk.Radius, Color = mk.Color,
+            Radius = mk.Radius, Color = mk.Color, Until = mk.Until, LabelDx = mk.LabelDx, LabelDy = mk.LabelDy,
         }).ToList(),
     };
+
+    /// <summary>深拷贝一个卡片小图（导入的规划可能被多页 / 多次装配共用）。</summary>
+    internal static WholeCardGeo? CopyCardGeo(WholeCardGeo? g)
+    {
+        if (g is null) return null;
+        var b = CopyGeo(new WholeBlock
+        {
+            Caption = g.Caption, Anim = g.Anim, Duration = g.Duration,
+            Objects = g.Objects ?? [], Shapes = g.Shapes ?? [], Marks = g.Marks ?? [],
+        });
+        return new WholeCardGeo
+        {
+            Caption = b.Caption, Anim = b.Anim, Duration = b.Duration,
+            Objects = b.Objects, Shapes = b.Shapes, Marks = b.Marks,
+        };
+    }
 
     /// <summary>一页的规划：只描述课堂动作，不承载正文。</summary>
     public sealed class PagePlan
@@ -866,6 +917,19 @@ public static partial class DeckPlan
                 Result = TrimBlock(YamlStr(m, "result"), 120),
                 Verdict = Trim(YamlStr(m, "verdict"), 20),
             };
+            // 卡片小图（cardGrid 专用）：结构与页级 geo 同构，但只收静态子集。
+            // 这里原样反序列化，白名单 / anim / step 交给 DeckPlan.Check 报错，渲染端自己过滤。
+            if (m.TryGetValue("geo", out var gnode) && gnode is Dictionary<string, object?> gm)
+            {
+                try
+                {
+                    // 卡片小图不许坐标算式：非数字字符串转成 xExpr，留给 Check 报错（不在这里静默丢整幅图）
+                    PreprocessGeoCoordExprs(gm);
+                    var gj = JsonSerializer.Serialize(NormalizeYamlJson(gm));
+                    card.Geo = JsonSerializer.Deserialize<WholeCardGeo>(gj, JsonOpts);
+                }
+                catch { card.Geo = null; }
+            }
             if (card.Head.Length == 0 && card.Mark.Length == 0 && card.Body.Length == 0 &&
                 card.Rows.Count == 0 && card.Formula.Length == 0) continue;
             list.Add(card);

@@ -502,11 +502,20 @@
       if (t === "blue") return "cmp-a";
       return check ? "cmp-good" : "cmp-b";
     };
-    const cmpCard = function(c, ci, step){
+    const cmpCard = function(c, ci, step, allowGeo){
       let h = '<div class="cmp-card ' + toneCls(c) + xStepCls(step || 0) + '" data-ci="' + ci + '"' +
               xStepAttr(step || 0) + '>';
       h += '<div class="cmp-h"><i>' + esc(c.mark || "") + '</i>' + rich(c.head || "") + '</div>';
       if (c.tag) h += '<div class="cmp-tag">' + rich(c.tag) + '</div>';
+      // 卡片小图（card geo）：head 之下、body 之上；恒为静态全画（无 anim / step）
+      const cg = allowGeo ? c.geo : null;
+      if (cg && ((cg.shapes || []).length || (cg.marks || []).length)){
+        const gd = JSON.stringify({ shapes: cg.shapes || [], marks: cg.marks || [], objects: cg.objects || [] });
+        h += '<div class="cmp-fig">' +
+             '<canvas class="geocv" data-mini="1" data-geo="' + esc(gd) + '"></canvas>' +
+             (cg.caption ? '<div class="cmp-fig-cap">' + esc(cg.caption) + '</div>' : '') +
+             '</div>';
+      }
       const rows = c.rows || [];
       if (rows.length) rows.forEach(function(r, ri){ h += '<div class="cmp-row" data-ri="' + ri + '">' + rich(mathWords(r)) + '</div>'; });
       else if (c.body) h += '<div class="cmp-body">' + rich(mathWords(c.body)) + '</div>';
@@ -546,7 +555,7 @@
                '" data-vs="' + (vs ? 1 : 0) + '"' + (each ? ' data-each="1"' : "") + xStepAttr(base) +
                xStyle({ scale: s.cardGridScale, font: s.cardGridFont }) + '>';
       for (let ci = 0; ci < n; ci++){
-        gh += cmpCard(cgs[ci], ci, each ? base + ci : 0);
+        gh += cmpCard(cgs[ci], ci, each ? base + ci : 0, true);
         if (vs && ci === 0) gh += '<div class="cmp-mid">VS</div>';
       }
       bodyEl.insertAdjacentHTML("beforeend", gh + '</div>');

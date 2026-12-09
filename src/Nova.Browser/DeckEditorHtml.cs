@@ -270,6 +270,9 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
   var selExtra = null;     // 选中的整件元素：{ kind:"items"|"compare"|"footer", el }（并列条目 / 对比卡 / 结论条）
   var selFig = null;       // 选中的页级插图：{ i, el }（figures[i]）
   var selCover = null;     // 选中的封面行：{ field, el }（data-cf：lesson/period/brand/…）
+  var geoSel = null;       // 选中的几何文字标签：{ cv, hit, b, bi }（画布上直接拖）
+  var geoDrag = null;      // 正在拖动的几何文字：{ cv, hit, off, base, … }
+  var geoSup = false;      // 刚拖完：吞掉紧随其后的 click，别顺手把整块选中
   var reflowTimer = null;
   var savedSteps = E.prefs.steps;
 
@@ -350,6 +353,7 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
   }
   function relayout(keepIndex){
     clearSel();
+    clearGeo();
     E.prefs.steps = false;
     E.rebuild();
     var n = pages().length;
@@ -367,6 +371,7 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
   function goTo(n){
     finishEdit();
     clearSel();
+    clearGeo();
     E.rebuild();
     var all = pages();
     if (!all.length) return;
@@ -494,8 +499,10 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     // 几何图：按作图档数拆步（1 档 = 静图，多档 = 动图）
     if (t === "geo"){
       var g = 1;
-      (b.shapes || []).forEach(function(s){ g = Math.max(g, s.step || 1); });
-      (b.marks || []).forEach(function(m){ g = Math.max(g, m.step || 1); });
+      // until：到了终点自动隐藏，要多给一拍才看得到「干净终态」
+      var untilStage = function(x){ return (x && x.until > 0) ? x.until + 1 : 0; };
+      (b.shapes || []).forEach(function(s){ g = Math.max(g, s.step || 1, untilStage(s)); });
+      (b.marks || []).forEach(function(m){ g = Math.max(g, m.step || 1, untilStage(m)); });
       // 动画块：图从第 1 拍就在场，b.step 是「动画那一拍」；shapes 里的 step 2 是动画终帧，
       // 不是又占一步——所以只算 b.step 之后的档（P12 曾经被算成 2 拍，后面的步号全被推后）。
       if (b.anim){
@@ -3165,6 +3172,14 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     if (wsuppress){ wsuppress = false; return; }   // 刚从筐里拖过卡片：不再触发改字
     var t = ev.target;
     if (!t || !t.closest) return;
+    // 刚拖完几何文字：这一次 click 不算数（否则松开鼠标顺手把整块选中）
+    if (geoSup){ geoSup = false; ev.preventDefault(); ev.stopPropagation(); return; }
+    // 几何文字标签：点中标签的那一下不再触发块选中；点画布空白处照常选块
+    var cvHit = t.closest("canvas.geocv");
+    if (cvHit && geoSel && geoSel.cv === cvHit && geoHit(cvHit, ev)){
+      ev.preventDefault(); ev.stopPropagation(); return;
+    }
+    if (!cvHit || !geoHit(cvHit, ev)) clearGeo();
     // 顶栏 / 右栏 / 浮动工具条 / 弹出菜单 / 强调色条：不算「点空白」，别把选中清掉
     if (t.closest("#edBar,#edRail,#edIns,#edText,#edBlockBar,#edInsertMenu,#edPasteMenu,#edConvertMenu,#edColorMenu,#edMarkBar")) return;
     if (editing && editing.el && editing.el.contains(t)) return;   // 正在改这块：交给浏览器原生编辑
@@ -3636,6 +3651,165 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     }
   }
 
+  // ── 几何图的文字标签：画布上直接拖动 / 方向键微调（所见即所得） ──
+  // 只动文字（顶点字母 / 角度数 / 长度文字）；图形本身（点、线）暂不支持拖动。
+  function geoCanvasOf(t){ return t && t.closest ? t.closest("canvas.geocv") : null; }
+  function geoBlockOf(cv){
+    var host = cv && cv.closest ? cv.closest("[data-edb]") : null;
+    if (!host) return null;
+    var p = cur(); if (!p) return null;
+    var bi = +host.getAttribute("data-edb");
+    var b = (p.s.blocks || [])[bi];
+    return b && (b.type || "").toLowerCase() === "geo" ? { b: b, bi: bi } : null;
+  }
+  function geoHit(cv, ev){
+    var list = cv.__geoLbls || [];
+    if (!list.length) return null;
+    var r = cv.getBoundingClientRect();
+    var kx = r.width / (cv.offsetWidth || 1), ky = r.height / (cv.offsetHeight || 1);
+    var x = (ev.clientX - r.left) / (kx || 1), y = (ev.clientY - r.top) / (ky || 1);
+    for (var i = list.length - 1; i >= 0; i--){
+      var it = list[i];
+      if (x >= it.x0 && x <= it.x1 && y >= it.y0 && y <= it.y1) return it;
+    }
+    return null;
+  }
+  // 命中文字在块数据里的读写口：形状字母 = labelDx[k]，标注文字 = labelDx
+  function geoOffsets(b, hit){
+    if (hit.kind === "mark"){
+      var m = (b.marks || [])[hit.mi];
+      if (!m) return null;
+      return {
+        get: function(){ return [+(m.labelDx || 0), +(m.labelDy || 0)]; },
+        set: function(dx, dy){
+          if (dx || dy){ m.labelDx = dx; m.labelDy = dy; }
+          else { delete m.labelDx; delete m.labelDy; }
+        },
+      };
+    }
+    var sh = (b.shapes || [])[hit.si];
+    if (!sh) return null;
+    var n = Math.max((sh.labels || []).length, (sh.pts || []).length,
+                     (sh.names || []).length, sh.label ? 1 : 0);
+    var dxs = sh.labelDx && sh.labelDx.slice ? sh.labelDx.slice() : [];
+    var dys = sh.labelDy && sh.labelDy.slice ? sh.labelDy.slice() : [];
+    while (dxs.length < n) dxs.push(0);
+    while (dys.length < n) dys.push(0);
+    var k = Math.max(0, Math.min(n - 1, hit.k | 0));
+    return {
+      get: function(){ return [+(dxs[k] || 0), +(dys[k] || 0)]; },
+      set: function(dx, dy){ dxs[k] = dx; dys[k] = dy; sh.labelDx = dxs; sh.labelDy = dys; },
+    };
+  }
+  // 把偏移写进画布自己的数据副本并重画：拖动时只重画这一块，不整页重排
+  function geoLive(cv, hit, dx, dy){
+    var data = cv.__geoData;
+    if (data){
+      if (hit.kind === "mark" && data.marks && data.marks[hit.mi]){
+        if (dx || dy){ data.marks[hit.mi].labelDx = dx; data.marks[hit.mi].labelDy = dy; }
+        else { delete data.marks[hit.mi].labelDx; delete data.marks[hit.mi].labelDy; }
+      } else if (hit.kind === "shape" && data.shapes && data.shapes[hit.si]){
+        var s = data.shapes[hit.si];
+        var n = Math.max((s.labels || []).length, (s.pts || []).length,
+                         (s.names || []).length, s.label ? 1 : 0);
+        var a = s.labelDx && s.labelDx.slice ? s.labelDx.slice() : [];
+        var b2 = s.labelDy && s.labelDy.slice ? s.labelDy.slice() : [];
+        while (a.length < n) a.push(0);
+        while (b2.length < n) b2.push(0);
+        a[hit.k] = dx; b2[hit.k] = dy;
+        s.labelDx = a; s.labelDy = b2;
+      }
+      // 同步回画布属性：之后窗口缩放 / 重绘仍按拖动后的位置画（不丢手动偏移）
+      try { cv.setAttribute("data-geo", JSON.stringify(data)); } catch(e){}
+    }
+    cv.__geoSel = { kind: hit.kind, si: hit.si, k: hit.k, mi: hit.mi };
+    if (window.__novaGeoDraw) window.__novaGeoDraw(cv);
+  }
+  function geoName(hit){ return hit.kind === "mark" ? ("「" + (hit.text || "标注") + "」") : ("字母 " + hit.text); }
+  function clearGeo(){
+    if (geoSel && geoSel.cv){
+      try { geoSel.cv.__geoSel = null; if (window.__novaGeoDraw) window.__novaGeoDraw(geoSel.cv); } catch(e){}
+    }
+    geoSel = null;
+    geoDrag = null;
+  }
+  function geoDown(ev){
+    var cv = geoCanvasOf(ev.target);
+    if (!cv) return false;
+    var hit = geoHit(cv, ev);
+    if (!hit){ clearGeo(); return false; }
+    var gb = geoBlockOf(cv);
+    if (!gb) return false;
+    var off = geoOffsets(gb.b, hit);
+    if (!off) return false;
+    ev.preventDefault(); ev.stopPropagation();
+    geoSel = { cv: cv, hit: hit, b: gb.b, bi: gb.bi };
+    geoDrag = {
+      cv: cv, hit: hit, b: gb.b, off: off,
+      r: cv.getBoundingClientRect(),
+      scale: cv.__geoScale || { x: 1, y: 1 },
+      startX: ev.clientX, startY: ev.clientY,
+      base: off.get(), moved: false,
+    };
+    try { cv.setPointerCapture(ev.pointerId); } catch(e){}
+    cv.__geoSel = { kind: hit.kind, si: hit.si, k: hit.k, mi: hit.mi };
+    if (window.__novaGeoDraw) window.__novaGeoDraw(cv);
+    status("点住" + geoName(hit) + "拖动；方向键微调，按 0 复位");
+    return true;
+  }
+  function geoMove(ev){
+    if (!geoDrag) return;
+    var d = geoDrag;
+    var dpx = ev.clientX - d.startX, dpy = ev.clientY - d.startY;
+    if (!d.moved && Math.abs(dpx) + Math.abs(dpy) < 2) return;
+    if (!d.moved){ d.moved = true; pushUndo(); }
+    var kx = d.r.width / (d.cv.offsetWidth || 1), ky = d.r.height / (d.cv.offsetHeight || 1);
+    var dx = Math.round((d.base[0] + (dpx / (kx || 1)) / (d.scale.x || 1)) * 10) / 10;
+    var dy = Math.round((d.base[1] + (dpy / (ky || 1)) / (d.scale.y || 1)) * 10) / 10;
+    dx = Math.max(-40, Math.min(40, dx));
+    dy = Math.max(-40, Math.min(40, dy));
+    d.off.set(dx, dy);
+    geoLive(d.cv, d.hit, dx, dy);
+    markDirty();
+    ev.preventDefault();
+  }
+  function geoUp(ev){
+    if (!geoDrag) return;
+    var d = geoDrag;
+    geoDrag = null;
+    try { d.cv.releasePointerCapture(ev.pointerId); } catch(e){}
+    if (d.moved){
+      geoSup = true;
+      setTimeout(function(){ geoSup = false; }, 0);
+      status("已移动" + geoName(d.hit) + "（方向键继续微调，Ctrl+Z 撤销）");
+    }
+  }
+  function geoNudge(dx, dy){
+    if (!geoSel) return false;
+    var g = geoSel, off = geoOffsets(g.b, g.hit);
+    if (!off) return false;
+    var v = off.get();
+    var nx = Math.max(-40, Math.min(40, Math.round((v[0] + dx) * 10) / 10));
+    var ny = Math.max(-40, Math.min(40, Math.round((v[1] + dy) * 10) / 10));
+    pushUndo();
+    off.set(nx, ny);
+    geoLive(g.cv, g.hit, nx, ny);
+    markDirty();
+    status(geoName(g.hit) + " 偏移 " + nx + ", " + ny + "（版面 %）");
+    return true;
+  }
+  function geoReset(){
+    if (!geoSel) return false;
+    var g = geoSel, off = geoOffsets(g.b, g.hit);
+    if (!off) return false;
+    pushUndo();
+    off.set(0, 0);
+    geoLive(g.cv, g.hit, 0, 0);
+    markDirty();
+    status(geoName(g.hit) + " 已回到自动位置");
+    return true;
+  }
+
   // ── 图片 / 视频 / 音频：用表单改地址或说明 ──
   function openBlock(bi, anchorEl){
     var p = cur(); if (!p) return;
@@ -3648,11 +3822,10 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
         esc(b.caption || "") + '</textarea>';
     var geo = type === "geo";
     if (geo){
-      title = "几何图（JSON：点 / 线 / 圆 / 多边形 / 坐标系 / 数轴 / 函数 / 标注）";
-      val = JSON.stringify({ shapes: b.shapes || [], marks: b.marks || [], objects: b.objects || [] }, null, 2);
-      extra = '<div class="hint">坐标是 0–100 版面百分比；step 是第几档出现（多档 = 动图）</div>' +
-        '<div class="hint">objects：构造点（point / midpoint / foot / intersection / circleIntersect），图元用 names 按名字引用，点动图跟着动</div>' +
-        '<div class="hint">arc：圆心 + through（半径）/ near + span（只画交点附近的短弧），尺规作图用</div>' +
+      title = "几何图";
+      val = "";
+      extra = '<div class="hint">在图上点住字母 / 度数文字直接拖动，方向键微调（Shift 加速，按 0 复位）；' +
+        '图形本身（点、线）暂不支持拖动。</div>' +
         '<div class="hint">图注（留空则不显示）</div><textarea id="edCap" style="min-height:40px">' +
         esc(b.caption || "") + '</textarea>';
       // 动画块：把动画参数单独列出来（以前只能改 JSON，动画步在编辑器里看不到）
@@ -3705,7 +3878,7 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     }
     panel.innerHTML =
       '<div class="tt"><b>' + title + '</b><button id="edClose">×</button></div>' +
-      '<textarea id="edVal" style="min-height:' + (geo ? "220" : "90") + 'px">' + esc(val) + '</textarea>' + extra +
+      (geo ? "" : '<textarea id="edVal" style="min-height:90px">' + esc(val) + '</textarea>') + extra +
       '<div class="hint">改完点「应用」。</div>' +
       '<div class="ft"><button id="edCancel">取消</button><button class="pri" id="edOk">应用</button></div>';
     panel.style.display = "block";
@@ -3721,55 +3894,51 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     id("edClose").onclick = closeBlock;
     id("edCancel").onclick = closeBlock;
     id("edOk").onclick = function(){
-      var v = id("edVal").value;
+      var vEl = id("edVal");
+      var v = vEl ? vEl.value : "";
       finishEdit();
       if (geo){
-        try {
-          var g = JSON.parse(v);
-          pushUndo();
-          b.shapes = g.shapes || [];
-          b.marks = g.marks || [];
-          b.objects = g.objects || [];
-          // 动画参数（step / duration / sweep / endLabel）：与播放端同一套约束
-          if (b.anim){
-            var stEl = id("edAnimStep");
-            var st = stEl ? parseInt(stEl.value, 10) : 0;
-            if (isFinite(st) && st > 0) b.step = Math.max(1, Math.min(9, st));
-            var duEl = id("edDuration");
-            var du = duEl ? parseInt(duEl.value, 10) : 0;
-            if (isFinite(du) && du > 0) b.duration = Math.max(500, Math.min(10000, du));
-            var anNow = (b.anim || "").toLowerCase();
-            if (anNow === "rotate"){
-              var swEl = id("edSweep");
-              var sw = swEl ? parseInt(swEl.value, 10) : 180;
-              b.sweep = (!isFinite(sw) || sw === 0) ? 180 : Math.max(-360, Math.min(360, sw));
-              var elEl = id("edEndLabel");
-              b.endLabel = elEl ? elEl.value.trim() : "";
-            } else if (anNow === "reflect"){
-              var axEl = id("edAxis");
-              if (axEl) b.axis = axEl.value.split(/[,，\s]+/).map(function(x){ return x.trim(); })
-                .filter(Boolean).slice(0, 2);
-              var elEl2 = id("edEndLabel");
-              b.endLabel = elEl2 ? elEl2.value.trim() : "";
-              var sdEl = id("edSide");
-              if (sdEl) b.side = sdEl.value.trim();
-              var agEl = id("edAngle");
-              if (agEl){ var ag = parseInt(agEl.value, 10); b.foldAngle = isFinite(ag) ? Math.max(1, Math.min(180, ag)) : 180; }
-              var ovEl = id("edOverlap");
-              if (ovEl) b.overlap = !!ovEl.checked;
-            } else if (anNow === "net"){
-              var whEl = id("edWhich");
-              if (whEl){ var wh = parseInt(whEl.value, 10); b.which = isFinite(wh) ? Math.max(0, wh) : 0; }
-              var mdEl = id("edNetMode");
-              if (mdEl) b.mode = mdEl.value === "unfold" ? "unfold" : "fold";
-              var dmEl = id("edDims");
-              if (dmEl){
-                var ds = dmEl.value.split(/[,，\s]+/).map(function(x){ return parseFloat(x); }).filter(function(x){ return isFinite(x) && x > 0; });
-                b.dims = ds.slice(0, 3);
-              }
+        pushUndo();
+        // 文字标签的位置改为在画布上直接拖动（labelDx / labelDy），这里只收图注与动画参数
+        // 动画参数（step / duration / sweep / endLabel）：与播放端同一套约束
+        if (b.anim){
+          var stEl = id("edAnimStep");
+          var st = stEl ? parseInt(stEl.value, 10) : 0;
+          if (isFinite(st) && st > 0) b.step = Math.max(1, Math.min(9, st));
+          var duEl = id("edDuration");
+          var du = duEl ? parseInt(duEl.value, 10) : 0;
+          if (isFinite(du) && du > 0) b.duration = Math.max(500, Math.min(10000, du));
+          var anNow = (b.anim || "").toLowerCase();
+          if (anNow === "rotate"){
+            var swEl = id("edSweep");
+            var sw = swEl ? parseInt(swEl.value, 10) : 180;
+            b.sweep = (!isFinite(sw) || sw === 0) ? 180 : Math.max(-360, Math.min(360, sw));
+            var elEl = id("edEndLabel");
+            b.endLabel = elEl ? elEl.value.trim() : "";
+          } else if (anNow === "reflect"){
+            var axEl = id("edAxis");
+            if (axEl) b.axis = axEl.value.split(/[,，\s]+/).map(function(x){ return x.trim(); })
+              .filter(Boolean).slice(0, 2);
+            var elEl2 = id("edEndLabel");
+            b.endLabel = elEl2 ? elEl2.value.trim() : "";
+            var sdEl = id("edSide");
+            if (sdEl) b.side = sdEl.value.trim();
+            var agEl = id("edAngle");
+            if (agEl){ var ag = parseInt(agEl.value, 10); b.foldAngle = isFinite(ag) ? Math.max(1, Math.min(180, ag)) : 180; }
+            var ovEl = id("edOverlap");
+            if (ovEl) b.overlap = !!ovEl.checked;
+          } else if (anNow === "net"){
+            var whEl = id("edWhich");
+            if (whEl){ var wh = parseInt(whEl.value, 10); b.which = isFinite(wh) ? Math.max(0, wh) : 0; }
+            var mdEl = id("edNetMode");
+            if (mdEl) b.mode = mdEl.value === "unfold" ? "unfold" : "fold";
+            var dmEl = id("edDims");
+            if (dmEl){
+              var ds = dmEl.value.split(/[,，\s]+/).map(function(x){ return parseFloat(x); }).filter(function(x){ return isFinite(x) && x > 0; });
+              b.dims = ds.slice(0, 3);
             }
           }
-        } catch(e){ status("几何 JSON 有错：" + e.message); return; }
+        }
       } else {
         pushUndo();
         b.src = v;
@@ -4003,6 +4172,16 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
       var typing = /input|textarea|select/i.test(t.tagName || "") || !!t.isContentEditable;
       if ((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === "s"){ ev.preventDefault(); save(); return; }
       if (typing) return;                     // 正在改字：撤销交给浏览器原生
+      // 选中了几何文字标签：方向键微调（Shift 加速），0 / Backspace 复位，Esc 取消选中
+      if (geoSel && !ev.ctrlKey && !ev.metaKey && !ev.altKey){
+        var unit = ev.shiftKey ? 2 : 0.6;
+        if (ev.key === "ArrowLeft" && geoNudge(-unit, 0)){ ev.preventDefault(); ev.stopPropagation(); return; }
+        if (ev.key === "ArrowRight" && geoNudge(unit, 0)){ ev.preventDefault(); ev.stopPropagation(); return; }
+        if (ev.key === "ArrowUp" && geoNudge(0, -unit)){ ev.preventDefault(); ev.stopPropagation(); return; }
+        if (ev.key === "ArrowDown" && geoNudge(0, unit)){ ev.preventDefault(); ev.stopPropagation(); return; }
+        if ((ev.key === "0" || ev.key === "Backspace") && geoReset()){ ev.preventDefault(); ev.stopPropagation(); return; }
+        if (ev.key === "Escape"){ clearGeo(); return; }
+      }
       if ((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === "c" &&
           (selIdx.length || selRevs.length || selExtra || selFig)){
         ev.preventDefault(); copySelected(); return;
@@ -4122,11 +4301,18 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     id("edSelDel").onclick = deleteSelected;
     document.addEventListener("pointerdown", function(ev){
       if (ev.target && ev.target.closest && ev.target.closest("#edBar,#edRail,#edIns,#edText,#edBlockBar")) return;
+      if (editOn && geoDown(ev)) return;
       gripPointerDown(ev);
       widgetDown(ev);
     }, true);
-    document.addEventListener("pointermove", function(ev){ gripPointerMove(ev); widgetMove(ev); }, true);
-    document.addEventListener("pointerup", function(ev){ gripPointerUp(ev); widgetUp(ev); }, true);
+    document.addEventListener("pointermove", function(ev){
+      if (geoDrag){ geoMove(ev); return; }
+      gripPointerMove(ev); widgetMove(ev);
+    }, true);
+    document.addEventListener("pointerup", function(ev){
+      if (geoDrag){ geoUp(ev); return; }
+      gripPointerUp(ev); widgetUp(ev);
+    }, true);
     document.addEventListener("paste", onPaste, true);
     var onScrollResize = function(){ scheduleGrips(); scheduleSteps(); };
     window.addEventListener("scroll", onScrollResize, true);

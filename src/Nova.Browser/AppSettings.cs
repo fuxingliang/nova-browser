@@ -687,8 +687,8 @@ public static class AppSettings
         return dir;
     }
 
-    /// <summary>本地 AI 服务基础地址（OpenAI 兼容；默认 llama.cpp 统一入口 http://localhost:8000/v1）。</summary>
-    public static string LlmBaseUrl { get; set; } = "http://localhost:8000/v1";
+    /// <summary>本地 AI 服务基础地址（OpenAI 兼容；默认 llama.cpp 统一入口 http://127.0.0.1:8000/v1）。</summary>
+    public static string LlmBaseUrl { get; set; } = "http://127.0.0.1:8000/v1";
 
     /// <summary>本地 AI 模型名（llama.cpp 可留空用服务端默认；vLLM 需填模型名）。</summary>
     public static string LlmModel { get; set; } = "";
@@ -949,7 +949,7 @@ public static class AppSettings
         public string WebDavUrl { get; set; } = "";
         public string WebDavUser { get; set; } = "";
         public string WebDavPassword { get; set; } = "";
-        public string LlmBaseUrl { get; set; } = "http://localhost:8000/v1";
+        public string LlmBaseUrl { get; set; } = "http://127.0.0.1:8000/v1";
         public string LlmModel { get; set; } = "";
         public string LessonEngineUrl { get; set; } = "http://127.0.0.1:8765";
         public int LessonFontScalePct { get; set; } = 115;

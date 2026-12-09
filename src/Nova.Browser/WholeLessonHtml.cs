@@ -13,7 +13,7 @@ public static partial class WholeLessonHtml
     public const int SchemaVersion = 5;
 
     /// <summary>模板版本：样式和交互都编译进 HTML，升版本后旧课件在播放时按当前模板重编译。</summary>
-    public const int TemplateVersion = 131;
+    public const int TemplateVersion = 135;
 
     /// <summary>页型白名单：不在表里的一律降级为空（按普通内容页播放），不阻断老师上课。</summary>
     private static readonly string[] PageTypes =
@@ -94,6 +94,8 @@ public static partial class WholeLessonHtml
                         head = c.Head, mark = c.Mark, tag = c.Tag, tone = c.Tone,
                         body = c.Body, rows = c.Rows, formula = c.Formula,
                         result = c.Result, verdict = c.Verdict,
+                        // 卡片小图（可选）：head 之下、body 之上；静态子集，见 CardGeoPayload
+                        geo = CardGeoPayload(c.Geo),
                     }).ToList(),
                     cardGridVs = s.CardGridVs,
                     cardGridEach = s.CardGridEach,

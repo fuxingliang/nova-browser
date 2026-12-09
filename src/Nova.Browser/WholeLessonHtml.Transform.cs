@@ -69,6 +69,7 @@ internal static class GeoTransform
                 Type = sh.Type,
                 Gen = true,
                 Step = step,
+                Until = sh.Until,
                 Color = sh.Color,
                 Width = sh.Width,
                 Dot = sh.Dot,

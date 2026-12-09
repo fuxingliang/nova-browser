@@ -6,8 +6,10 @@
     const anim = (b.anim || "").toLowerCase();
     if (!shapes.length && !marks.length && !anim) return "";
     let gs = 1;
-    shapes.forEach(function(s){ gs = Math.max(gs, s.step || 1); });
-    marks.forEach(function(m){ gs = Math.max(gs, m.step || 1); });
+    // until（显隐窗口终点）：设了 until 的图元要多给一拍，才看得到「擦掉之后」的干净终态
+    const untilStage = function(x){ return (x && x.until > 0) ? x.until + 1 : 0; };
+    shapes.forEach(function(s){ gs = Math.max(gs, s.step || 1, untilStage(s)); });
+    marks.forEach(function(m){ gs = Math.max(gs, m.step || 1, untilStage(m)); });
     if (anim) gs = Math.max(gs, b.step || 1);
     gs = Math.max(1, Math.min(9, gs));
     // 动画块从第 1 拍就在场（显示静态首帧），到动画那一拍才开始播：
@@ -62,6 +64,8 @@
   // 每页重画所有几何图；cur 为空 = 全部档都画（静图 / 不在时间线上的页）
   // 探针 / 验收钩子：按当前游标重绘一次几何（不改步号、不重播动画）
   window.__novaGeoRepaint = function(){ try { paintGeos(stepAt[i] || 1); } catch(e){} };
+  // 编辑器钩子：只重画这一块画布（拖动文字时实时反馈，不整页重排）
+  window.__novaGeoDraw = function(cv){ try { if (cv) drawGeo(cv, null); } catch(e){} };
   function paintGeos(cur){
     // 滑块+几何联动页：geo 进页全画（学生拖滑块时必须看到完整图，step 闸门忽略）
     const ps = flat[i] && flat[i].s;
@@ -78,6 +82,12 @@
       if (cv){ try { drawGeo(cv, stage); } catch(e){} }
       const tip = el.querySelector(".fstep");
       if (tip) tip.textContent = total > 1 ? "作图 " + stage + " / " + total : "";
+    });
+    // 卡片小图（cards[].geo）：不在页级时间线上，恒为静态全画。
+    // 逐卡揭示时卡片还没登场 = display:none，host 高度是 0，这里跳过；
+    // 该卡登场那一步 applyStep 会再调 paintGeos，到时按真实尺寸画。
+    document.querySelectorAll("#body .cmp-fig canvas.geocv").forEach(function(cv){
+      try { drawGeo(cv, null); } catch(e){}
     });
   }
   // ── 几何动画的渲染（geo.anim）：#rrggbgaa 把主题色转成带透明度的 rgba ──
@@ -915,11 +925,19 @@
   function drawGeo(cv, upTo){
     let data;
     try { data = JSON.parse(cv.getAttribute("data-geo") || "{}"); } catch(e){ return; }
+    // 编辑器拖动文字用：保留解析后的数据（改完直接重画，不用整页重排），
+    // __geoLbls 记下这一帧所有可拖文字的命中框（画布 CSS 像素）
+    cv.__geoData = data;
+    cv.__geoLbls = [];
     const shapes = (data.shapes || []), marks = (data.marks || []);
     const host = cv.parentElement || cv;
-    const hostW = Math.max(260, Math.round(host.clientWidth - 16));
+    // 卡片小图（data-mini）：尺寸由卡片图区预算决定，不使用页级画布的 44vh / 260px 下限
+    const mini = cv.getAttribute("data-mini") === "1";
+    const hostW = mini ? Math.round(host.clientWidth) : Math.max(260, Math.round(host.clientWidth - 16));
+    const hostH = mini ? Math.round(host.clientHeight) : 0;
+    if (mini && (hostW < 40 || hostH < 40)) return;
     // 滑块+几何同屏页：画布高度预算收一档（下面还有滑块+读数），否则整页溢出
-    const ps0 = flat[i] && flat[i].s;
+    const ps0 = mini ? null : (flat[i] && flat[i].s);
     const sliderPage = !!(ps0 && ps0.widget && ps0.widget.kind === "slider");
     const maxH = Math.round((window.innerHeight || 800) * (sliderPage ? 0.28 : 0.44));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1070,9 +1088,22 @@
     // ── 尺寸 ──
     // 有 objects 的构造图：x / y 用同一个像素比例（等比坐标），垂足、直角、等角弧在视觉上才成立；
     // 没有 objects 的老图继续按 0–100 版面百分比铺满，样子不变。
-    const iso = (data.objects || []).length > 0;
-    let W, H, P, kIso = 0;
-    if (iso){
+    // 卡片小图恒用 0–100 全幅等比：四张卡同一比例尺，学生横向对比才公平（不按各自包围盒放大）。
+    const iso = !mini && (data.objects || []).length > 0;
+    let W, H, P, kIso = 0, kMini = 0;
+    if (mini){
+      W = hostW;
+      H = hostH;
+      const pad = 0.08;
+      const s = Math.min(W / (100 * (1 + 2 * pad)), H / (100 * (1 + 2 * pad)));
+      kMini = s;
+      const ox = (W - 100 * s) / 2, oy = (H - 100 * s) / 2;
+      P = function(p){
+        const x = Math.max(0, Math.min(100, Number(p[0]) || 0));
+        const y = Math.max(0, Math.min(100, Number(p[1]) || 0));
+        return [ox + x * s, oy + y * s];
+      };
+    } else if (iso){
       const bb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
       shapes.forEach(function(sh){
         shapePts(sh).forEach(function(p){
@@ -1147,19 +1178,21 @@
       };
     }
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cv.style.width = W + "px"; cv.style.height = H + "px";
+    if (!mini){ cv.style.width = W + "px"; cv.style.height = H + "px"; }
     const ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     // 线宽：投影 / 一体机上看，初中几何的线条要比以前粗一档（3.0 起，随画布宽度微调），
-    // 但不能粗到把短线段画成一条黑杠
-    const LW = Math.max(3, Math.min(5, W / 300));
+    // 但不能粗到把短线段画成一条黑杠。卡片小图按高度缩档（132px 图区 ≈ 2.2px）。
+    const LW = mini ? Math.max(1.6, H / 60) : Math.max(3, Math.min(5, W / 300));
     // ── 几何动画（geo.anim）：point = 点动成线 / line = 线动成面 / plane = 面动成体 ──
     // 只有动画那一拍（up === step）播放；没到拍显示静态首帧，过了拍停在最终帧（动画留下的结果）。
     // 重播判定：data-geostage 记「这一档已经播过」——同档重绘（窗口缩放）不重播；
     // 回退到前面的拍会清标记，再回到这一拍才从头播。
     const anim = cv.__novaStaticLayer ? "" : (data.anim || "").toLowerCase();
+    // 任意展开图（cells）由 net/stack 引擎自己画六格：静态层不再重复画一遍原图，否则折完还会留一条平铺的直条
+    const hideShapes = cv.__novaHideShapes === true;
     if (anim){
       const animStep = Math.max(1, data.step | 0 || 1);
       const hasGeo = shapes.length > 0 || marks.length > 0;
@@ -1170,8 +1203,9 @@
       // 递归调 drawGeo 时用 __novaStaticLayer 跳过动画分支，复用整段静态渲染，避免动画层漏画图元 / 标注。
       const drawStaticBase = function(baseUp){
         cv.__novaStaticLayer = true;
+        cv.__novaHideShapes = !!(data.cells && data.cells.length && (anim === "net" || anim === "stack"));
         try { drawGeo(cv, baseUp); }
-        finally { cv.__novaStaticLayer = false; }
+        finally { cv.__novaStaticLayer = false; cv.__novaHideShapes = false; }
       };
       const drawFrame = function(pr){
         ctx.clearRect(0, 0, W, H);
@@ -1182,6 +1216,7 @@
         else if (anim === "rotate") geoAnimRotate(A);
         else if (anim === "reflect") geoAnimReflect(A);
         else if (anim === "net") geoAnimNet(A);
+        else if (anim === "stack") geoAnimNet(A);
         else if (anim === "translate" || anim === "spin" || anim === "dilate") geoAnimXform(A);
         else geoAnimPlane(A);
       };
@@ -1235,18 +1270,27 @@
         if (l && pts[k]) LM[l] = pts[k];
       });
     });
-    const on = function(s){ return (s.step || 1) <= up; };
+    // 显隐窗口：step ≤ 当前拍 ≤ until 才可见；until 不写（0）= 永久可见（旧行为）
+    const on = function(s){
+      if (s.until > 0 && up > s.until) return false;   // 过了 until 就藏（瞬间消失，贴合「擦去」）
+      return (s.step || 1) <= up;
+    };
     const ink = function(s){ return s.color || pal.ink; };
 
     // ── 字母标注：统一排队，最后一次性摆放 ──
     // 要求「不打架」：字母之间、字母与线段 / 多边形边之间都不重叠。
     // 以前固定写在顶点右上方，三角形的顶点 A 就会掉进图形内部。
     const labelJobs = [];
-    const queueLabels = function(labels, pts, shapeType, allPts){
+    // dxs / dys：该图元顶点字母的手动偏移（与 labels 一一对应，0 = 自动）
+    const queueLabels = function(labels, pts, shapeType, allPts, dxs, dys, si){
       if (!labels || !labels.length) return;
       labels.forEach(function(text, k){
         if (!text || !pts[k]) return;
-        labelJobs.push({ text: String(text), p: pts[k], type: shapeType, pts: allPts || pts });
+        labelJobs.push({
+          text: String(text), p: pts[k], type: shapeType, pts: allPts || pts,
+          dx: (dxs && Number(dxs[k])) || 0, dy: (dys && Number(dys[k])) || 0,
+          si: si == null ? -1 : si, k: k,
+        });
       });
     };
     const segDist = function(px, py, a, b){
@@ -1272,7 +1316,7 @@
           if (it.sh.center && CN[it.sh.center]){
             cc = P(CN[it.sh.center]);
             rr = radiusOf(it.sh.through, CN[it.sh.center]) || Number(it.sh.r) || 0;
-            rr = rr * (iso ? kIso : (W * 0.86 / 100));
+            rr = rr * (mini ? kMini : (iso ? kIso : (W * 0.86 / 100)));
           } else if (p.length >= 3){
             cc = p[0];
             rr = Math.hypot(p[1][0] - cc[0], p[1][1] - cc[1]);
@@ -1296,7 +1340,8 @@
                      [p[1][0] + ux * far, p[1][1] + uy * far]]);
         }
       });
-      const fs = Math.round(Math.max(15, LW * 4.8));
+      // 小图字号按图区高度缩档（132px ≈ 13px），否则 15px 的字母会把迷你图塞满
+      const fs = mini ? Math.max(11, Math.round(H / 10)) : Math.round(Math.max(15, LW * 4.8));
       ctx.save();
       ctx.font = "700 " + fs + "px 'Microsoft YaHei UI',sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -1326,7 +1371,9 @@
         let best = null, bestCost = 1e9;
         // 近圈先试（贴着顶点最自然）；近圈全被线 / 弧 / 别的字母占住时，退到远圈
         // （尺规作图的 D 正好落在弧与射线的交点上，贴着放怎么摆都压线，必须往外挪）
-        const RINGS = [Math.max(9, LW * 2.4), Math.max(30, LW * 7.5)];
+        const RINGS = mini
+          ? [Math.max(7, LW * 2.6), Math.max(16, LW * 5.5)]
+          : [Math.max(9, LW * 2.4), Math.max(30, LW * 7.5)];
         RINGS.forEach(function(gap, ri){
           dirs.forEach(function(d, di){
             const dl = Math.hypot(d[0], d[1]);
@@ -1352,15 +1399,30 @@
           });
         });
         if (!best) best = [p[0] + LW * 2.6, p[1] - LW * 2.2, tw / 2, fs / 2];
-        boxes.push(best);
+        let lx = best[0], ly = best[1];
+        // 手动拖动过的字母：在自动位置基础上叠加偏移（版面 % → 画布 px），再夹回画布内
+        if (j.dx || j.dy){
+          lx += labelOffX(j.dx); ly += labelOffY(j.dy);
+          lx = Math.min(W - tw / 2 - 2, Math.max(tw / 2 + 2, lx));
+          ly = Math.min(H - fs / 2 - 2, Math.max(fs / 2 + 2, ly));
+        }
+        boxes.push([lx, ly, best[2], best[3]]);
         ctx.fillStyle = pal.ink;
-        ctx.fillText(j.text, best[0], best[1]);
+        ctx.fillText(j.text, lx, ly);
+        // 记命中框：编辑器里点住字母就能拖
+        if (cv.__geoLbls && j.si >= 0){
+          cv.__geoLbls.push({
+            kind: "shape", si: j.si, k: j.k, text: j.text,
+            x0: lx - tw / 2 - 3, y0: ly - fs / 2 - 3, x1: lx + tw / 2 + 3, y1: ly + fs / 2 + 3,
+          });
+        }
       });
       ctx.restore();
     };
 
     // 1) 坐标系 / 数轴（先画，压在下面）
     shapes.forEach(function(sh){
+      if (hideShapes) return;
       if (!on(sh)) return;
       const t = (sh.type || "").toLowerCase();
       if (t !== "axes" && t !== "numberline") return;
@@ -1407,6 +1469,7 @@
 
     // 2) 函数曲线：用坐标系（没有就按版面中心）换算
     shapes.forEach(function(sh){
+      if (hideShapes) return;
       if (!on(sh)) return;
       if ((sh.type || "").toLowerCase() !== "func") return;
       const ax = shapes.filter(function(x){ return (x.type || "").toLowerCase() === "axes"; })[0];
@@ -1434,6 +1497,7 @@
 
     // 3) 其余图元
     shapes.forEach(function(sh, si){
+      if (hideShapes) return;
       if (!on(sh)) return;
       const t = (sh.type || "segment").toLowerCase();
       if (t === "axes" || t === "numberline" || t === "func") return;
@@ -1453,10 +1517,11 @@
       ctx.lineWidth = sh.dash ? lw * 0.8 : lw;
       if (sh.dash) ctx.setLineDash([lw * 3, lw * 2.2]);
       if (t === "point"){
-        // 点径可选字段 dot（半径 px，clamp 4–16）；不填沿用 LW 比例
-        const dr = Number(sh.dot) > 0 ? Math.max(4, Math.min(16, Number(sh.dot))) : Math.max(3.4, LW * 1.4);
+        // 点径可选字段 dot（半径 px，clamp 4–16）；不填沿用 LW 比例。小图点径 ≈ H/38。
+        const dr = Number(sh.dot) > 0 ? Math.max(4, Math.min(16, Number(sh.dot)))
+                                      : (mini ? Math.max(2.6, H / 38) : Math.max(3.4, LW * 1.4));
         ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], dr, 0, Math.PI * 2); ctx.fill();
-        if (sh.label) queueLabels([sh.label], pts, "point", pts);
+        if (sh.label) queueLabels([sh.label], pts, "point", pts, sh.labelDx, sh.labelDy, si);
       } else if (t === "segment" || t === "line" || t === "ray"){
         let a = pts[0], b = pts[1] || pts[0];
         if (t !== "segment"){
@@ -1471,19 +1536,19 @@
         // 学段规范：线段两端各画一个明显的端点，射线只画起点，直线不画（无限延伸没有端点）
         if (t !== "line"){
           // 端点自动点跟随本图元线宽（保持 LW*1.15 的比例关系），线粗点也粗，不串珠
-          const dot = Math.max(4, lw * 1.15);
+          const dot = mini ? Math.max(2.6, H / 38) : Math.max(4, lw * 1.15);
           const ends = t === "segment" ? [pts[0], pts[1] || pts[0]] : [pts[0]];
           ends.forEach(function(p2){
             ctx.beginPath(); ctx.arc(p2[0], p2[1], dot, 0, Math.PI * 2); ctx.fill();
           });
         }
-        queueLabels(it.labels, pts, t, pts);
+        queueLabels(it.labels, pts, t, pts, sh.labelDx, sh.labelDy, si);
       } else if (t === "polygon" || t === "polyline"){
         ctx.beginPath();
         pts.forEach(function(p, i){ if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
         if (t === "polygon") ctx.closePath();
         ctx.stroke();
-        queueLabels(it.labels, pts, t, pts);
+        queueLabels(it.labels, pts, t, pts, sh.labelDx, sh.labelDy, si);
       } else if (t === "rect"){
         // 两点 = 对角；四点（线动成面的扫过面）= 按顺序连成四边形
         ctx.beginPath();
@@ -1496,7 +1561,7 @@
           ctx.rect(x0, y0, x1 - x0, y1 - y0);
         }
         ctx.stroke();
-        queueLabels(it.labels, pts, t, pts);
+        queueLabels(it.labels, pts, t, pts, sh.labelDx, sh.labelDy, si);
       } else if (t === "arc"){
         // 圆弧（尺规作图）两种写法：
         // ① 三点：pts[0] = 圆心，pts[1] / pts[2] = 弧两端的方向点（半径取 |圆心→pts[1]|）
@@ -1507,7 +1572,7 @@
           if (!rr) rr = radiusOf(sh.through, cc);
           if (rr > 0){
             const oc = P(cc);
-            const rp = rr * (iso ? kIso : (W * 0.86 / 100));
+            const rp = rr * (mini ? kMini : (iso ? kIso : (W * 0.86 / 100)));
             if (sh.near && CN[sh.near] && Number(sh.span) > 0){
               // 只画交点附近这一段：以「圆心 → near」为中线，span 度张开（尺规只保留交点附近的弧）
               const dir = Math.atan2(CN[sh.near][1] - cc[1], CN[sh.near][0] - cc[0]);   // 屏幕角（y 向下）
@@ -1538,7 +1603,7 @@
             ctx.stroke();
           }
         }
-        queueLabels(it.labels, pts, t, pts);
+        queueLabels(it.labels, pts, t, pts, sh.labelDx, sh.labelDy, si);
       } else if (t === "circle"){
         // 两种写法：pts 两点（圆心+圆上一点），或 center 点名 + r / through（位似生成的像走这条）
         let c0 = null, rr = 0;
@@ -1559,7 +1624,7 @@
         if (!c0 || !(rr > 0)) { ctx.restore(); return; }
         ctx.beginPath(); ctx.arc(c0[0], c0[1], rr, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(c0[0], c0[1], Math.max(2.6, LW), 0, Math.PI * 2); ctx.fill();
-        queueLabels(it.labels, [c0], t, [c0]);
+        queueLabels(it.labels, [c0], t, [c0], sh.labelDx, sh.labelDy, si);
       }
       ctx.restore();
     });
@@ -1571,7 +1636,7 @@
         const q = P([o.x, o.y]);
         ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(3.4, LW * 1.15), 0, Math.PI * 2);
         ctx.fillStyle = pal.ink; ctx.fill();
-        queueLabels([o.id], [q], "point", [q]);
+        queueLabels([o.id], [q], "point", [q], null, null, -1);
       });
     }
 
@@ -1597,13 +1662,42 @@
       }
       return pal.aux;
     };
-    marks.forEach(function(m){
-      if ((m.step || 1) > up) return;
+    // 标注文字的手动微调（labelDx / labelDy）：版面百分比 → 画布像素，叠加在自动位置上
+    const labelOffX = function(v){ return (Number(v) || 0) * (mini ? kMini : (iso ? kIso : W * 0.86 / 100)); };
+    const labelOffY = function(v){ return (Number(v) || 0) * (mini ? kMini : (iso ? kIso : H * 0.86 / 100)); };
+    // 编辑器拖动换算：1 版面 % = 多少画布 CSS px
+    cv.__geoScale = { x: labelOffX(1) || 1, y: labelOffY(1) || 1 };
+    // 角度文字互相避让：先记下已放的文字框，撞上了就沿角平分线继续往外推
+    // 度数 / 长度文字：居中 + 同底描边（halo），压在线上也看得清；labelDx/Dy 再手动挪
+    const drawLabel = function(text, x, y, color, fs, mi){
+      ctx.save();
+      ctx.font = "600 " + fs + "px 'Microsoft YaHei UI',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const hw = ctx.measureText(text).width / 2 + 3, hh = fs / 2 + 3;
+      x = Math.min(W - hw, Math.max(hw, x));
+      y = Math.min(H - hh, Math.max(hh, y));
+      // 记命中框：编辑器里点住度数文字就能拖
+      if (cv.__geoLbls && mi != null && mi >= 0){
+        cv.__geoLbls.push({
+          kind: "mark", mi: mi, text: text,
+          x0: x - hw, y0: y - hh, x1: x + hw, y1: y + hh,
+        });
+      }
+      ctx.strokeStyle = pal.dark ? "#0f172a" : "#ffffff";
+      ctx.lineWidth = Math.max(3, fs * 0.32);
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    };
+    const mkBoxes = [];
+    marks.forEach(function(m, mi){
+      if (!on(m)) return;
       const at = LM[m.at], from = LM[m.from], to = LM[m.to];
       const t = (m.type || "angle").toLowerCase();
       const mc = markColor(m);
       ctx.save();
-      ctx.strokeStyle = mc; ctx.fillStyle = mc; ctx.lineWidth = LW * 0.85;
+      ctx.strokeStyle = mc; ctx.fillStyle = mc; ctx.lineWidth = mini ? Math.max(2, LW) : LW * 0.85;
       if (t === "tick" && (at || (from && to))){
         const idx = Math.max(1, Math.min(3, parseInt(m.label || "1", 10) || 1));
         // 两种写法：at = 顶点（画在该顶点到下一点的边上）；from/to = 直接给线段两端（AM = MB）
@@ -1632,7 +1726,8 @@
       } else if (t === "len" && from && to && m.label){
         // 长度标注（教材「线段和差」的画法）：文字压在这段的中点上方；
         // 竖线段时改放右侧，避免和线叠在一起
-        const mx = (from[0] + to[0]) / 2, my = (from[1] + to[1]) / 2;
+        const mx = (from[0] + to[0]) / 2 + labelOffX(m.labelDx);
+        const my = (from[1] + to[1]) / 2 + labelOffY(m.labelDy);
         const fsL = Math.round(Math.max(14, LW * 4.6));
         ctx.font = "700 " + fsL + "px 'Microsoft YaHei UI',sans-serif";
         ctx.fillStyle = pal.ink;
@@ -1644,6 +1739,15 @@
           const below = (m.side | 0) < 0;
           ctx.textAlign = "center"; ctx.textBaseline = below ? "top" : "bottom";
           ctx.fillText(m.label, mx, my + (below ? 1 : -1) * Math.max(7, LW * 2));
+        }
+        // 记命中框：编辑器里点住长度文字就能拖
+        if (cv.__geoLbls){
+          const twL = ctx.measureText(m.label).width;
+          cv.__geoLbls.push({
+            kind: "mark", mi: mi, text: m.label,
+            x0: mx - twL / 2 - 5, y0: my - fsL / 2 - 8,
+            x1: mx + twL / 2 + 5, y1: my + fsL / 2 + 8,
+          });
         }
       } else if (at && from && to){
         const a1 = Math.atan2(from[1] - at[1], from[0] - at[0]);
@@ -1662,14 +1766,38 @@
           while (d > Math.PI) d -= Math.PI * 2;
           while (d < -Math.PI) d += Math.PI * 2;
           // 相邻角弧半径可各自指定（灵犀第6课时反馈）：同半径会让两条弧衔接成一条大弧，分不清两个角
-          const r = (+m.radius > 0) ? Math.max(6, +m.radius) : Math.max(16, LW * 7);
+          // 小图里弧半径按图区高度收（≈16px），否则 16px 的弧会顶到图形外面
+          const r = (+m.radius > 0) ? Math.max(6, +m.radius)
+                                    : (mini ? Math.max(10, H * 0.13) : Math.max(16, LW * 7));
           ctx.beginPath();
           ctx.arc(at[0], at[1], r, a1, a1 + d, d < 0);
           ctx.stroke();
           if (m.label){
             const mid = a1 + d / 2;
-            ctx.font = "600 " + Math.round(Math.max(13, LW * 4.4)) + "px 'Microsoft YaHei UI',sans-serif";
-            ctx.fillText(m.label, at[0] + Math.cos(mid) * (r + 10) - 8, at[1] + Math.sin(mid) * (r + 10) + 5);
+            const mfs = mini ? Math.max(11, Math.round(H / 10)) : Math.round(Math.max(13, LW * 4.4));
+            // 默认放在角平分线外侧（半径 + 半个字高 + 字宽余量），并居中；压线时老师可用 labelDx/Dy 挪
+            ctx.save();
+            ctx.font = "600 " + mfs + "px 'Microsoft YaHei UI',sans-serif";
+            const tw = ctx.measureText(m.label).width;
+            ctx.restore();
+            // 文字要装进角内：半角越小，文字中心就得离顶点越远（否则字会压到顶点 / 两条边上）
+            const half = Math.abs(d) / 2;
+            const sinH = Math.max(0.25, Math.sin(half));
+            const fitR = Math.min(r + 90, tw / (2 * sinH) + mfs * 0.5);
+            const dist = Math.max(r + mfs * 0.9 + tw * 0.15, fitR);
+            let lx = at[0] + Math.cos(mid) * dist + labelOffX(m.labelDx);
+            let ly = at[1] + Math.sin(mid) * dist + labelOffY(m.labelDy);
+            // 同一张图里两个角的度数文字撞在一起时，沿各自的平分线继续往外退，直到不重叠
+            for (let attempt = 0; attempt < 4; attempt++){
+              const box = { x0: lx - tw / 2 - 3, x1: lx + tw / 2 + 3, y0: ly - mfs / 2 - 3, y1: ly + mfs / 2 + 3 };
+              const hit = mkBoxes.some(function(b){
+                return !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1);
+              });
+              if (!hit){ mkBoxes.push(box); break; }
+              lx += Math.cos(mid) * mfs * 1.15;
+              ly += Math.sin(mid) * mfs * 1.15;
+            }
+            drawLabel(m.label, lx, ly, mc, mfs, mi);
           }
         }
       }
@@ -1678,5 +1806,22 @@
 
     // 5) 字母最后画：此时线段 / 多边形都已知，才能挑一个不压线、不压别的字母的位置
     placeLabels();
+
+    // 编辑器选中框：选中的字母 / 度数文字画一圈虚线（只有编辑器会设置 cv.__geoSel）
+    const sel = cv.__geoSel;
+    if (sel && cv.__geoLbls && cv.__geoLbls.length){
+      const box = cv.__geoLbls.filter(function(b){
+        return sel.kind === "mark"
+          ? (b.kind === "mark" && b.mi === sel.mi)
+          : (b.kind === "shape" && b.si === sel.si && b.k === sel.k);
+      })[0];
+      if (box){
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.6;
+        ctx.strokeRect(box.x0 - 2, box.y0 - 2, box.x1 - box.x0 + 4, box.y1 - box.y0 + 4);
+        ctx.restore();
+      }
+    }
   }
 

@@ -38,14 +38,14 @@ public static class ContractPack
     [
         "caption", "anim", "duration", "preset", "r", "h", "r1", "r2", "sweep", "angle",
         "endLabel", "imageLabels", "axis", "side", "foldAngle", "overlap", "crease",
-        "net", "dims", "which", "mode", "center", "dx", "dy", "from", "to", "k",
+        "net", "dims", "which", "mode", "cells", "center", "dx", "dy", "from", "to", "k",
         "objects", "shapes", "marks", "step",
     ];
 
     private static readonly Dictionary<string, string[]> Enums = new()
     {
         ["page.type"] = ["cover", "demo", "compare", "cardgrid", "predict", "drag-sort", "define", "practice", "layered", "summary", "homework", "generic"],
-        ["geo.anim"] = ["point", "line", "plane", "rotate", "reflect", "net", "translate", "spin", "dilate"],
+        ["geo.anim"] = ["point", "line", "plane", "rotate", "reflect", "net", "stack", "translate", "spin", "dilate"],
         ["shape.type"] = ["point", "segment", "line", "ray", "polygon", "polyline", "rect", "circle", "arc", "axes", "numberline", "func"],
         ["mark.type"] = ["right", "angle", "tick", "len"],
         ["object.type"] = ["point", "midpoint", "divide", "foot", "intersection", "circleintersect", "linecircleintersect", "translate", "spin", "dilate"],
@@ -101,6 +101,10 @@ public static class ContractPack
         ["page.notes"] = "教师讲解提示（编辑态可见）",
         ["geo.caption"] = "图注（居中；题干写「图 x-y」时按它认图号）",
         ["geo.anim"] = "动画类型；不写=静图",
+        ["geo.net"] = "net 的立体种类：cube 正方体 / cuboid 长方体（长方体要 dims）",
+        ["geo.mode"] = "net 方向：fold 展开图→立体 / unfold 立体→展开图",
+        ["geo.which"] = "第几种展开图（cube 0–10，cuboid 0–53）；1×6 长条不是合法展开图，折不成正方体",
+        ["geo.cells"] = "任意 6 格展开图：6 个四点多边形；每点写 [x,y] 或点名（如 [A,B,C,D]，用 objects 里的坐标）。给了 cells 就不用 which，Nova 自动判合法/反例；stack 用 2–8 格逐格叠回",
         ["geo.duration"] = "动画毫秒 500–10000",
         ["geo.step"] = "动画那一拍（图从第 1 拍就在场）",
         ["geo.center"] = "spin/dilate 的中心点名",
@@ -128,10 +132,16 @@ public static class ContractPack
         ["shape.dot"] = "点半径 CSS px，夹 4–16",
         ["shape.color"] = "线色（留空跟随主题）",
         ["shape.step"] = "第几档画出（1=静图；widget 页忽略）",
+        ["shape.until"] = "第几档消失（0=永久可见；≥ step 且 ≤8；到点自动隐藏，页面自动多一拍）",
+        ["shape.labelDx"] = "顶点字母水平微调（数组，与 labels 一一对应；版面百分比 -40–40，0=自动）",
+        ["shape.labelDy"] = "顶点字母垂直微调（同上）",
         ["mark.at"] = "角/直角顶点点名",
         ["mark.from"] = "角边/刻线/长度起点名",
         ["mark.to"] = "角边/刻线/长度终点名",
         ["mark.label"] = "度数/刻线组号/长度文字",
+        ["mark.until"] = "第几档消失（用法同 shape.until；辅助角的度数先出现、后擦掉）",
+        ["mark.labelDx"] = "标注文字水平微调（版面百分比 -40–40，0=自动；度数压线时用，老师可在画布上直接拖动）",
+        ["mark.labelDy"] = "标注文字垂直微调（版面百分比 -40–40，0=自动）",
         ["widget.kind"] = "slider / drag-sort",
         ["widget.label"] = "滑块名 ≤12 字",
         ["widget.min"] = "下限（< max）",
@@ -166,6 +176,7 @@ public static class ContractPack
         ["card.formula"] = "贴底公式条",
         ["card.result"] = "结果行",
         ["card.verdict"] = "结论胶囊",
+        ["card.geo"] = "卡片小图（静态）：head 之下、body 之上；objects 只许 point + 字面 x/y，shapes 只许基础图元，marks 只许 angle/right/tick；不支持 anim / step / until / duration",
     };
 
     // ── 生成 ──
@@ -298,17 +309,17 @@ public static class ContractPack
                 "figures" => Arr(Reflect(typeof(WholeFigure), "figure"), Desc["page.figures"]),
                 "table" => Reflect(typeof(WholeTable), "table"),
                 "steps" => Arr(Reflect(typeof(WholeStep), "step"), Desc["page.steps"]),
-                "compare" => Arr(Reflect(typeof(WholeCompareCard), "card"), Desc["page.compare"]),
+                "compare" => Arr(CardSchema(), Desc["page.compare"]),
                 "cardGrid" => new JsonObject
                 {
                     ["type"] = new JsonArray("array", "object"),
                     ["description"] = Desc["page.cardGrid"],
-                    ["items"] = Reflect(typeof(WholeCompareCard), "card"),
+                    ["items"] = CardSchema(),
                     ["properties"] = new JsonObject
                     {
                         ["vs"] = new JsonObject { ["type"] = "boolean" },
                         ["each"] = new JsonObject { ["type"] = "boolean" },
-                        ["cards"] = Arr(Reflect(typeof(WholeCompareCard), "card"), ""),
+                        ["cards"] = Arr(CardSchema(), ""),
                     },
                     ["additionalProperties"] = false,
                 },
@@ -351,6 +362,20 @@ public static class ContractPack
                 "marks" => Arr(Reflect(typeof(GeoMark), "mark"), Desc["geo.marks"]),
                 "axis" or "imageLabels" or "dims" => new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = new JsonArray("string", "number") } },
                 "crease" => Reflect(typeof(WholeCrease), "crease"),
+                "cells" => new JsonObject
+                {
+                    ["type"] = "array",
+                    ["description"] = Desc["geo.cells"],
+                    ["items"] = new JsonObject
+                    {
+                        ["type"] = "array",
+                        ["items"] = new JsonObject
+                        {
+                            ["type"] = "array",
+                            ["items"] = new JsonObject { ["type"] = new JsonArray("number", "string") },
+                        },
+                    },
+                },
                 "overlap" => new JsonObject { ["type"] = "boolean" },
                 "duration" or "r" or "h" or "r1" or "r2" or "sweep" or "angle" or "foldAngle" or "dx" or "dy" or "k" or "which" or "step" => Num(Desc.GetValueOrDefault("geo." + k, k)),
                 _ => Str(Desc.GetValueOrDefault("geo." + k, k)),
@@ -373,6 +398,44 @@ public static class ContractPack
     {
         var o = Reflect(typeof(WholeTableCell), "cell");
         o["type"] = new JsonArray("string", "number", "object");
+        return o;
+    }
+
+    /// <summary>卡片（对比卡 / 卡片网格共用）：在通用字段上加卡片小图 geo（静态子集，白名单收敛）。</summary>
+    private static JsonObject CardSchema()
+    {
+        var o = Reflect(typeof(WholeCompareCard), "card");
+        var props = (JsonObject)o["properties"]!;
+        var obj = Reflect(typeof(GeoObject), "object");
+        obj["properties"] = new JsonObject
+        {
+            ["id"] = Str("点名（shapes.names / marks 引用它）"),
+            ["type"] = new JsonObject
+            {
+                ["type"] = "string", ["enum"] = new JsonArray("point"),
+                ["description"] = "只许 point（卡片小图不解析构造点）",
+            },
+            ["x"] = Num("版面百分比 0–100（字面数字）"),
+            ["y"] = Num("版面百分比 0–100（字面数字）"),
+        };
+        var shp = Reflect(typeof(GeoShape), "shape");
+        ((JsonObject)((JsonObject)shp["properties"]!)["type"]!)["enum"] =
+            new JsonArray("point", "segment", "line", "ray", "polygon", "polyline", "rect", "circle", "arc");
+        var mrk = Reflect(typeof(GeoMark), "mark");
+        ((JsonObject)((JsonObject)mrk["properties"]!)["type"]!)["enum"] = new JsonArray("angle", "right", "tick");
+        props["geo"] = new JsonObject
+        {
+            ["type"] = "object",
+            ["description"] = Desc["card.geo"],
+            ["additionalProperties"] = false,
+            ["properties"] = new JsonObject
+            {
+                ["caption"] = Str("图注（可选，≤16 字；卡片里空间小，建议留空）"),
+                ["objects"] = Arr(obj, "卡片小图点（≤16）：只许 point + 字面 x/y"),
+                ["shapes"] = Arr(shp, "图元（≤24）：point/segment/line/ray/polygon/polyline/rect/circle/arc；pts 手写坐标或 names 点名"),
+                ["marks"] = Arr(mrk, "标注：angle/right/tick"),
+            },
+        };
         return o;
     }
 
@@ -484,11 +547,13 @@ public static class ContractPack
         sb.AppendLine("| 变换点名解不到 | center/from/to 先在 objects 声明 |");
         sb.AppendLine("| 折痕点名解不到 | axis/crease/side 引用的点名先声明 |");
         sb.AppendLine("| 几何动画参数不对 | 按 anim 种类补参数（见 cards/geo.md） |");
+        sb.AppendLine("| 几何显隐窗口写错 | until = 第几拍消失：0/不写=永久可见，必须 ≥ step 且 ≤8；页面会自动多一拍显示擦除后终态 |");
         sb.AppendLine("| 滑块探究件参数不对 | min<max、step 整除、initial 对齐、字数上限、expr 白名单 |");
         sb.AppendLine("| 揭示对不上题干 | reveal.on / 箭头左半边须在本页题干或卡片里 |");
         sb.AppendLine("| 标题重复 | 改页标题 |");
         sb.AppendLine("| 并列条目过多 | >6 条拆页 |");
         sb.AppendLine("| 对比卡不是两张 | compare 恰好 2 张；3 张以上用 cardGrid |");
+        sb.AppendLine("| 卡片小图… | objects 只写 point + 字面 x/y；shapes 用基础图元（曲线用 polyline）；marks 只 angle/right/tick；去 anim/step/duration；点名先在 objects 声明；7–8 卡全配图拆页 |");
         sb.AppendLine("| 表格… | 每行列跨度之和相等、列 2–7、含表头 ≤10 行、span 只在表头 |");
         sb.AppendLine("| 缺图 / 图宽 | figures 与题干图号对应；并排 width 0.15–0.45 |");
         sb.AppendLine("| 时长偏差 | 页分钟合计与 meta.duration 差 >1 |");
@@ -539,6 +604,8 @@ public static class ContractPack
         geo.AppendLine(FieldTableOf((JsonObject)pageProps["geo"]!));
         geo.AppendLine("## 硬规则");
         geo.AppendLine("- 坐标一律 Nova 解算：构造点写 type+引用，别手算；names 优先于 pts。");
+        geo.AppendLine("- 几何能力选型（按意图）：折成正方体/长方体、展开图→立体（多面多铰链）→ anim: net；任意摆法的 6 格给 cells（点可写点名 [A,B,C,D] 或坐标 [x,y]），Nova 自动判合法/反例；一格一格叠回（直条/田字/凹字折不拢）→ anim: stack + cells（2–8 格）；单折痕（折角/对折/折纸/角平分线）→ reflect；平移/旋转/位似 → translate/spin/dilate；点动成线/线动成面/旋转体 → point/line/plane/rotate。");
+        geo.AppendLine("- 反例也是合法课件：1×6 直条/田字/凹字不是展开图，用 net（自动标重叠/不闭合）或 stack（6 层叠在同一位置）展示它折不拢；不要改用 reflect 一面一面拼。");
         geo.AppendLine("- orbit：B = O + r·(cos deg°, −sin deg°)，deg 正=逆时针、0°=正东；不 clamp；与 x/y 互斥；禁嵌套。");
         geo.AppendLine("- 变换 translate/spin/dilate：像由 Nova 生成（A′）；fixed:true = 不动参照；被变换图元用 names。");
         geo.AppendLine("- 动画拍序：原图第 1 拍、动画第 2 拍；像/结果进页不泄底；widget 页 geo 进页全画。");
@@ -607,6 +674,11 @@ public static class ContractPack
         sb.AppendLine("- 页级元素：" + string.Join("、", DeckExtras.All.Select(e => e.Key + "(" + e.Name + ")")) + "；插件：" + string.Join("、", RendererPlugins.All.Select(p => p.Type)) + "。");
         sb.AppendLine("- geo.anim 白名单：" + string.Join(" / ", Enums["geo.anim"]) + "；图元类型：" + string.Join(" / ", Enums["shape.type"]) + "；标注：" + string.Join(" / ", Enums["mark.type"]) + "。");
         sb.AppendLine("- 构造点类型：" + string.Join(" / ", Enums["object.type"]) + "；坐标一律 Nova 解算，图元用 names 引用点名，别手算坐标。");
+        sb.AppendLine("- geo.anim 选型：折成正方体/长方体、展开图→立体（多面多铰链）→ net；任意摆法的 6 格给 cells（6 个四点多边形，点可写点名如 [A,B,C,D] 或 [x,y]），Nova 自动判合法/反例，不用记 11 种编号；一格一格叠回（直条/田字/凹字折不拢）→ stack + cells（2–8 格）；单折痕（折角/对折/折纸/角平分线）→ reflect；平移/旋转/位似 → translate/spin/dilate；点动成线/线动成面/旋转体 → point/line/plane/rotate。");
+        sb.AppendLine("- 反例也是合法课件：1×6 直条/田字/凹字不是展开图，用 net（自动标重叠）或 stack（叠在同一个位置）展示它折不拢，不要改用 reflect 一面一面拼。");
+        sb.AppendLine("- cardGrid 的「看图判断/看图选择」页：给每张卡的 geo 配静态小图（objects 只写 point + 字面 x/y，shapes 只许 point/segment/line/ray/polygon/polyline/rect/circle/arc，marks 只许 angle/right/tick）；曲线用 polyline 多点近似；卡片小图恒为全画，不要写 anim / step / until / duration。");
+        sb.AppendLine("- 度数 / 长度文字压线：优先调 mark.radius（弧大小）或 labelDx / labelDy（版面百分比微调，0=自动），不要靠加空格挪字。");
+        sb.AppendLine("- 图元显隐窗口：shapes / marks 可写 until（第几拍消失，≥ step 且 ≤8，不写=永久可见）；「先画辅助线 → 擦掉 → 只留结果」（五角星擦去多余的线、角平分线藏辅助弧）用它，页面会自动多一拍显示擦除后的终态，不要拆成两页。");
         sb.AppendLine("- orbit：{center,r,deg}，deg 正=逆时针、0°=正东；与 x/y 互斥；center 禁嵌套；r∈(0,100]。");
         sb.AppendLine("- 变换 translate/spin/dilate：像由 Nova 生成；fixed:true=不动参照；被变换图元必须 names。");
         sb.AppendLine("- widget.kind：" + string.Join(" / ", Enums["widget.kind"]) + "；slider 读数 expr 只许 k±v / v±k / k×v / 纯常数；坐标/deg 算式只许数字+v+四则+括号。");

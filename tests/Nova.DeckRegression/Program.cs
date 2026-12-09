@@ -360,7 +360,7 @@ Check(cgHtmlText.Contains("\"cardGridVs\":true"), "HTML 数据里带 cardGridVs"
 Check(cgHtmlText.Contains("\"cardGridStep\":"), "HTML 数据里带 cardGridStep（编辑器改步号用）");
 Check(cgHtmlText.Contains("\"cardGridEach\":true"), "HTML 数据里带 cardGridEach（逐卡揭示）");
 Check(cgHtml.Contains("data-each=\"1\""), "逐卡模式渲染时写 data-each（每张卡带 .rv + data-bstep）");
-Check(cgHtml.Contains("cmpCard(cgs[ci], ci, each ? base + ci : 0)"), "渲染逐卡时按顺序给每张卡写步号");
+Check(cgHtml.Contains("cmpCard(cgs[ci], ci, each ? base + ci : 0, true)"), "渲染逐卡时按顺序给每张卡写步号（并允许卡片小图）");
 Check(cgHtml.Contains("data-edx=\"cardgrid\""), "卡片网格带 data-edx（编辑器可选中 / 双击）");
 Check(cgHtml.Contains("data-cards=\"' + n +"), "渲染按卡数写 data-cards（布局由容器决定）");
 Check(cgHtml.Contains("'\" data-vs=\"' + (vs ? 1 : 0) +"), "渲染写 data-vs（仅 2 卡时加 VS）");
@@ -375,6 +375,165 @@ Check(cgEditor.Contains("\"key\":\"cardgrid\"") && cgEditor.Contains("\"data\":\
 Check(cgEditor.Contains("edXCgCards") && cgEditor.Contains("edXCgVs"), "编辑器右栏有卡片网格表单（卡片 + vs 开关）");
 Check(cgEditor.Contains("edXCgEach"), "编辑器右栏有揭示方式开关（整组 / 逐卡）");
 Check(cgEditor.Contains("\"kind\":\"flag\""), "编辑器支持布尔开关（vs 写回真正的 true / false）");
+Check(!cgHtmlText.Contains("\"geo\":{\"caption\""), "无 geo 的旧卡组不渲染卡片小图（零变化）");
+
+// ── 卡片配图（cards[].geo）：判断题「看图判断」，静态小图复用 geo 图元 ──
+Console.WriteLine("== 卡片网格配图 cardGeo ==");
+var cggPath = Path.Combine(AppContext.BaseDirectory, "golden", "cardgrid-geo.yaml");
+var cggLesson = DeckPlan.BuildLessonFromYaml(File.ReadAllText(cggPath, Encoding.UTF8), "卡片配图测试");
+Check(cggLesson is not null, "cardGrid geo yaml 能装配");
+var cggSlides = cggLesson!.Cycles.SelectMany(c => c.Slides).ToList();
+CheckEqual(cggSlides.Count, 3, "cardGeo yaml 共 3 页（四卡配图 / 旧卡组 / 反例）");
+Check(cggSlides[0].CardGridEach && cggSlides[0].CardGrid.Count == 4, "四卡逐张揭示（each:true）");
+Check(cggSlides[0].CardGrid.All(c => c.Geo is not null), "四张卡都解析出 geo");
+CheckEqual(cggSlides[0].CardGrid[0].Geo!.Objects.Count, 3, "✓ 卡 3 个点");
+CheckEqual(cggSlides[0].CardGrid[0].Geo!.Shapes.Count, 2, "✓ 卡 2 条射线");
+CheckEqual(cggSlides[0].CardGrid[0].Geo!.Marks.Count, 1, "✓ 卡 1 个角弧");
+CheckEqual(cggSlides[0].CardGrid[2].Geo!.Shapes.Count, 2, "曲线卡：一条射线 + 一条 polyline");
+CheckEqual(cggSlides[0].CardGrid[2].Geo!.Shapes[1].Pts.Count, 5, "曲线用 polyline 5 点近似（不新造图元）");
+Check(cggSlides[1].CardGrid.All(c => c.Geo is null), "无 geo 的旧卡组保持零变化");
+var cggIssues = DeckPlan.Check(cggLesson, trustPlan: true);
+Check(!cggIssues.Any(x => x.Contains("卡片小图") && x.Contains("辨析")), "四张配图卡不误报");
+Check(cggIssues.Any(x => x.Contains("卡片小图不支持动画") && x.Contains("写了动画")), "卡片小图写 anim / duration 会被报出来");
+Check(cggIssues.Any(x => x.Contains("卡片小图图元不支持") && x.Contains("midpoint")), "卡片小图用构造点会被报出来");
+Check(cggIssues.Any(x => x.Contains("卡片小图不支持分档") && x.Contains("分档出现")), "卡片小图 step>1 会被报出来");
+var cggYaml = DeckYaml.Write(cggLesson);
+Check(cggYaml.Contains("geo: {") && cggYaml.Contains("type: ray"), "转回 yaml 时卡片 geo 不丢");
+var cggAgain = DeckPlan.BuildLessonFromYaml(cggYaml, "卡片配图往返");
+var cggAgainSlides = cggAgain is null ? new List<WholeSlide>() : cggAgain.Cycles.SelectMany(c => c.Slides).ToList();
+Check(cggAgainSlides.Count == 3 && cggAgainSlides[0].CardGrid[0].Geo?.Shapes.Count == 2 &&
+      cggAgainSlides[0].CardGrid[2].Geo?.Shapes[1].Pts.Count == 5, "yaml 往返后卡片 geo 结构不变");
+var cggHtml = WholeLessonHtml.Build(cggLesson);
+var cggHtmlText = System.Text.RegularExpressions.Regex.Replace(cggHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(cggHtmlText.Contains("\"geo\":{\"caption\""), "HTML 播放数据里下发卡片 geo");
+Check(cggHtml.Contains("data-mini=\"1\""), "卡片小图用 mini 画布渲染");
+Check(cggHtml.Contains("cmp-fig"), "卡片内插了图区容器（head 之下、body 之上）");
+Check(cggHtml.Contains("#body .cg .cmp-fig{"), "CSS：卡片图区固定高度预算");
+Check(cggHtml.Contains("canvas.geocv"), "小图复用 geo 画布（同一套渲染管线）");
+var cggEditor = DeckEditorHtml.Build(cggHtml);
+Check(cggEditor.Contains("edXCgCards"), "编辑器卡片表单仍在（卡片 geo 不破坏编辑）");
+
+// ── 几何标注文字微调（labelDx / labelDy）：度数压线时老师可挪，且往返不丢 ──
+var mkGeoYaml = """
+meta: {title: 标注微调, minutes: 3}
+slides:
+  - title: 角的度数
+    minutes: 3
+    geo:
+      objects:
+      - {id: O, type: point, x: 20, y: 70}
+      - {id: A, type: point, x: 80, y: 70}
+      - {id: B, type: point, x: 60, y: 30}
+      marks:
+      - {type: angle, at: O, from: A, to: B, label: "53°17'", labelDx: 8, labelDy: -4}
+""";
+var mkGeo = DeckPlan.BuildLessonFromYaml(mkGeoYaml, "标注微调");
+Check(mkGeo is not null, "标注微调 yaml 能装配");
+var mkMark = mkGeo?.Cycles.SelectMany(c => c.Slides).SelectMany(s => s.Blocks)
+    .Where(b => b.Type == "geo").SelectMany(b => b.Marks).FirstOrDefault();
+Check(mkMark is not null && Math.Abs(mkMark.LabelDx - 8) < 0.01 && Math.Abs(mkMark.LabelDy + 4) < 0.01,
+    "labelDx / labelDy 解析进模型");
+var mkHtml = mkGeo is null ? "" : WholeLessonHtml.Build(mkGeo);
+var mkHtmlText = System.Text.RegularExpressions.Regex.Replace(mkHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(mkHtmlText.Contains("\"labelDx\":8") && mkHtmlText.Contains("\"labelDy\":-4"), "播放数据下发标注微调");
+var mkEditor = mkGeo is null ? "" : DeckEditorHtml.Build(mkHtml);
+Check(mkEditor.Contains("geoDown") && mkEditor.Contains("geoNudge") && mkEditor.Contains("__geoLbls"),
+    "编辑器：几何文字标签可在画布上直接拖动 + 方向键微调（所见即所得）");
+Check(!mkEditor.Contains("几何图（JSON"), "编辑器不再弹出几何 JSON 面板");
+var mkYaml = mkGeo is null ? "" : DeckYaml.Write(mkGeo);
+Check(mkYaml.Contains("labelDx: 8") && mkYaml.Contains("labelDy: -4"), "转回 yaml 时标注微调不丢");
+var mkBack = DeckPlan.BuildLessonFromYaml(mkYaml, "标注微调往返");
+var mkBackMark = mkBack?.Cycles.SelectMany(c => c.Slides).SelectMany(s => s.Blocks)
+    .Where(b => b.Type == "geo").SelectMany(b => b.Marks).FirstOrDefault();
+Check(mkBackMark is not null && Math.Abs(mkBackMark.LabelDx - 8) < 0.01 && Math.Abs(mkBackMark.LabelDy + 4) < 0.01,
+    "yaml 往返后标注微调不变");
+
+// 顶点字母微调（shapes[].labelDx / labelDy，数组与 labels 一一对应）
+var shGeoYaml = """
+meta: {title: 字母微调, minutes: 3}
+slides:
+  - title: 三角形
+    minutes: 3
+    geo:
+      shapes:
+      - {type: polygon, pts: [[20, 80], [50, 20], [80, 80]], labels: [A, B, C], labelDx: [3, 0, -2], labelDy: [-2, 0, 1]}
+""";
+var shGeo = DeckPlan.BuildLessonFromYaml(shGeoYaml, "字母微调");
+Check(shGeo is not null, "顶点字母微调 yaml 能装配");
+var shShape = shGeo?.Cycles.SelectMany(c => c.Slides).SelectMany(s => s.Blocks)
+    .Where(b => b.Type == "geo").SelectMany(b => b.Shapes).FirstOrDefault();
+Check(shShape is not null && shShape.LabelDx.Count == 3 &&
+      Math.Abs(shShape.LabelDx[0] - 3) < 0.01 && Math.Abs(shShape.LabelDx[2] + 2) < 0.01 &&
+      Math.Abs(shShape.LabelDy[0] + 2) < 0.01 && Math.Abs(shShape.LabelDy[2] - 1) < 0.01,
+    "shapes.labelDx / labelDy 解析进模型（数组对齐 labels）");
+var shHtml = shGeo is null ? "" : WholeLessonHtml.Build(shGeo);
+var shHtmlText = System.Text.RegularExpressions.Regex.Replace(shHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(shHtmlText.Contains("\"labelDx\":[3,0,-2]") && shHtmlText.Contains("\"labelDy\":[-2,0,1]"),
+    "播放数据下发顶点字母微调");
+var shYaml = shGeo is null ? "" : DeckYaml.Write(shGeo);
+Check(shYaml.Contains("labelDx: [3, 0, -2]") && shYaml.Contains("labelDy: [-2, 0, 1]"),
+    "转回 yaml 时顶点字母微调不丢");
+var shBack = DeckPlan.BuildLessonFromYaml(shYaml, "字母微调往返");
+var shBackShape = shBack?.Cycles.SelectMany(c => c.Slides).SelectMany(s => s.Blocks)
+    .Where(b => b.Type == "geo").SelectMany(b => b.Shapes).FirstOrDefault();
+Check(shBackShape is not null && shBackShape.LabelDx.Count == 3 && Math.Abs(shBackShape.LabelDx[0] - 3) < 0.01,
+    "yaml 往返后顶点字母微调不变");
+
+// ── geo.until（图元显隐窗口）：先画辅助线、到点自动擦掉，只留结论（灵犀需求单）──
+var untilYaml = """
+meta: {title: 五角星, minutes: 6}
+slides:
+  - title: 画法四步
+    minutes: 6
+    geo:
+      objects:
+      - {id: O, type: point, x: 50, y: 55}
+      - {id: A, type: point, x: 50, y: 15}
+      - {id: C, type: point, x: 84, y: 42}
+      shapes:
+      - {type: circle, center: O, r: 40, step: 1, until: 6}
+      - {type: ray, names: [O, A], step: 1, until: 6}
+      - {type: segment, names: [A, C], step: 2}
+      - {type: segment, names: [C, O], step: 6}
+      marks:
+      - {type: angle, at: O, from: A, to: C, label: "72°", step: 2, until: 5}
+""";
+var untilLsn = DeckPlan.BuildLessonFromYaml(untilYaml, "until 装配");
+Check(untilLsn is not null, "until yaml 能装配");
+if (untilLsn is not null) DeckPlan.CompileSteps(untilLsn);
+var untilSlide = untilLsn?.Cycles.SelectMany(c => c.Slides).FirstOrDefault(s => s.Title == "画法四步");
+Check(untilSlide is { StepCount: 7 }, "设了 until 页面自动多一拍（作图 7 / 7）");
+var untilShapes = untilSlide?.Blocks.Where(b => b.Type == "geo").SelectMany(b => b.Shapes).ToList() ?? [];
+Check(untilShapes.Count == 4 && untilShapes[0].Until == 6 && untilShapes[1].Until == 6 && untilShapes[2].Until == 0,
+    "until 解析进模型；不写 = 永久可见（0）");
+var untilMarks = untilSlide?.Blocks.Where(b => b.Type == "geo").SelectMany(b => b.Marks).ToList() ?? [];
+Check(untilMarks.Count == 1 && untilMarks[0].Until == 5, "标注也支持 until");
+var untilCheck = untilLsn is null ? [] : DeckPlan.Check(untilLsn, trustPlan: true);
+Check(!untilCheck.Any(x => x.Contains("显隐窗口")),
+    "until 合法时不被校验拦下" + (untilCheck.Count == 0 ? "" : "：" + string.Join("；", untilCheck)));
+var untilHtml = untilLsn is null ? "" : WholeLessonHtml.Build(untilLsn);
+Check(untilHtml.Contains("s.until > 0 && up > s.until"), "播放器带 until 显隐判据（过了 until 就藏）");
+Check(untilHtml.Contains("\"until\":6") && untilHtml.Contains("\"until\":5"), "until 写进播放数据（图元 + 标注）");
+var untilYamlBack = untilLsn is null ? "" : DeckYaml.Write(untilLsn);
+Check(untilYamlBack.Contains("until: 6") && untilYamlBack.Contains("until: 5"), "转回 yaml 时 until 不丢");
+var untilEditor = untilLsn is null ? "" : DeckEditorHtml.Build(untilHtml);
+Check(untilEditor.Contains("untilStage"), "编辑器算步数也认 until（多一拍）");
+// 反例：until 早于 step / until 超上限 / 卡片小图写 until
+var untilBadLsn = DeckPlan.BuildLessonFromYaml(untilYaml.Replace("step: 6}", "step: 6, until: 4}"), "until 反序");
+Check(untilBadLsn is not null && DeckPlan.Check(untilBadLsn, trustPlan: true).Any(x => x.Contains("显隐窗口")),
+    "until 早于 step 会被报出来");
+var untilHighLsn = DeckPlan.BuildLessonFromYaml(untilYaml.Replace("until: 6", "until: 9"), "until 超界");
+Check(untilHighLsn is not null && DeckPlan.Check(untilHighLsn, trustPlan: true).Any(x => x.Contains("显隐窗口")),
+    "until > 8 会被报出来");
+var cgUntilYaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "golden", "cardgrid-geo.yaml"), Encoding.UTF8)
+    .Replace("step: 2}", "step: 2, until: 3}");
+var cgUntilLsn = DeckPlan.BuildLessonFromYaml(cgUntilYaml, "卡片 until");
+Check(cgUntilLsn is not null && DeckPlan.Check(cgUntilLsn, trustPlan: true).Any(x => x.Contains("不支持 until")),
+    "卡片小图写 until 会被报出来");
+
 
 // ── 表格 table（灵犀《Nova-table 表格元素规范》）：六种形态 + 五条反例 ──
 Console.WriteLine("== 表格 table ==");
@@ -1053,7 +1212,7 @@ Check(consHtml.Contains("几何图每档 1 拍"), "空拍判定认识「几何�
 Check(consHtml.Contains("\"from\":\"A\",\"to\":\"M\""), "等长刻线支持 from/to（AM = MB 不用依赖多边形边）");
 Check(consHtml.Contains("{\"type\":\"angle\",\"at\":\"A\",\"from\":\"B\",\"to\":\"C\",\"label\":\"\""),
     "角标支持空 label（只画弧、不标度数）");
-Check(consHtml.Contains("\"type\":\"arc\",\"pts\":[],\"names\":[],\"label\":\"\",\"labels\":[],\"expr\":\"\",\"range\":0,\"step\":2,\"dash\":false,\"major\":false,\"center\":\"A\",\"r\":0"),
+Check(consHtml.Contains("\"type\":\"arc\",\"pts\":[],\"names\":[],\"label\":\"\",\"labels\":[],\"expr\":\"\",\"range\":0,\"step\":2,\"until\":0,\"dash\":false,\"major\":false,\"center\":\"A\",\"r\":0"),
     "圆规弧支持 center + through（半径不用手算）");
 Check(consHtml.Contains("\"circleintersect\""), "两圆交点 circleIntersect 投影到 HTML");
 Check(consHtml.Contains("\"near\":\"P\",\"span\":40"), "圆弧支持 near + span（只画交点附近的短弧）");
@@ -2806,6 +2965,23 @@ var rvStem = rvBase.Replace("OA 水平、OC 竖直，OB 在中间。拖 ∠1，�
 Check(DeckRevisions.Diff(rvBase, rvStem).Contains("题干"), "diff 认出题干改动");
 var rvTitle = rvBase.Replace("title: 小结", "title: 小结与作业");
 Check(DeckRevisions.Diff(rvBase, rvTitle).Contains("+1") && DeckRevisions.Diff(rvBase, rvTitle).Contains("−1"), "diff 认出改标题 = +1/−1");
+// 卡片小图与修订闭环：prompt 提醒照抄、diff 认得出、页级补丁合并后图不丢
+var rvGeoBase = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "golden", "cardgrid-geo.yaml"), Encoding.UTF8).Replace("\r\n", "\n");
+var rvGeoEdit = rvGeoBase.Replace("{type: ray, names: [O, A], labels: [O, A]}",
+                                  "{type: segment, names: [O, A], labels: [O, A]}");
+Check(DeckRevisions.Diff(rvGeoBase, rvGeoEdit).Contains("卡片配图"), "diff 认出卡片小图改动");
+Check(DeckRevisions.PageTurnPrompt(rvGeoBase, "改一下判断题", new List<string>()).Contains("cards[].geo"),
+    "页面级修订提示词要求卡片小图原样照抄");
+var rvGeoLesson = DeckPlan.BuildLessonFromYaml(rvGeoBase, "卡片配图修订");
+var rvGeoFull = rvGeoLesson is null ? "" : DeckYaml.Write(rvGeoLesson);
+var rvGeoSlidesAt = rvGeoFull.IndexOf("slides:\n", StringComparison.Ordinal);
+var rvGeoStart = rvGeoSlidesAt < 0 ? -1 : rvGeoSlidesAt + "slides:\n".Length;
+var rvGeoNext = rvGeoStart < 0 ? -1 : rvGeoFull.IndexOf("  - title:", rvGeoStart + 1, StringComparison.Ordinal);
+var rvGeoPatch = rvGeoStart < 0 ? ""
+    : "slides:\n" + rvGeoFull[rvGeoStart..(rvGeoNext < 0 ? rvGeoFull.Length : rvGeoNext)] + "remove: []";
+var rvGeoMerged = DeckRevisions.MergePagePatch(rvGeoBase, rvGeoPatch, out var rvGeoErr);
+Check(rvGeoMerged is not null && rvGeoMerged.Contains("geo: {"),
+    "页级补丁合并后卡片小图不丢" + (rvGeoErr.Length > 0 ? "：" + rvGeoErr : ""));
 var rvTurn = DeckRevisions.TurnPrompt(rvBase, "第 2 页加一道变式题", new List<string> { "上轮报错 x" });
 Check(rvTurn.Contains("第 2 页加一道变式题") && rvTurn.Contains("上轮报错 x") && rvTurn.Contains("Nova 契约硬规则") && rvTurn.Contains("meta:"), "回合提示词 = 契约+意见+报错+当前 yaml");
 var rvKey = "回归会话_" + Guid.NewGuid().ToString("N")[..8];
@@ -2821,6 +2997,134 @@ Check(rvLoaded is not null, "库课件（无 sidecar）能转回修订 yaml");
 var rvReload = rvLoaded is null ? null : DeckPlan.BuildLessonFromYaml(rvLoaded, "再装配");
 Check(rvReload is not null && rvReload.Cycles.SelectMany(c => c.Slides).Count() == 2, "载入的修订 yaml 再装配页序不变");
 File.Delete(rvHtmlPath);
+// 页面级修订（P3）：只输出改动页，未改页逐字保留；同名替换 / 新页追加 / remove 删除 / 整份重写兜底
+var rvPatchPrompt = DeckRevisions.PageTurnPrompt(rvBase, "第 1 页题干改一下", new List<string>());
+Check(rvPatchPrompt.Contains("只改需要改的页面") && rvPatchPrompt.Contains("remove:") && rvPatchPrompt.Contains("不要整份复述"), "页面级提示词带补丁格式与约束");
+var rvPatchReplace = """
+slides:
+  - title: 探究：∠1＋∠2＝90°
+    type: practice
+    cycle: 探究
+    do: 拖 ∠1，看两角此消彼长
+    minutes: 5
+    core: true
+    stem: OA 水平、OC 竖直，OB 在中间。拖 ∠1，∠2 变几度？
+    reveals: ["∠1＋∠2＝90°，与 OB 位置无关"]
+remove: []
+""";
+var rvMerged = DeckRevisions.MergePagePatch(rvBase, rvPatchReplace, out var rvMergeErr);
+var rvMergedLesson = rvMerged is null ? null : DeckPlan.BuildLessonFromYaml(rvMerged, "合并");
+var rvMergedSlides = rvMergedLesson?.Cycles.SelectMany(c => c.Slides).ToList() ?? [];
+Check(rvMergeErr.Length == 0 && rvMergedSlides.Count == 2, "页面补丁合并后页数不变");
+Check(rvMergedSlides.Count == 2 && rvMergedSlides[0].Title == "探究：∠1＋∠2＝90°" &&
+      rvMergedSlides[1].Title == "小结", "页面补丁只换目标页、其余页与顺序不变");
+Check(rvMergedSlides.Count == 2 && rvMergedSlides[0].Blocks.Any(b => b.Text.Contains("变几度")), "页面补丁替换了目标页内容");
+var rvPatchAdd = """
+slides:
+  - title: 变式：和仍是 90°
+    type: practice
+    cycle: 小结
+    stem: 若 ∠1＝40°，∠2 是多少？
+    do: 先算再对照
+    minutes: 1
+    reveals: ["∠2＝50°"]
+remove: []
+""";
+var rvAdded = DeckRevisions.MergePagePatch(rvBase, rvPatchAdd, out _);
+var rvAddedSlides = rvAdded is null ? [] : DeckPlan.BuildLessonFromYaml(rvAdded, "加页")?.Cycles.SelectMany(c => c.Slides).ToList() ?? [];
+Check(rvAddedSlides.Count == 3 && rvAddedSlides[^1].Title == "变式：和仍是 90°", "页面补丁新增页追加到目标环节");
+var rvPatchRemove = """
+slides: []
+remove: ["小结"]
+""";
+var rvRemoved = DeckRevisions.MergePagePatch(rvBase, rvPatchRemove, out _);
+var rvRemovedSlides = rvRemoved is null ? [] : DeckPlan.BuildLessonFromYaml(rvRemoved, "删页")?.Cycles.SelectMany(c => c.Slides).ToList() ?? [];
+Check(rvRemovedSlides.Count == 1 && rvRemovedSlides[0].Title == "探究：∠1＋∠2＝90°", "页面补丁按 remove 删除页面");
+var rvFull = DeckRevisions.MergePagePatch(rvBase, rvBase, out _);
+Check(rvFull is not null && rvFull.Trim() == rvBase.Trim(), "补丁页数≥当前页数视为整份重写");
+Check(DeckRevisions.MergePagePatch(rvBase, "这不是 yaml", out var rvBadErr) is null && rvBadErr.Length > 0, "坏补丁返回 null 并给出原因");
+// 几何能力选型：折正方体 → net（不能用 reflect 逐面拼）；1×6 长条不是合法展开图
+Check(ContractPack.PromptRules().Contains("geo.anim 选型") && ContractPack.PromptRules().Contains("1×6"), "契约硬规则带几何动画选型与非法展开图说明");
+var foldBadYaml = """
+meta: {title: 折叠测试, minutes: 10}
+slides:
+  - title: 六个正方形折成正方体
+    type: demo
+    cycle: 探究
+    do: 观察折叠过程
+    minutes: 10
+    stem: 把这六个正方形折成正方体，观察哪些面相对。
+    geo:
+      anim: reflect
+      axis: [A, B]
+      step: 2
+      objects:
+        - {id: A, type: point, x: 10, y: 50}
+        - {id: B, type: point, x: 90, y: 50}
+        - {id: C, type: point, x: 50, y: 20}
+      shapes:
+        - {type: polygon, names: [A, B, C], step: 1}
+""";
+var foldBad = DeckPlan.BuildLessonFromYaml(foldBadYaml, "折叠");
+Check(foldBad is not null && DeckPlan.Check(foldBad, trustPlan: true).Any(x => x.Contains("geo.anim: net")), "Check 拦下用 reflect 折正方体");
+var foldOkYaml = foldBadYaml.Replace("anim: reflect", "anim: net\n      net: cube\n      which: 5\n      mode: fold");
+var foldOk = DeckPlan.BuildLessonFromYaml(foldOkYaml, "折叠");
+Check(foldOk is not null && !DeckPlan.Check(foldOk, trustPlan: true).Any(x => x.Contains("geo.anim: net")), "net 折叠正方体通过校验");
+// 任意 6 格布局（cells 可写点名）+ 反例 stack
+var stripYaml = """
+meta: {title: 直条折不拢, minutes: 10}
+slides:
+  - title: 直条折回
+    type: demo
+    cycle: 探究
+    do: 跟着动画一格一格折
+    minutes: 10
+    stem: 六个正方形排成一排，每次只折一个正方形，六个面能各占一个位置吗？
+    geo:
+      anim: stack
+      step: 2
+      objects:
+        - {id: A, type: point, x: 10, y: 30}
+        - {id: B, type: point, x: 20, y: 30}
+        - {id: C, type: point, x: 30, y: 30}
+        - {id: D, type: point, x: 40, y: 30}
+        - {id: E, type: point, x: 50, y: 30}
+        - {id: F, type: point, x: 60, y: 30}
+        - {id: G, type: point, x: 70, y: 30}
+        - {id: H, type: point, x: 10, y: 40}
+        - {id: I, type: point, x: 20, y: 40}
+        - {id: J, type: point, x: 30, y: 40}
+        - {id: K, type: point, x: 40, y: 40}
+        - {id: L, type: point, x: 50, y: 40}
+        - {id: M, type: point, x: 60, y: 40}
+        - {id: N, type: point, x: 70, y: 40}
+      cells:
+        - [A, B, I, H]
+        - [B, C, J, I]
+        - [C, D, K, J]
+        - [D, E, L, K]
+        - [E, F, M, L]
+        - [F, G, N, M]
+""";
+var strip = DeckPlan.BuildLessonFromYaml(stripYaml, "直条");
+var stripGeo = strip?.Cycles.SelectMany(c => c.Slides).SelectMany(s => s.Blocks).FirstOrDefault(b => b.Type == "geo");
+Check(stripGeo is not null && stripGeo.Cells.Count == 6, "cells 六格解析成功");
+Check(stripGeo is not null && stripGeo.Cells[0].Count == 4 && Math.Abs(stripGeo.Cells[0][0][0] - 10) < 1e-6 &&
+      Math.Abs(stripGeo.Cells[0][0][1] - 30) < 1e-6, "cells 点名解析成坐标");
+Check(strip is not null && !DeckPlan.Check(strip, trustPlan: true).Any(x => x.Contains("stack 要给 cells")), "stack + cells 通过参数校验");
+var stripNet = stripYaml.Replace("anim: stack", "anim: net");
+var stripNetLesson = DeckPlan.BuildLessonFromYaml(stripNet, "直条net");
+Check(stripNetLesson is not null && !DeckPlan.Check(stripNetLesson, trustPlan: true).Any(x => x.Contains("任意展开图 cells")), "net + 任意 cells 通过参数校验");
+// 修订链：cells 经 DeckYaml 发射器往返不能丢（已有课件载入后再改）
+var stripBack = strip is null ? "" : DeckYaml.Write(strip);
+var stripBackGeo = DeckPlan.BuildLessonFromYaml(stripBack, "直条往返")?.Cycles
+    .SelectMany(c => c.Slides).SelectMany(s => s.Blocks).FirstOrDefault(b => b.Type == "geo");
+Check(stripBackGeo is not null && stripBackGeo.Anim == "stack" && stripBackGeo.Cells.Count == 6, "cells 经 DeckYaml 往返不丢");
+// 逐格折回写错动画：Check 必须点名要 stack
+var stepBad = foldBadYaml.Replace("把这六个正方形折成正方体，观察哪些面相对。", "沿五条虚线每次只折一个正方形，六个面能各占一个位置吗？");
+var stepBadLesson = DeckPlan.BuildLessonFromYaml(stepBad, "逐格");
+var stepIssues = stepBadLesson is null ? new List<string> { "lesson=null" } : DeckPlan.Check(stepBadLesson, trustPlan: true);
+Check(stepIssues.Any(x => x.Contains("stack")), "Check 拦下逐格折回误用 reflect：" + string.Join(" | ", stepIssues.Take(5)));
 
 Console.WriteLine();
 if (failures.Count == 0)

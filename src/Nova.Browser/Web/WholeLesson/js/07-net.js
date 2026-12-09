@@ -285,51 +285,222 @@
 
   const iso = p => [(p[0] - p[1]) * 0.866, (p[0] + p[1]) * 0.5 - p[2]];
 
+  // ── 任意 6 格布局：cells = 6 个四点多边形（坐标 0–100） ──
+  // 合法 → 折成正方体；非法（直条/田字/凹字…）→ 照样折，最后判「重叠/不闭合」。
+  // 模型只需给 6 格位置，折法与判定全在 Nova（不需要记住 11 种编号）。
+  const cellCenter = c => [
+    (c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4,
+    (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4,
+  ];
+  const cellSide = c => {
+    let sum = 0;
+    for (let i = 0; i < 4; i++){
+      const a = c[i], b = c[(i + 1) % 4];
+      sum += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    return sum / 4;
+  };
+  const apply3 = (m, p) => [
+    m.r[0][0] * p[0] + m.r[0][1] * p[1] + m.r[0][2] * p[2] + m.t[0],
+    m.r[1][0] * p[0] + m.r[1][1] * p[1] + m.r[1][2] * p[2] + m.t[1],
+    m.r[2][0] * p[0] + m.r[2][1] * p[1] + m.r[2][2] * p[2] + m.t[2],
+  ];
+  function customNet(data){
+    const raw = data && data.cells;
+    if (!Array.isArray(raw) || raw.length !== 6) return null;
+    const cells = [];
+    for (const c of raw){
+      if (!Array.isArray(c) || c.length !== 4) return null;
+      const pts = c.map(p => [Number(p[0]), Number(p[1])]);
+      if (pts.some(p => !isFinite(p[0]) || !isFinite(p[1]))) return null;
+      cells.push(pts);
+    }
+    const s = cells.reduce((a, c) => a + cellSide(c), 0) / 6;
+    if (!(s > 1e-6)) return null;
+    const round = p => Math.round(p * 100) / 100;
+    const key = p => round(p[0]) + "," + round(p[1]);
+    const edgeMap = {};
+    for (let i = 0; i < 6; i++){
+      for (let e = 0; e < 4; e++){
+        const a = cells[i][e], b = cells[i][(e + 1) % 4];
+        const ka = key(a), kb = key(b);
+        const k = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+        (edgeMap[k] = edgeMap[k] || []).push({ i, a, b });
+      }
+    }
+    const adj = {};
+    for (const k in edgeMap){
+      const list = edgeMap[k];
+      if (list.length !== 2 || list[0].i === list[1].i) continue;
+      const [x, y] = list;
+      (adj[x.i] = adj[x.i] || []).push({ p: x.i, c: y.i, a: x.a, b: x.b });
+      (adj[y.i] = adj[y.i] || []).push({ p: y.i, c: x.i, a: x.a, b: x.b });
+    }
+    let root = 0;
+    for (let i = 1; i < 6; i++){
+      const ci = cells[i][0], cr = cells[root][0];
+      if (ci[0] + ci[1] < cr[0] + cr[1]) root = i;
+    }
+    const seen = { [root]: true }, queue = [root], hinges = [];
+    while (queue.length){
+      const u = queue.shift();
+      (adj[u] || []).forEach(e => {
+        if (seen[e.c]) return;
+        seen[e.c] = true;
+        queue.push(e.c);
+        hinges.push({ p: u, c: e.c, a: e.a, b: e.b });
+      });
+    }
+    const faces = cells.map(c => ({ poly: c, w: s, h: s }));
+    const labels = new Array(6).fill(0);
+    hinges.forEach((h, i) => { labels[h.c] = i + 2; });
+    labels[root] = 1;
+    if (Object.keys(seen).length !== 6){
+      return { custom: true, root, hinges: [], faces, labels, invalid: true, reason: "六格没有连成一片" };
+    }
+    // 试折 90°：每格都朝父面的法向一侧折起；同时记下每道铰链的折向
+    const identity = { r: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 0] };
+    const M = new Array(6).fill(null);
+    M[root] = identity;
+    for (const h of hinges){
+      const mp = M[h.p];
+      if (!mp) continue;
+      const A3 = apply3(mp, [h.a[0], h.a[1], 0]);
+      const B3 = apply3(mp, [h.b[0], h.b[1], 0]);
+      let ax = [B3[0] - A3[0], B3[1] - A3[1], B3[2] - A3[2]];
+      const al = Math.hypot(ax[0], ax[1], ax[2]) || 1;
+      ax = [ax[0] / al, ax[1] / al, ax[2] / al];
+      const pn = [mp.r[0][2], mp.r[1][2], mp.r[2][2]];
+      const cen = cellCenter(cells[h.c]);
+      const mid = [(A3[0] + B3[0]) / 2, (A3[1] + B3[1]) / 2, (A3[2] + B3[2]) / 2];
+      let best = null;
+      for (const sign of [1, -1]){
+        const R = rotAxis(ax, sign * Math.PI / 2);
+        const r = mat3mul(R, mp.r);
+        const rt = [0, 1, 2].map(i => mp.t[i] - A3[i]);
+        const t = [0, 1, 2].map(i => R[i][0] * rt[0] + R[i][1] * rt[1] + R[i][2] * rt[2] + A3[i]);
+        const m = { r, t };
+        const c3 = apply3(m, [cen[0], cen[1], 0]);
+        const lift = (c3[0] - mid[0]) * pn[0] + (c3[1] - mid[1]) * pn[1] + (c3[2] - mid[2]) * pn[2];
+        if (!best || lift > best.lift) best = { sign, m, lift };
+      }
+      if (!best) continue;
+      h.sign = best.sign;
+      M[h.c] = best.m;
+    }
+    // 折完后的包围盒与每个面落在哪个立面（判断合法性）
+    const all = [];
+    faces.forEach((f, i) => {
+      if (!M[i]) return;
+      const pts = f.poly.map(p => apply3(M[i], [p[0], p[1], 0]));
+      all.push(...pts);
+    });
+    const lo = [0, 1, 2].map(i => Math.min(...all.map(p => p[i])));
+    const hi = [0, 1, 2].map(i => Math.max(...all.map(p => p[i])));
+    const ext = [0, 1, 2].map(i => hi[i] - lo[i]);
+    const eps = Math.max(1e-6, s * 0.03);
+    const centers = faces.map((f, i) => {
+      if (!M[i]) return null;
+      const c = cellCenter(f.poly);
+      return apply3(M[i], [c[0], c[1], 0]);
+    });
+    let invalid = false, reason = "";
+    if (ext.some(v => Math.abs(v - s) > s * 0.08)) { invalid = true; reason = "折完不能围成正方体（不闭合）"; }
+    const faceKeys = new Set();
+    const pair = new Array(6).fill(1);
+    for (let i = 0; i < 6 && !invalid; i++){
+      if (!M[i]) { invalid = true; reason = "有格子没折起来"; break; }
+      const pts = faces[i].poly.map(p => apply3(M[i], [p[0], p[1], 0]));
+      let axis = -1, side = "";
+      for (let a = 0; a < 3; a++){
+        const vals = pts.map(p => p[a]);
+        if (Math.max(...vals) - Math.min(...vals) > eps) continue;
+        if (Math.abs(Math.min(...vals) - lo[a]) < eps){ axis = a; side = "min"; }
+        else if (Math.abs(Math.min(...vals) - hi[a]) < eps){ axis = a; side = "max"; }
+        if (axis >= 0) break;
+      }
+      if (axis < 0){ invalid = true; reason = "有面不是立方体的面（折歪了）"; break; }
+      const fk = axis + side;
+      if (faceKeys.has(fk)){ invalid = true; reason = "有两个面折到了同一个位置"; break; }
+      faceKeys.add(fk);
+      pair[i] = axis + 1;
+    }
+    if (!invalid && faceKeys.size !== 6){ invalid = true; reason = "没有折出 6 个不同的面"; }
+    return { custom: true, root, hinges, faces, centers, pair, labels, invalid, reason };
+  }
+
   function geoAnimNet(A){
     const ctx = A.ctx, data = A.data, pr = A.pr, LW = A.LW;
-    const dims = (data.dims && data.dims.length === 3) ? data.dims.map(Number) : [1, 1, 1];
-    const nets = netsFor(dims);
-    if (!nets.length) return;
-    let which = Math.round(Number(data.which) || 0);
-    if (!(which >= 0 && which < nets.length)) which = 0;
-    const net = nets[which];
-    const unfold = String(data.mode || "fold").toLowerCase() === "unfold";
+    let net = customNet(data);
+    let dims = [1, 1, 1];
+    if (!net){
+      dims = (data.dims && data.dims.length === 3) ? data.dims.map(Number) : [1, 1, 1];
+      const nets = netsFor(dims);
+      if (!nets.length) return;
+      let which = Math.round(Number(data.which) || 0);
+      if (!(which >= 0 && which < nets.length)) which = 0;
+      net = nets[which];
+    }
+    if (!net || !net.faces || !net.faces.length) return;
+    const stack = !!(net.stack || (data.anim || "").toLowerCase() === "stack");
+    if (stack){
+      net.invalid = true;
+      net.reason = (net.faces ? net.faces.length : 0) + " 个面叠在同一个位置：直条折不成正方体";
+    }
+    const unfold = !stack && String(data.mode || "fold").toLowerCase() === "unfold";
     const t = unfold ? 1 - pr : pr;
-    const ang = (Math.PI / 2) * t;
+    const root = net.root ?? 4;
     const M = new Array(6).fill(null);
-    M[4] = { r: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 0] };
+    M[root] = { r: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 0] };
     const applyM = (m, p) => [
       m.r[0][0] * p[0] + m.r[0][1] * p[1] + m.t[0],
       m.r[1][0] * p[0] + m.r[1][1] * p[1] + m.t[1],
       m.r[2][0] * p[0] + m.r[2][1] * p[1] + m.t[2],
     ];
     const fd = netFaceDims(dims);
+    const nHinges = Math.max(1, net.hinges.length);
+    let hn = 0;
     for (const h of net.hinges){
       const mp = M[h.p];
-      if (!mp) continue;
+      if (!mp) { hn++; continue; }
       const A3 = applyM(mp, h.a), B3 = applyM(mp, h.b);
       let ax = [B3[0] - A3[0], B3[1] - A3[1], B3[2] - A3[2]];
       const al = Math.hypot(ax[0], ax[1], ax[2]) || 1;
       ax = [ax[0] / al, ax[1] / al, ax[2] / al];
-      const fpoly = net.faces[h.c].poly;
-      const cen = [0, 1].map(ax => fpoly.reduce((s, p) => s + p[ax], 0) / fpoly.length);
-      const target = net.centers[h.c];
-      let bestS = 1, bestD = Infinity;
-      for (const s of [1, -1]){
-        const R = rotAxis(ax, s * (Math.PI / 2));
-        const rt = [mp.t[0] - A3[0], mp.t[1] - A3[1], mp.t[2] - A3[2]];
-        const Rt = [0, 1, 2].map(i => R[i][0] * rt[0] + R[i][1] * rt[1] + R[i][2] * rt[2] + A3[i]);
-        const mr = mat3mul(R, mp.r);
-        const c3 = [0, 1, 2].map(i => mr[i][0] * cen[0] + mr[i][1] * cen[1] + Rt[i]);
-        const d = Math.hypot(c3[0] - target[0], c3[1] - target[1], c3[2] - target[2]);
-        if (d < bestD){ bestD = d; bestS = s; }
+      let bestS = h.sign || 1;
+      const target = net.centers && net.centers[h.c];
+      if (!h.sign && target){
+        const fpoly = net.faces[h.c].poly;
+        const cen = [0, 1].map(ax => fpoly.reduce((s, p) => s + p[ax], 0) / fpoly.length);
+        let bestD = Infinity;
+        for (const s of [1, -1]){
+          const R = rotAxis(ax, s * (Math.PI / 2));
+          const rt = [mp.t[0] - A3[0], mp.t[1] - A3[1], mp.t[2] - A3[2]];
+          const Rt = [0, 1, 2].map(i => R[i][0] * rt[0] + R[i][1] * rt[1] + R[i][2] * rt[2] + A3[i]);
+          const mr = mat3mul(R, mp.r);
+          const c3 = [0, 1, 2].map(i => mr[i][0] * cen[0] + mr[i][1] * cen[1] + Rt[i]);
+          const d = Math.hypot(c3[0] - target[0], c3[1] - target[1], c3[2] - target[2]);
+          if (d < bestD){ bestD = d; bestS = s; }
+        }
       }
-      const R = rotAxis(ax, bestS * ang);
+      // 直条反例：一次只折一格（180°），按铰链顺序逐段推进；展开图：所有铰链同步折 90°
+      const foldAng = stack
+        ? Math.PI * Math.max(0, Math.min(1, t * nHinges - hn))
+        : (Math.PI / 2) * t;
+      const R = rotAxis(ax, bestS * foldAng);
       const rt = [mp.t[0] - A3[0], mp.t[1] - A3[1], mp.t[2] - A3[2]];
       const Rt = [0, 1, 2].map(i => R[i][0] * rt[0] + R[i][1] * rt[1] + R[i][2] * rt[2] + A3[i]);
       M[h.c] = { r: mat3mul(R, mp.r), t: Rt };
+      hn++;
     }
     const faces3 = net.faces.map((f, i) => (M[i] ? f.poly.map(p => applyM(M[i], p)) : null)).filter(Boolean);
+    if (stack){
+      const dz = Math.max(0.02, (net.faces[0].w || 1) * 0.02);
+      faces3.forEach((f, i) => {
+        const layer = (net.labels && net.labels[i]) ? net.labels[i] : i + 1;
+        f.forEach(p => { p[2] += (layer - 1) * dz; });
+      });
+    }
     A.netFaces = faces3;
     const pts2 = [];
     // 视角随进度从「正上方俯视」（t=0，方格纸，和展开图图表一致）渐变到等距（t=1，立体）
@@ -360,6 +531,7 @@
     const vl = Math.hypot(V[0], V[1], V[2]) || 1;
     V[0] /= vl; V[1] /= vl; V[2] /= vl;
     const vis = faces3.map((f, i) => {
+      if (stack) return true;   // 叠回：每层都要画出来，才能看出「叠了几层」
       const m = M[i];
       if (!m) return true;
       const n = [m.r[0][2], m.r[1][2], m.r[2][2]];
@@ -380,6 +552,8 @@
     // 1) 只填朝前的面（背面的面不填，看起来才是实心而不是透明盒）。
     //    同色同数字 = 折后对面（灵犀《正方体展开图研究》）：对面组 (0,1)/(2,3)/(4,5) 记 1/2/3。
     const PAIR = [1, 1, 2, 2, 3, 3];
+    const pairOf = net.pair || PAIR;
+    const labelOf = stack ? (net.labels || PAIR) : pairOf;
     const pairCol = [p.accent, p.aux, p.hot];
     order.forEach(o => {
       if (!vis[o.i]) return;
@@ -387,7 +561,7 @@
       ctx.beginPath();
       poly.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
       ctx.closePath();
-      ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = pairCol[PAIR[o.i] - 1]; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = pairCol[(pairOf[o.i] || 1) - 1]; ctx.fill(); ctx.restore();
     });
     // 2) 棱：可见实线、不可见虚线（虚线画在实心面之上 = 工程图隐藏线）
     const drawn = {};
@@ -423,13 +597,16 @@
       const poly = o.f.map(proj);
       const cx = poly.reduce((s, q) => s + q[0], 0) / poly.length;
       const cy = poly.reduce((s, q) => s + q[1], 0) / poly.length;
-      ctx.fillText(String(PAIR[o.i]), cx, cy);
+      ctx.fillText(String(labelOf[o.i] ?? PAIR[o.i]), cx, cy);
     });
     ctx.restore();
     // 四族分类 + 编号：与灵犀《正方体展开图研究》的 11 个标准格集做二面体匹配
     //（行格数模式分不清旋转后的族，故用标准形匹配）
     A.netFamily = ""; A.netName = "";
-    if (net.faces.every(f => Math.abs(f.w - 1) < 1e-6 && Math.abs(f.h - 1) < 1e-6)){
+    if (net.custom){
+      A.netFamily = net.invalid ? "反例" : "任意展开图";
+      A.netName = net.reason || "";
+    } else if (net.faces.every(f => Math.abs(f.w - 1) < 1e-6 && Math.abs(f.h - 1) < 1e-6)){
       const cells = net.faces.map(f => [
         Math.round(Math.min(...f.poly.map(p => p[0]))),
         Math.round(Math.min(...f.poly.map(p => p[1]))),
@@ -462,6 +639,22 @@
         const a = proj(applyM(M[h.p], h.a)), b = proj(applyM(M[h.p], h.b));
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       });
+      ctx.restore();
+    }
+    // 反例收口：折完不是正方体时，把原因打在画布底部（直条/田字/凹字都走这里）
+    if (net.invalid && t > 0.985){
+      A.netInvalid = true;
+      const msg = net.reason || "不是正方体展开图";
+      ctx.save();
+      const fs = Math.round(Math.max(14, Math.min(26, A.W / 42)));
+      ctx.font = "700 " + fs + "px 'Microsoft YaHei UI',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const tw = ctx.measureText(msg).width;
+      const cx = A.W / 2, cy = A.H - 22;
+      ctx.fillStyle = "rgba(0,0,0,.62)";
+      ctx.fillRect(cx - tw / 2 - 14, cy - fs * 1.1, tw + 28, fs * 2.2);
+      ctx.fillStyle = "#ff6b6b";
+      ctx.fillText(msg, cx, cy);
       ctx.restore();
     }
   }

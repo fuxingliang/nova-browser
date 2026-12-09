@@ -276,6 +276,7 @@ public static partial class DeckPlan
         var geoArcBad = new List<string>();
         var geoMarkBad = new List<string>();
         var geoRotateBad = new List<string>();
+        var geoUntilBad = new List<string>();
         foreach (var (title, block) in geoBlocks)
         {
             var objs = block.Objects ?? [];
@@ -348,6 +349,21 @@ public static partial class DeckPlan
                     geoMarkBad.Add($"{title}（{mk.Type} {tag}）");
                 }
             }
+            // 显隐窗口（until）：until = 第几拍消失；写 0 / 不写 = 永久可见（旧行为）。
+            // until < step 的图元一拍都看不到（显然写错）；until > 8 时 +1 拍会超出 9 档上限。
+            var untilBad = new List<string>();
+            foreach (var sh in block.Shapes ?? [])
+            {
+                if (sh.Until > 8) untilBad.Add($"{sh.Type} until {sh.Until}");
+                else if (sh.Until > 0 && sh.Until < sh.Step) untilBad.Add($"{sh.Type} step {sh.Step} > until {sh.Until}");
+            }
+            foreach (var mk in block.Marks ?? [])
+            {
+                if (mk.Until > 8) untilBad.Add($"{mk.Type} until {mk.Until}");
+                else if (mk.Until > 0 && mk.Until < mk.Step) untilBad.Add($"{mk.Type} step {mk.Step} > until {mk.Until}");
+            }
+            foreach (var x in untilBad.Take(3))
+                geoUntilBad.Add($"{title}（{x}）");
             // rotate 动画：必须有一条 ray 图元（names[0]=旋转中心，names[1] 定起始方向），sweep 正逆时针 / 负顺时针，绝对值 1–360。
             // 缺了会静默画不出动画——老师在课堂上才发现，必须在这里报出来。
             if (string.Equals(block.Anim, "rotate", StringComparison.OrdinalIgnoreCase))
@@ -369,6 +385,8 @@ public static partial class DeckPlan
             issues.Add($"交点缺少半径：{string.Join("、", geoArcBad.Distinct().Take(3))}（r1 或 through1 每张圆至少给一个；两圆交点 r2/through2 也要）");
         if (geoMarkBad.Count > 0)
             issues.Add($"几何标注引用不到：{string.Join("、", geoMarkBad.Distinct().Take(3))}（right/angle/tick/len 的 at/from/to 必须出现在某个图元的 labels / names 里）");
+        if (geoUntilBad.Count > 0)
+            issues.Add($"几何显隐窗口写错：{string.Join("、", geoUntilBad.Distinct().Take(3))}（until = 第几拍消失，0/不写 = 永久可见；必须 ≥ step 且 ≤ 8）");
         if (geoRotateBad.Count > 0)
             issues.Add($"几何动画参数不对：{string.Join("、", geoRotateBad.Distinct().Take(3))}（rotate 必须有一条 ray 图元、names 写 [旋转中心, 起点]，并给 sweep -360–-1 或 1–360，负数=顺时针）");
 
@@ -381,7 +399,7 @@ public static partial class DeckPlan
         {
             var anim = (block.Anim ?? "").Trim().ToLowerInvariant();
             if (anim.Length == 0) continue;
-            if (anim is not ("point" or "line" or "plane" or "rotate" or "reflect" or "net" or "translate" or "spin" or "dilate"))
+            if (anim is not ("point" or "line" or "plane" or "rotate" or "reflect" or "net" or "stack" or "translate" or "spin" or "dilate"))
             {
                 geoAnimBad.Add($"{title}（anim: {block.Anim}）");
                 continue;
@@ -487,8 +505,28 @@ public static partial class DeckPlan
             }
             if (anim == "net")
             {
-                if (string.Equals(block.Net, "cuboid", StringComparison.OrdinalIgnoreCase) && block.NetDims.Count != 3)
+                if (block.Cells.Count > 0)
+                {
+                    if (block.Cells.Count != 6)
+                        geoAnimBad.Add($"{title}（任意展开图 cells 必须正好 6 格）");
+                    else if (block.Cells.Any(c => c.Count != 4))
+                        geoAnimBad.Add($"{title}（每格要 4 个点 [x,y]）");
+                    continue;
+                }
+                var isCuboid = string.Equals(block.Net, "cuboid", StringComparison.OrdinalIgnoreCase);
+                if (isCuboid && block.NetDims.Count != 3)
                     geoAnimBad.Add($"{title}（net: cuboid 要给 dims: [a,b,c] 三个正数）");
+                var whichCount = isCuboid ? 54 : 11;
+                if (block.NetWhich < 0 || block.NetWhich >= whichCount)
+                    geoAnimBad.Add($"{title}（net 的 which 取 0–{whichCount - 1}）");
+                continue;
+            }
+            if (anim == "stack")
+            {
+                if (block.Cells.Count < 2 || block.Cells.Count > 8)
+                    geoAnimBad.Add($"{title}（stack 要给 cells：2–8 格，一格 4 个点）");
+                else if (block.Cells.Any(c => c.Count != 4))
+                    geoAnimBad.Add($"{title}（每格要 4 个点 [x,y]）");
                 continue;
             }
             if (anim != "plane") continue;
@@ -512,6 +550,23 @@ public static partial class DeckPlan
             issues.Add($"折痕点名解不到：{string.Join("、", geoFoldRefBad.Distinct().Take(3))}（axis / crease / side 引用的点名要在 objects 里声明过，否则动画静默不播）");
         if (geoXformRefBad.Count > 0)
             issues.Add($"变换点名解不到：{string.Join("、", geoXformRefBad.Distinct().Take(3))}（center / from / to 要在 objects 里声明过，否则变换静默不播）");
+        // 9.10d 折叠正方体/长方体必须用 net：reflect 只能绕一条折痕翻一个面，
+        //        模型常把展开图一个面一个面地 reflect，看起来「折到第二个位置」但永远拼不成体。
+        foreach (var s in slides)
+        {
+            var text = s.Do + " " + string.Join(" ", s.Reveal.Select(r => r.Content)) + " " +
+                       string.Join(" ", (s.Blocks ?? []).Where(b => b.Type != "geo").Select(b => b.Text));
+            var stepwise = text.Contains("每次只折一个") || text.Contains("一格一格") ||
+                           text.Contains("依次翻折") || text.Contains("叠回");
+            if (!text.Contains('折') || (!text.Contains("正方体") && !text.Contains("长方体") && !stepwise)) continue;
+            var geo = (s.Blocks ?? []).FirstOrDefault(b => b.Type == "geo");
+            if (geo is null) continue;   // 纯文字题（讲正方体但不画图）不拦
+            var anim = (geo.Anim ?? "").Trim().ToLowerInvariant();
+            if (anim is "net" or "stack") continue;
+            issues.Add(stepwise
+                ? $"{s.Title}：一格一格折回要用 geo.anim: stack（cells 2–8 格），由 Nova 自动交替折回；reflect 只能单折痕"
+                : $"{s.Title}：折叠正方体/长方体要用 geo.anim: net（任意 6 格给 cells，自动判合法/反例）或 stack（逐格叠回）；reflect 只能单折痕，1×6 长条不是展开图");
+        }
         // 滑块探究件：参数 + expr 白名单（只允许 k±v / v±k / k×v，防注入、保证确定性）
         var sliderBad = new List<string>();
         foreach (var s in slides)
@@ -601,6 +656,93 @@ public static partial class DeckPlan
         var cgMix = slides.Where(s => s.CardGrid.Count > 0 && s.Compare.Count >= 2).Select(s => s.Title).ToList();
         if (cgMix.Count > 0)
             issues.Add($"同一页既有对比卡又有卡片网格：{string.Join("、", cgMix.Take(3))}（二选一，对比卡请改用 cardGrid(vs:true)）");
+
+        // 9.11b 卡片小图（cards[].geo）：页级 geo 的静态子集，判断题「看图判断」用。
+        //       对象只许 point + 字面 x/y；图元 / 标注走小图白名单；恒为全画（anim / duration / step>1 都报）。
+        string[] cardShapes = ["point", "segment", "line", "ray", "polygon", "polyline", "rect", "circle", "arc"];
+        string[] cardMarks = ["angle", "right", "tick"];
+        var cgGeoAnim = new List<string>();
+        var cgGeoType = new List<string>();
+        var cgGeoStep = new List<string>();
+        var cgGeoUntil = new List<string>();
+        var cgGeoName = new List<string>();
+        var cgGeoCount = new List<string>();
+        var cgGeoCap = new List<string>();
+        foreach (var s in slides)
+        {
+            foreach (var c in s.CardGrid)
+            {
+                var g = c.Geo;
+                if (g is null) continue;
+                var who = c.Head.Trim().Length > 0 ? c.Head.Trim() : (c.Mark.Trim().Length > 0 ? c.Mark.Trim() : "无标题卡");
+                var at = $"{s.Title}（{who}）";
+                if ((g.Anim ?? "").Trim().Length > 0 || g.Duration > 0)
+                    cgGeoAnim.Add(at);
+                if (g.Caption.Trim().Length > 16) cgGeoCap.Add(at);
+                if (g.Objects.Count > 16) cgGeoCount.Add($"{at} objects {g.Objects.Count} 个");
+                if (g.Shapes.Count > 24) cgGeoCount.Add($"{at} shapes {g.Shapes.Count} 个");
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var o in g.Objects)
+                {
+                    if (o is null) continue;
+                    var t = (o.Type ?? "point").Trim().ToLowerInvariant();
+                    if (t != "point" || (o.XExpr ?? "").Trim().Length > 0 || (o.YExpr ?? "").Trim().Length > 0 ||
+                        o.Orbit is not null)
+                        cgGeoType.Add($"{at} 点 {o.Id}（{t}）");
+                    if (o.Id.Trim().Length > 0) ids.Add(o.Id.Trim());
+                }
+                foreach (var sh in g.Shapes)
+                {
+                    if (sh is null) continue;
+                    var t = (sh.Type ?? "").Trim().ToLowerInvariant();
+                    if (!cardShapes.Contains(t)) cgGeoType.Add($"{at} 图元 {t}");
+                    if (sh.Step > 1) cgGeoStep.Add($"{at} 图元 {t}");
+                    if (sh.Until > 0) cgGeoUntil.Add($"{at} 图元 {t}");
+                }
+                foreach (var m in g.Marks)
+                {
+                    if (m is null) continue;
+                    var t = (m.Type ?? "").Trim().ToLowerInvariant();
+                    if (!cardMarks.Contains(t)) cgGeoType.Add($"{at} 标注 {t}");
+                    if (m.Step > 1) cgGeoStep.Add($"{at} 标注 {t}");
+                    if (m.Until > 0) cgGeoUntil.Add($"{at} 标注 {t}");
+                }
+                foreach (var sh in g.Shapes)
+                {
+                    if (sh is null) continue;
+                    var t = (sh.Type ?? "").Trim().ToLowerInvariant();
+                    foreach (var n in sh.Names)
+                        if (n.Trim().Length > 0 && !ids.Contains(n.Trim())) cgGeoName.Add($"{at} {t}.names={n}");
+                    if (t == "arc" && sh.Center.Trim().Length > 0 && !ids.Contains(sh.Center.Trim()))
+                        cgGeoName.Add($"{at} arc.center={sh.Center}");
+                }
+                foreach (var m in g.Marks)
+                {
+                    if (m is null) continue;
+                    foreach (var n in new[] { m.At, m.From, m.To })
+                        if (n.Trim().Length > 0 && !ids.Contains(n.Trim()))
+                            cgGeoName.Add($"{at} {m.Type}.{n}");
+                }
+            }
+        }
+        if (cgGeoAnim.Count > 0)
+            issues.Add($"卡片小图不支持动画：{string.Join("、", cgGeoAnim.Distinct().Take(3))}（cards[].geo 恒为静态全画，去掉 anim / duration；要动画请另开页级 geo）");
+        if (cgGeoType.Count > 0)
+            issues.Add($"卡片小图图元不支持：{string.Join("、", cgGeoType.Distinct().Take(4))}（点只许 point + 字面 x/y；图元只许 point/segment/line/ray/polygon/polyline/rect/circle/arc；标注只许 angle/right/tick，曲线用 polyline 多点近似）");
+        if (cgGeoStep.Count > 0)
+            issues.Add($"卡片小图不支持分档：{string.Join("、", cgGeoStep.Distinct().Take(3))}（card geo 一步全画，step 只能空或 1）");
+        if (cgGeoUntil.Count > 0)
+            issues.Add($"卡片小图不支持 until：{string.Join("、", cgGeoUntil.Distinct().Take(3))}（card geo 恒为静态全画，没有时间线；要显隐请另开页级 geo）");
+        if (cgGeoName.Count > 0)
+            issues.Add($"卡片小图点名解不到：{string.Join("、", cgGeoName.Distinct().Take(4))}（先在 cards[].geo.objects 里声明 point）");
+        if (cgGeoCount.Count > 0)
+            issues.Add($"卡片小图元素过多：{string.Join("、", cgGeoCount.Take(3))}（objects ≤16、shapes ≤24）");
+        if (cgGeoCap.Count > 0)
+            issues.Add($"卡片小图图注过长：{string.Join("、", cgGeoCap.Take(3))}（caption ≤16 字，卡片里空间小）");
+        var cgGeoAll = slides.Where(s => s.CardGrid.Count >= 7 && s.CardGrid.All(c => c.Geo is not null))
+            .Select(s => $"{s.Title}（{s.CardGrid.Count} 张）").ToList();
+        if (cgGeoAll.Count > 0)
+            issues.Add($"卡片网格整页都配了小图：{string.Join("、", cgGeoAll.Take(3))}（7–8 张卡图区会很小，建议拆页或只给关键卡配图）");
 
         // 9.12 表格（table，灵犀《Nova-table 表格元素规范》）：每行列跨度之和相等（双层表头最容易少写 span）、
         //      列数 2–7、行数（含表头）≤10、head ≤2 行、span 只在表头、align 长度 = 列数、

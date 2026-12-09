@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -1934,6 +1935,33 @@ public partial class WholeLessonWindow : Window
             RevHistory.Items.Add($"v{r.Version} {(r.Accepted ? "✓" : "…")} {r.Instruction} | {r.Diff.Split('\n')[0]} | {(r.Errors.Count == 0 ? "双闸过" : r.Errors.Count + " 报错")}");
     }
 
+    /// <summary>本轮改动逐行着色：+ 绿 / − 红 / 改 琥珀；0 改动也明确说出来，不让老师两眼一抹黑。</summary>
+    private void ShowRevDiff(string diff, string note)
+    {
+        RevDiffText.Inlines.Clear();
+        var lines = diff.Replace("\r", "").Split('\n');
+        var summary = (Brush)FindResource("Theme.TextPrimary");
+        var normal = (Brush)FindResource("Theme.TextSecondary");
+        var add = new SolidColorBrush(Color.FromRgb(0x54, 0xB8, 0x6E));
+        var del = (Brush)FindResource("Theme.Danger");
+        var mod = new SolidColorBrush(Color.FromRgb(0xD9, 0x9A, 0x2B));
+        var zero = lines.Length > 0 && lines[0].StartsWith("+0 −0 改0");
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            var fg = i == 0 ? summary
+                : line.StartsWith("+") ? add
+                : line.StartsWith("−") ? del
+                : line.StartsWith("改") ? mod
+                : normal;
+            RevDiffText.Inlines.Add(new Run((i > 0 ? "\n" : "") + line) { Foreground = fg });
+        }
+        if (zero)
+            RevDiffText.Inlines.Add(new Run("\n模型这一轮没有改动任何页面（输出与当前课件逐页一致）。") { Foreground = mod });
+        if (note.Length > 0)
+            RevDiffText.Inlines.Add(new Run("\n" + note) { Foreground = (Brush)FindResource("Theme.TextMuted") });
+    }
+
     private async void RevApply_Click(object sender, RoutedEventArgs e)
     {
         var instruction = RevInput.Text.Trim();
@@ -1974,6 +2002,9 @@ public partial class WholeLessonWindow : Window
         if (model.Length == 0) model = InferModel(choice.BaseUrl, choice.Model);
         if (model.Length == 0) { RevDiffText.Text = "请填写模型名。"; return false; }
         var endpoint = new LlmEndpoint { Name = choice.Label, BaseUrl = choice.BaseUrl, Model = model };
+        RevDiffText.Text = polishIssues is not null
+            ? "自动打磨中（" + model + "）…"
+            : "模型修改中（" + model + "），完成后这里逐行显示改了什么…";
         _busy = true;
         GenerateButton.IsEnabled = false;
         SpecWriteButton.IsEnabled = false;
@@ -1983,21 +2014,52 @@ public partial class WholeLessonWindow : Window
         try
         {
             var lastErrors = _revs.Count > 0 ? _revs[^1].Errors : new List<string>();
-            var prompt = polishIssues is not null
-                ? DeckRevisions.AutoPolishPrompt(baseYaml, polishIssues)
-                : DeckRevisions.TurnPrompt(baseYaml, instruction, lastErrors);
-            const string system = "你是 Nova 课件修订助手。只输出完整 lesson.yaml，不要围栏、不要解释。";
+            // 普通修订走页面级：只让模型输出改动/新增/删除的页，未改页逐字保留（整份 8k tokens → 补丁 1–2k）。
+            // 自动打磨暂时仍整份（提示可能横跨多页）；补丁解析失败/校验不过自动退回整份重写。
+            var pageMode = polishIssues is null;
+            var prompt = pageMode
+                ? DeckRevisions.PageTurnPrompt(baseYaml, instruction, lastErrors)
+                : DeckRevisions.AutoPolishPrompt(baseYaml, polishIssues!);
+            const string system = "你是 Nova 课件修订助手。严格按用户要求的格式输出：页面级补丁只输出改动页，整份重写才输出完整 lesson.yaml；不要围栏、不要解释。";
             string? yaml = null;
             var errs = new List<string>();
             for (var round = 1; round <= 3; round++)
             {
+                var reported = 0;
                 var (text, error) = await LlmClient.ChatAsync(prompt, model, _cts?.Token ?? CancellationToken.None,
-                    endpoint, system, 16000, null, completeOutput: true);
+                    endpoint, system, 16000, null, completeOutput: true,
+                    onProgress: n =>
+                    {
+                        if (n - reported < 400) return;
+                        reported = n;
+                        Dispatcher.BeginInvoke(() =>
+                            RevDiffText.Text = pageMode
+                                ? $"模型正在写改动的页… 已接收 {n:n0} 字（未改页面保持原样）"
+                                : $"模型正在写完整份 lesson.yaml… 已接收 {n:n0} 字（约 {n / 3:n0} tokens）");
+                    });
                 _genCalls++;
                 if (text is null) { errs = new List<string> { "模型调用失败：" + error }; break; }
-                yaml = StripYamlFences(text);
+                var reply = StripYamlFences(text);
+                if (pageMode)
+                {
+                    var merged = DeckRevisions.MergePagePatch(baseYaml, reply, out var mergeErr);
+                    if (merged is null)
+                    {
+                        RevDiffText.Text = "页面级补丁解析失败（" + mergeErr + "），改为整份重写…";
+                        pageMode = false;
+                        prompt = DeckRevisions.TurnPrompt(baseYaml, instruction, lastErrors);
+                        continue;
+                    }
+                    yaml = merged;
+                }
+                else
+                {
+                    yaml = reply;
+                }
                 errs = ContractPack.ValidateYaml(yaml);
                 if (errs.Count == 0) break;
+                // 校验不过：修复轮改回整份（页面补丁无法表达跨页结构问题），保证能收敛
+                pageMode = false;
                 if (round < 3) prompt = ContractPack.RepairPrompt(yaml, errs);
             }
             var rev = new DeckRevision
@@ -2021,13 +2083,13 @@ public partial class WholeLessonWindow : Window
             if (autoAccept)
             {
                 await AcceptRevisionAsync(rev);
-                RevDiffText.Text = rev.Diff + "\n（自动打磨已接受并装配）";
+                ShowRevDiff(rev.Diff, "（自动打磨已接受并装配）");
             }
             else
             {
                 _revPending = yaml;
                 RevAcceptButton.IsEnabled = true;
-                RevDiffText.Text = rev.Diff + "\n（点「接受本轮」才装配保存；不满意可继续提意见或回退）";
+                ShowRevDiff(rev.Diff, "（点「接受本轮」才装配保存；不满意可继续提意见或回退）");
             }
             return true;
         }
@@ -2046,7 +2108,7 @@ public partial class WholeLessonWindow : Window
         var rev = _revs.LastOrDefault(r => !r.Accepted && r.Errors.Count == 0);
         if (rev is null) { RevDiffText.Text = "没有待接受的轮次。"; return; }
         await AcceptRevisionAsync(rev);
-        RevDiffText.Text = rev.Diff + "\n（已接受并装配保存）";
+        ShowRevDiff(rev.Diff, "（已接受并装配保存）");
     }
 
     private async Task AcceptRevisionAsync(DeckRevision rev)
@@ -2092,7 +2154,7 @@ public partial class WholeLessonWindow : Window
         var lessonType = ComboText(TypeBox);
         var duration = int.TryParse(DurationBox.Text.Trim(), out var d) && d >= 20 && d <= 120 ? d : 45;
         await AssembleFromPlanAsync(grade, subject, duration, TopicBox.Text.Trim(), RequirementBox.Text.Trim(), lessonType);
-        RevDiffText.Text = rev.Diff + "\n（已回退并装配）";
+        ShowRevDiff(rev.Diff, "（已回退并装配）");
     }
 
     private async Task<bool> AssembleFromPlanAsync(string grade, string subject, int duration,

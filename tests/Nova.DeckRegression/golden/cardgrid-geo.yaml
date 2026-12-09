@@ -1,0 +1,115 @@
+meta: {title: 卡片网格配图测试, minutes: 10}
+slides:
+  - title: 辨析：是不是角
+    type: cardGrid
+    minutes: 5
+    do: 逐张判断，说出依据
+    stem: 判断下面的图形是不是角。
+    cardGrid:
+      vs: false
+      each: true
+      cards:
+      - head: 有公共端点的两条射线
+        mark: "✓"
+        tone: green
+        geo:
+          objects:
+          - {id: O, type: point, x: 15, y: 78}
+          - {id: A, type: point, x: 85, y: 78}
+          - {id: B, type: point, x: 62, y: 22}
+          shapes:
+          - {type: ray, names: [O, A], labels: [O, A]}
+          - {type: ray, names: [O, B], labels: ["", B]}
+          marks:
+          - {type: angle, at: O, from: A, to: B}
+        body: 射线 OA、OB 从点 O 出发
+        result: 是角
+      - head: 没有公共端点的两条射线
+        mark: "✗"
+        tone: red
+        geo:
+          objects:
+          - {id: P, type: point, x: 12, y: 72}
+          - {id: Q, type: point, x: 52, y: 72}
+          - {id: R, type: point, x: 55, y: 25}
+          - {id: S, type: point, x: 90, y: 25}
+          shapes:
+          - {type: ray, names: [P, Q], labels: [P, Q]}
+          - {type: ray, names: [R, S], labels: [R, S]}
+        body: 两条射线各在一处
+        result: 不是角
+      - head: 一条射线和一条曲线
+        mark: "✗"
+        tone: red
+        geo:
+          objects:
+          - {id: O, type: point, x: 12, y: 72}
+          - {id: A, type: point, x: 82, y: 72}
+          shapes:
+          - {type: ray, names: [O, A], labels: [O, A]}
+          - {type: polyline, pts: [[14, 34], [34, 20], [54, 34], [74, 20], [86, 32]]}
+        body: 曲线不是射线
+        result: 不是角
+      - head: 只有一条射线
+        mark: "✗"
+        tone: red
+        geo:
+          objects:
+          - {id: O, type: point, x: 15, y: 75}
+          - {id: A, type: point, x: 82, y: 75}
+          shapes:
+          - {type: ray, names: [O, A], labels: [O, A]}
+        body: 角要有两条边
+        result: 不是角
+  - title: 三招速算最小公倍数
+    type: demo
+    minutes: 3
+    do: 口答三题
+    stem: 求下面各组数的最小公倍数。
+    cardGrid:
+      vs: false
+      cards:
+      - { head: 互质型, mark: "①", tone: blue, body: "2 和 5 互质，相乘得 10", result: "得 10" }
+      - { head: 倍数型, mark: "②", tone: green, body: "3 和 9 成倍数，取大的", result: "得 9" }
+      - { head: 一般型, mark: "③", tone: amber, body: "4 和 6 翻倍试", result: "得 12" }
+  - title: 卡片配图反例
+    type: demo
+    minutes: 2
+    do: 看反例
+    stem: 下面这些写法会被校验器拦下。
+    cardGrid:
+      vs: false
+      cards:
+      - head: 写了动画
+        mark: "✗"
+        tone: red
+        geo:
+          anim: rotate
+          duration: 3000
+          objects:
+          - {id: O, type: point, x: 20, y: 70}
+          - {id: A, type: point, x: 80, y: 70}
+          shapes:
+          - {type: ray, names: [O, A]}
+        body: 卡片小图不能动
+      - head: 用了构造点
+        mark: "✗"
+        tone: red
+        geo:
+          objects:
+          - {id: A, type: point, x: 20, y: 70}
+          - {id: B, type: point, x: 80, y: 70}
+          - {id: M, type: midpoint, a: A, b: B}
+          shapes:
+          - {type: segment, names: [A, M]}
+        body: 卡片小图只收 point
+      - head: 分档出现
+        mark: "✗"
+        tone: red
+        geo:
+          objects:
+          - {id: O, type: point, x: 20, y: 70}
+          - {id: A, type: point, x: 80, y: 70}
+          shapes:
+          - {type: ray, names: [O, A], step: 2}
+        body: 卡片小图一步全画

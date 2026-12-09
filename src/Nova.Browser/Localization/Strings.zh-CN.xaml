@@ -223,7 +223,7 @@
     <sys:String x:Key="Str.LlmCustom">自定义（手动填写下方地址）</sys:String>
     <sys:String x:Key="Str.LlmPresetNote">选云端预设会自动填好地址和模型名；需到对应官网免费注册并填写 API Key。网页正文会发送到所选云服务，敏感页面建议用本地模型</sys:String>
     <sys:String x:Key="Str.LlmServiceAddr">服务地址</sys:String>
-    <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI 兼容接口基础地址，例如 http://localhost:8000/v1</sys:String>
+    <sys:String x:Key="Str.LlmServiceAddrTip">OpenAI 兼容接口基础地址，例如 http://127.0.0.1:8000/v1</sys:String>
     <sys:String x:Key="Str.LlmModelName">模型名（点选下拉或手填）</sys:String>
     <sys:String x:Key="Str.LlmModelNameTip">例如 Hy-MT2-1.8B；留空则使用服务端默认模型</sys:String>
     <sys:String x:Key="Str.LlmModelManualNote">生效的模型名：点选上方下拉会自动填入，也可手填列表外的名称（保存以此框为准）</sys:String>
