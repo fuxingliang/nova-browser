@@ -190,7 +190,11 @@ public sealed class CampusAuth
                     && el.TryGetProperty("ok", out var okEl) && okEl.ValueKind == JsonValueKind.False)
                 {
                     var err = el.TryGetProperty("error", out var e) ? (e.GetString() ?? "") : "unknown";
-                    if (err == "invalid_token") SetToken(""); // token 已失效，清本地会话
+                    // 只有「这次请求用的就是当前 token」才清会话：
+                    // 换号 / 扫码重登时，旧 token 的迟到响应不应把刚换上的新 token 清掉。
+                    if (err == "invalid_token" && tk.Length > 0 &&
+                        string.Equals(tk, Token, StringComparison.Ordinal))
+                        SetToken("");
                     return (false, err, el);
                 }
                 if (!resp.IsSuccessStatusCode)
@@ -318,10 +322,16 @@ public sealed class CampusAuth
     public async Task<(bool Ok, string Error)> RefreshAsync()
     {
         if (!IsLoggedIn) return (false, "invalid_token");
-        var r = await CallAsync(HttpMethod.Get, "/auth/info", null, Token);
+        var used = Token;
+        var r = await CallAsync(HttpMethod.Get, "/auth/info", null, used);
         if (!r.Ok)
         {
-            if (r.Error == "invalid_token") { Reset(); Raise(); }
+            // 同上：只有失败的是当前 token 才清资料；旧 token 的迟到响应不动新会话
+            if (r.Error == "invalid_token" && string.Equals(used, Token, StringComparison.Ordinal))
+            {
+                Reset();
+                Raise();
+            }
             return (false, r.Error);
         }
         ApplyProfile(r.Data);

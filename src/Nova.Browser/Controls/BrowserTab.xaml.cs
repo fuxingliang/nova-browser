@@ -2043,9 +2043,12 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             }
           }, true);
 
-          // 触摸屏（教室一体机）：单指画圈退出登录。累计转向超过 45° 后接管触摸，
-          // 阻止页面继续滚动；识别成功才发消息，避免误触。
-          let tActive = false, tPoints = [], tId = -1, tTakeover = false, lastLogout = 0;
+          // 触摸屏（教室一体机）：三指画圈退出登录。
+          // 以前是单指画圈——可课堂上老师用手指 / 笔圈一个图形、圈一段解答太常见，
+          // 直径一过 180px 就被判成「退出登录」，账号在讲题途中被踢掉（手机随后显示电脑离线）。
+          // 现在单指 / 笔的触摸完全不参与；必须三指同时按下、三指中心画出完整的圈才退出。
+          // 鼠标右键画圈（电脑）保持原样。
+          let tActive = false, tPoints = [], tIds = [], tPos = {}, tTakeover = false, lastLogout = 0;
 
           function postLogout() {
             const now = Date.now();
@@ -2054,32 +2057,54 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage('logout');
           }
 
+          function resetTouch() {
+            tActive = false; tTakeover = false;
+            tPoints = []; tIds = []; tPos = {};
+          }
+
+          function pushTouchCenter() {
+            let x = 0, y = 0;
+            for (const id of tIds) {
+              const p = tPos[id];
+              if (!p) return;
+              x += p.x; y += p.y;
+            }
+            tPoints.push({ x: x / tIds.length, y: y / tIds.length });
+          }
+
           document.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1) { tActive = false; return; }
-            const t = e.changedTouches[0];
-            tActive = true; tId = t.identifier; tTakeover = false;
-            tPoints = [{ x: t.clientX, y: t.clientY }];
+            // 只有「恰好三指」才进入手势：两指是缩放 / 滚动，单指是书写 / 圈图
+            if (e.touches.length !== 3) { resetTouch(); return; }
+            tActive = true; tTakeover = false;
+            tPoints = []; tIds = []; tPos = {};
+            for (const t of e.touches) {
+              tIds.push(t.identifier);
+              tPos[t.identifier] = { x: t.clientX, y: t.clientY };
+            }
           }, { capture: true, passive: true });
 
           document.addEventListener('touchmove', (e) => {
             if (!tActive) return;
-            let t = null;
-            for (const x of e.changedTouches) if (x.identifier === tId) t = x;
-            if (!t) return;
-            tPoints.push({ x: t.clientX, y: t.clientY });
+            for (const t of e.changedTouches) {
+              if (tPos[t.identifier]) tPos[t.identifier] = { x: t.clientX, y: t.clientY };
+            }
+            pushTouchCenter();
             if (!tTakeover && tPoints.length > 10 && Math.abs(turnTotal(tPoints)) > Math.PI / 4) tTakeover = true;
+            // 三指画圈的这段时间别让页面同时缩放 / 滚动
             if (tTakeover && e.cancelable) e.preventDefault();
           }, { capture: true, passive: false });
 
           document.addEventListener('touchend', (e) => {
             if (!tActive) return;
-            let t = null;
-            for (const x of e.changedTouches) if (x.identifier === tId) t = x;
-            if (t) tPoints.push({ x: t.clientX, y: t.clientY });
-            tActive = false; tTakeover = false;
-            if (isCircle(tPoints)) postLogout();
-            tPoints = [];
+            let left = 0;
+            for (const t of e.touches) if (tPos[t.identifier]) left++;
+            if (left > 0) return;   // 还有手指没抬：等全部抬起再判定
+            const pts = tPoints.slice();
+            resetTouch();
+            if (isCircle(pts)) postLogout();
           }, { capture: true, passive: true });
+
+          document.addEventListener('touchcancel', resetTouch, { capture: true, passive: true });
         })();
         """;
 

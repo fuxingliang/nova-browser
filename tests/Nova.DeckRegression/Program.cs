@@ -534,6 +534,15 @@ var cgUntilLsn = DeckPlan.BuildLessonFromYaml(cgUntilYaml, "卡片 until");
 Check(cgUntilLsn is not null && DeckPlan.Check(cgUntilLsn, trustPlan: true).Any(x => x.Contains("不支持 until")),
     "卡片小图写 until 会被报出来");
 
+// ── 画圈退出登录：一体机单指圈图会被误判成退出，触摸端改为三指 ──
+var gsField = typeof(Nova.Browser.Controls.BrowserTab).GetField("GestureScript",
+    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+var gesture = gsField?.GetValue(null) as string ?? "";
+Check(gesture.Contains("e.touches.length !== 3"), "触摸画圈退出要求三指（单指圈图不再误触）");
+Check(!gesture.Contains("e.touches.length !== 1"), "旧的单指画圈判据已移除");
+Check(gesture.Contains("postLogout()") && gesture.Contains("isCircle(pts)"), "三指画圈识别成功仍会退出");
+Check(gesture.Contains("'logout'") && gesture.Contains("mousedown"), "电脑鼠标右键画圈保持不变");
+
 
 // ── 表格 table（灵犀《Nova-table 表格元素规范》）：六种形态 + 五条反例 ──
 Console.WriteLine("== 表格 table ==");

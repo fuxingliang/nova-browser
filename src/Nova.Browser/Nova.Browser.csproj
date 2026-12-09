@@ -21,7 +21,7 @@
     <AssemblyName>Nova</AssemblyName>
     <Product>Nova Browser</Product>
     <!-- 单一版本源：关于页 / 更新检查 / 安装包 AppVersion 均由此派生（安装脚本用 /DAppVersion= 注入） -->
-    <Version>1.9.212</Version>
+    <Version>1.9.213</Version>
     <!-- 构建日期：编译时烘焙进 InformationalVersion，关于页显示为 “1.0.8 (build 2026-10-15)”。
          注意：仅用于展示，不参与版本比较（比较仍用 <Version>）。 -->
     <InformationalVersion>$(Version) (build $([System.DateTime]::Now.ToString('yyyy-MM-dd')))</InformationalVersion>
