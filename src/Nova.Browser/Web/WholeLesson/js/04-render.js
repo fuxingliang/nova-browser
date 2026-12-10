@@ -30,6 +30,47 @@
     });
   }
   window.__novaEmbedFitAll = embedFitFrames;
+  // ── 包间主题：把播放器当前明暗与调色板推给 sandbox 里的教具 ──
+  // 教具侧约定（两种都支持）：根节点写 data-theme / data-nova-theme，并收到 nova-theme 事件 / postMessage。
+  // vars 只随消息下发，不自动改教具的 CSS 变量（避免盖掉教具自己的暗色调色板）。
+  function embedThemeVars(){
+    const cs = getComputedStyle(document.body);
+    const names = ["--paper", "--card", "--card2", "--line", "--ink", "--ink2", "--muted",
+                   "--hot", "--accent", "--accent-soft", "--ok", "--ok-bg", "--ok-line",
+                   "--warm-bg", "--warm-line", "--warm-ink", "--box-bg", "--box-line", "--kw"];
+    const vars = {};
+    names.forEach(function(n){
+      const v = cs.getPropertyValue(n).trim();
+      if (v) vars[n] = v;
+    });
+    if (vars["--paper"]) vars["--bg"] = vars["--paper"];   // 教具常用别名
+    return vars;
+  }
+  function novaEmbedTheme(){
+    const dark = document.body.classList.contains("theme-dark");
+    const msg = { kind: "nova-theme", theme: dark ? "dark" : "light", dark: dark, vars: embedThemeVars() };
+    (window.__novaEmbedFrames || []).forEach(function(f){
+      try { if (f.contentWindow) f.contentWindow.postMessage(msg, "*"); } catch(_) {}
+    });
+  }
+  window.__novaEmbedTheme = novaEmbedTheme;
+  // iframe 载入时把当前主题塞进去（首帧渲染前就生效，避免白底闪一下）
+  function embedThemeBoot(){
+    const dark = document.body.classList.contains("theme-dark");
+    const json = JSON.stringify({ kind: "nova-theme", theme: dark ? "dark" : "light", dark: dark, vars: embedThemeVars() })
+      .replace(/</g, "\\u003c");
+    return '<script>(function(){' +
+      'function a(m){if(!m||m.kind!=="nova-theme")return;var r=document.documentElement;' +
+      'var t=m.theme==="dark"?"dark":"light";' +
+      'r.setAttribute("data-theme",t);r.setAttribute("data-nova-theme",t);' +
+      'r.style.colorScheme=t;' +
+      'try{window.dispatchEvent(new CustomEvent("nova-theme",{detail:m}));}catch(_){}}' +
+      // 同步补发一次 message：教具里已有的 message 监听（如可旋转立体）在首帧就把主题应用上，避免先亮后暗
+      'function n(m){a(m);try{window.dispatchEvent(new MessageEvent("message",{data:m}));}catch(_){}}' +
+      'window.addEventListener("message",function(e){a(e.data);},false);' +
+      'n(' + json + ');' +
+      '})();<\/script>';
+  }
   // 教具 iframe 拿走焦点后，方向键 / PageUp / PageDown 进不到课件：在教具里挂一个只转发的键盘桥
   window.__novaEmbedFrames = window.__novaEmbedFrames || [];
   const embedKeyBridge = '<script>document.addEventListener("keydown",function(e){' +
@@ -267,7 +308,8 @@
         frame.setAttribute("sandbox", "allow-scripts");
         frame.setAttribute("allow", "fullscreen");
         frame.setAttribute("title", emb.alt || emb.caption || "外部教具");
-        frame.srcdoc = (emb.html || "") + embedKeyBridge;
+        frame.srcdoc = (emb.html || "") + embedThemeBoot() + embedKeyBridge;
+        frame.addEventListener("load", novaEmbedTheme);
         box.appendChild(frame);
         window.__novaEmbedFrames.push(frame);
       } else {

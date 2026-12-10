@@ -3189,6 +3189,12 @@ var embHtml = embLesson is null ? "" : WholeLessonHtml.Build(embLesson);
 Check(embHtml.Contains(".embedbox{"), "播放器带包间样式");
 Check(embHtml.Contains("frame.srcdoc = (emb.html"), "播放器用 srcdoc 属性赋值装教具（不拼属性字符串）");
 Check(embHtml.Contains("sandbox") && embHtml.Contains("allow-scripts"), "包间 iframe 带 sandbox=\"allow-scripts\"");
+Check(embHtml.Contains("nova-theme") && embHtml.Contains("data-theme"),
+    "教具注入主题引导脚本（首帧写 data-theme / 派发 nova-theme）");
+Check(embHtml.Contains("function novaEmbedTheme") && embHtml.Contains("postMessage(msg"),
+    "播放器把当前明暗 postMessage 下发给教具");
+Check(embHtml.Contains("if (window.__novaEmbedTheme) window.__novaEmbedTheme()"),
+    "切换暗/亮时立即重发主题（applyPrefs）");
 Check(embHtml.Contains("NOVA_EMB_MARKER") && !embHtml.Contains("<script>var NOVA_EMB_MARKER"),
     "教具正文进了播放数据，且内联脚本标签被 JSON 转义（单文件不破页）");
 var embBackYaml = embLesson is null ? "" : DeckYaml.Write(embLesson);

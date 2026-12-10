@@ -62,6 +62,7 @@
     if ($("skipBtn")) $("skipBtn").classList.toggle("on", !!prefs.skipText);
     // 主题 / 字号 / 版式一变，几何图的纸面和线条要跟着换色、画布尺寸也要按新栏宽重算
     // （paintGeos 不是 paintGeo：写错函数名会被 try/catch 吞掉 → 暗色切亮色后线条还是浅色，看不见）
+    if (window.__novaEmbedTheme) window.__novaEmbedTheme();   // 包间教具同步换暗/亮
     setTimeout(function(){
       try { paintGeos((!tlMode || !prefs.steps) ? null : (stepAt[i] || 1)); } catch(e){}
     }, 60);
