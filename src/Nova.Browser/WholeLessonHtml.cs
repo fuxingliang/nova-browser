@@ -13,7 +13,7 @@ public static partial class WholeLessonHtml
     public const int SchemaVersion = 5;
 
     /// <summary>模板版本：样式和交互都编译进 HTML，升版本后旧课件在播放时按当前模板重编译。</summary>
-    public const int TemplateVersion = 136;
+    public const int TemplateVersion = 137;
 
     /// <summary>页型白名单：不在表里的一律降级为空（按普通内容页播放），不阻断老师上课。</summary>
     private static readonly string[] PageTypes =
@@ -200,6 +200,12 @@ public static partial class WholeLessonHtml
                         id = f.Id, src = f.Src, data = f.Data, caption = f.Caption,
                         anchor = f.Anchor, layout = f.Layout, width = f.Width, alt = f.Alt,
                     }).ToList(),
+                    // 外部教具：html 是构建期内联的正文，播放端 iframe.srcdoc 赋值（未内联时给 alt 兜底）
+                    embed = s.Embed is null ? null : new
+                    {
+                        src = s.Embed.Src, html = s.Embed.Html, caption = s.Embed.Caption,
+                        layout = s.Embed.Layout, height = s.Embed.Height, alt = s.Embed.Alt,
+                    },
                     widget = s.Widget is null ? null : new
                     {
                         kind = s.Widget.Kind,

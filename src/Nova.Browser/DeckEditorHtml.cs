@@ -1795,13 +1795,15 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
   // ── 插入元素：正文块 / 揭示卡 + 注册表里声明了 insert 的整件元素 ──
   var INSERT_KINDS = [
     ["文字段落", "text"], ["要点框", "box"], ["例题", "problem"],
-    ["图片", "image"], ["视频", "video"], ["音频", "audio"], ["几何图", "geo"], ["揭示卡", "reveal"]
+    ["图片", "image"], ["视频", "video"], ["音频", "audio"], ["几何图", "geo"], ["外部教具", "embed"], ["揭示卡", "reveal"]
   ];
   EXTRA_META.forEach(function(e){
     if (String(e.insert || "").length) INSERT_KINDS.push([e.name + "（" + e.key + "）", e.key]);
   });
   function insertBlock(kind){
     var p = cur(); if (!p) return;
+    // 外部教具（包间）：选一份自包含 HTML，由 C# 拷进 assets/教具/ 并把正文回传给编辑页
+    if (kind === "embed"){ pickEmbedHtml(); return; }
     // 整件元素：初始数据 / 能否插入 / 是否追加，全部来自注册表
     var mIns = EX_META[kind];
     if (mIns && String(mIns.insert || "").length){
@@ -2157,6 +2159,52 @@ body.ed-on .wsl-range{pointer-events:none;opacity:.75}
     selFig = { i: i, el: selFig ? selFig.el : null };
     rerenderFig("已更换插图：" + (name || ""));
   };
+  // ── 外部教具（包间）：选本地自包含 HTML → C# 拷贝进 assets/教具/ 并回传正文 → 写进本页 embed ──
+  function pickEmbedHtml(){
+    var p = cur(); if (!p) return;
+    if (p.s.embed){ status("这一页已经有外部教具了：先点工具条上的「删除」再加"); return; }
+    try {
+      window.chrome.webview.postMessage("nova-deck-pick-embed");
+      status("选择外部教具 HTML（单文件、零外链，断网也能用）…");
+    } catch(e){ status("当前环境不能选文件"); }
+  }
+  window.__novaEdApplyEmbed = function(src, html, name){
+    var p = cur(); if (!p) return;
+    finishEdit(); pushUndo();
+    p.s.embed = {
+      src: String(src || ""),
+      html: String(html || ""),
+      caption: String(name || "").replace(/\.html?$/i, "").slice(0, 40),
+      layout: "bottom",
+      height: 0,
+      alt: "",
+    };
+    renumberSlide(p.s);
+    relayout(E.pageIndex());
+    status("已插入外部教具（" + p.s.embed.caption + "）：保存后随课件单文件带走");
+  };
+  window.__novaEdDeleteEmbed = function(){
+    var p = cur(); if (!p || !p.s.embed) return;
+    finishEdit(); pushUndo();
+    delete p.s.embed;
+    clearSel();
+    relayout(E.pageIndex());
+    status("已删除外部教具（可用「＋插入 → 外部教具」再加回来）");
+  };
+  window.__novaEdEmbedCaption = function(text){
+    var p = cur(); if (!p || !p.s.embed) return;
+    var t = String(text || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (t === p.s.embed.caption) return;
+    pushUndo();
+    p.s.embed.caption = t;
+    status("包间图注已更新");
+  };
+  if (window.chrome && window.chrome.webview){
+    window.chrome.webview.addEventListener("message", function(ev){
+      var m = ev && ev.data;
+      if (m && m.kind === "nova-embed-ready") window.__novaEdApplyEmbed(m.src, m.html, m.caption);
+    });
+  }
   // 选中块的块级字号 / 字体（多选一起改；渲染器用 zoom + font-family 应用）
   function bumpFont(d){
     // 封面某一行字号（存进 D.coverScales，渲染时按行 zoom）

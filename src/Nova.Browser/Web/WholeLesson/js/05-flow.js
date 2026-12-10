@@ -165,6 +165,8 @@
     }
     // 缩放定稿后再画搬家图箭头（坐标要除以 zoom，才和 SVG 本地像素对齐）
     drawMoveVisuals();
+    // 外部教具：按当前定稿版面把 iframe 拉到「剩余可见高度」（除以 zoom 才是 CSS 像素）
+    if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
     // 课件缩放变了，批注层要跟着重算尺寸，否则写好的记号会错位
     if (window.__inkReady) refreshInk();
     // 逐步登场时会有一两帧「还没排完」的临时溢出，直接判会让「建议拆页」角标闪一下：延后 180ms 再判

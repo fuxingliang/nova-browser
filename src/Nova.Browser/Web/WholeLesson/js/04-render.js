@@ -12,6 +12,24 @@
              esc(type) + ' 渲染异常，已降级）</div>';
     }
   }
+  // ── 外部教具（包间）：iframe 高度 =「剩余内容区 × height」，0 = 占满；窗口缩放后重算 ──
+  function embedFitFrames(){
+    const stage = $("stage"), wrap = $("pagewrap");
+    if (!stage) return;
+    const zoom = Math.max(0.5, Math.min(2, parseFloat(wrap && wrap.style.zoom) || 1));
+    document.querySelectorAll(".embedbox[data-emb-ratio]").forEach(function(box){
+      const frame = box.querySelector("iframe");
+      if (!frame) return;
+      const raw = Number(box.getAttribute("data-emb-ratio")) || 0;
+      const ratio = raw > 0 ? Math.max(0.25, Math.min(1, raw)) : 1;
+      // offsetTop 链是布局像素；乘 zoom 才是屏幕上的位置。剩余可见高度 ÷ zoom = 要写的 CSS 高度
+      let top = 0, n = box;
+      while (n && n !== stage){ top += n.offsetTop || 0; n = n.offsetParent; }
+      const availVisual = Math.max(220, stage.clientHeight - top * zoom - 12);
+      frame.style.height = Math.round(availVisual / zoom * ratio) + "px";
+    });
+  }
+  window.__novaEmbedFitAll = embedFitFrames;
   // ── 渲染 ──
   function render(keepReveal){
     const item = flat[i];
@@ -212,6 +230,69 @@
           bodyEl.appendChild(fig);
         }
       });
+    }
+    // 外部教具（包间）：构建期已把自包含 HTML 内联进页面数据，这里装进 sandbox iframe。
+    // 用 srcdoc 属性赋值（不拼 HTML 属性字符串）：教具里的结束脚本标签 / 引号都不会破页。
+    const emb = s.embed;
+    if (emb && (emb.html || emb.alt || emb.caption)){
+      const lay = String(emb.layout || "bottom").toLowerCase();
+      const box = document.createElement("div");
+      box.className = "embedbox";
+      box.setAttribute("data-edx", "embed");
+      box.setAttribute("data-emb-ratio", String(emb.height || 0));
+      const edit = !!window.__novaEdMark;
+      box.innerHTML = edit
+        ? '<div class="embed-bar"><span class="eb-tag">外部教具</span>' +
+          '<span class="embed-cap" contenteditable="true" data-emb-cap>' + esc(emb.caption || "") + '</span>' +
+          '<button type="button" class="embed-del" data-emb-del>删除</button></div>'
+        : "";
+      if (emb.html){
+        const frame = document.createElement("iframe");
+        frame.className = "embed-frame";
+        // 只给 allow-scripts：教具能跑自己的动画/拖拽，但碰不到课件 DOM，也不能跳转顶层
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.setAttribute("allow", "fullscreen");
+        frame.setAttribute("title", emb.alt || emb.caption || "外部教具");
+        frame.srcdoc = emb.html;
+        box.appendChild(frame);
+      } else {
+        box.insertAdjacentHTML("beforeend", '<div class="embed-missing">' +
+          esc(emb.alt || "外部教具未加载") + (emb.src ? '（' + esc(emb.src) + '）' : "") + '</div>');
+      }
+      if (!edit && emb.caption){
+        const cap = document.createElement("div");
+        cap.className = "embed-cap";
+        cap.textContent = emb.caption;
+        box.appendChild(cap);
+      }
+      if (edit){
+        const capEl = box.querySelector("[data-emb-cap]");
+        if (capEl) capEl.addEventListener("blur", function(){
+          if (window.__novaEdEmbedCaption) window.__novaEdEmbedCaption(capEl.textContent);
+        });
+        const del = box.querySelector("[data-emb-del]");
+        if (del) del.addEventListener("click", function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          if (window.__novaEdDeleteEmbed) window.__novaEdDeleteEmbed();
+        });
+      }
+      const prob = bodyEl.querySelector(".problem");
+      if (prob && (lay === "right" || lay === "left")){
+        let grid = prob.parentElement;
+        if (!grid || !grid.classList || !grid.classList.contains("q-grid")){
+          grid = document.createElement("div");
+          grid.className = "q-grid";
+          prob.parentNode.insertBefore(grid, prob);
+        }
+        grid.style.gridTemplateColumns = lay === "left" ? "55% 1fr" : "1fr 55%";
+        if (lay === "left") grid.insertBefore(box, prob); else grid.appendChild(box);
+      } else if (prob && lay === "top"){
+        prob.parentNode.insertBefore(box, prob);
+      } else {
+        // 默认 bottom：放在正文最后，教具吃掉整页剩余高度，后面的块不会被挤到屏幕外
+        bodyEl.appendChild(box);
+      }
+      embedFitFrames();
     }
     // 表格（table，灵犀《Nova-table 表格元素规范》）：表题 / 表头 1–2 行（可跨列）/ 数据行 /
     // 对齐（默认首列 left、其余 center）/ 高亮（1 基）/ 脚注。表格是题干的一部分，紧跟题干与插图。

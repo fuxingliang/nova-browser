@@ -31,7 +31,7 @@ public static class ContractPack
     private static readonly string[] PageKeys =
     [
         "title", "type", "cycle", "do", "minutes", "core", "cut", "stem", "reveals", "items",
-        "geo", "widget", "figures", "table", "steps", "steps_layout", "compare", "cardGrid",
+        "geo", "widget", "figures", "embed", "table", "steps", "steps_layout", "compare", "cardGrid",
         "footer", "distribute", "moveVisual", "errorPair", "notes",
     ];
     private static readonly string[] GeoKeys =
@@ -56,6 +56,7 @@ public static class ContractPack
         ["geo.mode"] = ["fold", "unfold"],
         ["geo.preset"] = ["rect-rotate-cylinder", "right-triangle-rotate-cone", "trapezoid-rotate-frustum", "semicircle-rotate-sphere"],
         ["coverVariant"] = ["A", "B"],
+        ["embed.layout"] = ["bottom", "top", "right", "left"],
         ["moves.tone"] = ["hot", "accent"],
     };
 
@@ -89,6 +90,12 @@ public static class ContractPack
         ["page.geo"] = "页级几何图（画布）；widget 页同挂时进页全画",
         ["page.widget"] = "交互件：slider 滑块 / drag-sort 拖拽分类",
         ["page.figures"] = "教材插图（相对 lesson.yaml 目录的图片，装配时转 data URI）",
+        ["page.embed"] = "外部教具包间（重交互 3D / 仿真 / 演示）：构建时把本地自包含 HTML 内联进课件，仍是单文件、断网可用；可与 figures 共存",
+        ["embed.src"] = "相对 lesson.yaml 的 .html 路径（构建时内联；只收本地单文件，不收外链）",
+        ["embed.caption"] = "包间图注（≤40 字）",
+        ["embed.layout"] = "bottom / top / right / left（默认 bottom：题干下整行，给教具最大视窗）",
+        ["embed.height"] = "占剩余内容区高度的比例 0.25–1；0 / 不写 = 占满剩余空间",
+        ["embed.alt"] = "读屏 / 加载失败兜底文字（≤120 字）",
         ["page.table"] = "表格（题干的一部分，不是页型）",
         ["page.steps"] = "流程条＝式子变形链（2–8 步）",
         ["page.steps_layout"] = "流程条布局；不写按步数自动（≤2 横、≥3 纵）",
@@ -307,6 +314,7 @@ public static class ContractPack
                 "geo" => GeoSchema(),
                 "widget" => Reflect(typeof(WholeWidget), "widget"),
                 "figures" => Arr(Reflect(typeof(WholeFigure), "figure"), Desc["page.figures"]),
+                "embed" => EmbedSchema(),
                 "table" => Reflect(typeof(WholeTable), "table"),
                 "steps" => Arr(Reflect(typeof(WholeStep), "step"), Desc["page.steps"]),
                 "compare" => Arr(CardSchema(), Desc["page.compare"]),
@@ -439,6 +447,14 @@ public static class ContractPack
         return o;
     }
 
+    /// <summary>外部教具包间：对象级说明 + 字段表（Html 是装配期产物，不暴露给作者）。</summary>
+    private static JsonObject EmbedSchema()
+    {
+        var o = Reflect(typeof(WholeEmbed), "embed");
+        o["description"] = Desc["page.embed"];
+        return o;
+    }
+
     private static JsonObject Reflect(Type t, string prefix)
     {
         var props = new JsonObject();
@@ -446,6 +462,7 @@ public static class ContractPack
         {
             if (p.GetCustomAttribute<System.Text.Json.Serialization.JsonExtensionDataAttribute>() is not null) continue;
             if (p.Name == "Gen") continue;   // 自动产物，作者不写
+            if (p.Name == "Html") continue;  // 构建期从 src 读入的正文，作者不写（mcp schema 也不暴露）
             var name = JsonName(p);
             props[name] = PropSchema(p.PropertyType, prefix + "." + name, p);
         }
@@ -556,6 +573,7 @@ public static class ContractPack
         sb.AppendLine("| 卡片小图… | objects 只写 point + 字面 x/y；shapes 用基础图元（曲线用 polyline）；marks 只 angle/right/tick；去 anim/step/duration；点名先在 objects 声明；7–8 卡全配图拆页 |");
         sb.AppendLine("| 表格… | 每行列跨度之和相等、列 2–7、含表头 ≤10 行、span 只在表头 |");
         sb.AppendLine("| 缺图 / 图宽 | figures 与题干图号对应；并排 width 0.15–0.45 |");
+        sb.AppendLine("| 缺包间 / 包间参数 | embed.src 相对 lesson.yaml 存在、是 ≤5MB 的 .html；只收本地自包含单文件（外链素材要内联）；layout 用 bottom/top/right/left；height 0–1 |");
         sb.AppendLine("| 时长偏差 | 页分钟合计与 meta.duration 差 >1 |");
         sb.AppendLine();
         sb.AppendLine("## 6. 自检清单");
@@ -679,6 +697,7 @@ public static class ContractPack
         sb.AppendLine("- cardGrid 的「看图判断/看图选择」页：给每张卡的 geo 配静态小图（objects 只写 point + 字面 x/y，shapes 只许 point/segment/line/ray/polygon/polyline/rect/circle/arc，marks 只许 angle/right/tick）；曲线用 polyline 多点近似；卡片小图恒为全画，不要写 anim / step / until / duration。");
         sb.AppendLine("- 度数 / 长度文字压线：优先调 mark.radius（弧大小）或 labelDx / labelDy（版面百分比微调，0=自动），不要靠加空格挪字。");
         sb.AppendLine("- 图元显隐窗口：shapes / marks 可写 until（第几拍消失，≥ step 且 ≤8，不写=永久可见）；「先画辅助线 → 擦掉 → 只留结果」（五角星擦去多余的线、角平分线藏辅助弧）用它，页面会自动多一拍显示擦除后的终态，不要拆成两页。");
+        sb.AppendLine("- 外部教具（包间）：重交互 3D / 仿真 / 互动演示做成一份自包含 HTML（零外链、断网可用、按容器自适应大小），页级写 embed: {src, caption, layout, height}（src 相对 lesson.yaml，构建时内联）；不要用它放视频 / 普通图片，也不要写 anim / step。");
         sb.AppendLine("- orbit：{center,r,deg}，deg 正=逆时针、0°=正东；与 x/y 互斥；center 禁嵌套；r∈(0,100]。");
         sb.AppendLine("- 变换 translate/spin/dilate：像由 Nova 生成；fixed:true=不动参照；被变换图元必须 names。");
         sb.AppendLine("- widget.kind：" + string.Join(" / ", Enums["widget.kind"]) + "；slider 读数 expr 只许 k±v / v±k / k×v / 纯常数；坐标/deg 算式只许数字+v+四则+括号。");

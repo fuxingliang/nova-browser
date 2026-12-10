@@ -120,6 +120,8 @@ public partial class CoursewareEditorWindow : Window
         const string pick = "nova-deck-pick-image|";
         if (msg.StartsWith(pick, StringComparison.Ordinal))
             _ = PickFigureImageAsync(msg[pick.Length..]);
+        if (msg == "nova-deck-pick-embed")
+            _ = PickEmbedHtmlAsync();
     }
 
     /// <summary>「换图」：选一张本地图片，转成 data URI 后交给编辑页写进 figures[i].data（课件仍是单文件）。</summary>
@@ -160,6 +162,64 @@ public partial class CoursewareEditorWindow : Window
         {
             await Toast("换图失败：" + ex.GetBaseException().Message);
         }
+    }
+
+    /// <summary>
+    /// 「插入外部教具」：选一份本地自包含 HTML，拷进课件同目录的 assets/教具/，
+    /// 再把正文回传给编辑页写进本页 embed（保存时随课件编译成单文件）。
+    /// </summary>
+    private async Task PickEmbedHtmlAsync()
+    {
+        if (_core is null) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "选择外部教具（单文件 HTML）",
+            Filter = "HTML 教具|*.html;*.htm",
+            CheckFileExists = true,
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var info = new FileInfo(dlg.FileName);
+            if (info.Length > DeckPlan.EmbedMaxBytes)
+            {
+                await Toast("教具太大（超过 5MB）：请把素材压进 HTML 或拆小");
+                return;
+            }
+            var text = await File.ReadAllTextAsync(dlg.FileName);
+            // 拷进课件同目录的 assets/教具/：yaml 里写相对路径，换机器时连同课件目录一起带走
+            var dir = Path.Combine(Path.GetDirectoryName(_htmlPath) ?? App.DataRoot, "assets", "教具");
+            Directory.CreateDirectory(dir);
+            var stem = SafeFileName(Path.GetFileNameWithoutExtension(dlg.FileName));
+            var name = stem + ".html";
+            var target = Path.Combine(dir, name);
+            for (var n = 2; File.Exists(target); n++)
+            {
+                // 同名同内容：直接复用；同名不同内容：加序号，不覆盖老师的文件
+                if (File.ReadAllText(target) == text) break;
+                name = stem + "-" + n + ".html";
+                target = Path.Combine(dir, name);
+            }
+            if (!File.Exists(target)) File.Copy(dlg.FileName, target);
+            var src = "assets/教具/" + name;
+            _core.PostWebMessageAsJson(JsonSerializer.Serialize(new
+            {
+                kind = "nova-embed-ready", src, html = text, caption = name,
+            }));
+        }
+        catch (Exception ex)
+        {
+            await Toast("插入外部教具失败：" + ex.GetBaseException().Message);
+        }
+    }
+
+    private static string SafeFileName(string s)
+    {
+        var bad = Path.GetInvalidFileNameChars();
+        var sb = new StringBuilder();
+        foreach (var ch in s) sb.Append(Array.IndexOf(bad, ch) >= 0 ? '_' : ch);
+        var r = sb.ToString().Trim();
+        return r.Length == 0 ? "教具" : r;
     }
 
     /// <summary>编辑结果落盘：先备份，再重生成 HTML，最后把结构化原文写回 sidecar。</summary>

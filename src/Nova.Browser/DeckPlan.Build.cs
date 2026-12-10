@@ -67,6 +67,13 @@ public static partial class DeckPlan
                         Id = f.Id, Src = f.Src, Data = f.Data, Caption = f.Caption,
                         Anchor = f.Anchor, Layout = f.Layout, Width = f.Width, Alt = f.Alt,
                     }).ToList();
+                // 导入的外部教具（包间）：源路径落页，HTML 正文由装配阶段按规划目录内联
+                if (p.Embed is not null && (trustPlan || s.Embed is null))
+                    s.Embed = new WholeEmbed
+                    {
+                        Src = p.Embed.Src, Html = p.Embed.Html, Caption = p.Embed.Caption,
+                        Layout = p.Embed.Layout, Height = p.Embed.Height, Alt = p.Embed.Alt,
+                    };
                 // 导入的并列条目（题组 / 多问 / 分层题 / 作业清单）：原样落到页上，
                 // 一次性显示、不进揭示——丢了就是丢题，校验器会核对条数
                 if (p.ListItems.Count > 0 && (trustPlan || s.Items.Count == 0))

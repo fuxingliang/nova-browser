@@ -80,6 +80,12 @@ public static class DeckYaml
                   .Append(", layout: ").Append(f.Layout.Length > 0 ? f.Layout : "right")
                   .Append(", width: ").Append(N(f.Width)).Append("}\n");
         }
+        if (s.Embed is { Src.Length: > 0 } em)
+            sb.Append("    embed: {src: ").Append(Q(em.Src))
+              .Append(", caption: ").Append(Q(em.Caption))
+              .Append(", layout: ").Append(em.Layout.Length > 0 ? em.Layout : "bottom")
+              .Append(", height: ").Append(N(em.Height))
+              .Append(", alt: ").Append(Q(em.Alt)).Append("}\n");
         if (s.Distribute is { } d)
         {
             sb.Append("    distribute: {animate: ").Append(Q(d.Animate))

@@ -136,6 +136,9 @@ public static partial class DeckPlan
         var figMissing = new List<string>();
         var figBad = 0;
         var figAnchor = 0;
+        var embMissing = new List<string>();
+        var embBad = 0;
+        var embExt = 0;
         foreach (var s in slides)
         {
             var hay = SlideText(s);
@@ -150,6 +153,18 @@ public static partial class DeckPlan
                 if (f.Layout is "right" or "left" && (f.Width < 0.15 || f.Width > 0.45)) { f.Width = 0.3; figBad++; }
                 if (f.Anchor.Length > 0 && !hay.Contains(f.Anchor)) figAnchor++;
             }
+            // 外部教具（包间）：只收本地自包含 HTML；缺文件 / 外链 / 超大 / 参数越界都报
+            if (s.Embed is { } em)
+            {
+                if (em.Src.Length == 0) embMissing.Add($"{s.Title}（src 为空）");
+                else if (em.Src.Contains("://") || Path.IsPathRooted(em.Src)) { embBad++; }
+                else if (em.Html.Length == 0) embMissing.Add($"{s.Title}（{em.Src}）");
+                else if (em.Html.Length > EmbedMaxBytes) embBad++;
+                else if (Regex.IsMatch(em.Html, @"(?:src|href)\s*=\s*[""']?\s*(?:https?:)?//|@import\s+url\(\s*[""']?\s*(?:https?:)?//|url\(\s*[""']?\s*(?:https?:)?//",
+                             RegexOptions.IgnoreCase)) embExt++;
+                if (em.Layout is not ("bottom" or "top" or "right" or "left")) { em.Layout = "bottom"; embBad++; }
+                if (em.Height is < 0 or > 1) { em.Height = 0; embBad++; }
+            }
         }
         if (figMissing.Count > 0)
             issues.Add($"缺图：{figMissing.Count} 张（{string.Join("、", figMissing.Take(3))}）——figures 的 src 要相对 lesson.yaml 存在");
@@ -157,6 +172,12 @@ public static partial class DeckPlan
             issues.Add($"插图参数：{figBad} 处已修正（宽度夹到 0.15–0.45、layout 回 right）");
         if (figAnchor > 0)
             issues.Add($"插图 anchor：{figAnchor} 处写的对象不在题干里，请核对挂的位置");
+        if (embMissing.Count > 0)
+            issues.Add($"缺包间：{embMissing.Count} 页（{string.Join("、", embMissing.Take(3))}）——embed.src 要相对 lesson.yaml 存在、是 ≤5MB 的 .html");
+        if (embBad > 0)
+            issues.Add($"包间参数：{embBad} 处已修正（src 只收本地相对路径的 .html；layout 回 bottom；height 夹 0–1）");
+        if (embExt > 0)
+            issues.Add($"包间含外部引用：{embExt} 页引用了外部脚本 / 图片——断网会缺资源，请把素材内联进 HTML");
 
         // 9. 对比卡：必须恰好两张（第三张不会显示）；两张都空也算错
         var cmpBad = slides

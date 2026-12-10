@@ -3161,6 +3161,57 @@ Check(negBackGeo is not null && Math.Abs(negBackGeo.Cells[0][0][0] + 60) < 1e-6,
 var negHtml = negLesson is null ? "" : WholeLessonHtml.Build(negLesson);
 Check(negHtml.Contains("cells: b.cells || []"), "播放器 geoHtml 把 cells 写进播放数据");
 Check(negHtml.Contains("\"cells\":[[[-60,-10]"), "cells 六格进 data-geo 且保留负号");
+// 外部教具（包间）：构建期读文件内联 → 播放数据带正文 → yaml 往返 → 缺文件 / 外链兜底
+var embDir = Path.Combine(Path.GetTempPath(), "nova-embed-" + Guid.NewGuid().ToString("N")[..8]);
+var embAssetDir = Path.Combine(embDir, "assets", "教具");
+Directory.CreateDirectory(embAssetDir);
+var embDemo = "<!DOCTYPE html><html><body><canvas id=c></canvas>" +
+              "<script>var NOVA_EMB_MARKER='<\\/script>';</script></body></html>";
+File.WriteAllText(Path.Combine(embAssetDir, "demo.html"), embDemo, new UTF8Encoding(false));
+var embYaml = """
+meta: {title: 包间测试, minutes: 10}
+slides:
+  - title: 转一转
+    type: demo
+    cycle: 探究
+    do: 拖动旋转
+    minutes: 10
+    stem: 从不同方向看这个立体。
+    embed: {src: assets/教具/demo.html, caption: 转一转, layout: bottom}
+""";
+var embLesson = DeckPlan.BuildLessonFromYaml(embYaml, "包间", embDir);
+var embSlide = embLesson?.Cycles.SelectMany(c => c.Slides).FirstOrDefault();
+Check(embSlide?.Embed is { Html.Length: > 0 } && embSlide.Embed.Caption == "转一转", "embed 解析并在构建期内联 HTML");
+var embIssues = embLesson is null ? [] : DeckPlan.Check(embLesson, trustPlan: true);
+Check(embIssues.Count == 0 || !embIssues.Any(x => x.Contains("包间")),
+    "包间合法时不被 Check 拦下：" + string.Join(" | ", embIssues.Take(4)));
+var embHtml = embLesson is null ? "" : WholeLessonHtml.Build(embLesson);
+Check(embHtml.Contains(".embedbox{"), "播放器带包间样式");
+Check(embHtml.Contains("frame.srcdoc = emb.html"), "播放器用 srcdoc 属性赋值装教具（不拼属性字符串）");
+Check(embHtml.Contains("sandbox") && embHtml.Contains("allow-scripts"), "包间 iframe 带 sandbox=\"allow-scripts\"");
+Check(embHtml.Contains("NOVA_EMB_MARKER") && !embHtml.Contains("<script>var NOVA_EMB_MARKER"),
+    "教具正文进了播放数据，且内联脚本标签被 JSON 转义（单文件不破页）");
+var embBackYaml = embLesson is null ? "" : DeckYaml.Write(embLesson);
+Check(embBackYaml.Contains("embed: {src: \"assets/教具/demo.html\""), "embed 经 DeckYaml 往返不丢");
+var embBackLesson = DeckPlan.BuildLessonFromYaml(embBackYaml, "包间往返", embDir);
+Check(embBackLesson?.Cycles.SelectMany(c => c.Slides).FirstOrDefault()?.Embed is { Html.Length: > 0 },
+    "往返后的 src 仍能按目录重新内联");
+var embMiss = DeckPlan.BuildLessonFromYaml(embYaml.Replace("demo.html", "nope.html"), "缺包间", embDir);
+Check(embMiss is not null && DeckPlan.Check(embMiss, trustPlan: true).Any(x => x.Contains("缺包间")), "src 文件缺失时 Check 报缺包间");
+var embExt = DeckPlan.BuildLessonFromYaml(embYaml.Replace("assets/教具/demo.html", "https://x.example/a.html"), "外链包间", embDir);
+Check(embExt is not null && DeckPlan.Check(embExt, trustPlan: true).Any(x => x.Contains("包间")), "外链 src 被 Check 拦下");
+Directory.CreateDirectory(embAssetDir);
+File.WriteAllText(Path.Combine(embAssetDir, "ext.html"),
+    "<html><body><img src=\"https://example.com/a.png\"></body></html>", new UTF8Encoding(false));
+var embExtRef = DeckPlan.BuildLessonFromYaml(embYaml.Replace("demo.html", "ext.html"), "外链素材", embDir);
+Check(embExtRef is not null && DeckPlan.Check(embExtRef, trustPlan: true).Any(x => x.Contains("包间含外部引用")),
+    "包间内容含外链时 Check 提示（断网会缺资源）");
+var embEditor = DeckEditorHtml.Build(embHtml);
+Check(embEditor.Contains("nova-deck-pick-embed"), "编辑器带「插入外部教具」文件通道");
+Check(embEditor.Contains("__novaEdApplyEmbed") && embEditor.Contains("__novaEdDeleteEmbed"), "编辑器能接回正文 / 删除包间");
+Check(schemaText.Contains("\"embed\"") && schemaText.Contains("\"bottom\"") && schemaText.Contains("\"height\""),
+    "契约 schema 暴露 embed（layout / height 枚举与字段）");
+Directory.Delete(embDir, true);
 // 逐格折回写错动画：Check 必须点名要 stack
 var stepBad = foldBadYaml.Replace("把这六个正方形折成正方体，观察哪些面相对。", "沿五条虚线每次只折一个正方形，六个面能各占一个位置吗？");
 var stepBadLesson = DeckPlan.BuildLessonFromYaml(stepBad, "逐格");

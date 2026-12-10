@@ -113,7 +113,11 @@
   body.annot-on #pagewrap audio{pointer-events:auto}
   body.annot-on #pagewrap .widget.wdrag,
   body.annot-on #pagewrap video,
-  body.annot-on #pagewrap audio{position:relative;z-index:30}
+  body.annot-on #pagewrap audio,
+  body.annot-on #pagewrap .embedbox{position:relative;z-index:30}
+  /* 外部教具要能拖转 / 点击：和视频一样抬到批注层之上，交还指针事件 */
+  body.annot-on #pagewrap .embedbox,
+  body.annot-on #pagewrap .embedbox *{pointer-events:auto}
   /* 参考层：讲解 / 归纳 / 提醒默认收起，主区只留题，给老师留出批注空间；按「参考」或 H 才显示 */
   #body .refblk{display:none}
   body.showrefs #body .refblk{display:block}
@@ -471,6 +475,17 @@
   .fig img{width:100%;max-height:320px;object-fit:contain;border-radius:8px}
   .fig figcaption{font-size:calc(clamp(18px,1.8vmin,22px) * var(--scale));color:var(--muted);text-align:center}
   body.proj .fig img{max-height:56vh}
+  /* ── 外部教具（包间）：自包含 HTML 装进 sandbox iframe，高度由脚本按剩余内容区算 ── */
+  .embedbox{margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  .embedbox iframe{display:block;width:100%;min-height:220px;border:0;background:#fff}
+  .embed-cap{font-size:calc(clamp(15px,1.5vmin,19px) * var(--scale));color:var(--muted);text-align:center;padding:6px 10px}
+  .embed-missing{padding:34px 16px;text-align:center;color:var(--muted);font-size:calc(var(--t3) * var(--scale));
+                 background:rgba(127,127,127,.08)}
+  .embed-bar{display:flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(127,127,127,.10);
+             border-bottom:1px dashed var(--line);font-size:13px;color:var(--muted)}
+  .embed-bar .eb-tag{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .embed-bar .embed-cap{padding:0;color:var(--ink);outline:none;min-width:3em;border-bottom:1px dotted var(--muted)}
+  .embed-bar .embed-del{margin-left:auto;border:0;background:transparent;color:var(--hot);cursor:pointer;font-size:13px}
   /* ── 并列条目（items）：题组 / 多问 / 分层题。grid 两列 = 悬挂缩进（折行与正文左边缘对齐） ── */
   #body .ilist{margin:6px 0 14px;padding:0 0 0 var(--content-pad);list-style:none;display:flex;flex-direction:column;gap:var(--sp-1)}
   #body .li-item{display:grid;grid-template-columns:3.2em 1fr;align-items:start;

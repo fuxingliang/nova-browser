@@ -24,6 +24,8 @@ public static partial class DeckPlan
             if (s.Widget is not null) est += 279;
             foreach (var f in s.Figures)
                 if (f.Layout is "top" or "bottom") est += 300;
+            // 外部教具（包间）：上下排占一整块；左右排与题干并排
+            if (s.Embed is not null) est += s.Embed.Layout is "top" or "bottom" ? 340 : 240;
             // 并列条目：单条 42px + 间距 10px（和播放页 .ilist 的实际行高一致）
             foreach (var it in s.Items) est += ((it ?? "").Length / 30 + 1) * 42 + 10;
             // 对比卡：两张并排 ≈ 两卡较高者 + 底部结论条
@@ -1000,6 +1002,8 @@ public static partial class DeckPlan
         }
         // 教材插图：按 lesson.yaml 所在目录把 src 读成 data URI（单文件交付）
         ResolveFigures(lesson, baseDir);
+        // 外部教具：同样按 lesson.yaml 目录把自包含 HTML 读进正文（播放时走 iframe srcdoc）
+        ResolveEmbeds(lesson, baseDir);
         return lesson;
     }
 

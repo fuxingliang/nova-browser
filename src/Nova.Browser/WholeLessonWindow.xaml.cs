@@ -66,6 +66,7 @@ public partial class WholeLessonWindow : Window
     /// <summary>从 Word / PPT 导入的原稿素材（只取文字层，作为生成依据；为空表示没导入）。</summary>
     private string _sourceDocPath = "";
     private string _planDocPath = "";   // 导入的页级规划（可选）：生成时跳过页面动作规划
+    private string _planAssetDir = "";  // 规格所在目录（资源基准）：修订接受后会清 _planDocPath，但图片 / 包间仍要按它找
     private string _planDocText = "";   // 从剪贴板导入的规划原文（优先于文件）
     private string _sourceDocTitle = "";
     private string _sourceDocText = "";
@@ -275,7 +276,9 @@ public partial class WholeLessonWindow : Window
 
     private bool LoadForRevision(string htmlPath)
     {
-        var yaml = RevisionYamlFromHtml(htmlPath);
+        // 直接留一份带资源正文的 lesson（包间 HTML / 插图 data URI）：修订接受后重建时按页接回来
+        var full = CoursewareLibraryWindow.LoadLesson(htmlPath);
+        var yaml = full is null ? null : DeckYaml.Write(full);
         if (yaml is null)
         {
             RevDiffText.Text = "读不出这份课件（sidecar 与嵌入 HTML 都失败）。";
@@ -283,7 +286,7 @@ public partial class WholeLessonWindow : Window
         }
         _planDocPath = "";
         _planDocText = yaml;
-        _lastLesson = DeckPlan.BuildLessonFromYaml(yaml, "载入修订");
+        _lastLesson = full ?? DeckPlan.BuildLessonFromYaml(yaml, "载入修订");
         AssembleCheck.IsChecked = true;
         if (_lastLesson is not null) SetTopic(_lastLesson.Title, "doc");
         PlanDocHint.Text = "已载入已有课件：" + Path.GetFileName(htmlPath) + "（修订 grounding）";
@@ -618,6 +621,7 @@ public partial class WholeLessonWindow : Window
             return false;
         }
         _planDocPath = path;
+        _planAssetDir = Path.GetDirectoryName(path) ?? "";
         _planDocText = "";   // 文件优先于之前从剪贴板导入的内容
         var isSpec = PlanLooksLikeSpec();
         if (isSpec) AssembleCheck.IsChecked = true;   // 规格就是源码：自动打开「按规格装配」，不再让模型重写正文
@@ -2157,6 +2161,25 @@ public partial class WholeLessonWindow : Window
         ShowRevDiff(rev.Diff, "（已回退并装配）");
     }
 
+    /// <summary>
+    /// 修订后的 yaml 只有 embed.src（正文是装配期产物）：把上一版已内联的包间 HTML 按页标题接回来。
+    /// 新页 / 改了标题的页按目录重新读，由 BuildLessonFromYaml 的 ResolveEmbeds 负责。
+    /// </summary>
+    private void RestoreEmbedHtml(WholeLesson lesson)
+    {
+        if (_lastLesson is null) return;
+        var byTitle = _lastLesson.Cycles.SelectMany(c => c.Slides)
+            .Where(x => x.Embed is { Html.Length: > 0 })
+            .GroupBy(x => x.Title)
+            .ToDictionary(g => g.Key, g => g.First().Embed!);
+        if (byTitle.Count == 0) return;
+        foreach (var s in lesson.Cycles.SelectMany(c => c.Slides))
+        {
+            if (s.Embed is null || s.Embed.Html.Length > 0) continue;
+            if (byTitle.TryGetValue(s.Title, out var old)) s.Embed.Html = old.Html;
+        }
+    }
+
     private async Task<bool> AssembleFromPlanAsync(string grade, string subject, int duration,
         string topic, string requirements, string lessonType)
     {
@@ -2182,8 +2205,11 @@ public partial class WholeLessonWindow : Window
         WholeLesson? lesson;
         try
         {
-            var planDir = _planDocPath.Length > 0 ? Path.GetDirectoryName(_planDocPath) ?? "" : "";
+            // 修订接受后 _planDocPath 会清空，但资源仍按规格所在目录找（图片 / 包间）
+            var planDir = _planDocPath.Length > 0 ? Path.GetDirectoryName(_planDocPath) ?? "" : _planAssetDir;
             lesson = DeckPlan.BuildLessonFromYaml(text, topic, planDir);
+            // 从已经内联过的课件修订过来时，yaml 里只有 embed.src：把上一版正文按页标题接回来
+            if (lesson is not null) RestoreEmbedHtml(lesson);
         }
         catch (Exception ex)
         {
@@ -2237,6 +2263,9 @@ public partial class WholeLessonWindow : Window
         var figs = slides.SelectMany(x => x.Figures).ToList();
         if (figs.Count > 0)
             Step($"插图：{figs.Count(f => f.Data.Length > 0)}/{figs.Count} 张已内嵌（课件仍是单文件）");
+        var embeds = slides.Where(x => x.Embed is not null).Select(x => x.Embed!).ToList();
+        if (embeds.Count > 0)
+            Step($"外部教具：{embeds.Count(e => e.Html.Length > 0)}/{embeds.Count} 个已内联（课件仍是单文件）");
         var actionPages = slides.Count(s => s.Type is "predict" or "drag-sort" or "practice" or "layered");
         Step($"规格页型：{actionPages}/{slides.Count} 页要学生动手或动口");
         _genWatch.Stop();

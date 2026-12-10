@@ -90,6 +90,12 @@ public sealed class WholeSlide
     public List<WholeFigure> Figures { get; set; } = [];
 
     /// <summary>
+    /// 外部教具「包间」（YAML `embed`）：构建期把自包含 HTML 读进 <see cref="WholeEmbed.Html"/>，
+    /// 播放时装进 sandbox iframe（srcdoc），课件仍是单文件、断网可用。
+    /// </summary>
+    public WholeEmbed? Embed { get; set; }
+
+    /// <summary>
     /// 并列条目（YAML `items`）：题组 / 多问 / 分层题的 5 道题，渲染成 grid 列表（悬挂缩进）。
     /// 语法 `标签｜正文`（全角竖线），标签做成徽章；一次性显示，不参与揭示。
     /// </summary>
@@ -597,6 +603,26 @@ public sealed class WholeFigure
     public string Layout { get; set; } = "right";
     /// <summary>占正文宽度比例（0.15–0.45）。</summary>
     public double Width { get; set; } = 0.3;
+    public string Alt { get; set; } = "";
+}
+
+/// <summary>
+/// 外部教具「包间」：一份自包含 HTML（3D / 仿真 / 互动演示）在构建期被读进 <see cref="Html"/>，
+/// 随页面数据下发，播放端装进 sandbox iframe（srcdoc 赋值）。课件始终是单文件、断网可用。
+/// </summary>
+public sealed class WholeEmbed
+{
+    /// <summary>原始相对路径（相对 lesson.yaml 所在目录），用于报错与溯源。</summary>
+    public string Src { get; set; } = "";
+    /// <summary>装配时读入的 HTML 正文；空 = 缺文件 / 未装配（校验器会报，播放端显示 alt 兜底）。</summary>
+    public string Html { get; set; } = "";
+    /// <summary>包间图注（显示在下方 / 编辑器工具条上）。</summary>
+    public string Caption { get; set; } = "";
+    /// <summary>bottom / top / right / left（默认 bottom：题干下整行，给教具最大视窗）。</summary>
+    public string Layout { get; set; } = "bottom";
+    /// <summary>占剩余内容区高度的比例 0.25–1；0 = 占满剩余空间。</summary>
+    public double Height { get; set; }
+    /// <summary>读屏 / 加载失败兜底文字。</summary>
     public string Alt { get; set; } = "";
 }
 

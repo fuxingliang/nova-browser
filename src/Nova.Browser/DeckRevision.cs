@@ -80,6 +80,7 @@ public static class DeckRevisions
         sb.AppendLine("规则：");
         sb.AppendLine("- 未改动的页不要出现在输出里；改动的页要给完整字段（Nova 会整页替换）。");
         sb.AppendLine("- 页面里的 cards[].geo（卡片小图）原样照抄：老师没让改图就别删、别重算坐标，删了图就没了。");
+        sb.AppendLine("- 页面里的 embed（外部教具包间）原样照抄：只写 src / caption / layout / height / alt，别改 src、别删，正文由 Nova 装配时内联。");
         sb.AppendLine("- 删除页面用 remove 列出标题；没有删除就写 remove: []。");
         sb.AppendLine("- 若意见只涉及课题/年级/学科/教材/总时长这类全局 meta，无法用页面补丁表达：直接输出完整 lesson.yaml（含 meta 与全部 slides）。");
         sb.AppendLine();
@@ -250,6 +251,10 @@ public static class DeckRevisions
             var gb = x.CardGrid.Count(c => c.Geo is not null);
             if (ga != gb) bits.Add("卡片配图 " + ga + "→" + gb + " 张");
             else if (gb > 0 && CardGeoSig(x) != CardGeoSig(y)) bits.Add("卡片配图");
+            // 外部教具（包间）：加 / 删 / 换文件都让老师看得见
+            var ea = y.Embed?.Src ?? "";
+            var eb = x.Embed?.Src ?? "";
+            if (ea != eb) bits.Add(eb.Length == 0 ? "去掉包间" : (ea.Length == 0 ? "加包间" : "换包间"));
             if (x.Footer != y.Footer) bits.Add("结论「" + Snip(x.Footer) + "」");
             if (bits.Count > 0) changed.Add("改《" + x.Title + "》：" + string.Join("；", bits));
         }

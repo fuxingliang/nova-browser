@@ -59,6 +59,18 @@ public static partial class WholeLessonHtml
                 if (s.Do.Length > 120) s.Do = s.Do[..120];
                 s.Minutes = Math.Clamp(s.Minutes, 0, 120);
                 s.Cut = Math.Clamp(s.Cut, 0, 99);
+                if (s.Embed is { } emb)
+                {
+                    emb.Src = (emb.Src ?? "").Trim().Replace('\\', '/');
+                    emb.Caption = (emb.Caption ?? "").Trim();
+                    if (emb.Caption.Length > 40) emb.Caption = emb.Caption[..40];
+                    emb.Alt = (emb.Alt ?? "").Trim();
+                    if (emb.Alt.Length > 120) emb.Alt = emb.Alt[..120];
+                    var embLay = (emb.Layout ?? "").Trim().ToLowerInvariant();
+                    emb.Layout = embLay is "top" or "right" or "left" ? embLay : "bottom";
+                    // 0 = 占满剩余内容区；否则 0.25–1（太小会看不清 3D 教具）
+                    emb.Height = double.IsFinite(emb.Height) && emb.Height >= 0.25 ? Math.Min(1, emb.Height) : 0;
+                }
                 s.Reveal = (s.Reveal ?? [])
                     .Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Content))
                     .Select(r =>

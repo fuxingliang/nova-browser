@@ -60,6 +60,59 @@ public static partial class DeckPlan
     }
 
     /// <summary>
+    /// 解析页级外部教具：`embed: {src, caption, layout, height, alt}`。
+    /// 只收本地 HTML 路径；正文由装配阶段按 lesson.yaml 目录读入（单文件离线）。
+    /// </summary>
+    private static WholeEmbed? YamlEmbed(Dictionary<string, object?>? m)
+    {
+        if (m is null) return null;
+        var src = YamlStr(m, "src");
+        if (src.Length == 0) return null;
+        var layout = YamlStr(m, "layout").Trim().ToLowerInvariant();
+        if (layout is not ("bottom" or "top" or "right" or "left")) layout = "bottom";
+        return new WholeEmbed
+        {
+            Src = src,
+            Caption = Trim(YamlStr(m, "caption"), 40),
+            Layout = layout,
+            Height = Math.Clamp(ParseNum(YamlStr(m, "height")), 0, 1),
+            Alt = Trim(YamlStr(m, "alt"), 120),
+        };
+    }
+
+    /// <summary>外部教具单文件体积上限：5MB（复杂 3D / 仿真也够用；再大就该拆或压缩素材）。</summary>
+    public const int EmbedMaxBytes = 5 * 1024 * 1024;
+
+    /// <summary>
+    /// 按 <paramref name="baseDir"/> 把 embed.src 指向的 HTML 读进内存（播放时走 iframe srcdoc）。
+    /// 读不到就留空 Html，由 Check 报「缺包间」；课件保持单文件。返回成功内联的个数。
+    /// </summary>
+    private static int ResolveEmbeds(WholeLesson lesson, string baseDir)
+    {
+        if (baseDir.Length == 0) return 0;
+        var done = 0;
+        foreach (var s in lesson.Cycles.SelectMany(c => c.Slides))
+        {
+            var e = s.Embed;
+            if (e is null || e.Html.Length > 0 || e.Src.Length == 0) continue;
+            var src = e.Src.Replace('\\', '/').TrimStart('/');
+            if (src.Contains("://")) continue;
+            var path = Path.Combine(baseDir, src.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(path)) continue;
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            if (ext is not (".html" or ".htm")) continue;
+            try
+            {
+                if (new FileInfo(path).Length > EmbedMaxBytes) continue;
+                e.Html = File.ReadAllText(path);
+                done++;
+            }
+            catch { /* 读不到就留给校验器报「缺包间」 */ }
+        }
+        return done;
+    }
+
+    /// <summary>
     /// 把 figures 的 src 按 <paramref name="baseDir"/>（lesson.yaml 所在目录）读成 data URI。
     /// 课件保持单文件：拷到别的电脑、投到一体机都不用再带图片目录。返回成功内嵌的张数。
     /// </summary>
@@ -242,6 +295,9 @@ public static partial class DeckPlan
 
         /// <summary>页级插图（YAML `figures`）：装配时按规划文件目录读图并内嵌为 data URI。</summary>
         public List<WholeFigure> Figures { get; set; } = [];
+
+        /// <summary>页级外部教具（YAML `embed`）：装配时按规划文件目录读入 HTML 正文，单文件离线。</summary>
+        public WholeEmbed? Embed { get; set; }
 
         /// <summary>并列条目（YAML `items`，题组 / 多问 / 分层题）：渲染成悬挂缩进的列表。</summary>
         public List<string> ListItems { get; set; } = [];
@@ -646,6 +702,7 @@ public static partial class DeckPlan
     /// <summary>页里有没有实际内容：只写 items / cardGrid / table / figures 的页也是合法页，不能整页丢掉。</summary>
     private static bool PagePlanHasContent(PagePlan p)
         => p.ListItems.Count > 0 || p.Cards.Count > 0 || p.Reveals.Count > 0 || p.Figures.Count > 0
+        || p.Embed is not null
         || p.Compare.Count > 0 || p.CardGrid.Count > 0 || p.Steps.Count > 0 || p.Plugins.Count > 0
         || p.Table is not null || p.Distribute is not null || p.ErrorPair is not null
         || p.MoveVisual is not null || p.Geo is not null || p.Footer.Trim().Length > 0;
@@ -675,6 +732,8 @@ public static partial class DeckPlan
         if (reveals.Count == 0) reveals = YamlReveals(YamlList(m, "揭示"), out revealOn);
         var figures = YamlFigures(YamlList(m, "figures"));
         if (figures.Count == 0) figures = YamlFigures(YamlList(m, "figure"));
+        var embed = YamlEmbed(m.TryGetValue("embed", out var embNode) && embNode is Dictionary<string, object?> embMap
+            ? embMap : null);
         var compare = YamlCompare(YamlList(m, "compare"));
         if (compare.Count == 0) compare = YamlCompare(YamlList(m, "对比"));
         // 卡片网格（cardGrid）：{vs, cards:[…]}；也接受直接给一组卡片
@@ -739,6 +798,7 @@ public static partial class DeckPlan
             Reveals = reveals,
             RevealOn = revealOn,
             Figures = figures,
+            Embed = embed,
             Stem = TrimBlock(YamlStr(m, "stem").Length > 0 ? YamlStr(m, "stem") : YamlStr(m, "题干"), 600),
             Geo = geo,
             BoxCaption = boxCaption,
