@@ -30,6 +30,20 @@
     });
   }
   window.__novaEmbedFitAll = embedFitFrames;
+  // 教具 iframe 拿走焦点后，方向键 / PageUp / PageDown 进不到课件：在教具里挂一个只转发的键盘桥
+  window.__novaEmbedFrames = window.__novaEmbedFrames || [];
+  const embedKeyBridge = '<script>document.addEventListener("keydown",function(e){' +
+    'if(e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="PageDown"||e.key==="PageUp"||e.key===" "){' +
+    'try{parent.postMessage({kind:"nova-embed-key",key:e.key},"*")}catch(_){}}},true);<\/script>';
+  window.addEventListener("message", function(ev){
+    const d = ev && ev.data;
+    if (!d || d.kind !== "nova-embed-key") return;
+    const from = (window.__novaEmbedFrames || []).some(function(f){ return f.contentWindow === ev.source; });
+    if (!from) return;   // 只认本页包间 iframe 发来的
+    try {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: String(d.key || ""), bubbles: true }));
+    } catch(_) {}
+  });
   // ── 渲染 ──
   function render(keepReveal){
     const item = flat[i];
@@ -253,8 +267,9 @@
         frame.setAttribute("sandbox", "allow-scripts");
         frame.setAttribute("allow", "fullscreen");
         frame.setAttribute("title", emb.alt || emb.caption || "外部教具");
-        frame.srcdoc = emb.html;
+        frame.srcdoc = (emb.html || "") + embedKeyBridge;
         box.appendChild(frame);
+        window.__novaEmbedFrames.push(frame);
       } else {
         box.insertAdjacentHTML("beforeend", '<div class="embed-missing">' +
           esc(emb.alt || "外部教具未加载") + (emb.src ? '（' + esc(emb.src) + '）' : "") + '</div>');
