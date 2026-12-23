@@ -22,8 +22,14 @@ build/
 test_picture/
 deliverables/
 __pycache__/
+# 验收测试的本地运行产物（含整套数据目录 / 会话 / 截图，体积很大）
+.acceptance/
+# 本地实验目录（桌面引导评测结果 / SVG 试验稿）
+experiments/
 # 研究脚本的生成产物（PNG / HTML / zip），源码与输入保留
 research/**/out/
+# 讲题视频研究生成的样例课件（体积大、可重新生成）
+research/video-lesson/lessons/
 
 # ================= 编辑器本地历史 =================
 .history/
