@@ -44,6 +44,16 @@ input[readonly]{background:#f1f4f9;color:#475569}
 .exam .sc{font-variant-numeric:tabular-nums;font-weight:700;color:var(--pri);white-space:nowrap}
 .exam .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
 .exam .go{font-size:14px;font-weight:600;color:var(--pri2);margin-top:8px;padding:4px 0}
+.cw{padding:12px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:#fff}
+.cw .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cw .nm{font-weight:650;word-break:break-word}
+.cw .k{font-size:11.5px;color:var(--pri);background:#eef4ff;border:1px solid #dbe6ff;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.cw .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.cw .acts{display:flex;gap:8px;margin-top:9px}
+.cw .acts a{flex:1;text-align:center;text-decoration:none;padding:9px 10px;border-radius:10px;font-size:14px;font-weight:600}
+.cw .acts a.view{background:#eef2f9;color:var(--pri)}
+.cw .acts a.dl{background:var(--pri);color:#fff}
+.cw .acts a.disabled{opacity:.45;pointer-events:none}
 .subj{display:flex;align-items:baseline;justify-content:space-between;font-size:13.5px;color:var(--fg);font-weight:650;margin:14px 2px 8px;padding-left:8px;border-left:3px solid var(--pri2)}
 .subj:first-child{margin-top:2px}
 .subj i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted)}
@@ -140,10 +150,15 @@ var S={
   report: null,
   family: null,          // 家人共享（成员 / 名额）
   invite: null,          // 刚生成的邀请码（code + days）
+  courseware: null,      // 老师分享给本班的课件
+  cwLoading: false,
+  cwMsg: "",
   view: "auth",          // auth | home | exam
   tab: URLCODE ? "reg" : "login",
   bc: URLCODE,           // 待绑定的码
   code: URLCODE,         // 注册时用的码（只读）
+  codeInfo: null,        // 绑定码预览：这个码对应的学生（确认后才允许注册）
+  codeInfoCode: "",      // 正在查询/已查询的码，避免重复请求
   exam: null,
   shots: [],             // 这场考试的批改图地址（按页顺序，页内切换用）
   shotIdx: 0,            // 当前看的是第几张（0 起）
@@ -164,6 +179,7 @@ var ERR={
   code_used:"这张绑定码已经用过了（一码一人）。如果你是被老师移除了权限，请让老师重新发一张新码——旧码不能再用。",
   code_revoked:"这个绑定码已作废，请向老师重新索取",
   code_expired:"这个绑定码已过期，请向老师重新索取",
+  unknown_student:"这个绑定码对应的学生不在云端名册里，请让老师重新发码",
   too_many_children:"绑定的孩子太多了",
   student_full:"这个孩子已经绑定了 3 个账号，请先移除一位家人",
   already_bound:"你已经绑定过这个孩子了",
@@ -223,6 +239,20 @@ function installHelpHtml(){
   '</div>';
 }
 
+/** 注册页：绑定码对应的孩子（拿错码时当场可见）。 */
+function codeInfoHtml(){
+  var ci=S.codeInfo;
+  if(!ci) return '<div class="muted" style="margin-top:6px">输入后会自动显示这个码对应的孩子，请核对姓名。</div>';
+  if(ci==="loading") return '<div class="msg info">正在查询绑定码…</div>';
+  if(ci.ok){
+    var cls=ci.class_name?esc(ci.class_name+"班"):"";
+    var no=ci.no?(" "+esc(ci.no)+"号"):"";
+    return '<div class="msg ok">将绑定：'+cls+no+' <b>'+esc(ci.name)+'</b><br>'+
+      '<span style="opacity:.85">请确认这是您的孩子，再设置手机号和密码。</span></div>';
+  }
+  return '<div class="msg err">'+esc(et(ci.error||"invalid_code"))+'</div>';
+}
+
 function authHtml(){
   var isReg = S.tab==="reg";
   var tabs='<div class="tabs">'+
@@ -231,16 +261,20 @@ function authHtml(){
     '</div>';
   var form;
   if(isReg){
+    var ci=S.codeInfo;
+    var ready=!!(ci&&ci.ok);
     form='<form onsubmit="__np.reg(event)">'+
+      '<label class="f">绑定码（老师给的 8 位码）</label>'+
+      '<input id="cd" type="text" maxlength="16" placeholder="如 A1B2C3D4" value="'+esc(S.code)+'" '+(S.code?"readonly":"")+
+        ' onblur="__np.lookupCode()" oninput="__np.lookupCode()">'+
+      '<div id="cdi">'+codeInfoHtml()+'</div>'+
+      '<label class="f">孩子姓名（自动带出，不可修改）</label>'+
+      '<input id="nm" type="text" value="'+esc(ready?ci.name:"")+'" readonly placeholder="输入绑定码后自动显示">'+
       '<label class="f">手机号</label>'+
       '<input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">'+
       '<label class="f">设置密码</label>'+
       '<input id="pw" type="password" placeholder="至少 8 位，含字母和数字" autocomplete="new-password">'+
-      '<label class="f">称呼（可选）</label>'+
-      '<input id="nm" type="text" maxlength="20" placeholder="如：小明妈妈">'+
-      '<label class="f">绑定码（老师给的 8 位码）</label>'+
-      '<input id="cd" type="text" maxlength="16" placeholder="如 A1B2C3D4" value="'+esc(S.code)+'" '+(S.code?"readonly":"")+'>'+
-      '<button class="btn" type="submit" '+(S.busy?"disabled":"")+'>绑定并查看成绩</button>'+
+      '<button id="regbtn" class="btn" type="submit" '+(S.busy||!ready?"disabled":"")+'>确认绑定并查看成绩</button>'+
       '</form>';
   }else{
     form='<form onsubmit="__np.login(event)">'+
@@ -343,7 +377,7 @@ function familyHtml(){
     var phone=m.phone_masked?('<span class="muted">'+esc(m.phone_masked)+'</span>'):"";
     var act="";
     if(m.invited_by_me) act='<button class="linkbtn" onclick="__np.removeMember('+m.user_no+')">移除</button>';
-    else if(m.is_me) act='<button class="linkbtn" onclick="__np.leave()">退出</button>';
+    else if(m.is_me) act='<button class="linkbtn" onclick="__np.leave()">退出共享</button>';
     return '<div class="q"><div class="qn">'+nm+' '+tag+'</div><div>'+phone+' '+act+'</div></div>';
   }).join("");
 
@@ -368,13 +402,50 @@ function familyHtml(){
     (rows||'<div class="empty">还没有家人绑定</div>')+action+invite+'</div>';
 }
 
+function sizeText(n){
+  var v=num(n);
+  if(v<=0) return "";
+  if(v>=1024*1024) return (Math.round(v/1024/1024*10)/10)+" MB";
+  if(v>=1024) return Math.round(v/1024)+" KB";
+  return v+" B";
+}
+
+/** 老师分享给本班家长的课件：可在线查看，也可下载。 */
+function coursewareHtml(){
+  var head='<div class="muted">老师分享的课件</div>';
+  if(S.cwLoading) return '<div class="card">'+head+'<div class="empty"><span class="spin"></span>正在读取…</div></div>';
+  if(S.cwMsg) return '<div class="card">'+head+'<div class="msg err">'+esc(S.cwMsg)+'</div></div>';
+  var list=S.courseware||[];
+  if(!list.length){
+    return '<div class="card">'+head+'<div class="empty">老师还没有分享课件<br>'+
+      '<span class="muted">老师分享后，这里可以直接查看和下载</span></div></div>';
+  }
+  var rows=list.map(function(c){
+    var meta=[c.subject,c.grade,c.class_name,(c.owner_name?("老师 "+c.owner_name):"")].filter(Boolean).map(esc).join(" · ");
+    var date=(c.updated_at||"").slice(0,10);
+    var base="/api/parent/courseware/raw?id="+encodeURIComponent(c.share_id||"")+
+      "&token="+encodeURIComponent(S.token||"");
+    var view=c.viewable
+      ? '<a class="view" href="'+base+'" target="_blank" rel="noreferrer">查看</a>'
+      : '<a class="view disabled">仅可下载</a>';
+    var dl='<a class="dl" href="'+base+'&dl=1" rel="noreferrer">下载</a>';
+    var sz=sizeText(c.size);
+    return '<div class="cw"><div class="t"><div class="nm">'+esc(c.title||c.name||"课件")+'</div>'+
+      (date?('<span class="k">'+esc(date)+'</span>'):'')+'</div>'+
+      '<div class="meta">'+meta+(sz?(' · '+sz):'')+'</div>'+
+      '<div class="acts">'+view+dl+'</div></div>';
+  }).join("");
+  return '<div class="card">'+head+rows+'</div>';
+}
+
 function homeHtml(){
   var kids=(S.me&&S.me.children)||[];
   var who=(S.me&&(S.me.real_name||S.me.phone))||"";
   return '<div class="hd"><div><h1>学生学习情况</h1><div class="sub">'+(who?("你好，"+esc(who)):"")+'</div></div>'+
-    '<button class="linkbtn" onclick="__np.logout()">退出</button></div>'+
+    '<button class="linkbtn" onclick="__np.logout()">退出登录</button></div>'+
     (kids.length>1 ? '<div class="card"><div class="muted" style="margin-bottom:9px">选择孩子</div>'+kids.map(kidHtml).join("")+'</div>' : "")+
     '<div class="card">'+examListHtml()+'</div>'+
+    coursewareHtml()+
     trendHtml()+
     familyHtml()+
     '<div class="card"><div class="muted" style="margin-bottom:2px">再绑一个孩子（二孩 / 双胞胎）</div>'+
@@ -504,6 +575,11 @@ function render(){
     window.scrollTo(0,0);
     renderInviteQr();
     bindShotSwipe();
+    // 从绑定码链接进来（/p/?c=…）时，自动查询一次这个码对应的孩子
+    if(S.view==="auth"&&S.tab==="reg"){
+      var cdi=document.getElementById("cd");
+      if(cdi&&(cdi.value||"").trim().length>=6&&!S.codeInfo) __np.lookupCode();
+    }
   }catch(e){
     // 任何渲染异常都不要留一片空白：把错误原因直接显示出来
     app.innerHTML='<div class="card"><div class="msg err">页面显示出错：'+
@@ -513,6 +589,31 @@ function render(){
 }
 window.__np={
   tab:function(t){ S.tab=t; S.msg=""; render(); },
+  /** 查询绑定码对应哪个孩子（不消费码）；成功后才能提交注册。 */
+  lookupCode:function(){
+    var el=document.getElementById("cd");
+    var cd=((el&&el.value)||S.code||"").trim().toUpperCase();
+    if(el&&el.value!==cd) el.value=cd;
+    if(cd.length<6){
+      S.codeInfo=null; S.codeInfoCode="";
+      var box0=document.getElementById("cdi"); if(box0) box0.innerHTML=codeInfoHtml();
+      var btn0=document.getElementById("regbtn"); if(btn0) btn0.disabled=true;
+      var nm0=document.getElementById("nm"); if(nm0) nm0.value="";
+      return;
+    }
+    if(S.codeInfoCode===cd&&S.codeInfo) return;
+    S.codeInfo="loading"; S.codeInfoCode=cd;
+    var box=document.getElementById("cdi"); if(box) box.innerHTML=codeInfoHtml();
+    var btn=document.getElementById("regbtn"); if(btn) btn.disabled=true;
+    api("/parent/code_info?c="+encodeURIComponent(cd),"GET").then(function(r){
+      if(S.codeInfoCode!==cd) return;   // 期间又改了码，丢弃旧响应
+      var info=Object.assign({code:cd},(r||{ok:false,error:"server_error"}));
+      S.codeInfo=info;
+      var box=document.getElementById("cdi"); if(box) box.innerHTML=codeInfoHtml();
+      var nm=document.getElementById("nm"); if(nm) nm.value=info.ok?(info.name||""):"";
+      var btn=document.getElementById("regbtn"); if(btn) btn.disabled=!(info.ok);
+    });
+  },
   reg:function(ev){
     ev.preventDefault();
     if(S.busy) return;
@@ -521,6 +622,11 @@ window.__np={
     var nm=(document.getElementById("nm").value||"").trim();
     var cd=(document.getElementById("cd").value||"").trim().toUpperCase();
     if(!phone||!pwd||!cd){ S.msg="请把手机号、密码、绑定码都填上"; S.msgKind="err"; render(); return; }
+    if(!S.codeInfo||S.codeInfo==="loading"||!S.codeInfo.ok||S.codeInfo.code!==cd){
+      var box=document.getElementById("cdi");
+      if(box) box.innerHTML='<div class="msg err">请先确认绑定码对应的孩子姓名，再提交。</div>';
+      return;
+    }
     S.busy=true; S.msg="正在绑定…"; S.msgKind="info"; render();
     api("/parent/register","POST",{phone:phone,password:pwd,real_name:nm,code:cd,device_id:S.did})
       .then(function(r){
@@ -529,10 +635,12 @@ window.__np={
           S.token=r.token; lsSet(LS_TOKEN,r.token);
           S.me={real_name:r.real_name||"",phone:r.phone||"",children:r.children||[]};
           S.msg=""; S.msgKind=""; S.code=""; S.bc="";
+          S.codeInfo=null; S.codeInfoCode="";
           S.view="home"; S.child="";
           S.family=null; S.invite=null;
           if((r.children||[]).length===1) S.child=r.children[0].student_key;
           render(); if(S.child){ loadReport(); loadFamily(); }
+          loadCourseware();
         }else{
           S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; render();
         }
@@ -602,7 +710,7 @@ window.__np={
   },
   leave:function(){
     if(S.busy||!S.child) return;
-    if(!confirm("确定退出这个孩子的共享？退出后需要重新绑定才能再看到成绩。")) return;
+    if(!confirm("确定退出共享？退出后需要老师重新发绑定码，才能再看到这个孩子的成绩。")) return;
     S.busy=true; S.msg="正在退出…"; S.msgKind="info"; render();
     api("/parent/remove","POST",{student_key:S.child}).then(function(r){
       S.busy=false;
@@ -637,14 +745,14 @@ window.__np={
     S.busy=true; S.msg="正在绑定…"; S.msgKind="info"; render();
     api("/parent/bind","POST",{code:cd}).then(function(r){
       S.busy=false;
-      if(r&&r.ok){ S.me.children=r.children||[]; S.bc=""; S.msg="绑定成功"; S.msgKind="ok"; render(); }
+      if(r&&r.ok){ S.me.children=r.children||[]; S.bc=""; S.msg="绑定成功"; S.msgKind="ok"; render(); loadCourseware(); }
       else{ S.msg=et((r&&r.error)||"server_error"); S.msgKind="err"; render(); }
     });
   },
   logout:function(){
     lsDel(LS_TOKEN);
     S.token=""; S.me=null; S.child=""; S.report=null; S.exam=null;
-    S.family=null; S.invite=null;
+    S.family=null; S.invite=null; S.courseware=null; S.cwLoading=false; S.cwMsg="";
     S.view="auth"; S.tab=URLCODE?"reg":"login"; S.msg=""; S.msgKind=""; render();
   }
 };
@@ -669,6 +777,17 @@ function loadFamily(){
   });
 }
 
+function loadCourseware(){
+  if(!S.token) return;
+  S.cwLoading=true; S.cwMsg=""; render();
+  api("/parent/courseware","GET").then(function(r){
+    S.cwLoading=false;
+    if(r&&r.ok){ S.courseware=r.items||[]; S.cwMsg=""; }
+    else{ S.courseware=null; S.cwMsg=et((r&&r.error)||"server_error"); }
+    if(S.view==="home") render();
+  });
+}
+
 function boot(){
   if(!S.token){ S.view="auth"; render(); return; }
   S.view="home"; S.report=null; render();
@@ -681,6 +800,7 @@ function boot(){
       }
       render();
       if(S.child){ loadReport(); loadFamily(); }
+      loadCourseware();
     }else{
       lsDel(LS_TOKEN); S.token=""; S.me=null; S.view="auth";
       S.tab = URLCODE ? "reg" : "login";

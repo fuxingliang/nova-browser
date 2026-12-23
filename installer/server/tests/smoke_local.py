@@ -144,7 +144,7 @@ def main() -> int:
         mod.ensure_tables(conn)
         first = mod.apply_migrations(conn)
         second = mod.apply_migrations(conn)
-        if first.get("applied") != list(range(1, 25)) or second.get("applied") != [] or first.get("version") != 24:
+        if first.get("applied") != list(range(1, 27)) or second.get("applied") != [] or first.get("version") != 26:
             raise RuntimeError(f"迁移基线异常: first={first} second={second}")
         from core.common import now_iso
 
@@ -238,7 +238,7 @@ def main() -> int:
             expect(status == 200, f"status={status}")
             expect(data.get("ok") is True, f"ok={data.get('ok')}")
             expect(data.get("db") is True, f"db={data.get('db')}")
-            expect(data.get("schema") == 24, f"schema={data.get('schema')}")
+            expect(data.get("schema") == 26, f"schema={data.get('schema')}")
 
         def t_version():
             status, data = http_json(port, "/version")
@@ -684,6 +684,13 @@ def main() -> int:
             one = [x for x in items if str(x.get("phone")) == "13800000009"]
             expect(len(one) == 1, f"parents={items}")
             expect(int(one[0].get("child_count") or 0) >= 1, f"child_count={one[0].get('child_count')}")
+            # 按孩子所在班级也能搜到家长账号（家长姓名不一定等于学生姓名）
+            from urllib.parse import quote
+            status, data = http_json(
+                port, f"/admin/parent/list?token=smoke-token&q={quote('高一(1)班')}")
+            expect(status == 200 and data.get("ok") is True, f"search status={status} data={data}")
+            hit = [x for x in (data.get("items") or []) if str(x.get("phone")) == "13800000009"]
+            expect(len(hit) == 1, f"按班级搜索家长失败：{data.get('items')}")
 
         def t_parent_me():
             status, data = http_json(port, f"/parent/me?token={sc['ptok']}")
@@ -953,7 +960,7 @@ def main() -> int:
             expect(status == 400, f"参数错误应 400：status={status} data={data}")
 
         def t_board_images():
-            """板书云端题图：只留最近 30 张，超出自动淘汰；支持批量删除；别人的 id 取不到。"""
+            """板书云端题图：只留最近 100 张，超出自动淘汰；支持批量删除；别人的 id 取不到。"""
             def put(i, token="tok-1", kind="shot"):
                 body = json.dumps({
                     "kind": kind, "width": 800, "height": 600,
@@ -964,16 +971,16 @@ def main() -> int:
             status, data = put(0)
             expect(status == 403 or (status == 200 and data.get("ok")), f"首次上传：{status} {data}")
             ids = []
-            for i in range(1, 32):
+            for i in range(1, 102):
                 status, data = put(i)
                 expect(status == 200 and data.get("ok") is True, f"put#{i} {status} {data}")
                 ids.append(str(data.get("id") or ""))
             status, data = http_json(port, "/nova/board/images?token=tok-1")
             items = data.get("items") or []
-            expect(status == 200 and len(items) == 30, f"应只留 30 张：{len(items)}")
-            expect(data.get("keep") == 30, f"keep 应为 30：{data.get('keep')}")
+            expect(status == 200 and len(items) == 100, f"应只留 100 张：{len(items)}")
+            expect(data.get("keep") == 100, f"keep 应为 100：{data.get('keep')}")
             expect(items[0].get("id") == ids[-1], f"最新一张应在最前：{items[0]}")
-            expect(all(ids[-30:][::-1][i] == items[i].get("id") for i in range(30)),
+            expect(all(ids[-100:][::-1][i] == items[i].get("id") for i in range(100)),
                    f"顺序应为新→旧：{[x.get('id') for x in items]}")
             # 取原图：最新一张能拿到，被淘汰的那张已经没了
             status, raw = http_raw(port, f"/nova/board/images/raw?token=tok-1&id={ids[-1]}")
@@ -985,7 +992,7 @@ def main() -> int:
             status, data = http_json(port, "/nova/board/images/delete?token=tok-1", "POST", body)
             expect(status == 200 and data.get("ok") and data.get("removed") == 2, f"删除：{status} {data}")
             status, data = http_json(port, "/nova/board/images?token=tok-1")
-            expect(len(data.get("items") or []) == 28, f"删后应为 28 张：{len(data.get('items') or [])}")
+            expect(len(data.get("items") or []) == 98, f"删后应为 98 张：{len(data.get('items') or [])}")
             status, _ = http_raw(port, f"/nova/board/images/raw?token=tok-1&id={ids[-1]}")
             expect(status == 404, f"删掉的图应 404：{status}")
             # 换一位老师：看不到别人的图
@@ -1094,6 +1101,177 @@ def main() -> int:
                 json.dumps({"code": "BADCODE1"}).encode("utf-8"),
             )
             expect(data.get("ok") is False and data.get("error") == "invalid_code", f"bad code={data}")
+
+        def t_parent_courseware():
+            """老师把课件分享给班级 → 家长能看/下载；老师更新课件后家长自动看到新版、不重复；取消分享立刻不可见。"""
+            import base64 as _b64
+            from urllib.parse import quote
+            path = "整课课件/第1课时-有理数.html"
+            payload = _b64.b64encode("<h1>家长可见的课件</h1>".encode("utf-8")).decode("ascii")
+            status, data = http_json(port, "/nova/files/put?token=tok-5", "POST", json.dumps({
+                "path": path, "content": payload, "mime": "text/html",
+                "meta": {"grade": "高一", "subject": "数学", "title": "第1课时 有理数"},
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"put status={status} data={data}")
+            fid = str(data.get("file_id") or "")
+            expect(bool(fid), f"put 应返回 file_id：{data}")
+
+            status, data = http_json(port, "/nova/files/parent_share/set?token=tok-5", "POST", json.dumps({
+                "path": path, "title": "第1课时 有理数",
+                "classes": [{"id": "c1", "name": "高一(1)班"}],
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True and data.get("count") == 1, f"share={data}")
+            status, data = http_json(port, f"/nova/files/parent_share?token=tok-5&path={quote(path)}")
+            expect(status == 200 and "高一(1)班" in (data.get("classes") or []), f"status={data}")
+
+            status, data = http_json(port, f"/parent/courseware?token={sc['ptok']}")
+            expect(status == 200 and data.get("ok") is True, f"parent list status={status} data={data}")
+            items = data.get("items") or []
+            expect(len(items) == 1 and items[0].get("title") == "第1课时 有理数", f"items={items}")
+            expect(items[0].get("viewable") is True, f"viewable={items[0]}")
+            sid = items[0].get("share_id")
+            status, raw = http_raw(port, f"/parent/courseware/raw?id={sid}&token={sc['ptok']}")
+            expect(status == 200 and "家长可见的课件" in raw.decode("utf-8", "ignore"), f"raw status={status}")
+            status, _ = http_raw(port, f"/parent/courseware/raw?id={sid}")
+            expect(status == 401, f"无 token 应 401，status={status}")
+
+            # 老师更新了同一份课件（同一个 file_id）→ 家长那边应自动变新版，且仍然只有一条
+            v2 = "<h1>家长可见的课件 v2 已更新</h1>"
+            payload2 = _b64.b64encode(v2.encode("utf-8")).decode("ascii")
+            status, data = http_json(port, "/nova/files/put?token=tok-5", "POST", json.dumps({
+                "path": path, "file_id": fid, "content": payload2, "mime": "text/html",
+                "meta": {"grade": "高一", "subject": "数学", "title": "第1课时 有理数"},
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"put v2 status={status} data={data}")
+            status, data = http_json(port, f"/nova/files/parent_share?token=tok-5&path={quote(path)}")
+            expect(status == 200 and "高一(1)班" in (data.get("classes") or []), f"更新后仍应显示已分享：{data}")
+            status, data = http_json(port, f"/parent/courseware?token={sc['ptok']}")
+            items = data.get("items") or []
+            expect(len(items) == 1, f"更新后家长端不应出现新旧两条：{items}")
+            expect(items[0].get("share_id") == sid, f"更新后 share_id 应保持不变：{items}")
+            expect(int(items[0].get("size") or 0) == len(v2.encode("utf-8")), f"size 应是新版：{items}")
+            status, raw = http_raw(port, f"/parent/courseware/raw?id={sid}&token={sc['ptok']}")
+            expect(status == 200 and "v2 已更新" in raw.decode("utf-8", "ignore"), f"raw 应是新版：{status}")
+
+            # 再分享一次同一班级：仍然只有一条（不会因为内容变了多出一条）
+            status, data = http_json(port, "/nova/files/parent_share/set?token=tok-5", "POST", json.dumps({
+                "path": path, "title": "第1课时 有理数", "classes": [{"id": "c1", "name": "高一(1)班"}],
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"re-share={data}")
+            status, data = http_json(port, f"/parent/courseware?token={sc['ptok']}")
+            expect(len(data.get("items") or []) == 1, f"重复分享仍应只有一条：{data.get('items')}")
+
+            status, data = http_json(port, "/nova/files/parent_share/set?token=tok-5", "POST", json.dumps({
+                "path": path, "classes": [],
+            }).encode("utf-8"))
+            expect(status == 200 and data.get("count") == 0, f"cancel={data}")
+            status, data = http_json(port, f"/parent/courseware?token={sc['ptok']}")
+            expect(len(data.get("items") or []) == 0, f"撤销后仍可见：{data}")
+
+        def t_shared_sync():
+            """共享到备课组的课件：老师更新内容后共享库跟着变新版；别人共享的旧版不受影响；改名同步。"""
+            import base64 as _b64
+            import hashlib as _hl
+            path = "第6章 几何图形/第1课时 测试.html"
+            v1 = "<h1>共享版 v1</h1>"
+            meta = {"grade": "七年级", "subject": "数学", "title": "第1课时 测试"}
+            status, data = http_json(port, "/nova/files/put?token=tok-5", "POST", json.dumps({
+                "path": path, "content": _b64.b64encode(v1.encode("utf-8")).decode("ascii"),
+                "mime": "text/html", "meta": meta,
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"put v1={status} {data}")
+            fid = str(data.get("file_id") or "")
+            sha1 = _hl.sha256(v1.encode("utf-8")).hexdigest()
+            expect(data.get("sha256") == sha1, f"sha1={data.get('sha256')}")
+
+            status, data = http_json(port, "/nova/files/share?token=tok-5", "POST", json.dumps({
+                "path": path, "scope": "group", "folder": "第6章 几何图形",
+                "grade": "七年级", "subject": "数学",
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"share v1={status} {data}")
+            sid1 = str(data.get("shared_id") or "")
+            expect(bool(sid1) and data.get("deduped") is False, f"share v1={data}")
+
+            def shared_items(token="tok-5"):
+                st, d = http_json(port, f"/nova/files/shared?token={token}")
+                expect(st == 200 and d.get("ok") is True, f"shared list={st} {d}")
+                return d.get("items") or []
+
+            items = [x for x in shared_items() if x.get("shared_id") == sid1]
+            expect(len(items) == 1 and items[0].get("sha256") == sha1 and items[0].get("mine") is True,
+                   f"shared list v1={items}")
+
+            # 老师改了课件（同一 file_id）→ 共享库只剩新版，旧版没人共享自动下掉
+            v2 = "<h1>共享版 v2 已更新</h1>"
+            status, data = http_json(port, "/nova/files/put?token=tok-5", "POST", json.dumps({
+                "path": path, "file_id": fid,
+                "content": _b64.b64encode(v2.encode("utf-8")).decode("ascii"),
+                "mime": "text/html", "meta": meta,
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"put v2={status} {data}")
+            sha2 = _hl.sha256(v2.encode("utf-8")).hexdigest()
+            items = shared_items()
+            mine_new = [x for x in items if x.get("mine") is True and x.get("name") == "第1课时 测试.html"]
+            expect(len(mine_new) == 1 and mine_new[0].get("sha256") == sha2,
+                   f"更新后我的共享应指向 v2：{items}")
+            expect(all(x.get("shared_id") != sid1 for x in items), f"旧的共享记录应下掉：{items}")
+            sid2 = str(mine_new[0].get("shared_id") or "")
+            status, raw = http_raw(port, f"/nova/files/shared/raw?token=tok-5&shared_id={sid2}")
+            expect(status == 200 and "v2 已更新" in raw.decode("utf-8", "ignore"), f"raw status={status}")
+
+            # 另一位老师也共享了同内容（去重合并）：我更新只迁我自己那份，别人的旧版保留
+            other_path = "外校资料/第1课时 测试.html"
+            status, data = http_json(port, "/nova/files/put?token=tok-6", "POST", json.dumps({
+                "path": other_path, "content": _b64.b64encode(v2.encode("utf-8")).decode("ascii"),
+                "mime": "text/html", "meta": meta,
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"tok-6 put={status} {data}")
+            other_fid = str(data.get("file_id") or "")
+            status, data = http_json(port, "/nova/files/share?token=tok-6", "POST", json.dumps({
+                "path": other_path, "scope": "group", "grade": "七年级", "subject": "数学",
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("deduped") is True and data.get("shared_id") == sid2,
+                   f"同内容应合并到同一条共享：{data}")
+
+            v3 = "<h1>共享版 v3 最新</h1>"
+            status, data = http_json(port, "/nova/files/put?token=tok-5", "POST", json.dumps({
+                "path": path, "file_id": fid,
+                "content": _b64.b64encode(v3.encode("utf-8")).decode("ascii"),
+                "mime": "text/html", "meta": meta,
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"put v3={status} {data}")
+            sha3 = _hl.sha256(v3.encode("utf-8")).hexdigest()
+            items = shared_items()
+            old_row = [x for x in items if x.get("shared_id") == sid2]
+            new_row = [x for x in items if x.get("mine") is True and x.get("sha256") == sha3]
+            expect(len(old_row) == 1 and old_row[0].get("mine") is False
+                   and old_row[0].get("sharers") == 1, f"别人共享的旧版应保留：{items}")
+            expect(len(new_row) == 1 and new_row[0].get("sharers") == 1, f"我应指向新版：{items}")
+            sid3 = str(new_row[0].get("shared_id") or "")
+
+            # 改名 / 移动：共享库里的文件名与所在文件夹跟着变
+            moved = "第6章 几何图形/改名后的课件.html"
+            status, data = http_json(port, "/nova/files/move?token=tok-5", "POST", json.dumps({
+                "file_id": fid, "to_path": moved,
+            }, ensure_ascii=False).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"move={status} {data}")
+            items = shared_items()
+            hit = [x for x in items if x.get("shared_id") == sid3]
+            expect(len(hit) == 1 and hit[0].get("name") == "改名后的课件.html",
+                   f"改名后共享库文件名应同步：{hit}")
+            expect((hit[0].get("meta") or {}).get("folder") == "第6章 几何图形",
+                   f"改名后共享库文件夹应同步：{hit[0].get('meta')}")
+
+            # 清理
+            http_json(port, "/nova/files/share/revoke?token=tok-5", "POST",
+                      json.dumps({"shared_id": sid3}).encode("utf-8"))
+            http_json(port, "/nova/files/share/revoke?token=tok-6", "POST",
+                      json.dumps({"shared_id": sid2}).encode("utf-8"))
+            http_json(port, "/nova/files/delete?token=tok-5", "POST",
+                      json.dumps({"file_id": fid}).encode("utf-8"))
+            if other_fid:
+                http_json(port, "/nova/files/delete?token=tok-6", "POST",
+                          json.dumps({"file_id": other_fid}).encode("utf-8"))
 
         def t_parent_family_invite():
             """家人共享：老师发码 1 人 + 家长最多邀请 2 人，每生上限 3 个账号。"""
@@ -1969,6 +2147,14 @@ def main() -> int:
             parts.append(f"--{b}--\r\n".encode("utf-8"))
             return b"".join(parts), f"multipart/form-data; boundary={b}"
 
+        def _relay_text_multipart(text: str):
+            b = "----novasmoke"
+            body = (
+                f"--{b}\r\nContent-Disposition: form-data; name=\"text\"\r\n\r\n{text}\r\n"
+                f"--{b}--\r\n"
+            ).encode("utf-8")
+            return body, f"multipart/form-data; boundary={b}"
+
         def t_exam_relay_open_requires_token():
             status, data = http_json(port, "/relay/open", "POST",
                                      json.dumps({"snapshot": {}}).encode("utf-8"))
@@ -2098,6 +2284,35 @@ def main() -> int:
             status, data = http_json(port, f"/relay/{key}/close?token=tok-1", "POST", b"{}")
             expect(status == 200 and data.get("ok") is True, f"close={data}")
 
+        def t_agent_photo_relay_roundtrip():
+            lan = "http://192.168.1.9:8787/agentphoto?t=abc123"
+            status, data = http_json(port, "/relay/open?token=tok-1", "POST",
+                                     json.dumps({"snapshot": {"kind": "agentphoto"}, "lan": lan}).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+            expect(status == 200 and data.get("ok") is True, f"open status={status} data={data}")
+            key = str(data.get("key") or "")
+            status, page = http_raw(port, f"/api/r/{key}")
+            expect(status == 200 and "Nova 助手拍照".encode("utf-8") in page
+                   and "手机打字 → 电脑输入框".encode("utf-8") in page,
+                   f"助手拍照外网页缺少手机打字卡片：{status}")
+            body, ct = _relay_text_multipart("老师好，请把这道题改成变式题")
+            status, data = http_json(port, f"/relay/{key}/ingest", "POST", body,
+                                     headers={"Content-Type": ct})
+            expect(status == 200 and bool(data.get("id")), f"text ingest status={status} data={data}")
+            iid = str(data.get("id"))
+            status, got = http_json(port, f"/relay/{key}/pull?token=tok-1")
+            items = got.get("items") or []
+            expect(status == 200 and len(items) == 1 and items[0].get("kind") == "text", f"pull={got}")
+            expect(base64.b64decode(items[0].get("data_b64") or "").decode("utf-8") == "老师好，请把这道题改成变式题",
+                   "手机文字内容不一致")
+            status, data = http_json(port, f"/relay/{key}/ack?token=tok-1", "POST",
+                                     json.dumps({"results": [{"id": iid, "seq": 1}]}).encode("utf-8"))
+            expect(status == 200 and data.get("ok") is True, f"ack={data}")
+            status, st = http_json(port, f"/relay/{key}/state")
+            rec = (st.get("items") or {}).get(iid) or {}
+            expect(rec.get("accepted") is True and rec.get("kind") == "text", f"state={st}")
+            http_json(port, f"/relay/{key}/close?token=tok-1", "POST", b"{}")
+
         def t_client_log():
             body = json.dumps({"event": "tap_login", "key": 1, "p": 11, "w": 8}).encode("utf-8")
             status, data = http_json(port, "/client/log", "POST", body)
@@ -2151,6 +2366,8 @@ def main() -> int:
         check("GET /parent/me", t_parent_me)
         check("GET /parent/report", t_parent_report)
         check("POST /parent/bind", t_parent_bind)
+        check("POST/GET /nova/files/parent_share + /parent/courseware（课件分享给家长）", t_parent_courseware)
+        check("POST/GET /nova/files/share + /nova/files/shared（共享到备课组随修改同步）", t_shared_sync)
         check("GET /parent/family + POST /parent/invite|remove（每生 3 个账号）", t_parent_family_invite)
         check("GET /nova/scores/exam_detail（班级/逐题/建议）", t_scores_exam_detail)
         check("GET /nova/scores/history（历次对比）", t_scores_history)
@@ -2159,7 +2376,7 @@ def main() -> int:
         check("GET/POST /nova/org/roles（成绩职务）", t_org_roles)
         check("GET/POST /nova/org/class_teachers（班级任课/班主任）", t_class_teachers)
         check("POST/GET /nova/files/*（云端资料：上下载/列表/越权）", t_files)
-        check("POST/GET /nova/board/images/*（板书云端题图只留 30 张，可批量删除）", t_board_images)
+        check("POST/GET /nova/board/images/*（板书云端题图只留 100 张，可批量删除）", t_board_images)
         check("POST/GET /nova/board/questions/*（板书云端习题只留 30 道，可批量删除）", t_board_questions)
         check("POST/GET /nova/exam/archive/*（批改图存档 + 家长取图）", t_exam_archive)
         check("GET/POST /cloud/backup", t_cloud_backup)
@@ -2167,6 +2384,7 @@ def main() -> int:
         check("POST /relay/open (no token)", t_exam_relay_open_requires_token)
         check("POST /relay/*（注册→上传→拉取→确认→关闭）", t_exam_relay_roundtrip)
         check("POST /relay/*（拍题：跨网专用页 + 上传/拉取/确认）", t_lesson_relay_roundtrip)
+        check("POST /relay/*（助手拍照：外网页含手机打字 + 文本条目）", t_agent_photo_relay_roundtrip)
         check("POST /auth/qr/create + poll pending", t_qr_create_poll)
         check("POST /auth/qr/confirm + poll confirmed", t_qr_confirm_and_poll)
         check("GET /recordings/list (no token)", t_rec_no_token)

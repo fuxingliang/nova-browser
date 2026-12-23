@@ -25,7 +25,7 @@ import features.auth
 from core.common import now_iso
 from core.routes import route
 
-_KEEP = 30                                  # 每人保留张数（老师反馈 10 张不够用，扩到 30 张）
+_KEEP = 100                                 # 每人保留张数（30 张一学期不够用，扩到 100 张）
 _MAX_ONE = 4 * 1024 * 1024                  # 单张上限
 _KINDS = ("photo", "shot")                  # photo = 手机拍照，shot = 电脑截图 / 粘贴
 

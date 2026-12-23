@@ -1059,6 +1059,47 @@ def _nova_pending_bind_code(conn: sqlite3.Connection, key: object, user_no: int)
     return None
 
 
+def _nova_roster_student_lookup(conn: sqlite3.Connection, user_no: int, org: str,
+                                student_key: str) -> dict | None:
+    """在自己上传的班级名册里找 student_key 对应的学生。
+
+    用于「缺考 / 还没上传过成绩」的学生：名册里有这个人，老师就该能给他发家长码。
+    返回 {student_key, no, name, class_name, class_id, grade}；找不到返回 None。
+    """
+    try:
+        row = conn.execute("SELECT payload FROM class_rosters WHERE user_no=?", (int(user_no),)).fetchone()
+        if not row:
+            return None
+        data = json.loads(str(row[0] or "") or "{}")
+        classes = data.get("classes") if isinstance(data, dict) else None
+        if not isinstance(classes, list):
+            return None
+        for c in classes:
+            if not isinstance(c, dict):
+                continue
+            cid = str(c.get("id") or "").strip()
+            cname = str(c.get("name") or "").strip()
+            if not cid and not cname:
+                continue
+            grade = _nova_grade_of_class(conn, org, cid, cname)
+            for s in (c.get("students") or []):
+                if not isinstance(s, dict):
+                    continue
+                no = str(s.get("no") or "").strip()[:32]
+                name = str(s.get("name") or "").strip()[:40]
+                if not no and not name:
+                    continue
+                canon = _nova_org_student_key(org, grade, cid, cname, no, name)
+                if canon == str(student_key or ""):
+                    return {
+                        "student_key": canon, "no": no, "name": name,
+                        "class_name": cname, "class_id": cid, "grade": grade,
+                    }
+        return None
+    except Exception:
+        return None
+
+
 def _nova_can_issue_code(conn: sqlite3.Connection, user_no: int, org: str, student_key: str) -> bool:
     """能否给这个学生发码：本班任课/班主任、年级或校级教务、学校管理员。
 
@@ -1171,8 +1212,28 @@ def nova_scores_bindcode(db_path: str, token: object, payload: object, ip: objec
                     "SELECT no, name, class_name FROM nova_org_students WHERE student_key=? LIMIT 1",
                     (key,),
                 ).fetchone()
-            if org_row and _nova_can_issue_code(conn, int(user_no), org, key):
+            if org_row and (_nova_can_issue_code(conn, int(user_no), org, key)
+                            or _nova_roster_student_lookup(conn, int(user_no), org, key)):
                 row = org_row
+        if not row:
+            # 缺考 / 没上传过成绩的学生：自己上传的名册里有这个人，就按名册补一条校级身份再发码
+            own = _nova_roster_student_lookup(conn, int(user_no), org, key)
+            if own:
+                t = now_iso()
+                conn.execute(
+                    "INSERT OR IGNORE INTO nova_org_students(org_code, student_key, class_id, grade, "
+                    "class_name, no, name, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
+                    (org, own["student_key"], own["class_id"], own["grade"],
+                     own["class_name"], own["no"], own["name"], t, t),
+                )
+                conn.execute(
+                    "UPDATE nova_org_students SET class_id=?, grade=?, class_name=?, no=?, name=?, updated_at=? "
+                    "WHERE org_code=? AND student_key=?",
+                    (own["class_id"], own["grade"], own["class_name"], own["no"], own["name"], t,
+                     org, own["student_key"]),
+                )
+                conn.commit()
+                row = (own["no"], own["name"], own["class_name"])
         if not row:
             return {"ok": False, "error": "unknown_student"}
         # 每个学生最多 3 个可查看账号（老师发的码 + 家长邀请合计）：满了就不再发新码
@@ -1785,8 +1846,9 @@ def _nova_student_parent_count(conn: sqlite3.Connection, student_key: object) ->
     return int((cur.fetchone() or [0])[0] or 0)
 
 
-def _nova_parent_members(conn: sqlite3.Connection, student_key: str, me_user_no: int) -> list:
-    """某个学生的家人列表（手机号脱敏；标出「我」和「我邀请的人」）。"""
+def _nova_parent_members(conn: sqlite3.Connection, student_key: str, me_user_no: int,
+                         mask: bool = True) -> list:
+    """某个学生的家人列表（默认手机号脱敏；老师端传 mask=False 显示完整号码）。"""
     keys = _nova_key_set(conn, str(student_key or "")) or [str(student_key or "")]
     marks = ",".join(["?"] * len(keys))
     cur = conn.execute(
@@ -1805,7 +1867,7 @@ def _nova_parent_members(conn: sqlite3.Connection, student_key: str, me_user_no:
         out.append({
             "user_no": uid,
             "name": str(r[1] or ""),
-            "phone_masked": _nova_masked_phone(r[2]),
+            "phone_masked": (_nova_masked_phone(r[2]) if mask else str(r[2] or "").strip()),
             "created_at": str(r[3] or ""),
             "is_me": uid == me,
             "invited_by_me": inv != 0 and inv == me,
@@ -1814,8 +1876,9 @@ def _nova_parent_members(conn: sqlite3.Connection, student_key: str, me_user_no:
     return out
 
 
-def _nova_family_payload(conn: sqlite3.Connection, student_key: str, me_user_no: int) -> dict:
-    members = _nova_parent_members(conn, student_key, me_user_no)
+def _nova_family_payload(conn: sqlite3.Connection, student_key: str, me_user_no: int,
+                         mask: bool = True) -> dict:
+    members = _nova_parent_members(conn, student_key, me_user_no, mask)
     used = len(members)
     limit = _NOVA_MAX_PARENTS_PER_STUDENT
     return {
@@ -1850,6 +1913,57 @@ def _nova_children_of(conn: sqlite3.Connection, parent_user_no: int) -> list:
         out.append({"student_key": str(r[0] or ""), "name": str(r[1] or ""), "no": str(r[2] or ""),
                     "class_name": str(r[3] or ""), "updated_at": str(r[4] or "")})
     return out
+
+
+def _nova_code_preview(conn: sqlite3.Connection, code: object) -> dict:
+    """绑定码预览（不消费）：这个码会绑定到哪个学生。
+
+    家长注册前用它确认「将绑定：2605班 42号 杨心语」，拿错码时当场能发现。
+    只查未使用、未作废、未过期的码；不返回任何联系方式。
+    """
+    cd = str(code or "").strip().upper()
+    if not cd:
+        return {"ok": False, "error": "invalid_code"}
+    row = conn.execute(
+        "SELECT student_key, expires_at, used_at, revoked FROM nova_bind_codes WHERE code_hash=?",
+        (_nova_code_hash(cd),),
+    ).fetchone()
+    if not row:
+        return {"ok": False, "error": "invalid_code"}
+    student_key, exp_s, used_at, revoked = row
+    if int(revoked or 0) != 0:
+        return {"ok": False, "error": "code_revoked"}
+    if str(used_at or "").strip():
+        return {"ok": False, "error": "code_used"}
+    dt = _parse_iso(str(exp_s or ""))
+    if dt is None:
+        return {"ok": False, "error": "invalid_code"}
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    if dt <= datetime.now(timezone.utc):
+        return {"ok": False, "error": "code_expired"}
+    key = str(student_key or "").strip()
+    srow = conn.execute(
+        "SELECT COALESCE(name,''), COALESCE(no,''), COALESCE(class_name,'') "
+        "FROM nova_org_students WHERE student_key=? LIMIT 1",
+        (key,),
+    ).fetchone()
+    if not srow:
+        srow = conn.execute(
+            "SELECT COALESCE(name,''), COALESCE(no,''), COALESCE(class_name,'') "
+            "FROM nova_students WHERE student_key=? LIMIT 1",
+            (key,),
+        ).fetchone()
+    if not srow or not str(srow[0] or "").strip():
+        return {"ok": False, "error": "unknown_student"}
+    return {
+        "ok": True,
+        "student_key": key,
+        "name": str(srow[0] or "").strip(),
+        "no": str(srow[1] or "").strip(),
+        "class_name": str(srow[2] or "").strip(),
+        "expires_at": str(exp_s or ""),
+    }
 
 
 def _nova_redeem_code(conn: sqlite3.Connection, code: object, parent_user_no: int) -> dict:
@@ -2063,8 +2177,12 @@ def nova_parent_remove(db_path: str, token: object, student_key: object, parent_
             "DELETE FROM nova_parent_students WHERE parent_user_no=? AND student_key=?",
             (int(target), key),
         )
-        _audit_append(conn, f"user:{me}", ip_s, "parent_remove",
-                      {"student_key": key, "target": int(target)})
+        if target == me:
+            # 家长自己退出共享：和目标被移除区分开，审计里一眼能看出来
+            _audit_append(conn, f"user:{me}", ip_s, "parent_leave", {"student_key": key})
+        else:
+            _audit_append(conn, f"user:{me}", ip_s, "parent_remove",
+                          {"student_key": key, "target": int(target)})
         conn.commit()
         if target == me:
             return {"ok": True, "left": True, "children": _nova_children_of(conn, me)}
@@ -2093,7 +2211,7 @@ def _nova_teacher_student_ok(conn: sqlite3.Connection, user_no: int, student_key
 
 
 def nova_scores_family(db_path: str, token: object, student_key: object) -> dict:
-    """老师查看某个学生已绑定的家长（手机号脱敏，可逐个移除）。"""
+    """老师查看某个学生已绑定的家长（管理端显示完整手机号，可逐个移除）。"""
     conn = sqlite3.connect(db_path)
     try:
         _ensure_tables(conn)
@@ -2105,7 +2223,7 @@ def nova_scores_family(db_path: str, token: object, student_key: object) -> dict
             return {"ok": False, "error": "missing_student"}
         if not _nova_teacher_student_ok(conn, int(user_no), key):
             return {"ok": False, "error": "unknown_student"}
-        out = _nova_family_payload(conn, key, 0)
+        out = _nova_family_payload(conn, key, 0, mask=False)
         out["teacher_view"] = True
         return out
     except Exception as e:
@@ -2140,7 +2258,7 @@ def nova_scores_unbind(db_path: str, token: object, student_key: object, parent_
         _audit_append(conn, f"user:{user_no}", ip_s, "teacher_unbind",
                       {"student_key": key, "target": int(target)})
         conn.commit()
-        out = _nova_family_payload(conn, key, 0)
+        out = _nova_family_payload(conn, key, 0, mask=False)
         out["teacher_view"] = True
         return out
     except Exception as e:
@@ -2275,6 +2393,22 @@ def nova_parent_report(db_path: str, token: object, child_key: object, ip: objec
         suggestions = _nova_suggest(asc[-1]["rate"] if asc else 0, worst, trend, False)
         _audit_append(conn, f"user:{user_no}", str(ip or ""), "parent_report",
                       {"student_key": child, "exams": len(exams)})
+        # 记一笔家长查看：老师端据此统计「哪些学生成绩已看 / 未看」
+        t_view = now_iso()
+        rowv = conn.execute(
+            "SELECT COALESCE(views,0) FROM nova_parent_views WHERE parent_user_no=? AND student_key=?",
+            (int(user_no), child),
+        ).fetchone()
+        if rowv:
+            conn.execute(
+                "UPDATE nova_parent_views SET last_at=?, views=? WHERE parent_user_no=? AND student_key=?",
+                (t_view, int(rowv[0] or 0) + 1, int(user_no), child),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO nova_parent_views(parent_user_no, student_key, last_at, views) VALUES(?,?,?,1)",
+                (int(user_no), child, t_view),
+            )
         conn.commit()
         return {
             "ok": True,
@@ -3289,8 +3423,18 @@ def admin_parent_list(db_path: str, auth: dict | None, org_code: object = "", q:
             where.append("EXISTS (SELECT 1 FROM nova_parent_students ps WHERE ps.parent_user_no=u.user_no AND ps.org_code=?)")
             args.append(org)
         if kw:
-            where.append("(u.phone LIKE ? OR COALESCE(u.real_name,'') LIKE ?)")
-            args += [f"%{kw}%", f"%{kw}%"]
+            like = f"%{kw}%"
+            # 除了家长本人，也能按孩子的姓名 / 学号 / 班级搜到账号
+            where.append(
+                "(u.phone LIKE ? OR COALESCE(u.real_name,'') LIKE ? OR EXISTS ("
+                "SELECT 1 FROM nova_parent_students ps "
+                "LEFT JOIN nova_org_students os ON os.student_key=ps.student_key "
+                "LEFT JOIN nova_students ns ON ns.student_key=ps.student_key "
+                "WHERE ps.parent_user_no=u.user_no AND ("
+                "COALESCE(os.name,'') LIKE ? OR COALESCE(ns.name,'') LIKE ? OR "
+                "COALESCE(os.no,'') LIKE ? OR COALESCE(os.class_name,'') LIKE ?)))"
+            )
+            args += [like, like, like, like, like, like]
         rows = conn.execute(
             "SELECT u.user_no, COALESCE(u.phone,''), COALESCE(u.real_name,''), COALESCE(u.status,'active'), "
             "COALESCE(u.created_at,'') FROM users u WHERE " + " AND ".join(where) +
@@ -3574,7 +3718,7 @@ def nova_parent_overview(db_path: str, token: object) -> dict:
 
         now = datetime.now(timezone.utc)
         classes = []
-        t_students = t_bound = t_pending = 0
+        flat: list[tuple[dict, set[str]]] = []
         for c in raw:
             if not isinstance(c, dict):
                 continue
@@ -3584,8 +3728,6 @@ def nova_parent_overview(db_path: str, token: object) -> dict:
                 continue
             grade = _nova_grade_of_class(conn, org, cid, cname) or fallback_grade
             students = []
-            bound = 0
-            pending_total = 0
             for s in (c.get("students") or []):
                 if not isinstance(s, dict):
                     continue
@@ -3595,37 +3737,93 @@ def nova_parent_overview(db_path: str, token: object) -> dict:
                     continue
                 canon = _nova_org_student_key(org, grade, cid, cname, no, name)
                 local = _nova_student_key(uid, cid, no, name)
-                keys = set(_nova_key_set(conn, canon)) | {canon, local}
-                keys = {k for k in keys if k}
-                marks = ",".join(["?"] * len(keys))
-                parents = int((conn.execute(
-                    f"SELECT COUNT(DISTINCT parent_user_no) FROM nova_parent_students "
-                    f"WHERE student_key IN ({marks})", tuple(keys),
-                ).fetchone() or [0])[0] or 0)
-                pending = 0
-                for (exp,) in conn.execute(
-                    f"SELECT COALESCE(expires_at,'') FROM nova_bind_codes "
-                    f"WHERE used_at='' AND revoked=0 AND student_key IN ({marks})", tuple(keys),
-                ).fetchall() or []:
-                    dt = _parse_iso(str(exp or ""))
-                    if dt is not None and (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)) > now:
-                        pending += 1
-                if parents > 0:
-                    bound += 1
-                pending_total += pending
-                students.append({
+                keys = {k for k in (set(_nova_key_set(conn, canon)) | {canon, local}) if k}
+                stu = {
                     "student_key": canon, "local_key": local,
                     "no": no, "name": name, "class_name": cname,
-                    "parents": parents, "pending_codes": pending,
-                })
+                    "parents": 0, "pending_codes": 0,
+                    "pending_code": "", "pending_expires_at": "",
+                    "last_view_at": "", "views": 0,
+                }
+                students.append(stu)
+                flat.append((stu, keys))
             if not students:
                 continue
             classes.append({
                 "class_id": cid, "class_name": cname, "grade": grade,
-                "total": len(students), "bound": bound, "unbound": len(students) - bound,
-                "pending": pending_total, "students": students,
+                "total": 0, "bound": 0, "unbound": 0, "pending": 0,
+                "students": students,
             })
-            t_students += len(students)
+
+        # 绑定 / 待用码 / 查看：按校级 key 归并后各查一次（10 个班也是常数级查询）
+        key_map: dict[str, str] = {}
+        for stu, keys in flat:
+            for k in keys:
+                key_map.setdefault(k, stu["student_key"])
+        parents_by: dict[str, set[int]] = {}
+        codes_by: dict[str, tuple[str, str]] = {}
+        views_by: dict[str, tuple[str, int]] = {}
+        if key_map:
+            all_keys = list(key_map.keys())
+            # 分批查：10 个班 ≈ 上千个 key，避免 SQLite 的变量个数上限
+            for start in range(0, len(all_keys), 400):
+                part = all_keys[start:start + 400]
+                marks = ",".join(["?"] * len(part))
+                keys_arg = tuple(part)
+                for sk, pn in conn.execute(
+                    f"SELECT student_key, parent_user_no FROM nova_parent_students "
+                    f"WHERE student_key IN ({marks})", keys_arg,
+                ).fetchall() or []:
+                    canon = key_map.get(str(sk or ""))
+                    if canon:
+                        parents_by.setdefault(canon, set()).add(int(pn or 0))
+                for sk, code0, exp0 in conn.execute(
+                    f"SELECT student_key, COALESCE(code,''), COALESCE(expires_at,'') FROM nova_bind_codes "
+                    f"WHERE used_at='' AND revoked=0 AND student_key IN ({marks}) ORDER BY created_at DESC",
+                    keys_arg,
+                ).fetchall() or []:
+                    canon = key_map.get(str(sk or ""))
+                    if not canon or canon in codes_by:
+                        continue
+                    dt = _parse_iso(str(exp0 or ""))
+                    if dt is not None and (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)) > now:
+                        codes_by[canon] = (str(code0 or ""), str(exp0 or ""))
+                for sk, last0, cnt0 in conn.execute(
+                    f"SELECT student_key, COALESCE(MAX(last_at),''), COALESCE(SUM(views),0) "
+                    f"FROM nova_parent_views WHERE student_key IN ({marks}) GROUP BY student_key",
+                    keys_arg,
+                ).fetchall() or []:
+                    canon = key_map.get(str(sk or ""))
+                    if not canon:
+                        continue
+                    prev = views_by.get(canon)
+                    if prev is None or str(last0 or "") > prev[0]:
+                        views_by[canon] = (str(last0 or ""), int(cnt0 or 0))
+
+        t_students = t_bound = t_pending = 0
+        for c in classes:
+            bound = pending_total = 0
+            for stu in c["students"]:
+                canon = stu["student_key"]
+                parents = len(parents_by.get(canon) or ())
+                stu["parents"] = parents
+                code0, exp0 = codes_by.get(canon, ("", ""))
+                stu["pending_codes"] = 1 if code0 else 0
+                stu["pending_code"] = code0
+                stu["pending_expires_at"] = exp0
+                last0, cnt0 = views_by.get(canon, ("", 0))
+                stu["last_view_at"] = last0
+                stu["views"] = cnt0
+                if parents > 0:
+                    bound += 1
+                if code0:
+                    pending_total += 1
+            n = len(c["students"])
+            c["total"] = n
+            c["bound"] = bound
+            c["unbound"] = n - bound
+            c["pending"] = pending_total
+            t_students += n
             t_bound += bound
             t_pending += pending_total
 
@@ -3654,6 +3852,82 @@ def nova_parent_overview(db_path: str, token: object) -> dict:
 @route("GET", "/nova/scores/bindings")
 def handle_nova_scores_bindings(h, q, payload=None):
     h._send_result(nova_scores_bindings(
+        h.server.db_path, h._bearer_token(q) or (q.get("token") or [""])[0], (q.get("exam_id") or [""])[0],
+    ))
+
+
+def nova_scores_parent_views(db_path: str, token: object, exam_id: object) -> dict:
+    """老师侧：某场次每个学生的「家长已看 / 未看」统计。
+
+    判定口径：本次成绩上传（nova_exams.updated_at）之后，是否有任意一位绑定家长
+    打开过这个孩子的成绩页（/parent/report）。重新上传成绩后自动重置为未看。
+    """
+    conn = sqlite3.connect(db_path)
+    try:
+        _ensure_tables(conn)
+        user_no, err = _campus_guard(conn, str(token or ""), _NOVA_SCORE_FEATURE)
+        if err:
+            return err
+        eid = str(exam_id or "").strip()
+        if not eid:
+            return {"ok": False, "error": "missing_exam"}
+        row = conn.execute(
+            "SELECT COALESCE(updated_at,'') FROM nova_exams WHERE user_no=? AND exam_id=?",
+            (int(user_no), eid),
+        ).fetchone()
+        updated = str((row or [""])[0] or "")
+        cur = conn.execute(
+            "SELECT COALESCE(org_student_key,''), student_key, COALESCE(no,''), COALESCE(name,''), COALESCE(class_name,'') "
+            "FROM nova_scores WHERE user_no=? AND exam_id=? ORDER BY class_name ASC, no ASC",
+            (int(user_no), eid),
+        )
+        items = []
+        key_to_canon: dict[str, str] = {}
+        for r in (cur.fetchall() or []):
+            canon = str(r[0] or "").strip() or str(r[1] or "").strip()
+            if not canon:
+                continue
+            items.append({
+                "student_key": canon,
+                "no": str(r[2] or ""),
+                "name": str(r[3] or ""),
+                "class_name": str(r[4] or ""),
+            })
+            for k in (_nova_key_set(conn, canon) or [canon]):
+                key_to_canon[k] = canon
+        stats: dict[str, tuple[str, int]] = {}
+        if key_to_canon:
+            keys = list(key_to_canon.keys())
+            marks = ",".join(["?"] * len(keys))
+            cur = conn.execute(
+                f"SELECT student_key, MAX(last_at), SUM(views) FROM nova_parent_views "
+                f"WHERE student_key IN ({marks}) GROUP BY student_key",
+                tuple(keys),
+            )
+            for r in (cur.fetchall() or []):
+                canon = key_to_canon.get(str(r[0] or ""))
+                if not canon:
+                    continue
+                last = str(r[1] or "")
+                prev = stats.get(canon)
+                if prev is None or last > prev[0]:
+                    stats[canon] = (last, int(r[2] or 0))
+        out = []
+        for it in items:
+            last, cnt = stats.get(it["student_key"], ("", 0))
+            viewed = bool(last) and (not updated or last >= updated)
+            out.append({**it, "last_view_at": last, "views": cnt, "viewed": viewed})
+        return {"ok": True, "exam_id": eid, "updated_at": updated, "items": out}
+    except Exception as e:
+        traceback.print_exc()
+        return {"ok": False, "error": "server_error", "detail": str(e)[:200]}
+    finally:
+        conn.close()
+
+
+@route("GET", "/nova/scores/parent_views")
+def handle_nova_scores_parent_views(h, q, payload=None):
+    h._send_result(nova_scores_parent_views(
         h.server.db_path, h._bearer_token(q) or (q.get("token") or [""])[0], (q.get("exam_id") or [""])[0],
     ))
 
@@ -3729,6 +4003,27 @@ def handle_nova_parent_me(h, q, payload=None):
 @route("GET", "/parent/children")
 def handle_nova_parent_children(h, q, payload=None):
     h._send_result(nova_parent_children_api(h.server.db_path, h._bearer_token(q) or (q.get("token") or [""])[0]))
+
+
+@route("GET", "/parent/code_info")
+def handle_nova_parent_code_info(h, q, payload=None):
+    h._send_result(nova_parent_code_info(
+        h.server.db_path,
+        (q.get("c") or [""])[0],
+    ))
+
+
+def nova_parent_code_info(db_path: str, code: object) -> dict:
+    """家长注册前预览绑定码对应的学生（只读、不消费码）。"""
+    conn = sqlite3.connect(db_path)
+    try:
+        _ensure_tables(conn)
+        return _nova_code_preview(conn, code)
+    except Exception as e:
+        traceback.print_exc()
+        return {"ok": False, "error": "server_error", "detail": str(e)[:200]}
+    finally:
+        conn.close()
 
 
 @route("GET", "/parent/report")

@@ -245,6 +245,7 @@ def state_public(h, key: str) -> None:
     items = {}
     for iid, it in (st.get("items") or {}).items():
         items[iid] = {
+            "kind": it.get("kind") or "file",
             "page_no": it.get("page_no") or 1,
             "student_no": it.get("student_no") or "",
             "student_name": it.get("student_name") or "",
@@ -270,6 +271,13 @@ def ingest(h, key: str) -> None:
     raw = getattr(h, "_raw_body", b"") or b""
     ct = str(h.headers.get("Content-Type") or "")
     fields, data, _fn = _parse_multipart(ct, raw)
+    kind = "file"
+    if not data:
+        # 课件助手「手机打字 → 电脑输入框」：没有文件时把 text 字段存成纯文本条目（kind=text）
+        text = str(fields.get("text") or "").replace("\r\n", "\n").strip()
+        if text:
+            data = text[:4000].encode("utf-8")
+            kind = "text"
     if not data:
         h._send_json(400, {"ok": False, "error": "missing_file"})
         return
@@ -305,6 +313,7 @@ def ingest(h, key: str) -> None:
         items[iid] = {
             "id": iid,
             "created": time.time(),
+            "kind": kind,
             "student_no": str(fields.get("student_no") or "").strip(),
             "student_name": str(fields.get("student_name") or "").strip(),
             "class_id": str(fields.get("class_id") or "").strip(),
@@ -355,6 +364,7 @@ def pull(h, q, key: str) -> None:
 
             out.append({
                 "id": iid,
+                "kind": it.get("kind") or "file",
                 "student_no": it.get("student_no") or "",
                 "student_name": it.get("student_name") or "",
                 "class_id": it.get("class_id") or "",
@@ -516,7 +526,7 @@ _LESSON_PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
-<title>Nova 拍题（外网）</title>
+<title>__TITLE__</title>
 <style>
 :root{--bg:#f2f4f8;--card:#fff;--fg:#18202f;--muted:#6b7280;--line:#e5e8ef;--pri:#1d4ed8;--ok:#0b7a45;--bad:#b91c1c;--soft:#eef2f9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -536,10 +546,14 @@ body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacS
 .msg.info{background:#eef4ff;color:#1e40af}
 .pv{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}
 .pv img{display:block;width:100%;max-height:52vh;object-fit:contain;background:#fff}
+.lbl{font-size:13.5px;font-weight:650;color:#334155}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe;font-size:16px;font-weight:600;font-family:inherit;color:#334155}
+.txt{width:100%;min-height:88px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:#fbfcfe;color:var(--fg);resize:vertical}
 .foot{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 6px;line-height:1.7}
 </style></head><body>
 <div class="wrap">
-  <div class="hd"><h1>Nova 拍题</h1><div class="sub">照片先传到校园服务器，电脑取走后立即删除</div></div>
+  <div class="hd"><h1>__H1__</h1><div class="sub">__SUB__</div></div>
   <div class="card">
     <button class="big" id="shoot">📷 拍照或选图</button>
     <button class="big ghost" id="again" style="display:none">换一张</button>
@@ -547,7 +561,8 @@ body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacS
     <div class="pv" id="pv" style="display:none"><img id="img" alt="预览"></div>
     <div class="tip">🔒 照片只在服务器暂存，电脑端接收后立即删除。电脑需要保持 Nova 打开。</div>
   </div>
-  <div class="foot">Nova · 讲题拍题 · __ICP__</div>
+  __TEXT_CARD__
+  <div class="foot">__FOOT__</div>
 </div>
 <input id="file" type="file" accept="image/*" style="display:none">
 <script>
@@ -606,9 +621,76 @@ body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacS
       }).catch(function(){ wait(); });
     },2000);
   }
+  // ── 手机打字 → 电脑助手输入框（跨网走中继，和拍照同一个 key；仅助手拍照页启用）──
+  (function(){
+    var txtEl=document.getElementById("txt");
+    if(!txtEl) return;
+    var txtMsg=document.getElementById("txtMsg"), sendBtn=document.getElementById("sendTxt"), txtBusy=false;
+    function sayTxt(t,k){ txtMsg.textContent=t; txtMsg.className="msg "+(k||"info"); txtMsg.style.display="block"; }
+    function waitText(id){
+      if(!id) return;
+      setTimeout(function(){
+        fetch(API+"/state",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+          var it=j&&j.ok&&j.items&&j.items[id];
+          if(it&&it.accepted){ txtEl.value=""; sayTxt("已填进电脑上的助手输入框，去电脑上点发送","ok"); return; }
+          if(it&&it.error){ sayTxt("电脑端未收到："+it.error,"err"); return; }
+          waitText(id);
+        }).catch(function(){ waitText(id); });
+      },1500);
+    }
+    sendBtn.onclick=function(){
+      var t=(txtEl.value||"").trim();
+      if(!t){ sayTxt("先打几个字再发","err"); return; }
+      if(txtBusy) return;
+      txtBusy=true; sendBtn.disabled=true; sayTxt("正在发送…","info");
+      var fd=new FormData(); fd.append("text", t);
+      fetch(API+"/ingest",{method:"POST",body:fd}).then(function(r){
+        return r.json().catch(function(){ return {ok:false,error:"服务器返回异常（HTTP "+r.status+"）"}; });
+      }).then(function(j){
+        if(j&&j.ok){ sayTxt("已传到云端，等待电脑接收…","info"); waitText(j.id||""); }
+        else { sayTxt("发送失败："+((j&&j.error)||"未知错误"),"err"); }
+      }).catch(function(e){ sayTxt("连不上服务器："+e.message,"err"); })
+        .then(function(){ txtBusy=false; sendBtn.disabled=false; });
+    };
+    document.getElementById("clearTxt").onclick=function(){ txtEl.value=""; txtEl.focus(); };
+  })();
 })();
 </script>
 </body></html>"""
+
+
+_AGENT_RELAY_TEXT_CARD = """
+  <div class="card">
+    <div class="lbl">手机打字 → 电脑输入框</div>
+    <textarea id="txt" class="txt" placeholder="用手机输入法打字，点「发送到电脑」；文字会直接填进助手输入框"></textarea>
+    <div class="seg">
+      <button type="button" id="sendTxt" style="background:var(--pri);border-color:var(--pri);color:#fff">发送到电脑</button>
+      <button type="button" id="clearTxt">清空</button>
+    </div>
+    <div class="msg info" id="txtMsg" style="display:none"></div>
+    <div class="tip">🔒 文字只在服务器暂存，电脑端接收后立即删除；电脑需要保持 Nova 打开。</div>
+  </div>
+"""
+
+
+def _render_lesson_relay_page(key: str) -> str:
+    page = _LESSON_PAGE
+    page = page.replace("__TITLE__", "Nova 拍题（外网）")
+    page = page.replace("__H1__", "Nova 拍题")
+    page = page.replace("__SUB__", "照片先传到校园服务器，电脑取走后立即删除")
+    page = page.replace("__FOOT__", "Nova · 讲题拍题 · __ICP__")
+    page = page.replace("__TEXT_CARD__", "")
+    return page.replace("__KEY__", key).replace("__ICP__", _icp())
+
+
+def _render_agent_relay_page(key: str) -> str:
+    page = _LESSON_PAGE
+    page = page.replace("__TITLE__", "Nova 助手拍照")
+    page = page.replace("__H1__", "Nova 助手拍照")
+    page = page.replace("__SUB__", "拍下题目或作答，传回电脑后自动加到对话输入框；也可以打一段字发送到电脑")
+    page = page.replace("__FOOT__", "Nova · 助手拍照 · __ICP__")
+    page = page.replace("__TEXT_CARD__", _AGENT_RELAY_TEXT_CARD)
+    return page.replace("__KEY__", key).replace("__ICP__", _icp())
 
 
 
@@ -844,8 +926,11 @@ def handle_relay_get(h, q, path: str) -> bool:
             return True
         st = _read_state(key) or {}
         snap = st.get("snapshot") or {}
-        if str(snap.get("kind") or "") == "lesson":
-            page = _LESSON_PAGE.replace("__KEY__", key).replace("__ICP__", _icp())
+        snap_kind = str(snap.get("kind") or "")
+        if snap_kind == "lesson":
+            page = _render_lesson_relay_page(key)
+        elif snap_kind == "agentphoto":
+            page = _render_agent_relay_page(key)
         else:
             page = _PAGE_HTML.replace("__KEY__", key).replace("__ICP__", _icp())
         h._send_text(200, page, "text/html; charset=utf-8")

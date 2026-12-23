@@ -23,6 +23,7 @@ import binascii
 import datetime as _dt
 import gzip
 import hashlib
+import io
 import json
 import os
 import sqlite3
@@ -439,7 +440,17 @@ def handle_files_put(h, q, payload=None):
                 (user_no, path, want_id, size, digest, mime, now_iso(), meta_s, 1),
             )
         _tomb_clear(conn, user_no, path)   # 文件回来了，撤销删除墓碑
+        # 老师更新了课件：已经分享给家长的，原地指向新版本（家长不用重新扫码，也不会多出一条）
+        _refresh_parent_shares(conn, user_no, want_id, path, digest, size, mime, data)
+        # 共享到备课组 / 本年级 / 全校的：我的那条共享记录也跟着换到新版本（改名也同步文件名）
+        drop_shared = _sync_shared_on_put(conn, user_no, old_digest, digest, path,
+                                          size, mime, data, _parse_meta(meta_s))
         conn.commit()
+        for shared_blob in drop_shared:
+            try:
+                os.remove(shared_blob)
+            except Exception:
+                pass
         # 旧内容块 / 旧版路径哈希块：没人再引用就删掉，避免重复占空间
         if old_digest and old_digest != digest:
             _drop_blob_if_unused(conn, user_no, old_path, old_digest)
@@ -482,7 +493,7 @@ def handle_files_move(h, q, payload=None):
     conn = sqlite3.connect(h.server.db_path)
     try:
         row = conn.execute(
-            "SELECT path, sha256, rev FROM nova_files WHERE user_no=? AND file_id=?", (user_no, file_id)
+            "SELECT path, sha256, rev, size, mime FROM nova_files WHERE user_no=? AND file_id=?", (user_no, file_id)
         ).fetchone()
         if not row:
             h._send_json(404, {"ok": False, "error": "not_found"})
@@ -504,6 +515,16 @@ def handle_files_move(h, q, payload=None):
             "UPDATE nova_files SET path=?, rev=?, updated_at=? WHERE user_no=? AND file_id=?",
             (to_path, new_rev, now_iso(), user_no, file_id),
         )
+        # 改名 / 改扩展名：家长分享里的文件名跟着改（内容与 share_id 都不变）
+        try:
+            data = _read_blob(user_no, to_path, digest)
+        except Exception:
+            data = None
+        _refresh_parent_shares(conn, user_no, file_id, to_path, digest,
+                               int(row[3] or 0), str(row[4] or ""), data)
+        # 共享库里的文件名 / 所在文件夹跟着改（内容没变，不动 shared_id）
+        _sync_shared_on_put(conn, user_no, digest, digest, to_path,
+                            int(row[3] or 0), str(row[4] or ""), None, {})
         _tomb_insert(conn, user_no, old_path, digest)   # 旧名字作废，别的电脑据此本地改名
         _tomb_clear(conn, user_no, to_path)
         conn.commit()
@@ -531,15 +552,29 @@ def handle_files_delete(h, q, payload=None):
     try:
         if file_id:
             row = conn.execute(
-                "SELECT path, sha256 FROM nova_files WHERE user_no=? AND file_id=?", (user_no, file_id)
+                "SELECT path, sha256, file_id FROM nova_files WHERE user_no=? AND file_id=?", (user_no, file_id)
             ).fetchone()
         else:
             row = conn.execute(
-                "SELECT path, sha256 FROM nova_files WHERE user_no=? AND path=?", (user_no, path)
+                "SELECT path, sha256, file_id FROM nova_files WHERE user_no=? AND path=?", (user_no, path)
             ).fetchone()
         if row:
             path = str(row[0] or path)
-        digest = str((row or ["", ""])[1] or "")
+        digest = str((row or ["", "", ""])[1] or "")
+        fid = str((row or ["", "", ""])[2] or file_id or "")
+        # 老师的课件删了：家长那边同步隐藏（恢复后重新上传会自动再显示）
+        if fid:
+            conn.execute(
+                "UPDATE nova_parent_files SET active=0, updated_at=? "
+                "WHERE owner_user_no=? AND file_id=?",
+                (now_iso(), user_no, fid),
+            )
+        elif digest:
+            conn.execute(
+                "UPDATE nova_parent_files SET active=0, updated_at=? "
+                "WHERE owner_user_no=? AND COALESCE(file_id,'')='' AND sha256=?",
+                (now_iso(), user_no, digest),
+            )
         if row:
             if file_id:
                 conn.execute("DELETE FROM nova_files WHERE user_no=? AND file_id=?", (user_no, file_id))
@@ -820,6 +855,128 @@ def _shared_row(conn, shared_id: str) -> dict | None:
         "WHERE s.shared_id=?", (str(shared_id or ""),),
     ).fetchone()
     return _shared_item(r) if r else None
+
+
+def _sync_shared_on_put(conn, user_no: int, old_digest: str, digest: str, path: str,
+                        size: int, mime: str, data: bytes | None, meta: dict) -> list[str]:
+    """老师更新了已共享到备课组的课件：把「我」的共享记录跟着迁到新内容。
+
+    共享资源按「内容指纹 + 范围」去重，所以内容一变就按新内容建一条（别人共享过同内容会自动合并），
+    再把我的共享身份迁过去；旧的一条没人共享了就删掉。别人共享的旧版本不受影响，去重语义不变。
+    返回提交后可删除的旧内容块路径。
+    """
+    drop: list[str] = []
+    old_sha = str(old_digest or "")
+    new_sha = str(digest or "")
+    if not new_sha:
+        return drop
+    rows = conn.execute(
+        "SELECT s.shared_id, s.org_code, s.sha256, s.size, s.name, s.title, s.kind, s.grade, "
+        "s.subject, s.chapter, s.scope, s.group_grade, s.group_subject, s.meta "
+        "FROM nova_shared_files s JOIN nova_shared_sharers sh ON sh.shared_id=s.shared_id "
+        "WHERE sh.user_no=? AND s.sha256 IN (?, ?)",
+        (int(user_no), old_sha, new_sha),
+    ).fetchall() or []
+    if not rows:
+        return drop
+    name = str(path or "").split("/")[-1]
+    folder = (str(path or "").rsplit("/", 1)[0] if "/" in str(path or "") else "")[:160]
+    new_meta_extra = {}
+    for key in ("grade", "subject", "textbook", "chapter", "chapter_name", "kind", "title"):
+        val = str(meta.get(key) or "").strip()
+        if val:
+            new_meta_extra[key] = val[:160]
+    t = now_iso()
+    for r in rows:
+        sid = str(r[0] or "")
+        org = str(r[1] or "")
+        sha = str(r[2] or "")
+        old_size = int(r[3] or 0)
+        old_name = str(r[4] or "")
+        old_title = str(r[5] or "")
+        kind = str(r[6] or "")
+        grade = str(r[7] or "")
+        subject = str(r[8] or "")
+        chapter = str(r[9] or "")
+        scope = str(r[10] or "group")
+        g_grade = str(r[11] or "")
+        g_subject = str(r[12] or "")
+        meta_s = str(r[13] or "")
+        if sha == new_sha:
+            # 内容没变（改名 / 移动）：只把共享库里我的那条文件名与所在文件夹同步过去
+            m = _parse_meta(meta_s)
+            if folder:
+                m["folder"] = folder
+            conn.execute(
+                "UPDATE nova_shared_files SET name=?, meta=?, updated_at=? WHERE shared_id=?",
+                (name or old_name, json.dumps(m, ensure_ascii=False), t, sid),
+            )
+            continue
+        new_sid = hashlib.sha1(
+            f"{org}|{new_sha}|{scope}|{g_grade}|{g_subject}".encode("utf-8")
+        ).hexdigest()[:20]
+        new_exists = conn.execute(
+            "SELECT 1 FROM nova_shared_files WHERE shared_id=? AND org_code=?", (new_sid, org)
+        ).fetchone() is not None
+        if not new_exists:
+            # 共享库配额不够就保持旧版本，等老师腾出空间或重新共享时再更新
+            count, used = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(size),0) FROM nova_shared_files WHERE org_code=?", (org,)
+            ).fetchone() or (0, 0)
+            sharers_left = int((conn.execute(
+                "SELECT COUNT(*) FROM nova_shared_sharers WHERE shared_id=?", (sid,)
+            ).fetchone() or [0])[0] or 0)
+            will_drop = sharers_left <= 1
+            if int(count or 0) - (1 if will_drop else 0) >= _MAX_SHARED_FILES:
+                continue
+            if int(used or 0) - (old_size if will_drop else 0) + int(size or 0) > _MAX_SHARED_BYTES:
+                continue
+        new_meta = dict(_parse_meta(meta_s))
+        new_meta.update(new_meta_extra)
+        if folder:
+            new_meta["folder"] = folder
+        new_title = str(new_meta.get("title") or old_title or name).strip()[:120] or name
+        if data:
+            dst = _shared_blob_path(new_sha, name)
+            if not os.path.exists(dst):
+                try:
+                    tmp = dst + ".tmp"
+                    with open(tmp, "wb") as f:
+                        f.write(data)
+                    os.replace(tmp, dst)
+                except Exception:
+                    pass
+        conn.execute(
+            "INSERT INTO nova_shared_files(shared_id, org_code, sha256, size, mime, name, title, kind, "
+            "grade, subject, chapter, scope, group_grade, group_subject, owner_user_no, downloads, status, "
+            "meta, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'active',?,?,?) "
+            "ON CONFLICT(shared_id) DO UPDATE SET updated_at=excluded.updated_at, status='active', "
+            "  title=CASE WHEN COALESCE(nova_shared_files.title,'')='' THEN excluded.title ELSE nova_shared_files.title END, "
+            "  kind=CASE WHEN COALESCE(nova_shared_files.kind,'')='' THEN excluded.kind ELSE nova_shared_files.kind END",
+            (new_sid, org, new_sha, int(size or 0), str(mime or ""), name, new_title,
+             str(new_meta.get("kind") or kind or ""), str(new_meta.get("grade") or grade or ""),
+             str(new_meta.get("subject") or subject or ""), str(new_meta.get("chapter") or chapter or ""),
+             scope, g_grade, g_subject, int(user_no),
+             json.dumps(new_meta, ensure_ascii=False), t, t),
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO nova_shared_sharers(shared_id, user_no, created_at) VALUES(?,?,?)",
+            (new_sid, int(user_no), t),
+        )
+        conn.execute(
+            "DELETE FROM nova_shared_sharers WHERE shared_id=? AND user_no=?", (sid, int(user_no))
+        )
+        left = int((conn.execute(
+            "SELECT COUNT(*) FROM nova_shared_sharers WHERE shared_id=?", (sid,)
+        ).fetchone() or [0])[0] or 0)
+        if left == 0:
+            conn.execute("DELETE FROM nova_shared_files WHERE shared_id=?", (sid,))
+            still = conn.execute(
+                "SELECT COUNT(*) FROM nova_shared_files WHERE sha256=?", (sha,)
+            ).fetchone() or [0]
+            if int(still[0] or 0) == 0 and sha:
+                drop.append(_shared_blob_path(sha, old_name))
+    return drop
 
 
 def _shared_safe_name(name: object) -> str:
@@ -1360,3 +1517,470 @@ def handle_files_shared_save(h, q, payload=None):
         h._send_json(500, {"ok": False, "error": "server_error", "detail": str(e)[:200]})
     finally:
         conn.close()
+
+
+# ──────────────────────────── 家长可见的课件（按班级分享）────────────────────────────
+
+_MAX_PARENT_CLASSES = 60
+_PARENT_VIEWABLE = {".html", ".htm", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".mp4"}
+
+
+def _parent_share_id(org: str, owner_user_no: int, identity: str, class_name: str) -> str:
+    """分享记录的主键：学校 + 老师 + 文件身份 + 班级。
+
+    文件身份优先用稳定的 file_id（改名、更新内容都不变），老数据退回内容摘要。
+    把 owner 也算进去，避免两位老师分享同样内容给同一个班时互相覆盖。
+    """
+    return hashlib.sha1(
+        f"{org}|{int(owner_user_no)}|{identity}|{class_name}".encode("utf-8")
+    ).hexdigest()[:20]
+
+
+_PARENT_IDENTITY_READY = False
+
+
+def _ensure_parent_share_identity(conn) -> None:
+    """老数据兼容：给历史分享回填 file_id，并把同一份课件/班级的重复记录收敛成一条。
+
+    幂等；进程内只成功执行一次，失败下个请求再试。
+    """
+    global _PARENT_IDENTITY_READY
+    if _PARENT_IDENTITY_READY:
+        return
+    try:
+        legacy = conn.execute(
+            "SELECT share_id, owner_user_no, sha256, name FROM nova_parent_files "
+            "WHERE COALESCE(file_id,'')=''"
+        ).fetchall() or []
+        for sid, owner, digest, name in legacy:
+            owner = int(owner or 0)
+            if owner <= 0:
+                continue
+            fid = ""
+            # 1) 同摘要最可靠：内容从分享后没变过
+            r = conn.execute(
+                "SELECT file_id FROM nova_files WHERE user_no=? AND sha256=? "
+                "ORDER BY (CASE WHEN path=? THEN 0 ELSE 1 END), path LIMIT 1",
+                (owner, str(digest or ""), str(name or "")),
+            ).fetchone()
+            fid = str((r or [""])[0] or "")
+            # 2) 内容已更新过：按同名文件认领（同一份课件的旧版本）
+            if not fid and name:
+                for p, f in conn.execute(
+                    "SELECT path, file_id FROM nova_files WHERE user_no=?", (owner,)
+                ).fetchall() or []:
+                    if os.path.basename(str(p or "")) == str(name) and str(f or ""):
+                        fid = str(f)
+                        break
+            if fid:
+                conn.execute("UPDATE nova_parent_files SET file_id=? WHERE share_id=?", (fid, str(sid)))
+        # 同一老师、同一份文件、同一个班级只留最新一条
+        dups = conn.execute(
+            "SELECT org_code, owner_user_no, file_id, class_name FROM nova_parent_files "
+            "WHERE COALESCE(file_id,'')<>'' "
+            "GROUP BY org_code, owner_user_no, file_id, class_name HAVING COUNT(*)>1"
+        ).fetchall() or []
+        for org, owner, fid, cname in dups:
+            keep = conn.execute(
+                "SELECT share_id FROM nova_parent_files WHERE org_code=? AND owner_user_no=? "
+                "AND file_id=? AND class_name=? ORDER BY updated_at DESC, created_at DESC LIMIT 1",
+                (org, owner, fid, cname),
+            ).fetchone()
+            if keep:
+                conn.execute(
+                    "DELETE FROM nova_parent_files WHERE org_code=? AND owner_user_no=? AND file_id=? "
+                    "AND class_name=? AND share_id<>?",
+                    (org, owner, fid, cname, str(keep[0])),
+                )
+        conn.commit()
+        _PARENT_IDENTITY_READY = True
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+
+
+def _refresh_parent_shares(conn, user_no: int, file_id: str, path: str, digest: str,
+                           size: int, mime: str, data: bytes | None) -> None:
+    """课件内容更新 / 改名后，把已分享给家长的记录原地指向新版本（share_id 不变）。
+
+    这样家长始终只看到一条、且永远是最新版；老师不需要重新分享一次。
+    """
+    fid = str(file_id or "")
+    if not fid:
+        return
+    try:
+        rows = conn.execute(
+            "SELECT share_id, COALESCE(name,''), COALESCE(sha256,'') FROM nova_parent_files "
+            "WHERE owner_user_no=? AND file_id=?", (int(user_no), fid),
+        ).fetchall() or []
+    except Exception:
+        return
+    if not rows:
+        return
+    name = str(path or "").split("/")[-1]
+    if all(str(r[2] or "") == digest and str(r[1] or "") == name for r in rows):
+        return
+    if data:
+        dst = _shared_blob_path(digest, name)
+        if not os.path.exists(dst):
+            try:
+                tmp = dst + ".tmp"
+                with open(tmp, "wb") as f:
+                    f.write(data)
+                os.replace(tmp, dst)
+            except Exception:
+                pass
+    conn.execute(
+        "UPDATE nova_parent_files SET sha256=?, size=?, mime=?, name=?, active=1, updated_at=? "
+        "WHERE owner_user_no=? AND file_id=?",
+        (digest, int(size or 0), str(mime or ""), name, now_iso(), int(user_no), fid),
+    )
+
+
+
+def _parent_classes_from(body: dict) -> list[dict]:
+    """把请求里的 classes 归一化成 [{id,name}]（去重、限长）。"""
+    raw = body.get("classes")
+    out: list[dict] = []
+    if isinstance(raw, list):
+        for c in raw[:_MAX_PARENT_CLASSES]:
+            if isinstance(c, dict):
+                cid = str(c.get("id") or "").strip()[:64]
+                cname = str(c.get("name") or "").strip()[:60]
+            else:
+                cid = ""
+                cname = str(c or "").strip()[:60]
+            if not cname or any(x["name"] == cname for x in out):
+                continue
+            out.append({"id": cid, "name": cname})
+    return out
+
+
+@route("POST", "/nova/files/parent_share/set")
+def handle_files_parent_share_set(h, q, payload=None):
+    """把一份课件分享给指定班级的家长（整体设置：勾选=分享，取消勾选=取消分享）。"""
+    user_no = _user(h, q)
+    if user_no <= 0:
+        h._send_json(403, {"ok": False, "error": "forbidden"})
+        return
+    body = payload if isinstance(payload, dict) else {}
+    path = _clean_path(body.get("path"))
+    if not path:
+        h._send_json(400, {"ok": False, "error": "bad_path"})
+        return
+    classes = _parent_classes_from(body)
+    conn = sqlite3.connect(h.server.db_path)
+    try:
+        row = conn.execute(
+            "SELECT size, sha256, mime, meta, file_id FROM nova_files WHERE user_no=? AND path=?",
+            (int(user_no), path),
+        ).fetchone()
+        if not row:
+            h._send_json(404, {"ok": False, "error": "not_found"})
+            return
+        org, _scope = _shared_ctx(conn, user_no)
+        if not org:
+            h._send_json(400, {"ok": False, "error": "no_org"})
+            return
+        digest = str(row[1] or "")
+        size = int(row[0] or 0)
+        file_id = str(row[4] or "")
+        if not digest:
+            h._send_json(400, {"ok": False, "error": "file_not_synced"})
+            return
+        data = _read_blob(user_no, path, digest)
+        if data is None:
+            h._send_json(404, {"ok": False, "error": "file_missing"})
+            return
+        name = path.split("/")[-1]
+        dst = _shared_blob_path(digest, name)
+        if not os.path.exists(dst):
+            tmp = dst + ".tmp"
+            with open(tmp, "wb") as f:
+                f.write(data)
+            os.replace(tmp, dst)
+
+        meta = _parse_meta(row[3])
+        title = str(body.get("title") or meta.get("title") or "").strip()[:120] or name
+        kind = str(body.get("kind") or meta.get("kind") or "").strip()[:40]
+        grade = str(body.get("grade") or meta.get("grade") or "").strip()[:20]
+        subject = str(body.get("subject") or meta.get("subject") or "").strip()[:60]
+        t = now_iso()
+        keep = {c["name"] for c in classes}
+        _ensure_parent_share_identity(conn)
+        identity = file_id or digest
+        if file_id:
+            existing = conn.execute(
+                "SELECT share_id, class_name FROM nova_parent_files "
+                "WHERE org_code=? AND owner_user_no=? AND file_id=? ORDER BY updated_at DESC",
+                (org, int(user_no), file_id),
+            ).fetchall() or []
+        else:
+            existing = conn.execute(
+                "SELECT share_id, class_name FROM nova_parent_files "
+                "WHERE org_code=? AND owner_user_no=? AND sha256=? ORDER BY updated_at DESC",
+                (org, int(user_no), digest),
+            ).fetchall() or []
+        # 取消勾选：删掉这个文件上、这次没勾的班级；别人的分享不动
+        for sid, cname in existing:
+            if str(cname or "") not in keep:
+                conn.execute("DELETE FROM nova_parent_files WHERE share_id=?", (str(sid),))
+        # 勾选：已有就原地更新（share_id 不变，家长手里的链接不失效），没有就新建
+        for c in classes:
+            sid = next((str(s) for s, cn in existing if str(cn or "") == c["name"]), "")
+            if sid:
+                conn.execute(
+                    "UPDATE nova_parent_files SET class_id=?, sha256=?, size=?, mime=?, name=?, title=?, "
+                    "kind=?, grade=?, subject=?, file_id=?, active=1, updated_at=? WHERE share_id=?",
+                    (c["id"], digest, size, str(row[2] or ""), name, title, kind, grade, subject,
+                     file_id, t, sid),
+                )
+                if file_id:
+                    conn.execute(
+                        "DELETE FROM nova_parent_files WHERE org_code=? AND owner_user_no=? AND file_id=? "
+                        "AND class_name=? AND share_id<>?",
+                        (org, int(user_no), file_id, c["name"], sid),
+                    )
+            else:
+                new_sid = _parent_share_id(org, int(user_no), identity, c["name"])
+                conn.execute(
+                    "INSERT INTO nova_parent_files(share_id, org_code, class_id, class_name, sha256, size, mime, "
+                    "name, title, kind, grade, subject, owner_user_no, file_id, active, created_at, updated_at) "
+                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?) "
+                    "ON CONFLICT(share_id) DO UPDATE SET size=excluded.size, mime=excluded.mime, "
+                    "  name=excluded.name, title=excluded.title, kind=excluded.kind, grade=excluded.grade, "
+                    "  subject=excluded.subject, class_id=excluded.class_id, file_id=excluded.file_id, "
+                    "  active=1, updated_at=excluded.updated_at",
+                    (new_sid, org, c["id"], c["name"], digest, size, str(row[2] or ""), name, title, kind,
+                     grade, subject, int(user_no), file_id, t, t),
+                )
+        conn.commit()
+        h._send_json(200, {"ok": True, "count": len(classes), "classes": [c["name"] for c in classes]})
+    except Exception as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        traceback.print_exc()
+        h._send_json(500, {"ok": False, "error": "server_error", "detail": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+@route("GET", "/nova/files/parent_share")
+def handle_files_parent_share_status(h, q, payload=None):
+    """某份课件目前分享给了哪些班级（给桌面端回显勾选状态）。"""
+    user_no = _user(h, q)
+    if user_no <= 0:
+        h._send_json(403, {"ok": False, "error": "forbidden"})
+        return
+    path = _clean_path(_q1(q, "path"))
+    conn = sqlite3.connect(h.server.db_path)
+    try:
+        row = conn.execute(
+            "SELECT sha256, file_id FROM nova_files WHERE user_no=? AND path=?",
+            (int(user_no), path),
+        ).fetchone() if path else None
+        digest = str((row or ["", ""])[0] or "")
+        file_id = str((row or ["", ""])[1] or "")
+        org, _scope = _shared_ctx(conn, user_no)
+        items = []
+        if org and (digest or file_id):
+            _ensure_parent_share_identity(conn)
+            if file_id:
+                items = [str(r[0] or "") for r in conn.execute(
+                    "SELECT DISTINCT class_name FROM nova_parent_files "
+                    "WHERE org_code=? AND owner_user_no=? AND active=1 "
+                    "AND (file_id=? OR (COALESCE(file_id,'')='' AND sha256=?)) "
+                    "ORDER BY class_name",
+                    (org, int(user_no), file_id, digest),
+                ).fetchall() or [] if str(r[0] or "")]
+            else:
+                items = [str(r[0] or "") for r in conn.execute(
+                    "SELECT DISTINCT class_name FROM nova_parent_files "
+                    "WHERE org_code=? AND owner_user_no=? AND sha256=? AND active=1 "
+                    "ORDER BY class_name",
+                    (org, int(user_no), digest),
+                ).fetchall() or [] if str(r[0] or "")]
+        h._send_json(200, {"ok": True, "classes": items})
+    except Exception as e:
+        traceback.print_exc()
+        h._send_json(500, {"ok": False, "error": "server_error", "detail": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+def _parent_scope(conn, parent_user_no: int) -> tuple[list[str], list[str]]:
+    """家长能看的范围：孩子所在班名 + 学校代码（用于过滤课件分享）。"""
+    from features.scores import _nova_children_of
+    kids = _nova_children_of(conn, int(parent_user_no))
+    classes = sorted({str(k.get("class_name") or "").strip() for k in kids
+                      if str(k.get("class_name") or "").strip()})
+    keys = [str(k.get("student_key") or "") for k in kids if str(k.get("student_key") or "")]
+    orgs: set[str] = set()
+    if keys:
+        marks = ",".join(["?"] * len(keys))
+        for r in conn.execute(
+            f"SELECT DISTINCT COALESCE(org_code,'') FROM nova_org_students WHERE student_key IN ({marks})",
+            tuple(keys),
+        ).fetchall() or []:
+            if str(r[0] or ""):
+                orgs.add(str(r[0]))
+    return classes, sorted(orgs)
+
+
+@route("GET", "/parent/courseware")
+def handle_parent_courseware(h, q, payload=None):
+    """家长侧：老师分享给我孩子所在班级的课件（不依赖某场考试）。"""
+    from features.scores import _nova_parent_guard
+    conn = sqlite3.connect(h.server.db_path)
+    try:
+        user_no, err = _nova_parent_guard(conn, h._bearer_token(q))
+        if err:
+            h._send_result(err)
+            return
+        classes, orgs = _parent_scope(conn, int(user_no))
+        if not classes:
+            h._send_json(200, {"ok": True, "items": []})
+            return
+        _ensure_parent_share_identity(conn)
+        marks = ",".join(["?"] * len(classes))
+        sql = (
+            "SELECT p.share_id, COALESCE(p.title,''), COALESCE(p.name,''), COALESCE(p.subject,''), "
+            "COALESCE(p.grade,''), COALESCE(p.kind,''), COALESCE(p.class_name,''), p.size, "
+            "COALESCE(p.mime,''), COALESCE(p.updated_at,''), COALESCE(u.real_name,''), COALESCE(p.sha256,''), "
+            "p.owner_user_no, COALESCE(p.file_id,'') "
+            "FROM nova_parent_files p LEFT JOIN users u ON u.user_no=p.owner_user_no "
+            f"WHERE p.active=1 AND p.class_name IN ({marks})"
+        )
+        args: list = list(classes)
+        if orgs:
+            sql += " AND p.org_code IN (" + ",".join(["?"] * len(orgs)) + ")"
+            args += orgs
+        sql += " ORDER BY p.updated_at DESC LIMIT 300"
+        out = []
+        seen = set()
+        for r in conn.execute(sql, tuple(args)).fetchall() or []:
+            sid = str(r[0] or "")
+            if not sid:
+                continue
+            owner = int(r[12] or 0)
+            fid = str(r[13] or "")
+            # 同一份文件（file_id）在同一个班只出一条；老数据没有 file_id 时按 share_id 去重
+            key = ("f", owner, fid, str(r[6] or "")) if fid else ("s", sid)
+            if key in seen:
+                continue
+            seen.add(key)
+            name = str(r[2] or "")
+            ext = os.path.splitext(name)[1].lower()
+            out.append({
+                "share_id": sid, "title": str(r[1] or "") or name, "name": name,
+                "subject": str(r[3] or ""), "grade": str(r[4] or ""), "kind": str(r[5] or ""),
+                "class_name": str(r[6] or ""), "size": int(r[7] or 0),
+                "mime": str(r[8] or ""), "updated_at": str(r[9] or ""),
+                "owner_name": str(r[10] or ""), "ext": ext,
+                "viewable": ext in _PARENT_VIEWABLE,
+            })
+        h._send_json(200, {"ok": True, "items": out})
+    except Exception as e:
+        traceback.print_exc()
+        h._send_json(500, {"ok": False, "error": "server_error", "detail": str(e)[:200]})
+    finally:
+        conn.close()
+
+
+@route("GET", "/parent/courseware/raw")
+def handle_parent_courseware_raw(h, q, payload=None):
+    """家长直接打开/下载课件（HTML 跑在沙箱里，拿不到本站 localStorage）。"""
+    from features.scores import _nova_parent_guard
+    sid = str((q.get("id") or [""])[0]).strip()
+    conn = sqlite3.connect(h.server.db_path)
+    item = None
+    try:
+        user_no, err = _nova_parent_guard(conn, h._bearer_token(q))
+        if err or not sid:
+            h._send_text(401 if err else 404, "没有查看权限，请重新登录家长页。",
+                         "text/plain; charset=utf-8")
+            return
+        classes, orgs = _parent_scope(conn, int(user_no))
+        row = conn.execute(
+            "SELECT COALESCE(class_name,''), COALESCE(name,''), COALESCE(mime,''), COALESCE(sha256,''), "
+            "COALESCE(org_code,''), owner_user_no, COALESCE(file_id,'') "
+            "FROM nova_parent_files WHERE share_id=? AND active=1", (sid,),
+        ).fetchone()
+        if row and str(row[0] or "") in classes and (not orgs or str(row[4] or "") in orgs):
+            item = {"name": str(row[1] or ""), "mime": str(row[2] or ""),
+                    "sha256": str(row[3] or ""), "owner": int(row[5] or 0),
+                    "file_id": str(row[6] or "")}
+    finally:
+        conn.close()
+    if not item:
+        h._send_text(404, "课件不存在或老师已取消分享。", "text/plain; charset=utf-8")
+        return
+    name = item["name"]
+    ext = os.path.splitext(name)[1].lower()
+    f = None
+    try:
+        f = open(_shared_blob_path(item["sha256"], name), "rb")
+    except Exception:
+        # 共享副本缺失（刚更新、副本还没写好）：回退到老师云盘里的原文，并顺手补一份副本
+        try:
+            c2 = sqlite3.connect(h.server.db_path)
+            try:
+                if item["file_id"]:
+                    pr = c2.execute(
+                        "SELECT path FROM nova_files WHERE user_no=? AND file_id=?",
+                        (int(item["owner"]), item["file_id"]),
+                    ).fetchone()
+                else:
+                    pr = c2.execute(
+                        "SELECT path FROM nova_files WHERE user_no=? AND sha256=? LIMIT 1",
+                        (int(item["owner"]), item["sha256"]),
+                    ).fetchone()
+            finally:
+                c2.close()
+            src_path = str((pr or [""])[0] or "")
+            data = _read_blob(int(item["owner"]), src_path, item["sha256"]) if src_path else None
+            if data:
+                dst = _shared_blob_path(item["sha256"], name)
+                try:
+                    tmp = dst + ".tmp"
+                    with open(tmp, "wb") as wf:
+                        wf.write(data)
+                    os.replace(tmp, dst)
+                except Exception:
+                    pass
+                f = io.BytesIO(data)
+        except Exception:
+            f = None
+    if f is None:
+        h._send_text(404, "课件内容不存在。", "text/plain; charset=utf-8")
+        return
+    dl = str((q.get("dl") or [""])[0]) == "1" or ext in _DOWNLOAD_ONLY
+    try:
+        h.send_response(200)
+        h.send_header("Content-Type", item["mime"] or _mime_for(name))
+        h.send_header("Cache-Control", "no-store")
+        if ext in (".html", ".htm", ".svg"):
+            h.send_header("Content-Security-Policy", "sandbox allow-scripts allow-popups allow-forms allow-modals")
+        disp = "attachment" if dl else "inline"
+        try:
+            from urllib.parse import quote
+            h.send_header("Content-Disposition", f"{disp}; filename*=UTF-8''{quote(name)}")
+        except Exception:
+            h.send_header("Content-Disposition", disp)
+        h.end_headers()
+        while True:
+            buf = f.read(64 * 1024)
+            if not buf:
+                break
+            h.wfile.write(buf)
+    except Exception:
+        pass
+    finally:
+        try:
+            f.close()
+        except Exception:
+            pass

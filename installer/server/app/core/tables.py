@@ -757,6 +757,21 @@ def ensure_tables(conn: Any, *, public_room_member_limit: int = 500, es_bootstra
             )
             """
         )
+        # 家长查看成绩的统计：谁在什么时候看过哪个孩子（用于「未看成绩」名单）
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS nova_parent_views (
+                parent_user_no INTEGER NOT NULL,
+                student_key TEXT NOT NULL,
+                last_at TEXT NOT NULL DEFAULT '',
+                views INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (parent_user_no, student_key)
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_nova_parent_views_student ON nova_parent_views(student_key)"
+        )
         # ── 成绩的组织结构：学校 → 年级 / 科目 → 班级 → 学生 ──────────────────
         # 校级班级目录：同一学校、同一年级、同名班级归并成一条（班级 id 由服务端指派，跨电脑一致）
         conn.execute(
@@ -1017,6 +1032,37 @@ def ensure_tables(conn: Any, *, public_room_member_limit: int = 500, es_bootstra
                 PRIMARY KEY (shared_id, user_no)
             )
             """
+        )
+        # 家长可见的课件：老师把某份课件分享给指定班级，班里孩子的家长可查看/下载
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS nova_parent_files (
+                share_id TEXT PRIMARY KEY,
+                org_code TEXT NOT NULL DEFAULT '',
+                class_id TEXT NOT NULL DEFAULT '',
+                class_name TEXT NOT NULL DEFAULT '',
+                sha256 TEXT NOT NULL DEFAULT '',
+                size INTEGER NOT NULL DEFAULT 0,
+                mime TEXT NOT NULL DEFAULT '',
+                name TEXT NOT NULL DEFAULT '',
+                title TEXT NOT NULL DEFAULT '',
+                kind TEXT NOT NULL DEFAULT '',
+                grade TEXT NOT NULL DEFAULT '',
+                subject TEXT NOT NULL DEFAULT '',
+                owner_user_no INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_nova_parent_files_class "
+            "ON nova_parent_files(org_code, class_name, active)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_nova_parent_files_sha "
+            "ON nova_parent_files(org_code, sha256, active)"
         )
 
         # ── 老师扫码登录（一次性 QR；poll_secret 只给发起登录的电脑）──────────

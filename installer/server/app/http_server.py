@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import features.admin
+import features.assist
 import features.auth
 import features.diag
 import features.im
@@ -331,8 +332,11 @@ class Handler(BaseHTTPRequestHandler):
         is_relay_ingest = "/relay/" in u_path and u_path.endswith("/ingest")
         is_files = "/nova/files/put" in u_path
         is_bridge_photo = u_path.endswith("/bridge/photo")
+        is_assist_frame = u_path.endswith("/assist/frame")
         if is_files:
             max_n = 24 * 1024 * 1024   # 单文件 16MB，base64 后约 22MB
+        elif is_assist_frame:
+            max_n = 6 * 1024 * 1024    # 远程协助单帧低清 JPEG，base64 后 ≤4MB
         elif is_bridge_photo:
             max_n = 12 * 1024 * 1024   # 手机拍照跨网上传：单张 ≤8MB base64
         elif is_relay_ingest:
@@ -511,6 +515,9 @@ class Handler(BaseHTTPRequestHandler):
             if features.bridge.handle_bridge_get(self, q, path):
                 return
 
+            if features.assist.handle_assist_get(self, q, path):
+                return
+
             if features.auth.handle_auth_get(self, q, path):
                 return
 
@@ -591,6 +598,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             if features.bridge.handle_bridge_post(self, q, payload, path):
+                return
+
+            if features.assist.handle_assist_post(self, q, payload, path):
                 return
 
             if features.im.handle_im_post(self, q, payload, path):

@@ -1859,6 +1859,9 @@ function onScan(text){
   var t=String(text||"");
   // 电脑上的局域网总入口（/hub?t=…）：直接打开，里面就有手机输入法、遥控、白板、讲评、小考拍照
   if(/^https?:\/\//i.test(t) && /\/hub\?t=/.test(t)){ location.href=t; return; }
+  // 电脑上「拍照 / 遥控 / 白板」的云端一张码（/api/bridge/go?k=…）：直接跳过去，
+  // 不再停在“网址 + 在浏览器打开”多一步。ch=board 会直达拍照 + 手机打字页。
+  if(/^https?:\/\//i.test(t) && /\/api\/bridge\/go\b/i.test(t)){ location.href=t; return; }
   var m=/[?&]k=([A-Za-z0-9_\-]{8,64})/.exec(t);
   if(m && /\/t\/?/.test(t)){
     var bm=/[?&]back=([^&#]+)/.exec(t);

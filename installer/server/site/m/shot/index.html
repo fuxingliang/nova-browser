@@ -32,6 +32,9 @@
   .dot.on{background:var(--ok)}
   .dot.off{background:var(--bad)}
   #preview{width:100%;border-radius:12px;display:none;margin-top:12px;background:#000}
+  textarea{width:100%;min-height:92px;border-radius:12px;border:1px solid var(--line);background:#0f1622;
+           color:var(--fg);font-size:17px;font-family:inherit;padding:12px;resize:vertical;outline:none}
+  textarea:focus{border-color:var(--pri)}
   input[type=file]{display:none}
   /* 拍完先框选：框住最需要展示的解答区域，顺手转正 */
   .crop{position:fixed;inset:0;z-index:200;background:#0b0f17;color:#e5e7eb;display:none;flex-direction:column}
@@ -68,6 +71,16 @@
     <div id="state" class="busy">正在连接电脑…</div>
     <div class="cnt">已传 <b id="cnt">0</b> 张</div>
     <img id="preview" alt="刚拍的照片">
+  </div>
+
+  <div class="card">
+    <div class="sub" style="text-align:left;margin:0 0 10px">手机打字 → 电脑的对话输入框（DeepSeek 等网页打开即可）</div>
+    <textarea id="txt" placeholder="用手机输入法打字，点「发送到电脑」"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="pri" id="sendBtn" style="min-height:56px">发送到电脑</button>
+      <button id="clearBtn" style="min-height:56px">清空</button>
+    </div>
+    <div id="tstate" style="font-size:14px;line-height:1.6;text-align:center;min-height:22px;margin-top:6px"></div>
   </div>
 
   <div class="foot">
@@ -110,6 +123,7 @@
   if (!K) {
     setState("bad", "链接不完整：请回到电脑上重新点「拍照」再扫码。");
     $("btnCam").disabled = true; $("btnPick").disabled = true;
+    if ($("sendBtn")) $("sendBtn").disabled = true;
     return;
   }
 
@@ -129,6 +143,7 @@
     fetch("/api/bridge/" + encodeURIComponent(K) + "/state", {cache:"no-store"})
       .then(function(r){ return r.json(); })
       .then(function(r){
+        applyTextResults(r);
         var on = !!(r && r.online);
         $("dot").className = "dot " + (on ? "on" : "off");
         $("pcState").textContent = on ? "电脑在线，可以拍" : "电脑不在线：请在电脑上重新打开「拍照」";
@@ -332,12 +347,62 @@
       case "bridge_not_found": return "连接码已失效：请回到电脑上重新扫码。";
       case "too_fast": return "传得太快了，停两秒再拍。";
       case "empty_photo": return "照片是空的，重拍一张。";
+      case "empty_text": return "先打几个字再发。";
       default: return "上传失败，请再试一次。";
+    }
+  }
+
+  // ── 手机打字 → 电脑输入框（跨网可用；电脑上打开 DeepSeek 等网页，文字直接进对话框）──
+  var tBusy = false, lastTextId = "";
+  function setTState(kind, text){
+    var el = $("tstate");
+    if (!el) return;
+    el.className = kind;
+    el.textContent = text || "";
+  }
+  function sendText(){
+    var t = ($("txt").value || "").trim();
+    if (!t) { setTState("bad", "先打几个字再发"); return; }
+    if (tBusy) return;
+    tBusy = true; $("sendBtn").disabled = true;
+    setTState("busy", "正在发送…");
+    fetch("/api/bridge/send", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({k: K, text: t})
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false, error:"http_" + r.status}; });
+    }).then(function(r){
+      if (r && r.ok) {
+        lastTextId = r.id || "";
+        $("txt").value = "";
+        setTState("busy", "已发出，等电脑确认…");
+        setTimeout(checkPc, 700);
+      } else {
+        setTState("bad", errText(r && r.error));
+      }
+    }).catch(function(e){
+      setTState("bad", "发送失败：" + (e && e.message ? e.message : "网络不通"));
+    }).then(function(){ tBusy = false; $("sendBtn").disabled = false; });
+  }
+  function applyTextResults(r){
+    var rs = (r && r.results) || [];
+    for (var i = rs.length - 1; i >= 0; i--) {
+      if (rs[i].id && rs[i].id === lastTextId) {
+        lastTextId = "";
+        if (rs[i].ok) setTState("ok", "已填进电脑输入框，去电脑上点发送");
+        else setTState("bad", rs[i].msg === "没有可用输入框"
+          ? "电脑上没找到输入框：先在电脑上点一下对话框，再发一次。"
+          : ("发送失败：" + (rs[i].msg || "未知原因")));
+        break;
+      }
     }
   }
 
   $("btnCam").onclick = function(){ $("fileCam").click(); };
   $("btnPick").onclick = function(){ $("filePick").click(); };
+  $("sendBtn").onclick = sendText;
+  $("clearBtn").onclick = function(){ $("txt").value = ""; $("txt").focus(); };
   $("fileCam").onchange = function(){
     var f = this.files && this.files[0];
     this.value = "";

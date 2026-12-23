@@ -18,6 +18,7 @@ bind_host(globals())
 # 导入即注册路由（features/* 通过 @route 装饰器自行登记）。
 import features.admin  # noqa: F401
 from features.admin_accounts import _campus_next_user_no  # noqa: F401
+import features.assist  # noqa: F401
 import features.auth  # noqa: F401
 import features.board_images  # noqa: F401
 import features.board_questions  # noqa: F401

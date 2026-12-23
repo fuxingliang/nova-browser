@@ -675,7 +675,7 @@ async function pageOverview(seq){
   const activity = audit.length ? audit.map(it =>
     '<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line-2);align-items:flex-start">' +
       '<div class="grow"><div style="font-size:13px">' + esc(auditText(it.action)) + '</div>' +
-      '<div class="cell-sub">' + esc(auditActor(it.actor)) + ' · ' + esc(it.ip || "—") + '</div></div>' +
+      '<div class="cell-sub">' + esc(it.actor_label || auditActor(it.actor)) + ' · ' + esc(it.ip || "—") + '</div></div>' +
       '<span class="muted" style="font-size:12px;white-space:nowrap">' + rel(it.at || it.created_at) + '</span></div>').join("")
     : '<div class="empty" style="padding:26px"><div class="d">还没有操作记录</div></div>';
 
@@ -912,7 +912,7 @@ async function pageAccounts(role, seq){
       '<div class="card-actions"><span class="hint" id="u-count"></span></div>' +
       '</div><div class="card-bd">' +
       '<div class="toolbar">' +
-        '<div class="field wide"><label>搜索</label><input id="u-q" placeholder="手机号 / 用户名 / 姓名" style="width:180px" /></div>' +
+        '<div class="field wide"><label>搜索</label><input id="u-q" placeholder="手机号 / 姓名 / 学生姓名 / 班级" style="width:180px" /></div>' +
         (isSuper() ? '<div class="field"><label>学校</label><select id="u-org">' + orgOptions(org, "全部学校") + '</select></div>' : "") +
         (isTeacher ? '<div class="field"><label>年级</label><select id="u-grade"><option value="">全部</option>' +
           GRADES.map(g => '<option>' + g + '</option>').join("") + '</select></div>' +
@@ -1022,7 +1022,8 @@ function showUser(u){
   const body =
     '<div class="section-t">账号</div>' +
     '<dl class="kv">' +
-      '<dt>姓名</dt><dd>' + esc(u.real_name || "未填写") + '</dd>' +
+      '<dt>姓名</dt><dd>' + esc(u.real_name || "未填写") +
+        ' <button class="btn xs ghost" style="margin-left:8px" data-act="user.name" data-no="' + u.user_no + '">修改</button></dd>' +
       '<dt>手机号</dt><dd class="mono">' + esc(u.phone) + '</dd>' +
       '<dt>用户编号</dt><dd class="mono">' + u.user_no + '</dd>' +
       '<dt>学校</dt><dd>' + esc(u.org_name || u.org_code || "—") + '</dd>' +
@@ -1427,7 +1428,7 @@ const AUDIT_TEXT = {
   user_reset_password:"重置密码", user_reset_code:"生成重置码", user_batch_reset_password:"批量重置密码",
   user_set_pwd:"修改密码", "user.disable":"停用账号", "user.enable":"启用账号",
   "user.update":"更新用户", "user.create":"新建用户", "user.renumber":"调整用户编号",
-  teacher_unbind:"移除家长绑定", parent_invite:"邀请家人", parent_remove:"移除家人",
+  teacher_unbind:"移除家长绑定", parent_invite:"邀请家人", parent_remove:"移除家人", parent_leave:"家长退出共享",
   score_role_grant:"授予/收回成绩职务", class_teacher_set:"设置班级任课",
   class_teacher_grant:"授予班级任课", class_teacher_revoke:"收回班级任课",
   feature_grant:"功能授权", marking_config:"修改阅卷配置",
@@ -1489,7 +1490,7 @@ async function pageAudit(seq){
     pageSize: 30,
     columns: [
       { key:"at", label:"时间", sortable:true, sortVal: r => r.at || r.created_at, render: r => '<div>' + fmt(r.at || r.created_at) + '</div><div class="cell-sub">' + rel(r.at || r.created_at) + '</div>' },
-      { key:"actor", label:"操作人", render: r => esc(auditActor(r.actor)) },
+      { key:"actor", label:"操作人", render: r => esc(r.actor_label || auditActor(r.actor)) },
       { key:"ip", label:"IP", render: r => '<span class="mono muted">' + esc(r.ip || "—") + '</span>' },
       { key:"action", label:"动作", render: r => '<span class="tag line">' + esc(auditText(r.action)) + '</span>' },
       { key:"detail", label:"详情", render: r => auditDetail(r.detail || r.detail_json) },
@@ -1886,7 +1887,7 @@ A["user.name"] = b => {
   const u = findUser(b.dataset.no);
   if(!u) return;
   modal({
-    title:"修改姓名", sub:"老师激活时自填，这里用于纠错。", okText:"保存", width:420,
+    title:"修改姓名", sub:"用于纠错：老师姓名由激活时自填；家长姓名默认取学生姓名，可在这里改正。", okText:"保存", width:420,
     body:'<div class="field"><label>姓名（1-30 个字符）</label><input id="un-name" value="' + esc(u.real_name || "") + '" /></div>',
     onOk: async () => {
       const v = ($("un-name").value || "").trim();

@@ -27,6 +27,7 @@ from core.runtime import host_namespace
 from features.scores import (
     _NOVA_MAX_CHILDREN,
     _nova_children_of,
+    _nova_code_preview,
     _nova_parent_guard,
     _nova_redeem_code,
     nova_parent_invite,
@@ -75,6 +76,14 @@ def nova_parent_register(db_path: str, phone: object, password: object, real_nam
     conn = sqlite3.connect(db_path)
     try:
         ensure_tables(conn)
+        # 姓名统一用「学生的姓名」：家长不用填、也改不了，避免出现“刘嘉惠拿了拿了”这类乱填，
+        # 让管理台审计、家人共享里看到的名字始终对得上孩子。
+        preview = _nova_code_preview(conn, cd)
+        if not preview.get("ok"):
+            _login_record_fail("parent:" + ph)
+            return {"ok": False, "error": str(preview.get("error") or "invalid_code")}
+        nm = str(preview.get("name") or "").strip()[:20]
+
         conn.execute("BEGIN IMMEDIATE;")
         cur = conn.execute("SELECT user_no, COALESCE(role,'') FROM users WHERE phone=? OR username=?", (ph, ph))
         row = cur.fetchone()

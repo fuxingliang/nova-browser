@@ -7,6 +7,7 @@ Phase 9 从 install_server.py 迁出；HTTP 分发仍在 features/admin.py。
 from __future__ import annotations
 
 import hmac
+import json
 import re
 import secrets
 import sqlite3
@@ -1500,6 +1501,25 @@ def admin_user_renumber(db_path: str, old_user_no: object, new_user_no: object, 
     return {"ok": True, "old_user_no": old, "new_user_no": new}
 
 
+def _audit_user_label(row) -> str:
+    """用户编号 → 「姓名 13812345678（家长/老师）」，查不到时由调用方回退。
+
+    管理端不脱敏：管理员排障、联系家长时需要完整手机号。
+    """
+    if not row:
+        return ""
+    name = str(row[1] or "").strip()
+    phone = str(row[2] or "").strip()
+    role = str(row[3] or "").strip().lower()
+    bits = [b for b in (name, phone) if b]
+    label = " ".join(bits) or f"用户 {row[0]}"
+    if role == "parent":
+        label += "（家长）"
+    elif role in ("admin", "superadmin"):
+        label += "（管理员）"
+    return label
+
+
 def admin_audit_list(db_path: str, q: str | None, action: str | None, limit: object, offset: object) -> dict:
     kw = str(q or "").strip()
     act = str(action or "").strip()
@@ -1530,16 +1550,116 @@ def admin_audit_list(db_path: str, q: str | None, action: str | None, limit: obj
             (*args, lim, off),
         )
         rows = cur.fetchall() or []
+
+        # 把「用户 276」「学生：30eb2397…」这类内部编号换成姓名/班级，
+        # 审计页直接读得懂；原始字段保持不变，仅额外提供可读文本。
+        details: list[dict] = []
+        actor_nos: set[int] = set()
+        target_nos: set[int] = set()
+        student_keys: set[str] = set()
+        for r in rows:
+            actor = str(r[2] or "").strip()
+            m = re.fullmatch(r"user:(\d+)", actor)
+            if m:
+                actor_nos.add(int(m.group(1)))
+            d: dict = {}
+            raw = str(r[5] or "").strip()
+            if raw:
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, dict):
+                        d = parsed
+                except Exception:
+                    d = {}
+            if d:
+                t = d.get("target")
+                try:
+                    tn = int(t) if t is not None else 0
+                    if tn > 0:
+                        target_nos.add(tn)
+                except Exception:
+                    pass
+                sk = str(d.get("student_key") or "").strip()
+                if sk:
+                    student_keys.add(sk)
+            details.append(d)
+
+        users_map: dict[int, tuple] = {}
+        all_nos = sorted(actor_nos | target_nos)
+        if all_nos:
+            marks = ",".join(["?"] * len(all_nos))
+            cur = conn.execute(
+                "SELECT user_no, COALESCE(real_name,''), COALESCE(phone,''), COALESCE(role,'') "
+                f"FROM users WHERE user_no IN ({marks})",
+                tuple(all_nos),
+            )
+            for u in (cur.fetchall() or []):
+                users_map[int(u[0])] = u
+
+        students_map: dict[str, tuple] = {}
+        if student_keys:
+            keys = sorted(student_keys)
+            marks = ",".join(["?"] * len(keys))
+            for table in ("nova_org_students", "nova_students"):
+                try:
+                    cur = conn.execute(
+                        "SELECT student_key, COALESCE(class_name,''), COALESCE(no,''), COALESCE(name,'') "
+                        f"FROM {table} WHERE student_key IN ({marks})",
+                        tuple(keys),
+                    )
+                    for s in (cur.fetchall() or []):
+                        k = str(s[0] or "").strip()
+                        if k and k not in students_map and (str(s[3] or "").strip() or str(s[1] or "").strip()):
+                            students_map[k] = s
+                except Exception:
+                    pass
+
     out = []
-    for r in rows:
+    for r, d in zip(rows, details):
+        actor = str(r[2] or "").strip()
+        action = str(r[4] or "").strip()
+        actor_no = 0
+        actor_label = ""
+        m = re.fullmatch(r"user:(\d+)", actor)
+        if m:
+            actor_no = int(m.group(1))
+            actor_label = _audit_user_label(users_map.get(actor_no))
+
+        detail_text = str(r[5] or "").strip()
+        if d:
+            sk = str(d.get("student_key") or "").strip()
+            srow = students_map.get(sk)
+            if srow:
+                cls = str(srow[1] or "").strip()
+                no = str(srow[2] or "").strip()
+                nm = str(srow[3] or "").strip()
+                who = " ".join(x for x in ((cls + "班") if cls else "", (no + "号") if no else "", nm) if x)
+                if who:
+                    d["student_key"] = who
+            t = d.get("target")
+            try:
+                tn = int(t) if t is not None else 0
+            except Exception:
+                tn = 0
+            # 老记录里「移除家人」也可能是家长退出自己：操作人 == 对象时按「家长退出共享」展示
+            if action == "parent_remove" and tn > 0 and tn == actor_no:
+                action = "parent_leave"
+                d.pop("target", None)
+            if tn > 0 and "target" in d:
+                label = _audit_user_label(users_map.get(tn))
+                if label:
+                    d["target"] = label
+            detail_text = json.dumps(d, ensure_ascii=False)
+
         out.append(
             {
                 "id": int(r[0] or 0),
                 "at": str(r[1] or "").strip(),
-                "actor": str(r[2] or "").strip(),
+                "actor": actor,
+                "actor_label": actor_label,
                 "ip": str(r[3] or "").strip(),
-                "action": str(r[4] or "").strip(),
-                "detail_json": str(r[5] or "").strip(),
+                "action": action,
+                "detail_json": detail_text,
             }
         )
     return {"ok": True, "rows": out, "limit": lim, "offset": off}
