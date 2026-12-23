@@ -41,17 +41,21 @@ systemctl restart yunxiang-install
 
 ## 2. 版本号管理
 
-**单一来源**：[Nova.Browser.csproj](file:///g:/Nova/src/Nova.Browser/Nova.Browser.csproj) 的 `<Version>`（当前 `1.9.8`）。关于页显示、更新比对、安装包文件名都由它派生；安装脚本 [NovaSetup.iss](file:///g:/Nova/installer/NovaSetup.iss) 用 `/DAppVersion=` 注入，**不要手改两处**。
+**单一来源**：[Nova.Browser.csproj](file:///g:/Nova/src/Nova.Browser/Nova.Browser.csproj) 的 `<Version>`（当前 **2.0.0**，2026-12-20 起采用「主版本.次版本.修订号」语义化版本）。关于页显示、更新比对、安装包文件名都由它派生；安装脚本 [NovaSetup.iss](file:///g:/Nova/installer/NovaSetup.iss) 用 `/DAppVersion=` 注入，**不要手改两处**。
 
-**规则**（每次只加 `0.0.1`；补丁位 0–9，满 9 进位）：
+**规则**（从 2.0.0 起按改动性质决定加哪一位，参照版本号直觉：大改版 / 新功能 / 修复）：
 
-| 场景 | 版本号 |
-|---|---|
-| 每次发版（不论修 bug 还是加功能） | 末位 +1：`1.6.0 → 1.6.1` |
-| 末位已经是 9 | 进位并归零：`1.6.9 → 1.7.0`，下一次 `1.7.0 → 1.7.1` |
-| 不兼容的大版本 | 由负责人另行决定，默认仍按上一条逐位递增 |
+| 场景 | 版本号 | 例子 |
+|---|---|---|
+| 只修 bug、小优化、文案/体验微调等常规迭代 | 修订号 +1：`X.Y.Z → X.Y.Z+1` | `2.0.0 → 2.0.1 → 2.0.2` |
+| 新增用户可感知的功能模块或明显增强（如新增一个助手能力 / 一套新工具） | 次版本 +1，修订号归零：`X.Y.Z → X.(Y+1).0` | `2.0.x → 2.1.0 → 2.2.0` |
+| 平台级里程碑、大改版或存在不兼容变更（如这次上线课件助手 AI） | 主版本 +1，次版本与修订号归零：`X.Y.Z → (X+1).0.0` | `1.9.268 → 2.0.0 → 3.0.0` |
 
-> 补丁位不使用两位数（不再出现 `1.5.10` 这种写法）。功能多少只体现在更新日志里，不靠版本号跳段表达。
+补充约定：
+- 一次发版里既有新功能又有修复时，**按最高级别取值**（有功能增强就升次版本；只有修复才升修订号）。
+- 不再按「每次发版末位 +1 / 满 9 进位」的老规则逐条递增，也不限制个位为 0–9；按实际改动攒成一批再发，版本号与更新日志（`Changelog.json` 置顶条目）一一对应。
+- 版本号决定「用户看到的新旧排序」，具体改了什么以更新日志为准；同一版本重复构建仍用 `sha256` 区分（见下文）。
+- 云端每次发布只需在 `csproj` 改一处版本号 + 在 `Changelog.json` 最前面加一条，然后照 §3.2 构建、发布。
 
 **为什么不用时间戳做版本号**：
 - 客户端判断"有没有新版本"是按**数字段比较**（`1.10.0 > 1.9.0`）。版本号里塞时间戳（`1.0.0.20261014`）会让形状变、语义混乱，也一眼看不出"这版加了什么"。
@@ -105,8 +109,8 @@ systemctl restart yunxiang-install
 
 ```powershell
 # 0) 先改版本号：src\Nova.Browser\Nova.Browser.csproj 的 <Version>
-#    并在 src\Nova.Browser\SettingsWindow.xaml.cs 的 Changelog 列表最前面加一条（设置 → 关于 显示的更新日志）
-#    注意：Changelog 是硬编码列表，不会随 update.json 的 notes 自动更新；漏加就会停在旧版本（1.4.8～1.5.8 曾漏过）
+#    并在 src\Nova.Browser\Changelog.json 的 items 最前面加一条（设置 → 关于 / 官网更新日志共用同一份）
+#    注意：Changelog 不会随 update.json 的 notes 自动更新；漏加就会停在旧版本
 
 # 1) 构建安装包 + 发布清单 + 内容寻址 blob
 .\scripts\build-installer.ps1 -Notes "本版更新内容说明…"
@@ -220,6 +224,7 @@ systemctl restart yunxiang-install
 > - 2026-10-14 定稿：版本号从 `1.0.0` 起步（此前草稿为 1.2.0）。
 > - 2026-10-14 实测：1.0.0→1.0.1 端到端走通（增量 1.57MB/4 文件、静默安装并自动重启）。登记改用 **Nova 专用槽位**（`nova_update_*` + `POST /api/admin/nova/update/set_latest`），避免与该服务器上 `YunXiangMingli` 共用的 `update_latest` 冲突。
 > - 2026-10-15 新增「管理员令牌本机加密保存」：`scripts\save-nova-admin-token.ps1` 用 **DPAPI（当前 Windows 用户）** 把令牌加密存到 `%LOCALAPPDATA%\Nova\secrets\admin_token.sec`（**仓库之外**，不进版本库、不进日志）；`publish-update.ps1` 的令牌来源改为 **`-AdminToken` → 环境变量 `NOVA_ADMIN_TOKEN` → 本机加密存储** 依次取用 —— 日常发布不必再显式传令牌，也不必每次 ssh 去服务器日志里捞。
+> - 2026-12-20 版本号规则升级为「主版本.次版本.修订号」语义化版本：从 `1.9.268` 发布 `2.0.0`（课件助手 AI 正式上线）；以后修复升修订号、新增功能升次版本（修订归零）、平台级大改版升主版本（次版本与修订归零）。同步修正 §3.2 的更新日志来源说明（`Changelog.json`）。
 
 
 

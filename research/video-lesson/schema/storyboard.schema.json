@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nova.storyboard/0",
+  "title": "Nova 讲题 storyboard（LLM 输出契约）",
+  "type": "object",
+  "required": ["id", "title", "problem", "figure", "sections"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": "nova.storyboard/0" },
+    "skeleton": {
+      "type": "string",
+      "description": "课型骨架 id（见 skeletons/*.json）。声明后构建时必须通过骨架校验",
+      "enum": ["geo-proof", "algebra-calc", "function-graph", "word-problem", "multi-part", "exam-review"]
+    },
+    "id": { "type": "string" },
+    "output": { "type": "string" },
+    "kicker": { "type": "string" },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "gapSeconds": { "type": "number", "default": 10 },
+    "boardPersist": {
+      "type": "boolean",
+      "default": false,
+      "description": "板书累积：每行默认保留到课末（真实黑板），配合主板书=规范过程、副板书=思路"
+    },
+    "problem": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string" },
+        "condition": { "type": "string" },
+        "note": { "type": "string" },
+        "marks": {
+          "type": "array",
+          "description": "在题干原文上做标注（讲到哪标到哪）。text 必须与 problem.text 中的片段完全一致",
+          "items": {
+            "type": "object",
+            "required": ["text", "at"],
+            "properties": {
+              "text": { "type": "string" },
+              "style": { "enum": ["wave", "mark", "underline"], "default": "wave" },
+              "figure": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "这条标注对应图上哪些图元，标注出现时图同步高亮"
+              },
+              "at": { "$ref": "#/$defs/anchor" }
+            }
+          }
+        },
+        "conditionAt": { "$ref": "#/$defs/anchor" },
+        "noteAt": { "$ref": "#/$defs/anchor" }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "required": ["xMin", "xMax", "yMin", "yMax"],
+      "properties": {
+        "xMin": { "type": "number" }, "xMax": { "type": "number" },
+        "yMin": { "type": "number" }, "yMax": { "type": "number" }
+      }
+    },
+    "boardLayout": {
+      "type": "object",
+      "description": "板书分区（v2）。省略时按单列渲染，旧 storyboard 不受影响。",
+      "properties": {
+        "layout": { "enum": ["single", "split"], "default": "single" },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "enum": ["main", "side", "calc"] },
+              "title": { "type": "string" },
+              "width": { "type": "number", "description": "相对宽度，例如 0.62" }
+            }
+          }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "default": "zh-CN-XiaoxiaoNeural" },
+        "rate": { "type": "string", "default": "-12%" }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "sentences"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "label": { "type": "string" },
+          "sentences": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["say"],
+              "properties": {
+                "say": { "type": "string", "description": "给 TTS 的口语文本" },
+                "show": { "type": "string", "description": "字幕显示文本；省略时由 say 自动转换" }
+              }
+            }
+          },
+          "gap": {
+            "type": "object",
+            "description": "设问与思考时间：老师问一句，学生想几秒",
+            "properties": {
+              "label": { "type": "string", "description": "大号问题，如“AB 和 AC 有什么关系？”" },
+              "hint": { "type": "string", "description": "过几秒后出现的小提示" },
+              "hintAfter": { "type": "number", "default": 2.5 },
+              "answer": { "type": "string", "description": "倒数结束前的答案/结论（可选）" },
+              "answerAfter": { "type": "number" },
+              "seconds": { "type": "number", "default": 10 }
+            }
+          },
+          "focus": {
+            "type": "array",
+            "description": "指图：在图形上圈出某几个图元并配一句话（“请看这两条边”）",
+            "items": {
+              "type": "object",
+              "required": ["at", "figure"],
+              "properties": {
+                "at": { "$ref": "#/$defs/anchor" },
+                "until": { "$ref": "#/$defs/anchor" },
+                "seconds": { "type": "number", "description": "默认停留 5 秒" },
+                "figure": { "type": "array", "items": { "type": "string" } },
+                "label": { "type": "string" }
+              }
+            }
+          },
+          "tones": {
+            "type": "array",
+            "description": "语义染色：把一组图元同时点亮，用颜色 + 同步呼吸把“等长 / 等角 / 垂直 / 两个三角形”这类关系绑在一起",
+            "items": {
+              "type": "object",
+              "required": ["at", "figure", "tone"],
+              "properties": {
+                "at": { "$ref": "#/$defs/anchor" },
+                "until": { "$ref": "#/$defs/anchor" },
+                "seconds": { "type": "number", "description": "不给 until 时默认持续到本段结束" },
+                "figure": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "要染色的图元 id（线段 / 点 / 角弧 / 刻度标记都可以）"
+                },
+                "tone": {
+                  "enum": ["equal", "equal-alt", "angle", "right"],
+                  "description": "equal=青（第一组等长）equal-alt=紫（第二组等长）angle=橙（等角）right=蓝（垂直）"
+                },
+                "fill": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "可选：用这几个点围成的多边形做半透明底色（两个三角形分别上色）"
+                },
+                "label": { "type": "string" }
+              }
+            }
+          },
+          "figureNotes": {
+            "type": "array",
+            "description": "图形旁批：短关键词，出现在图形下方，不占主板书",
+            "items": {
+              "type": "object",
+              "required": ["text", "at"],
+              "properties": {
+                "text": { "type": "string" },
+                "at": { "$ref": "#/$defs/anchor" },
+                "tone": { "enum": ["key", "tip", "warn"], "default": "tip" }
+              }
+            }
+          },
+          "board": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "properties": {
+                "sentence": { "type": "integer", "minimum": 1, "description": "本段第几句（1 起）" },
+                "frac": { "type": "number", "minimum": 0, "maximum": 1 },
+                "at": { "$ref": "#/$defs/anchor" },
+                "until": { "$ref": "#/$defs/anchor" },
+                "kind": { "enum": ["phase", "step", "key", "question", "answer", "small"] },
+                "role": {
+                  "enum": ["phase", "claim", "reason", "calc", "answer", "warn", "tip", "step", "key", "question", "small"],
+                  "description": "板书语义（v2）：结论 / 依据 / 演算 / 易错 / 口诀；省略时用 kind"
+                },
+                "id": { "type": "string", "description": "这一行的稳定 id，供 checks / 审计引用" },
+                "verify": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "支持这一行结论的 check id；引擎会自动补齐能配上的"
+                },
+                "unverified": {
+                  "type": "boolean",
+                  "description": "确实无法机器验证的结论显式标记；不做标记又配不上 check 时 lint 会提示"
+                },
+                "level": { "type": "integer", "minimum": 1, "maximum": 3, "description": "字号层级：1 结论、2 依据、3 演算" },
+                "region": { "enum": ["main", "side", "calc"], "description": "所属板书区，默认 main" },
+                "figure": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "这一行关联的图元 id，图会同步高亮"
+                },
+                "text": { "type": "string", "description": "LaTeX 板书，行内公式用 \\( ... \\)" }
+              }
+            }
+          },
+          "figures": { "type": "array", "items": { "$ref": "#/$defs/figure" } }
+        }
+      }
+    },
+    "callouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "title"],
+        "properties": {
+          "at": { "$ref": "#/$defs/anchor" },
+          "until": { "$ref": "#/$defs/anchor" },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "hint": { "type": "string" }
+        }
+      }
+    },
+    "quiz": {
+      "type": "array",
+      "description": "当堂小测：讲完自动递上 3 道，建议同构 / 变式 / 拓展各一道；每道先给思考时间，再揭示提示与答案",
+      "items": {
+        "type": "object",
+        "required": ["kind", "stem", "answer"],
+        "properties": {
+          "kind": {
+            "enum": ["same", "variant", "extend"],
+            "description": "same=同构（换数字）variant=变式（换条件/结论）extend=拓展（加辅助线或换图形）"
+          },
+          "operator": {
+            "enum": ["number", "shape", "inverse", "weaken", "generalize", "representation"],
+            "description": "变式算子：换数 / 换形 / 逆问 / 弱化强化 / 一般化特殊化 / 换表征"
+          },
+          "stem": { "type": "string", "description": "题干，可用 LaTeX" },
+          "answer": { "type": "string", "description": "答案与一句话思路" },
+          "hint": { "type": "string", "description": "卡住时的提示" },
+          "hintAfter": { "type": "number", "description": "第几秒给提示，默认 30%" },
+          "revealAfter": { "type": "number", "description": "第几秒给答案，默认 55%" },
+          "seconds": { "type": "number", "default": 24, "description": "这道题的思考时间" },
+          "card": {
+            "type": "string",
+            "description": "结构化题卡 id（problems/*.json）；写了就用题卡重算答案，答案不会算错"
+          },
+          "params": {
+            "type": "object",
+            "description": "题卡参数取值，如 {\"B\": 50}；与 card 配套使用"
+          },
+          "replay": { "type": "string", "description": "答错回看哪个 section（写 section id）" },
+          "replayLabel": { "type": "string", "description": "回看按钮上的字，默认用 section id" }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "label"],
+        "properties": {
+          "id": { "type": "string", "description": "校验 id；板书行用 verify 引用它" },
+          "type": { "enum": ["zero_at", "equal", "value_at", "roots", "sign", "geom", "stat"] },
+          "label": { "type": "string" },
+          "op": {
+            "enum": ["equal_length", "length", "point", "angle_sum", "area", "perpendicular", "parallel", "midpoint", "collinear", "nondegenerate", "angle", "angle_equal", "on_circle", "concyclic", "tangent", "arc_length", "congruent", "similar", "mean", "median", "mode", "variance"],
+            "description": "type=geom 时的几何关系；type=stat 时写 mean/median/mode/variance"
+          },
+          "data": {
+            "type": "array", "items": { "type": "number" },
+            "description": "type=stat：原始数据列表"
+          },
+          "a": { "type": "string", "description": "geom: 线段 AB 的起点 / midpoint 的一端" },
+          "b": { "type": "string", "description": "geom: 线段 AB 的终点 / midpoint 的另一端" },
+          "c": { "type": "string", "description": "geom: 第二条线段的起点" },
+          "d": { "type": "string", "description": "geom: 第二条线段的终点" },
+          "left": { "type": "array", "items": { "type": "string" }, "description": "congruent / similar: 第一个三角形的三个顶点" },
+          "right": { "type": "array", "items": { "type": "string" }, "description": "congruent / similar: 第二个三角形的三个顶点" },
+          "ratio": { "type": "string", "description": "similar: 期望的相似比（可选，如 \"2\" 或 \"1/2\"）" },
+          "criterion": {
+            "enum": ["SSS", "SAS", "ASA", "AAS", "HL", "AA"],
+            "description": "congruent / similar: 判定条件。写了就会核对前提是否齐全（SSS 要三对边等，HL 要直角+斜边+一条直角边）"
+          },
+          "point": { "type": "string", "description": "midpoint: 被检验的点" },
+          "points": { "type": "array", "items": { "type": "string" }, "description": "collinear / nondegenerate 的点列" },
+          "at": { "type": "string", "description": "angle: 顶点" },
+          "from": { "type": "string", "description": "angle: 第一条边上的点" },
+          "to": { "type": "string", "description": "angle: 第二条边上的点" },
+          "at1": { "type": "string", "description": "angle_sum / angle_equal: 第一个角的顶点" },
+          "from1": { "type": "string", "description": "angle_sum / angle_equal: 第一个角的第一边上一点" },
+          "to1": { "type": "string", "description": "angle_sum / angle_equal: 第一个角的第二边上一点" },
+          "at2": { "type": "string", "description": "angle_sum / angle_equal: 第二个角的顶点" },
+          "from2": { "type": "string", "description": "angle_sum / angle_equal: 第二个角的第一边上一点" },
+          "to2": { "type": "string", "description": "angle_sum / angle_equal: 第二个角的第二边上一点" },
+          "center": { "type": "string", "description": "on_circle / tangent: 圆心" },
+          "through": { "type": "string", "description": "on_circle / tangent: 圆上另一点（用来定半径）" },
+          "expect": { "description": "angle: 期望的角度（度）" },
+          "tol": { "type": "number", "description": "几何容差，默认 1e-6" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        { "type": "number", "description": "绝对秒数（逃生口）" },
+        { "const": "end" },
+        {
+          "type": "object",
+          "required": ["section"],
+          "properties": {
+            "section": { "type": "string" },
+            "sentence": { "type": "integer", "minimum": 0, "default": 0 },
+            "frac": { "type": "number", "minimum": 0, "maximum": 1, "default": 0 }
+          }
+        }
+      ]
+    },
+    "figure": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "enum": [
+            "hyperbola", "symmetry", "line", "parabola", "polygon", "transform", "compass",
+            "circle", "arc", "angle", "ticks", "rightAngle", "arrow", "construction",
+            "points", "bars", "pie", "views"
+          ]
+        },
+        "closed": { "type": "boolean", "default": true, "description": "polygon / transform 是否闭合" },
+        "op": {
+          "enum": ["translate", "rotate", "reflect"],
+          "description": "transform：平移 / 旋转 / 轴对称；像点由播放器按参数算出，不用写死坐标"
+        },
+        "by": {
+          "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2,
+          "description": "transform + translate：平移向量 [dx, dy]"
+        },
+        "angleDeg": { "type": "number", "description": "transform + rotate：旋转角（度，逆时针为正，顺时针写负数）" },
+        "axis": {
+          "type": "array",
+          "description": "transform + reflect：对称轴上的两个点 [[x1,y1],[x2,y2]]",
+          "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+        },
+        "imageLabels": {
+          "type": "array", "items": { "type": "string" },
+          "description": "transform：像的顶点标签，默认在原标签后加 ′（A → A′）"
+        },
+        "showImage": { "type": "boolean", "description": "transform：是否画像（默认 true）" },
+        "showLinks": { "type": "boolean", "description": "transform：是否画对应点连线（默认 true）" },
+        "showArcs": { "type": "boolean", "description": "transform + rotate：是否画旋转弧（默认 true）" },
+        "arrows": { "type": "boolean", "description": "transform + translate：是否画平移箭头（默认 true）" },
+        "watch": {
+          "type": "array",
+          "description": "动点巡演时左下角实时显示的量：长度 / 角 / 面积（会顺带记录一次巡演里的最小值和最大值）",
+          "items": {
+            "type": "object",
+            "required": ["label"],
+            "properties": {
+              "label": { "type": "string", "description": "显示名，如 PE、PE+PF 里的 PE、∠APB" },
+              "kind": { "enum": ["length", "angle", "area"], "default": "length" },
+              "a": { "type": "string", "description": "length/area 的第一个点；angle 的一条边上的点" },
+              "b": { "type": "string", "description": "length/area 的第二个点；angle 的另一条边上的点" },
+              "v": { "type": "string", "description": "angle 的顶点" },
+              "c": { "type": "string", "description": "area 的第三个点" }
+            }
+          }
+        },
+        "fill": { "type": "boolean", "default": false, "description": "polygon / circle 是否填充（面积题）" },
+        "vertices": {
+          "type": "array",
+          "description": "polygon / transform 的顶点；transform 时是变换前的源图形，像点自动计算",
+          "items": {
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "label": { "type": "string" },
+              "dx": { "type": "number" },
+              "dy": { "type": "number" },
+              "dot": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "segments": {
+          "type": "array",
+          "description": "polygon 的辅助线（中线/高/对角线）",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "dashed": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "at": { "$ref": "#/$defs/anchor" },
+        "until": { "$ref": "#/$defs/anchor" },
+        "cx": { "type": "number", "description": "双曲线中心 x，默认 1" },
+        "cy": { "type": "number", "description": "双曲线中心 y，默认 1" },
+        "k": { "type": "number", "description": "双曲线 y = cy + k/(x-cx) 的 k；line 时是斜率" },
+        "m": { "type": "number", "description": "line 的截距：y = k·x + m（水平线 k=0）" },
+        "a": { "type": "number", "description": "parabola 的二次项系数：y = a·x² + b·x + c" },
+        "b": { "type": "number", "description": "parabola 的一次项系数" },
+        "c": { "type": "number", "description": "parabola 的常数项" },
+        "center": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "r": { "type": "number", "description": "circle / arc / compass 半径" },
+        "fromDeg": { "type": "number", "description": "arc / compass 起始角（度，逆时针，0=右）" },
+        "toDeg": { "type": "number", "description": "arc / compass 结束角（度）" },
+        "from": {
+          "description": "ticks / rightAngle / angle / arrow 的起点：点 id 或 [x,y]",
+          "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" } }]
+        },
+        "to": {
+          "description": "ticks / rightAngle / angle / arrow 的终点：点 id 或 [x,y]",
+          "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" } }]
+        },
+        "atPoint": { "type": "string", "description": "angle 的顶点 id（默认 from 与 to 的交点不合适时显式给）" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 3, "description": "ticks / angle 的短杠或弧线道数" },
+        "radius": { "type": "number", "description": "angle 的弧半径（数据单位，默认 0.7）" },
+        "label": { "type": "string", "description": "angle 的标注文字，如 α、60°" },
+        "size": { "type": "number", "description": "rightAngle 直角符号边长（像素，默认 18）" },
+        "dashed": { "type": "boolean", "default": false, "description": "circle / arrow / line 是否虚线" },
+        "aux": { "type": "boolean", "default": false, "description": "辅助线：金色虚线，逐笔出现" },
+        "base": {
+          "description": "line/parabola 的背景曲线：对象 {cx,cy,k} 或 \"none\"",
+          "oneOf": [{ "type": "object" }, { "const": "none" }]
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+              "x": { "type": "number" }, "y": { "type": "number" },
+              "on": {
+                "type": "object",
+                "description": "动点的母线：拖动时只能沿它运动。segment/line 用两点名；circle 用 center+through/r；parabola 用 a/b/c；lineCurve 用 k/m（y=kx+m）；hyperbola 用 id 指向一条双曲线对象，或直接给 cx/cy/ha/hb",
+                "properties": {
+                  "segment": { "type": "array", "items": { "type": "string" } },
+                  "line": { "type": "array", "items": { "type": "string" } },
+                  "circle": {
+                    "type": "object",
+                    "properties": {
+                      "center": { "type": "string" },
+                      "through": { "type": "string" },
+                      "r": { "type": "number" }
+                    }
+                  },
+                  "parabola": {
+                    "type": "object",
+                    "properties": {
+                      "a": { "type": "number" }, "b": { "type": "number" }, "c": { "type": "number" }
+                    }
+                  },
+                  "lineCurve": {
+                    "type": "object",
+                    "properties": {
+                      "k": { "type": "number" }, "m": { "type": "number" }
+                    }
+                  },
+                  "hyperbola": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "description": "指向构造对象里 type=hyperbola 的 id" },
+                      "cx": { "type": "number" }, "cy": { "type": "number" },
+                      "ha": { "type": "number" }, "hb": { "type": "number" },
+                      "vertical": { "type": "boolean" }
+                    }
+                  }
+                }
+              },
+              "at": { "$ref": "#/$defs/anchor" },
+              "label": { "type": "string" },
+              "kind": { "enum": ["point", "point2", "center"] },
+              "dx": { "type": "number" }, "dy": { "type": "number" }
+            }
+          }
+        },
+        "data": {
+          "type": "array",
+          "description": "bars / pie 的数据：类别名 + 数值（人数、频数、占比都行，占比会自动归一）",
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "number" }
+            }
+          }
+        },
+        "max": { "type": "number", "description": "bars：纵轴最大值，省略时按数据自动取整" },
+        "gap": { "type": "number", "description": "bars：柱子间距比例，0 是直方图（相邻），默认 0.24" },
+        "line": { "type": "boolean", "description": "bars：再叠一条折线，做折线统计图" },
+        "highlight": { "type": "array", "items": { "type": "integer" }, "description": "bars / pie：高亮第几个数据（0 起）" },
+        "showValues": { "type": "boolean", "description": "bars：柱顶标数值，默认 true" },
+        "showPercent": { "type": "boolean", "description": "pie：扇形里标百分比，默认 true" },
+        "showLabels": { "type": "boolean", "description": "pie：扇形里标类别名，默认 true" },
+        "yLabel": { "type": "string", "description": "bars：纵轴标题，如「人数」" },
+        "panels": {
+          "type": "array",
+          "description": "views：三视图的三个面板，按「主视图、左视图、俯视图」顺序；cells 是单位方格坐标（y 向上）",
+          "items": {
+            "type": "object",
+            "required": ["title", "cells"],
+            "properties": {
+              "title": { "type": "string" },
+              "cells": {
+                "type": "array",
+                "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
+          }
+        },
+        "slide": {
+          "type": "array",
+          "description": "参数动画：在 at..until 内把一个参数从 from 线性移到 to。line 默认动截距 m，parabola 默认动二次项 a",
+          "items": {
+            "type": "object",
+            "required": ["at", "until", "from", "to"],
+            "properties": {
+              "at": { "$ref": "#/$defs/anchor" },
+              "until": { "$ref": "#/$defs/anchor" },
+              "from": { "type": "number" },
+              "to": { "type": "number" },
+              "param": { "enum": ["m", "k", "a", "b", "c"], "description": "要动的参数，默认 line→m、parabola→a" }
+            }
+          }
+        },
+        "objects": {
+          "type": "array",
+          "description": "construction 的构造对象：点由关系定义（中点/垂足/交点），坐标由播放器求解",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "enum": ["point", "midpoint", "foot", "intersection", "hyperbola", "segment", "circle", "ticks", "rightAngle", "angle", "arrow"] },
+              "x": { "type": "number" }, "y": { "type": "number" },
+              "on": {
+                "type": "object",
+                "description": "动点的母线：拖动时只能沿它运动（segment/line 两点名、circle、parabola、lineCurve、hyperbola）",
+                "properties": {
+                  "segment": { "type": "array", "items": { "type": "string" } },
+                  "line": { "type": "array", "items": { "type": "string" } },
+                  "circle": { "type": "object" },
+                  "parabola": { "type": "object" },
+                  "lineCurve": { "type": "object" },
+                  "hyperbola": { "type": "object" }
+                }
+              },
+              "tour": { "type": "boolean", "description": "多个动点时，巡演优先从标了 tour 的点开始" },
+              "cx": { "type": "number", "description": "hyperbola 的中心 x" },
+              "cy": { "type": "number", "description": "hyperbola 的中心 y" },
+              "ha": { "type": "number", "description": "hyperbola 的实半轴：x²/ha² − y²/hb² = 1" },
+              "hb": { "type": "number", "description": "hyperbola 的虚半轴" },
+              "vertical": { "type": "boolean", "description": "hyperbola 开口上下（默认左右）" },
+              "branch": { "description": "hyperbola 只画一支：1 / -1（默认两支都画）" },
+              "a": { "type": "string" }, "b": { "type": "string" },
+              "p": { "type": "string" },
+              "line": { "type": "array", "items": { "type": "string" } },
+              "l1": { "type": "array", "items": { "type": "string" } },
+              "l2": { "type": "array", "items": { "type": "string" } },
+              "center": { "type": "string" },
+              "through": { "type": "string" },
+              "from": { "type": "string" }, "to": { "type": "string" },
+              "atPoint": { "type": "string" },
+              "seg": { "type": "string" },
+              "count": { "type": "integer" },
+              "label": { "type": "string" },
+              "dx": { "type": "number" }, "dy": { "type": "number" },
+              "aux": { "type": "boolean" },
+              "at": { "$ref": "#/$defs/anchor" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
