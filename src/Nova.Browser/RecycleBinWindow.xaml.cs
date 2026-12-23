@@ -73,7 +73,7 @@ public partial class RecycleBinWindow : Window
         var items = Selected();
         if (items.Count == 0) return;
         if (MessageBox.Show(this,
-                $"彻底删除选中的 {items.Count} 份资料？\n\n本机缓存和云端这一份会一起清掉，删除后无法恢复。",
+                $"彻底删除选中的 {items.Count} 份资料？\n\n只清理本机回收站里的文件，删除后无法恢复；不影响课件库里的正常课件。",
                 "彻底删除", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
         StatusText.Text = "正在彻底删除…";
@@ -87,7 +87,7 @@ public partial class RecycleBinWindow : Window
         var count = ItemList.Items.Count;
         if (count == 0) return;
         if (MessageBox.Show(this,
-                $"清空回收站？\n\n{count} 份资料会被彻底删除（云端这一份也一并清掉），无法恢复。",
+                $"清空回收站？\n\n{count} 份资料会被彻底删除，无法恢复；不影响课件库里的正常课件。",
                 "清空回收站", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
         StatusText.Text = "正在清空回收站…";

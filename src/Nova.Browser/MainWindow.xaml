@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
         mc:Ignorable="d"
         Title="{DynamicResource Str.AppTitle}"
         Height="820" Width="1280" MinHeight="480" MinWidth="720"
@@ -537,6 +538,15 @@
                                    Margin="5,1,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
+                <!-- AI 助手：浏览器全局侧栏（通用问答，Ctrl+Shift+A） -->
+                <Button x:Name="AgentButton" Style="{StaticResource ToolbarTextButton}" DockPanel.Dock="Right"
+                        ToolTip="AI 助手（Ctrl+Shift+A）" Click="AgentToggle_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="AI" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <Border DockPanel.Dock="Right" Style="{StaticResource ToolbarDivider}"/>
                 <!-- 录屏按钮：选区录屏（全局 F2）。录制中变红并显示已录时长，点击即结束并保存 -->
                 <Button x:Name="RecordButton" Content="&#xE714;" Style="{StaticResource ToolbarIconButton}"
@@ -616,12 +626,19 @@
             </Grid>
         </Border>
 
+        <!-- ========== 内容区（左网页 + 右全局 AI 助手侧栏） ========== -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="AgentSplitCol" Width="0"/>
+                <ColumnDefinition x:Name="AgentCol" Width="0"/>
+            </Grid.ColumnDefinitions>
         <!-- ========== 内容区（所有标签页的 WebView 叠放在这里） ==========
              单页模式：单列 Grid，全部视图叠放、Visibility 切换；
              分屏模式：动态改为 3 列 2 行（行0=窗格标题栏，行1=内容），左右窗格各一条独立标题栏。
              视图始终留在本 Grid（只改 Grid.Row/Column），WebView 实例不搬移、页面状态不丢。
              导航工具（后退/前进/刷新/地址栏）共用顶部工具栏，只作用于焦点窗格。 -->
-        <Grid Grid.Row="2" x:Name="ContentHost">
+            <Grid Grid.Column="0" x:Name="ContentHost">
             <!-- 左窗格标题栏（分屏时可见）：只显示该窗格当前标签的标题；点击 → 聚焦该窗格 -->
             <Border x:Name="PaneTitleLeft" Grid.Column="0" Grid.Row="0" Visibility="Collapsed"
                     Background="{DynamicResource Theme.BgAlt}" BorderBrush="{DynamicResource Theme.PanelDark}" BorderThickness="0,0,0,1"
@@ -638,29 +655,28 @@
                            Margin="12,0,8,0" Foreground="{DynamicResource Theme.TextPrimary}" FontSize="12"
                            TextTrimming="CharacterEllipsis"/>
             </Border>
-            <!-- 分屏分隔条：跨标题栏行+内容行，可左右拖拽调整两个窗格宽度（分屏时才可见） -->
-            <GridSplitter x:Name="SplitDivider" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
-                          Width="6" HorizontalAlignment="Stretch"
-                          Visibility="Collapsed" ResizeBehavior="PreviousAndNext" ResizeDirection="Columns"
-                          DragDelta="SplitDivider_DragDelta"
-                          Background="Transparent" ShowsPreview="False">
-                <GridSplitter.Template>
-                    <ControlTemplate TargetType="GridSplitter">
-                        <Border Background="Transparent">
-                            <Border x:Name="Bar" Width="1" HorizontalAlignment="Center"
-                                    Background="{DynamicResource Theme.Border}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Theme.BorderStrong}"/>
-                            </Trigger>
-                            <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Theme.Accent}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </GridSplitter.Template>
-            </GridSplitter>
+            <!-- 分屏分隔条：跨标题栏行+内容行，可左右拖拽调整两个窗格宽度（分屏时才可见）。
+                 不直接改 WebView 宽度（一体机上每帧重排太慢），拖拽时只画一条预览线，松手才落定。 -->
+            <Border x:Name="SplitDivider" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                    HorizontalAlignment="Stretch" Visibility="Collapsed" Background="Transparent"
+                    Cursor="SizeWE"
+                    MouseLeftButtonDown="SplitDivider_MouseDown"
+                    MouseMove="SplitDivider_MouseMove"
+                    MouseLeftButtonUp="SplitDivider_MouseUp"
+                    LostMouseCapture="SplitDivider_LostMouseCapture"
+                    TouchDown="SplitDivider_TouchDown"
+                    TouchMove="SplitDivider_TouchMove"
+                    TouchUp="SplitDivider_TouchUp"
+                    LostTouchCapture="SplitDivider_LostTouchCapture">
+                <Border x:Name="SplitDividerBar" Width="2" HorizontalAlignment="Center" IsHitTestVisible="False"
+                        Background="{DynamicResource Theme.Border}"/>
+            </Border>
+            <!-- 拖分隔条时的预览线：独立 Popup（顶层 HWND）才能盖在 WebView2 上方，不被空域挖掉 -->
+            <Popup x:Name="SplitDragPreview" PlacementTarget="{Binding ElementName=ContentHost}"
+                   Placement="Relative" AllowsTransparency="True" StaysOpen="True"
+                   IsHitTestVisible="False" IsOpen="False">
+                <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.Accent}"/>
+            </Popup>
             <!-- 全屏提示条：F11 进入全屏后短暂显示，提示如何退出（几秒后自动淡出）。
                  注意：不能直接放主窗口 Grid 里——WebView2(WinForms 版, WindowsFormsHost) 有
                  airspace 空域空洞，主窗口叠在它上方的 WPF 浮条会被挖掉不可见；
@@ -674,6 +690,26 @@
                                Foreground="{DynamicResource Theme.TextPrimary}"/>
                 </Border>
             </Popup>
+            </Grid>
+            <GridSplitter x:Name="AgentSplitter" Grid.Column="1" Width="12" Visibility="Collapsed"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="Transparent" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext" ShowsPreview="False" Cursor="SizeWE"
+                          ToolTip="拖动调整助手宽度（也可点助手右上角 ⇔ 选宽度）">
+                <GridSplitter.Template>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Grid Background="Transparent">
+                            <Border Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                    Background="{DynamicResource Theme.Border}" CornerRadius="2"/>
+                        </Grid>
+                    </ControlTemplate>
+                </GridSplitter.Template>
+            </GridSplitter>
+            <Border x:Name="AgentPanelBorder" Grid.Column="2" Visibility="Collapsed"
+                    Background="{DynamicResource Theme.Panel}"
+                    BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1,0,0,0">
+                <controls:AgentChatPanel x:Name="AgentPanel"/>
+            </Border>
         </Grid>
 
         <!-- 查找栏（Ctrl+F）：内容区右上角浮条，自绘深色贴合主题。
@@ -817,6 +853,15 @@
                             <TextBlock Text="{DynamicResource Str.SmallExamMenu}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="班级库与名册、家长绑定：缺考/请假学生也能发码、解绑、批量打印、导出表格"
+                            Click="TeachingMenuRoster_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="班级管理和名册" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
 
                     <TextBlock Text="资源" FontSize="10.5" Margin="12,8,10,3"
                                Foreground="{DynamicResource Theme.TextFaint}"/>
@@ -854,6 +899,24 @@
                             <TextBlock Text="&#xE897;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                                        Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
                             <TextBlock Text="使用教程" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="远程协助：让设计者远程看并操作你的 Nova，或输入协助码协助其他老师做设置"
+                            Click="TeachingMenuAssist_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8AF;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="远程协助" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarMenuItem}"
+                            ToolTip="桌面引导（实验）：输入一句文字，AI 看屏幕并标出要点的位置（只提示，不代为点击）"
+                            Click="TeachingMenuDesktopGuide_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="桌面引导（实验）" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource ToolbarMenuItem}"

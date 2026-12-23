@@ -14,6 +14,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Controls.Primitives;
+using Nova.Browser.Agent;
 using Nova.Browser.Controls;
 using Nova.Browser.Models;
 using Nova.Browser.Recording;
@@ -26,7 +27,7 @@ namespace Nova.Browser;
 /// （隐藏时 WebView 进程仍在，保留页面状态）。
 /// 标签栏绑定的是 TabModel 集合（纯数据），WebView 视图只在内容区，两者绝不混用。
 /// </summary>
-public partial class MainWindow : Window
+public partial class MainWindow : Window, IAgentHost
 {
     /// <summary>所有已打开的主窗口。多窗口共用同一 UserDataFolder（Cookie / 登录态互通）。</summary>
     public static readonly List<MainWindow> AllWindows = new();
@@ -53,6 +54,9 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<TabModel> _tabs = new();
     private string _userDataFolder; // 私密窗口由工厂替换为独立临时目录
     private TabModel? _selected;
+    private bool _agentOpen;
+    private double _agentWidth = 380;
+    private bool _agentAttached;
     private int _tabSeq;
     private IntPtr _windowIcon;
     private KeyboardHook? _keyboardHook; // 全局低级键盘钩子：F1 截图 / 悬停贴图 Esc 即删
@@ -86,6 +90,12 @@ public partial class MainWindow : Window
     private TabModel? _splitRight;                              // 右窗格当前显示标签
     private readonly ObservableCollection<TabModel> _splitLeftGroup = new();  // 左窗格标签组（"其余"标签）
     private readonly ObservableCollection<TabModel> _splitRightGroup = new(); // 右窗格标签组（焦点+右邻）
+    private double _splitLeftWeight = 1, _splitRightWeight = 1; // 当前左右窗格宽度比例（菜单预设 / 拖拽后）
+    private const double SplitDividerWidth = 14;                // 分隔条列宽（加宽方便手指按）
+    private const double SplitMinPane = 180;                    // 单个窗格最小宽度
+    private bool _splitDragging;                                // 正在拖分隔条（拖拽中只画预览线）
+    private double _splitDragX;                                 // 预览线位置（ContentHost 坐标）
+    private bool _splitTouchActive;                             // 拖拽由触摸驱动（抬起走 TouchUp）
     private readonly List<TabModel> _recentActivation = new();  // 激活历史（最新在前，分屏左窗格默认取最近激活）
     /// <summary>一条已关闭标签记录：含完整后退历史（恢复时重建历史栈，后退按钮可用）。</summary>
     private sealed class ClosedTabRecord
@@ -110,6 +120,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        try { _agentWidth = AgentUiPrefs.GetPanelWidth("browser", 380); } catch { /* 用默认宽度 */ }
+        AgentPanel.WidthRequested += AgentWidth_Requested;
         // 无边框窗口没有标题栏，图标用于任务栏 / Alt+Tab 显示
         Icon = new System.Windows.Media.Imaging.BitmapImage(
             new Uri("pack://application:,,,/Assets/Nova.png"));
@@ -123,7 +135,13 @@ public partial class MainWindow : Window
         };
         AllWindows.Add(this); // 登记到窗口表（第一个 = 主窗口，负责写会话文件）
         // 手机输入：网页没有焦点记录时的兜底目标 = 主窗口当前标签（私密窗口不覆盖）
-        if (Primary == this) PhoneInputService.WebFallback = () => _selected?.View;
+        if (Primary == this) PhoneInputService.WebFallback = () =>
+        {
+            // 手机输入：电脑上没有明确点过网页输入框时，优先送进旁边开着的 AI 网页（DeepSeek 等）；
+            // 点过别的输入框仍以那次点击为准（PhoneInputService 内部记录了最近焦点）。
+            var ai = FindAiTab();
+            return ai?.View ?? _selected?.View;
+        };
         // 校园账号状态变化（登录/登出/续期/刷新）→ 刷新工具栏账号按钮提示。
         // 订阅放在 Loaded：私密窗口的独立会话由工厂在构造后注入，此刻 Campus 才确定。
         var accountHooked = false;
@@ -522,6 +540,7 @@ public partial class MainWindow : Window
             SyncLoadingProgress();
             RestartFindOnSelectedTab(); // 查找栏开着 → 新标签上继续查找
             UpdateStatusTextForSelectedTab();
+            if (_agentOpen) AgentPanel.RefreshContext();
             return;
         }
 
@@ -545,6 +564,7 @@ public partial class MainWindow : Window
         SyncLoadingProgress(); // 切到加载中的标签 → 进度条恢复推进；否则隐藏
         RestartFindOnSelectedTab(); // 查找栏开着 → 新标签上继续查找
         UpdateStatusTextForSelectedTab(); // 状态栏跟随新标签的加载状态
+        if (_agentOpen) AgentPanel.RefreshContext();
     }
 
     private TabModel? ModelOf(BrowserTab view) => _tabs.FirstOrDefault(m => ReferenceEquals(m.View, view));
@@ -590,7 +610,8 @@ public partial class MainWindow : Window
         foreach (var m in _tabs)
         {
             var v = m.View;
-            if (!AppSettings.BackgroundThrottleEnabled || v.Visibility == Visibility.Visible)
+            // 有跨形态后台任务在跑时一律不挂起（M6）：挂起会冻住渲染量测 / 轮询，任务会卡住
+            if (!AppSettings.BackgroundThrottleEnabled || v.Visibility == Visibility.Visible || Nova.Browser.Shell.TaskRunner.HasActive)
                 v.Resume();
             else
                 _ = v.SuspendAsync(); // 内部有失败退避，无需 await
@@ -1402,7 +1423,10 @@ public partial class MainWindow : Window
     // ==================== 窗口控制（自定义标题栏） ====================
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
-        => WindowState = WindowState.Minimized;
+    {
+        WindowMinimizeMemory.Remember(this);
+        WindowState = WindowState.Minimized;
+    }
 
     private void MaximizeButton_Click(object sender, RoutedEventArgs e)
     {
@@ -1417,6 +1441,7 @@ public partial class MainWindow : Window
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
+        if (WindowState != WindowState.Minimized) WindowMinimizeMemory.Forget(this);
         UpdateWindowButtons();
         // 渲染级优化：窗口最小化时没有渲染需求，暂停悬停轮询省 CPU；还原时恢复
         if (WindowState == WindowState.Minimized)
@@ -1505,6 +1530,12 @@ public partial class MainWindow : Window
                 if (!IsActive && Primary != this) return false;
                 ToggleReaderMode();
                 return true; // 吞掉 F9（阅读模式开关），网页收不到
+            },
+            AgentHotkey = () =>
+            {
+                if (!IsActive) return false;
+                Dispatcher.BeginInvoke(() => SetAgentPanel(!_agentOpen));
+                return true; // 吞掉 Ctrl+Shift+A（AI 助手侧栏），网页收不到
             },
             FullScreenHotkey = () =>
             {
@@ -2160,6 +2191,13 @@ public partial class MainWindow : Window
         SmallExamButton_Click(sender, e);
     }
 
+    /// <summary>「教学 ▾ → 班级管理和名册」：班级库、名册与家长绑定（缺考也能发码）。</summary>
+    private void TeachingMenuRoster_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        new ClassRosterWindow(this).Show();
+    }
+
     private void TeachingMenuSniffer_Click(object sender, RoutedEventArgs e)
     {
         TeachingPopup.IsOpen = false;
@@ -2398,6 +2436,24 @@ public partial class MainWindow : Window
         new ContractWindow { Owner = this }.Show();
     }
 
+    private void TeachingMenuAssist_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        if (RemoteAssistWindow.Current is { IsVisible: true } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        new RemoteAssistWindow { Owner = this }.Show();
+    }
+
+    /// <summary>「教学 ▾ → 桌面引导（实验）」：P1 引导模式（只标出目标，不发送任何键鼠输入）。</summary>
+    private void TeachingMenuDesktopGuide_Click(object sender, RoutedEventArgs e)
+    {
+        TeachingPopup.IsOpen = false;
+        Desktop.DesktopGuide.ShowGuide();
+    }
+
     /// <summary>
     /// 「教学 ▾ → 使用教程」：在标签里打开内置教程页。页面是本地 HTML（离线可用），
     /// 顶部会显示「校园账号 / 判分模型」是否就绪，按钮可直接打开对应工具并开始界面引导。
@@ -2430,7 +2486,7 @@ public partial class MainWindow : Window
 
     private void AutoMarkButton_Click(object sender, RoutedEventArgs e) => _ = OpenAutoMarkAsync();
 
-    /// <summary>打开自动阅卷窗口：对当前智学网阅卷页循环调用大模型判分并（可选）提交。
+    /// <summary>打开自动阅卷窗口：对当前阅卷页（智学网 / 好阅卷）循环调用大模型判分并（可选）提交。
     /// 校园版门禁：需登录 + 授权未过期 + 单位已开放「AI 阅卷」。</summary>
     public async Task OpenAutoMarkAsync()
     {
@@ -2520,24 +2576,57 @@ public partial class MainWindow : Window
         _capPxY = vy;
         _capPxW = vw;
         _capPxH = vh;
-        using var bmp = new System.Drawing.Bitmap(vw, vh);
+        using var bmp = new System.Drawing.Bitmap(vw, vh, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
         using (var g = System.Drawing.Graphics.FromImage(bmp))
         {
             g.CopyFromScreen(vx, vy, 0, 0, new System.Drawing.Size(vw, vh));
         }
-        var hbmp = bmp.GetHbitmap();
+        // 直接从 GDI 内存拿像素（省掉 GetHbitmap + CreateBitmapSourceFromHBitmap 的两次整屏拷贝）
+        var lockData = bmp.LockBits(new System.Drawing.Rectangle(0, 0, vw, vh),
+            System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+        byte[] pixels;
+        int stride;
         try
         {
-            var src = Imaging.CreateBitmapSourceFromHBitmap(
-                hbmp, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-            src.Freeze();
-            return new CaptureBackground(src, 0, 0,
-                SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+            stride = lockData.Stride;
+            pixels = GC.AllocateUninitializedArray<byte>(stride * vh);
+            Marshal.Copy(lockData.Scan0, pixels, 0, pixels.Length);
         }
         finally
         {
-            DeleteObject(hbmp);
+            bmp.UnlockBits(lockData);
         }
+        var src = BitmapFromBgr(vw, vh, pixels, stride);
+        // 暗化版底图：把 35% 遮罩烘焙进像素，覆盖窗口拖动选框时不再每帧整屏半透明混合
+        var dim = BitmapFromBgr(vw, vh, DimBgr(pixels, 0.65), stride);
+        return new CaptureBackground(src, dim, 0, 0,
+            SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+    }
+
+    private static System.Windows.Media.Imaging.BitmapSource BitmapFromBgr(int w, int h, byte[] pixels, int stride)
+    {
+        var source = System.Windows.Media.Imaging.BitmapSource.Create(
+            w, h, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, pixels, stride);
+        source.Freeze();
+        return source;
+    }
+
+    /// <summary>把 BGRX 像素每个颜色通道乘以系数（约 0.65 = 压暗 35%），返回新数组。</summary>
+    private static byte[] DimBgr(byte[] src, double keep)
+    {
+        var dst = GC.AllocateUninitializedArray<byte>(src.Length);
+        var srcSpan = MemoryMarshal.Cast<byte, uint>(src.AsSpan());
+        var dstSpan = MemoryMarshal.Cast<byte, uint>(dst.AsSpan());
+        var k = (uint)Math.Round(keep * 256);
+        for (var i = 0; i < srcSpan.Length; i++)
+        {
+            var c = srcSpan[i];
+            var b = (c & 0xFF) * k >> 8;
+            var g = ((c >> 8) & 0xFF) * k >> 8;
+            var r = ((c >> 16) & 0xFF) * k >> 8;
+            dstSpan[i] = (c & 0xFF000000) | (r << 16) | (g << 8) | b;
+        }
+        return dst;
     }
 
     /// <summary>右键：整页截图（一步到位），结果以贴图形式钉在屏幕最上层。</summary>
@@ -2571,6 +2660,9 @@ public partial class MainWindow : Window
             case CaptureOverlayWindow.ToolOcr:
                 _ = OcrAndCopyAsync(result.Image); // 文字识别：Windows OCR → 复制剪贴板
                 break;
+            case CaptureOverlayWindow.ToolAi:
+                _ = SendCaptureToAiAsync(result.Image); // 送 AI：贴进已打开的 AI 网页输入框
+                break;
             case CaptureOverlayWindow.ToolDraw:
                 ShowPostit(result.Image, new Point(result.X, result.Y),
                     result.Width, result.Height, enterDraw: true); // 贴图并进入写字标注
@@ -2590,12 +2682,27 @@ public partial class MainWindow : Window
         return true;
     }
 
+    /// <summary>
+    /// 截图默认保存目录：&lt;数据根&gt;\截图（便携版就是 exe 旁的 data\截图，可写）。
+    /// 一体机上把图存到这里，网页上传时浏览到这个文件夹就能选到，不用键盘。
+    /// </summary>
+    private static string ScreenshotDir
+    {
+        get
+        {
+            var dir = Path.Combine(App.DataRoot, "截图");
+            try { Directory.CreateDirectory(dir); } catch { }
+            return dir;
+        }
+    }
+
     private static void SavePng(BitmapSource image)
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
             Title = Locale.Get("Str.SaveScreenshot"),
             Filter = Locale.Get("Str.PngFilter"),
+            InitialDirectory = ScreenshotDir,
             FileName = Locale.Get("Str.ScreenshotPrefix") + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png"
         };
         if (dlg.ShowDialog() != true) return;
@@ -2605,9 +2712,19 @@ public partial class MainWindow : Window
             encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
             using var fs = System.IO.File.Create(dlg.FileName);
             encoder.Save(fs);
+            // 记进 Windows「最近使用」：网页上传的文件选择器里「最近」也能看到，少翻一层目录
+            try { SHAddToRecentDocs(ShardPathW, dlg.FileName); } catch { }
+            RecordingToastWindow.ShowInfo("截图已保存",
+                Path.GetFileName(dlg.FileName) + "\n" + ScreenshotDir);
         }
         catch { /* 写盘失败（占用等）静默处理 */ }
     }
+
+    private const uint ShardPathW = 0x0003;
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern void SHAddToRecentDocs(uint uFlags, string pszPath);
+
 
     // ==================== 屏幕录制（F2 / 录屏按钮） ====================
 
@@ -2879,6 +2996,100 @@ public partial class MainWindow : Window
         try { Clipboard.SetImage(image); }
         catch { /* 剪贴板被占用等 */ }
     }
+
+    // ==================== 截图「送 AI」：没有键盘也能把板书贴进 AI 输入框 ====================
+
+    /// <summary>常见 AI 网页的域名（送 AI 时按它找目标标签）。</summary>
+    private static readonly string[] AiHosts =
+    {
+        "deepseek.com", "chatgpt.com", "chat.openai.com", "openai.com",
+        "kimi.com", "moonshot.cn", "tongyi.aliyun.com", "qianwen.com",
+        "doubao.com", "claude.ai", "gemini.google.com", "yuanbao.tencent.com",
+        "chatglm.cn", "poe.com", "perplexity.ai",
+    };
+
+    private static bool IsAiHost(string? url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) return false;
+        var h = u.Host.ToLowerInvariant();
+        foreach (var d in AiHosts)
+            if (h == d || h.EndsWith("." + d, StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    /// <summary>找一块 AI 网页标签：优先当前标签 / 分屏两块，再按最近使用顺序。</summary>
+    private TabModel? FindAiTab()
+    {
+        if (_selected is { } cur && IsAiHost(cur.View.Url)) return cur;
+        if (_splitActive)
+        {
+            if (_splitLeft is { } l && IsAiHost(l.View.Url)) return l;
+            if (_splitRight is { } r && IsAiHost(r.View.Url)) return r;
+        }
+        foreach (var m in _recentActivation)
+            if (IsAiHost(m.View.Url)) return m;
+        return _tabs.FirstOrDefault(m => IsAiHost(m.View.Url));
+    }
+
+    /// <summary>
+    /// 截图工具条「送 AI」：截图放剪贴板 → 聚焦已打开的 AI 网页输入框 → Nova 代按 Ctrl+V。
+    /// 一体机没有键盘鼠标，老师框选完点一下，图就直接进 DeepSeek / 通义等的对话框。
+    /// 分屏时保持分屏不动，只把键盘焦点交给旁边的 AI 窗格。
+    /// </summary>
+    private async Task SendCaptureToAiAsync(BitmapSource image)
+    {
+        var target = FindAiTab();
+        if (target is null)
+        {
+            CopyPng(image);
+            RecordingToastWindow.ShowInfo("没有找到 AI 网页",
+                "先在 Nova 里打开 DeepSeek / 通义 / Kimi 等 AI 网页（可分屏）；截图已复制到剪贴板。");
+            return;
+        }
+
+        CopyPng(image);
+        try
+        {
+            var inPane = _splitActive &&
+                (ReferenceEquals(target, _splitLeft) || ReferenceEquals(target, _splitRight));
+            if (!inPane) SelectTab(target);
+            Activate();
+            await Task.Delay(150);
+            target.View.FocusPage();
+            await Task.Delay(120);
+            if (!await target.View.FocusComposerAsync())
+            {
+                await Task.Delay(300);          // 切换过来的标签可能还在加载
+                await target.View.FocusComposerAsync();
+            }
+            await Task.Delay(150);
+            SendCtrlV();
+            RecordingToastWindow.ShowInfo("已送到「" + target.Title + "」",
+                "图片已贴进输入框；老师在屏幕上确认后点发送即可。");
+        }
+        catch (Exception ex)
+        {
+            RecordingToastWindow.ShowError("送 AI 失败",
+                "图片已复制到剪贴板，可手动粘贴：" + ex.Message);
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+    private const byte VkControl = 0x11;
+    private const byte VkV = 0x56;
+    private const uint KeyeventfKeyup = 0x0002;
+
+    /// <summary>代老师按一次 Ctrl+V（一体机没有键盘）。</summary>
+    private static void SendCtrlV()
+    {
+        keybd_event(VkControl, 0, 0, UIntPtr.Zero);
+        keybd_event(VkV, 0, 0, UIntPtr.Zero);
+        keybd_event(VkV, 0, KeyeventfKeyup, UIntPtr.Zero);
+        keybd_event(VkControl, 0, KeyeventfKeyup, UIntPtr.Zero);
+    }
+
 
     /// <summary>截图文字识别（增强版）：Windows OCR → 布局渲染 + 颜色感知 + 坐标明细，
     /// 生成给纯文本大模型"看"的报告并复制到剪贴板。</summary>
@@ -3655,8 +3866,122 @@ public partial class MainWindow : Window
         TabColRight.Width = new GridLength(1, GridUnitType.Star);
     }
 
-    private void SplitDivider_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
-        => SyncSplitTabBarLayout();
+    // ── 分隔条拖拽：一体机上改窗格宽度会带动两个 WebView 重排（很慢），
+    //    所以拖拽中只在顶层 Popup 画一条预览线，松手才真正改列宽（一发落定）。 ──
+    private void SplitDivider_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!_splitActive) return;
+        _splitTouchActive = false;
+        SplitDivider.CaptureMouse();
+        BeginSplitDrag(e.GetPosition(ContentHost).X);
+        e.Handled = true;
+    }
+
+    private void SplitDivider_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_splitDragging || _splitTouchActive) return;
+        UpdateSplitDrag(e.GetPosition(ContentHost).X);
+        e.Handled = true;
+    }
+
+    private void SplitDivider_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_splitDragging || _splitTouchActive) return;
+        CommitSplitDrag(e.GetPosition(ContentHost).X);
+        SplitDivider.ReleaseMouseCapture();
+        e.Handled = true;
+    }
+
+    private void SplitDivider_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (_splitDragging && !_splitTouchActive) CommitSplitDrag(_splitDragX);
+    }
+
+    private void SplitDivider_TouchDown(object sender, TouchEventArgs e)
+    {
+        if (!_splitActive) return;
+        _splitTouchActive = true;
+        SplitDivider.CaptureTouch(e.TouchDevice);
+        BeginSplitDrag(e.GetTouchPoint(ContentHost).Position.X);
+        e.Handled = true;
+    }
+
+    private void SplitDivider_TouchMove(object sender, TouchEventArgs e)
+    {
+        if (!_splitDragging || !_splitTouchActive) return;
+        UpdateSplitDrag(e.GetTouchPoint(ContentHost).Position.X);
+        e.Handled = true;
+    }
+
+    private void SplitDivider_TouchUp(object sender, TouchEventArgs e)
+    {
+        if (!_splitDragging || !_splitTouchActive) return;
+        CommitSplitDrag(e.GetTouchPoint(ContentHost).Position.X);
+        SplitDivider.ReleaseTouchCapture(e.TouchDevice);
+        e.Handled = true;
+    }
+
+    private void SplitDivider_LostTouchCapture(object sender, TouchEventArgs e)
+    {
+        if (_splitDragging && _splitTouchActive) CommitSplitDrag(_splitDragX);
+    }
+
+    private void BeginSplitDrag(double x)
+    {
+        if (!_splitActive || ContentHost.ColumnDefinitions.Count < 3) return;
+        _splitDragging = true;
+        SplitDividerBar.SetResourceReference(Border.BackgroundProperty, "Theme.Accent");
+        if (SplitDragPreview.Child is FrameworkElement line)
+            line.Height = Math.Max(1, ContentHost.ActualHeight);
+        SplitDragPreview.IsOpen = true;
+        UpdateSplitDrag(x);
+    }
+
+    private void UpdateSplitDrag(double x)
+    {
+        if (!_splitDragging) return;
+        var w = ContentHost.ActualWidth;
+        _splitDragX = Math.Max(SplitMinPane, Math.Min(x, w - SplitDividerWidth - SplitMinPane));
+        SplitDragPreview.HorizontalOffset = _splitDragX - 1.5;
+        SplitDragPreview.VerticalOffset = 0;
+    }
+
+    private void CommitSplitDrag(double x)
+    {
+        if (!_splitDragging) return;
+        UpdateSplitDrag(x);
+        _splitDragging = false;
+        SplitDragPreview.IsOpen = false;
+        _splitTouchActive = false;
+        SplitDividerBar.SetResourceReference(Border.BackgroundProperty, "Theme.Border");
+        if (!_splitActive || ContentHost.ColumnDefinitions.Count < 3) return;
+        var w = ContentHost.ActualWidth - SplitDividerWidth;
+        var left = Math.Max(SplitMinPane, Math.Min(_splitDragX, w - SplitMinPane));
+        var right = Math.Max(SplitMinPane, w - left);
+        ApplySplitWeights(left, right);
+    }
+
+    /// <summary>按给定比例设置左右窗格宽度（1:1 / 2:1 / 3:1 / 4:1 …）。</summary>
+    private void ApplySplitWeights(double leftWeight, double rightWeight)
+    {
+        if (leftWeight <= 0 || rightWeight <= 0) return;
+        _splitLeftWeight = leftWeight;
+        _splitRightWeight = rightWeight;
+        if (!_splitActive)
+        {
+            if (_selected is null) return;
+            EnterSplit(_selected);
+            return;
+        }
+        if (ContentHost.ColumnDefinitions.Count < 3) return;
+        ContentHost.ColumnDefinitions[0].Width = new GridLength(leftWeight, GridUnitType.Star);
+        ContentHost.ColumnDefinitions[2].Width = new GridLength(rightWeight, GridUnitType.Star);
+        SyncSplitTabBarLayout();
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(UpdateTabWidths));
+    }
+
+    /// <summary>分栏预设：1:1、2:1、3:1、4:1（以及反向），分了屏就立刻调比例，没分屏就按该比例进入分屏。</summary>
+    private void ApplySplitRatio(double l, double r) => ApplySplitWeights(l, r);
 
     /// <summary>
     /// 松手提交：把集合真正移动到空槽位置（视觉上卡片已经在位），
@@ -4127,9 +4452,9 @@ public partial class MainWindow : Window
 
         // 内容区：切成 3 列 2 行（行0=窗格标题栏，行1=内容），左右窗格各自显示
         ContentHost.ColumnDefinitions.Clear();
-        ContentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        ContentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
-        ContentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        ContentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(_splitLeftWeight, GridUnitType.Star) });
+        ContentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SplitDividerWidth) });
+        ContentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(_splitRightWeight, GridUnitType.Star) });
         ContentHost.RowDefinitions.Clear();
         ContentHost.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) });
         ContentHost.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -4177,6 +4502,8 @@ public partial class MainWindow : Window
         }
 
         // 内容区还原单列单行，只显示当前选中标签
+        _splitDragging = false;
+        SplitDragPreview.IsOpen = false;
         ContentHost.ColumnDefinitions.Clear();
         ContentHost.RowDefinitions.Clear();
         SplitDivider.Visibility = Visibility.Collapsed;
@@ -4242,7 +4569,54 @@ public partial class MainWindow : Window
             m.IsPaneActive = ReferenceEquals(m, _splitLeft) || ReferenceEquals(m, _splitRight);
     }
 
-    private void SplitButton_Click(object sender, RoutedEventArgs e) => ToggleSplit();
+    private void SplitButton_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = SplitButton, Placement = PlacementMode.Bottom };
+        menu.Items.Add(new MenuItem
+        {
+            Header = _splitActive ? $"分栏比例（左右）  {FormatSplitRatio()}" : "分栏（左右比例）",
+            IsEnabled = false,
+        });
+        menu.Items.Add(new Separator());
+        foreach (var (label, l, r) in new (string, double, double)[]
+                 {
+                     ("1 : 1　左右平分", 1, 1),
+                     ("2 : 1　左宽右窄", 2, 1),
+                     ("3 : 1　左宽右窄", 3, 1),
+                     ("4 : 1　左宽右窄", 4, 1),
+                     ("1 : 2　左窄右宽", 1, 2),
+                     ("1 : 3　左窄右宽", 1, 3),
+                     ("1 : 4　左窄右宽", 1, 4),
+                 })
+        {
+            var mi = new MenuItem
+            {
+                Header = label,
+                IsChecked = _splitActive && Math.Abs(_splitLeftWeight / _splitRightWeight - l / r) < 0.005,
+            };
+            var wl = l; var wr = r;
+            mi.Click += (_, _) => ApplySplitWeights(wl, wr);
+            menu.Items.Add(mi);
+        }
+        if (_splitActive)
+        {
+            menu.Items.Add(new Separator());
+            var exit = new MenuItem { Header = "退出分栏（F10）" };
+            exit.Click += (_, _) => ExitSplit();
+            menu.Items.Add(exit);
+        }
+        menu.IsOpen = true;
+    }
+
+    private string FormatSplitRatio()
+    {
+        if (_splitLeftWeight <= 0 || _splitRightWeight <= 0) return "1 : 1";
+        var l = _splitLeftWeight; var r = _splitRightWeight;
+        foreach (var (a, b) in new (int, int)[] { (1, 1), (2, 1), (3, 1), (4, 1), (1, 2), (1, 3), (1,4) })
+            if (Math.Abs(l / r - (double)a / b) < 0.005) return $"{a} : {b}";
+        var ratio = r > 0 ? l / r : 1;
+        return $"{ratio:0.##} : 1";
+    }
 
     private void PrivateButton_Click(object sender, RoutedEventArgs e) => NewPrivateWindow().Show();
 
@@ -4427,6 +4801,11 @@ public partial class MainWindow : Window
         var shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
 
         if (e.Key == Key.F11 && !ctrl && !alt && !shift) { ToggleFullScreen(); e.Handled = true; return; } // 全屏开关
+        if (ctrl && shift && e.Key == Key.A) { SetAgentPanel(!_agentOpen); e.Handled = true; return; } // AI 助手侧栏
+        if (ctrl && shift && e.Key == Key.E) { Nova.Browser.Shell.ShellHost.EnterTeach(); e.Handled = true; return; } // 进入教学形态（返回：Ctrl+Shift+B）
+#if DEBUG
+        if (ctrl && shift && e.Key == Key.F12) { _ = Nova.Browser.Shell.TaskRunner.RunFakeAsync("一键备课（自测）", "deck.pipeline", 12); e.Handled = true; return; } // 开发自测：跑一个假任务看跨形态进度指示
+#endif
         if (ctrl && shift && e.Key == Key.T) { ReopenClosedTab(); e.Handled = true; return; } // 重新打开已关闭标签
         if (ctrl && !shift && e.Key == Key.T) { NewTab(); e.Handled = true; return; }
         if (ctrl && !shift && !alt && !e.IsRepeat && e.Key == Key.F) { ShowFindBar(); e.Handled = true; return; } // 页面内查找（全局钩子优先，此处兜底；长按重复键由钩子吞掉，这里防漏）
@@ -4461,6 +4840,125 @@ public partial class MainWindow : Window
         base.OnPreviewKeyDown(e);
     }
 
+    // ==================== 全局 AI 助手侧栏（IAgentHost，scope=global） ====================
+
+    private string _agentCoursewarePath = "";
+    private string _agentCoursewareTitle = "";
+
+    public string Scope => "global";
+    public string? CoursewarePath => _agentCoursewarePath.Length > 0 ? _agentCoursewarePath : null;
+    public string CoursewareTitle
+    {
+        get
+        {
+            if (_agentCoursewarePath.Length > 0 && _agentCoursewareTitle.Length > 0)
+                return _agentCoursewareTitle;
+            if (_agentCoursewarePath.Length > 0)
+                return Path.GetFileNameWithoutExtension(_agentCoursewarePath);
+            var title = _selected?.View?.Title;
+            return !string.IsNullOrWhiteSpace(title) ? title! : "浏览器助手";
+        }
+    }
+    public string SelectedPage => "";
+
+    private void SetAgentCourseware(string? path)
+    {
+        var full = "";
+        try { full = string.IsNullOrWhiteSpace(path) ? "" : Path.GetFullPath(path); }
+        catch { full = (path ?? "").Trim(); }
+        _agentCoursewarePath = full;
+        _agentCoursewareTitle = "";
+        if (full.Length > 0 && File.Exists(full))
+        {
+            try { _agentCoursewareTitle = CoursewareLibraryWindow.LoadLesson(full)?.Title ?? ""; } catch { /* 用文件名 */ }
+            if (_agentCoursewareTitle.Length == 0) _agentCoursewareTitle = Path.GetFileNameWithoutExtension(full);
+        }
+    }
+
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct)
+        => AgentDeckBridge.GetYamlAsync(this, _agentCoursewarePath, ct);
+
+    public async Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.ApplyAsync(this, _agentCoursewarePath, yaml, source, note, ct);
+        if (outcome.Ok)
+        {
+            SetAgentCourseware(outcome.Path);
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, _agentCoursewarePath, _agentCoursewareTitle);
+        }
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.GenerateAsync(this, yaml, source, note, ct);
+        if (outcome.Ok)
+        {
+            SetAgentCourseware(outcome.Path);
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, _agentCoursewarePath, _agentCoursewareTitle);
+        }
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.RevertAsync(this, _agentCoursewarePath, checkpointId, ct);
+        if (outcome.Ok) SetAgentCourseware(outcome.Path.Length > 0 ? outcome.Path : _agentCoursewarePath);
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.OpenAsync(this, path, ct);
+        if (outcome.Ok)
+        {
+            SetAgentCourseware(outcome.Path.Length > 0 ? outcome.Path : path);
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, _agentCoursewarePath, _agentCoursewareTitle);
+        }
+        return outcome;
+    }
+
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => AgentPanel.ConfirmAsync(tool, action, summary, risk, ct);
+
+    public Task<string> PlayAsync(int page, CancellationToken ct)
+        => AgentDeckBridge.PlayAsync(this, _agentCoursewarePath, page, ct);
+
+    private void AgentToggle_Click(object sender, RoutedEventArgs e) => SetAgentPanel(!_agentOpen);
+
+    private void SetAgentPanel(bool open)
+    {
+        _agentOpen = open;
+        var w = AgentPanelLayout.ClampWidth(_agentWidth, ActualWidth > 0 ? ActualWidth : Width);
+        AgentSplitCol.Width = open ? new GridLength(12) : new GridLength(0);
+        AgentCol.Width = open ? new GridLength(w) : new GridLength(0);
+        AgentSplitter.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        AgentPanelBorder.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (!open) return;
+        if (!_agentAttached)
+        {
+            _agentAttached = true;
+            AgentPanel.Attach(this);
+        }
+        AgentPanel.RefreshContext();
+    }
+
+    /// <summary>面板顶栏「⇔」预设宽度：narrow / normal / wide / half / collapse（一体机触屏不用拖分隔条）。</summary>
+    private void AgentWidth_Requested(string action)
+    {
+        if (string.Equals(action, "collapse", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_agentOpen) SetAgentPanel(false);
+            return;
+        }
+        var w = AgentPanelLayout.ResolveWidth(action, ActualWidth > 0 ? ActualWidth : Width);
+        if (w <= 0) return;
+        _agentWidth = w;
+        if (!_agentOpen) SetAgentPanel(true);
+        else AgentCol.Width = new GridLength(w);
+        try { AgentUiPrefs.SetPanelWidth("browser", w); } catch { /* 忽略 */ }
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         _sessionSaveTimer?.Stop();
@@ -4477,6 +4975,10 @@ public partial class MainWindow : Window
         _keyboardHook?.Dispose(); // 卸载全局键盘钩子
         foreach (var m in _tabs) m.View.Dispose();
         AllWindows.Remove(this);
+        // 最后一个浏览器窗口关闭时一并关掉所有截图贴图：它们是独立顶层窗口，
+        // 不关的话 WPF 会认为还有窗口、进程留在后台占着单实例互斥体，
+        // 老师重新打开 Nova 就会弹「已在运行但没有窗口」，只能去任务管理器强杀。
+        if (AllWindows.Count == 0) PostitWindow.CloseAll();
         // 移除后再存一次 → 会话文件与"存活窗口"完全一致（重启不会复活已关窗口的标签）。
         // 若本窗是最后一个正常窗口：上面那次写入保留着它的标签，重启照常恢复。
         if (MainWindow.AllWindows.FirstOrDefault(w => !w.IsPrivate) is { } next)

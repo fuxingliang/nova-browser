@@ -30,6 +30,7 @@ public sealed class KeyboardHook : IDisposable
     private const int VK_ESCAPE = 0x1B;
     private const int VK_F11 = 0x7A;
     private const int VK_T = 0x54;
+    private const int VK_A = 0x41;
     private const int VK_F = 0x46;
     private const int VK_H = 0x48;
     private const int VK_OEM_PLUS = 0xBB;    // = / + 键（Ctrl+= 与 Ctrl++ 都是放大）
@@ -74,6 +75,9 @@ public sealed class KeyboardHook : IDisposable
 
     /// <summary>Ctrl+Shift+T 且 Nova 前台时触发；返回 true 吞掉该键（重新打开已关闭标签）。</summary>
     public Func<bool>? ReopenTabHotkey;
+
+    /// <summary>Ctrl+Shift+A 且 Nova 前台时触发；返回 true 吞掉该键（全局 AI 助手侧栏）。</summary>
+    public Func<bool>? AgentHotkey;
 
     /// <summary>Ctrl+F 且 Nova 前台时触发；返回 true 吞掉该键（页面内查找，WebView2 聚焦时也可靠）。</summary>
     public Func<bool>? FindHotkey;
@@ -206,6 +210,11 @@ public sealed class KeyboardHook : IDisposable
                             _fired.Add(vk);
                             return (IntPtr)1; // 吞掉 Ctrl+Shift+T（重新打开已关闭标签），网页收不到
                         }
+                        if (vk == VK_A && IsCtrlShift() && novaFg && AgentHotkey?.Invoke() == true)
+                        {
+                            _fired.Add(vk);
+                            return (IntPtr)1; // 吞掉 Ctrl+Shift+A（AI 助手侧栏），网页收不到
+                        }
                         if (vk == VK_F && IsCtrl() && novaFg && FindHotkey?.Invoke() == true)
                         {
                             _fired.Add(vk);
@@ -253,6 +262,7 @@ public sealed class KeyboardHook : IDisposable
                         // 如历史窗口）时**吞掉**——否则重复键落到历史窗口上，其 e.IsRepeat 防线
                         // 在焦点切换后不可靠，会把刚打开的窗口又关掉。
                         if ((vk == VK_T && IsCtrlShift())
+                            || (vk == VK_A && IsCtrlShift())
                             || (vk == VK_F && IsCtrl())
                             || (vk == VK_H && IsCtrl())
                             || ((vk is VK_OEM_PLUS or VK_ADD) && IsCtrl())

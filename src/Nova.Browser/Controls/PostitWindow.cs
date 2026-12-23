@@ -40,8 +40,25 @@ public sealed class PostitWindow : Window
     private double _dpiScale = 1.0; // 显示器 DPI 缩放：物理像素 → WPF DIP（仅整页截图无选区尺寸时用）
     private bool _dragging;
     private Point _dragScreen;      // 鼠标拖拽：上一帧指针的屏幕坐标
-    private Point _touchScreen;     // 触摸：上一帧触点的屏幕坐标
-    private bool _touchOnToolbar;   // 这一指按在工具条上：点按钮时不许把贴图挪走
+    // 触摸：与板书图片同一套指针逻辑 —— 单指拖动，双指按两指中点锚定缩放并跟随中点平移
+    private readonly Dictionary<int, Point> _touchPts = new(); // 触摸 deviceId → 屏幕 DIP 坐标
+    private Point _touchLast;       // 单指拖动上一帧屏幕坐标
+    private bool _pinching;
+    private int _pinchIdA = -1, _pinchIdB = -1;   // 双指期间固定这两根手指，防止第三指误触换对导致窗口乱跳
+    private double _pinchBaseScale = 1, _pinchD0 = 1;
+    private double _pinchFx, _pinchFy;   // 起始时刻两指中点落在图片里的比例位置
+    private double _pinchOx, _pinchOy;   // 图片左上角相对窗口的偏移
+    // 双指手势防抖：起始死区、距离与中点低通平滑、缩放下限参考距离（商业截图软件手感）
+    private double _pinchStartD, _pinchSmoothD, _pinchMx, _pinchMy;
+    private bool _pinchEngaged;
+    // 右下角缩放柄的触摸拖动（直接走触摸事件，不等 WPF Thumb 的触摸→鼠标提升，避免迟钝）
+    private int _gripTouchId = -1;
+    private Point _gripStartScreen;
+    private double _gripStartScale, _gripStartW, _gripStartH;
+    // 单指拖动死区，过滤按压时的轻微抖动
+    private Point _touchStart;
+    private bool _touchMoved;
+    private long _touchFirstDownAt;   // 第一根手指按下的时刻（毫秒）：判断双指是否“几乎同时按下”
     private StackPanel _toolbar = null!;
 
     public PostitWindow(BitmapSource source, double? dipWidth = null, double? dipHeight = null)
@@ -134,13 +151,15 @@ public sealed class PostitWindow : Window
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 1, 0, 0)
         };
-        var pinButton = MakeToolButton("\uE718", "置顶", initiallyChecked: true);
-        pinButton.Checked += (_, _) => Topmost = true;
-        pinButton.Unchecked += (_, _) =>
+        // 「置顶」：点击只负责把贴图重新压到最上层并保持置顶，不做“点一下取消置顶”的切换。
+        // 一体机上老师点置顶本来就是要它留在最前面；若切成不置顶，窗口立刻掉到浏览器后面，
+        // 后面的工具条按钮就再也点不到，看起来像“按钮失灵 / 截图窗口不见了”。
+        var pinButton = MakeToolButton("\uE718", "置顶（保持最上层，点击带到最前）", initiallyChecked: true);
+        pinButton.Click += (_, _) =>
         {
-            Topmost = false;
-            // 取消置顶瞬间把贴图带回前台：避免"点了置顶贴图就消失"（被主窗口盖住）的错觉
-            OnActivateForKeyboard(this, null!);
+            pinButton.IsChecked = true;
+            Topmost = true;
+            KeepOnTop();
         };
         _drawButton = MakeToolButton("\uE70F", "写字");
         _drawButton.Checked += (_, _) => EnterDrawing();
@@ -163,19 +182,19 @@ public sealed class PostitWindow : Window
         _image.MouseLeftButtonUp += OnDragEnd;
         _image.MouseWheel += OnZoom;
 
-        // 触摸屏：单指拖动 / 双指捏合缩放（鼠标仍走上面的拖拽和滚轮，两条路共享 _scale）
-        // 统一以窗口为坐标容器，并记录触点屏幕坐标：窗口一移动，窗口内坐标就变，
-        // 用窗口坐标做差值会"自己追自己"，在一体机上表现为贴图左右乱跳。
-        IsManipulationEnabled = true;
-        ManipulationStarting += (_, e) => e.ManipulationContainer = this;
-        ManipulationStarted += (_, e) =>
+        // 触摸屏：与板书图片同一套指针逻辑（先于子元素接管触摸，不依赖 WPF Manipulation 与触摸→鼠标提升）：
+        // 单指拖动贴图；双指以两指中点为锚缩放并跟随中点平移；点在工具条上直接触发按钮（一体机必点得到）。
+        PreviewTouchDown += OnPreviewTouchDown;
+        PreviewTouchMove += OnPreviewTouchMove;
+        PreviewTouchUp += OnPreviewTouchUp;
+        LostTouchCapture += (_, e) =>
         {
-            _dragging = false;
-            _touchOnToolbar = HitToolbar(e.ManipulationOrigin);
-            _touchScreen = ScreenDip(e.ManipulationOrigin);
+            var id = e.TouchDevice.Id;
+            if (id == _gripTouchId) _gripTouchId = -1;
+            _touchPts.Remove(id);
+            if (id == _pinchIdA || id == _pinchIdB) ResetPinch();
+            if (_touchPts.Count < 2) ResetPinch();
         };
-        ManipulationDelta += OnManipulate;
-        ManipulationCompleted += (_, _) => _touchOnToolbar = false;
 
         // 窗口任意位置点击都激活贴图（可接收键盘 Esc 删除），包括工具条按钮
         PreviewMouseLeftButtonDown += (_, _) => OnActivateForKeyboard(this, null!);
@@ -190,6 +209,17 @@ public sealed class PostitWindow : Window
         Closed += (_, _) => Live.Remove(this);
 
         PositionNearCursor();
+    }
+
+    /// <summary>关闭全部贴图（主窗口全部关闭 / 应用退出时调用）。
+    /// 否则贴图作为独立顶层窗口会按 WPF「最后一个窗口关闭才退出」的规则把整个进程留在后台，
+    /// 占着单实例互斥体，老师再次打开 Nova 就会看到「已在运行但没有窗口」。</summary>
+    public static void CloseAll()
+    {
+        foreach (var w in Live.ToArray())
+        {
+            try { w.Close(); } catch { /* 已关闭 */ }
+        }
     }
 
     /// <summary>
@@ -292,21 +322,28 @@ public sealed class PostitWindow : Window
     /// </summary>
     private void UpdateImageSize()
     {
-        double w, h;
-        if (_dipW is { } dw && _dipH is { } dh)
-        {
-            w = dw * _scale;
-            h = dh * _scale;
-        }
-        else
-        {
-            w = _source.PixelWidth / _dpiScale * _scale;
-            h = _source.PixelHeight / _dpiScale * _scale;
-        }
+        GetBaseSize(out var bw, out var bh);
+        var w = bw * _scale;
+        var h = bh * _scale;
         _image.Width = w;
         _image.Height = h;
         _ink.Width = w;   // 标注层跟随，坐标仍在同一空间
         _ink.Height = h;
+    }
+
+    /// <summary>scale = 1 时的显示尺寸（WPF DIP），由选区目标尺寸或原始像素 ÷ DPI 换算得到。</summary>
+    private void GetBaseSize(out double w, out double h)
+    {
+        if (_dipW is { } dw && _dipH is { } dh)
+        {
+            w = dw;
+            h = dh;
+        }
+        else
+        {
+            w = _source.PixelWidth / _dpiScale;
+            h = _source.PixelHeight / _dpiScale;
+        }
     }
 
     private void OnDragStart(object sender, MouseButtonEventArgs e)
@@ -331,6 +368,7 @@ public sealed class PostitWindow : Window
         _dragScreen = now;
         Left += dx;
         Top += dy;
+        ClampToWorkArea();
     }
 
     private void OnDragEnd(object sender, MouseButtonEventArgs e)
@@ -345,8 +383,9 @@ public sealed class PostitWindow : Window
     private void OnZoom(object sender, MouseWheelEventArgs e)
     {
         if (_drawButton.IsChecked == true) return; // 写字标注中不缩放
-        _scale = Math.Clamp(_scale * (e.Delta > 0 ? 1.1 : 1 / 1.1), 0.1, 4.0);
+        _scale = Math.Clamp(_scale * (e.Delta > 0 ? 1.1 : 1 / 1.1), 0.2, 3.0);
         UpdateImageSize();
+        ClampToWorkArea();
     }
 
     /// <summary>右下角拖拽柄：按宽度变化等比缩放（鼠标 / 触摸都生效）。</summary>
@@ -354,50 +393,274 @@ public sealed class PostitWindow : Window
     {
         if (_image.Width <= 1) return;
         var target = Math.Max(48, _image.Width + e.HorizontalChange);
-        _scale = Math.Clamp(target / _image.Width * _scale, 0.1, 4.0);
+        _scale = Math.Clamp(target / _image.Width * _scale, 0.2, 3.0);
         UpdateImageSize();
+        ClampToWorkArea();
     }
 
-    /// <summary>触摸屏双指捏合缩放 + 单指拖动，围绕手指位置缩放。</summary>
-    private void OnManipulate(object? sender, ManipulationDeltaEventArgs e)
+    /// <summary>把贴图窗口收进工作区：缩放 / 拖动 / 双指后都不允许整个窗口跑到屏幕外“消失”。
+    /// 图片比屏幕还大时只保证边缘留一段可见，不再把窗口硬拽到左上角（避免缩放时突然“自动居中”跳动）。</summary>
+    private void ClampToWorkArea()
     {
-        if (_drawButton.IsChecked == true || _dragging || _touchOnToolbar)
+        var wa = SystemParameters.WorkArea;
+        if (wa.Width <= 0 || wa.Height <= 0) return;
+        var w = Math.Max(_image.Width + 6, ToolbarWidth);
+        var h = _image.Height + 6 + 32;   // 图片 + 边框 + 工具条
+        const double keep = 72;
+        double minX, maxX, minY, maxY;
+        if (w <= wa.Width) { minX = wa.Left; maxX = wa.Right - w; }
+        else { minX = wa.Left - w + keep; maxX = wa.Right - keep; }
+        if (h <= wa.Height) { minY = wa.Top; maxY = wa.Bottom - h; }
+        else { minY = wa.Top - h + keep; maxY = wa.Bottom - keep; }
+        if (minX <= maxX) Left = Math.Clamp(Left, minX, maxX);
+        if (minY <= maxY) Top = Math.Clamp(Top, minY, maxY);
+    }
+
+    /// <summary>一体机触摸：点在工具条上直接触发按钮，不再依赖触摸→鼠标提升（点置顶后其他按钮也能点）。</summary>
+    private void OnPreviewTouchDown(object? sender, TouchEventArgs e)
+    {
+        var p = e.GetTouchPoint(this).Position;
+        if (HitToolbar(p))
         {
             e.Handled = true;
+            var hit = InputHitTest(p) as DependencyObject;
+            var btn = Ancestor<ToggleButton>(hit);
+            if (btn is null) return;
+            // 先切换选中态（置顶 / 写字靠 Checked / Unchecked），再补一次 Click（存盘 / 复制 / 关闭走 Click）
+            btn.IsChecked = !(btn.IsChecked ?? false);
+            btn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, btn));
             return;
         }
-        // 松手后的惯性会继续推窗口（贴图被甩飞 / 来回抖），直接结束：贴图不需要惯性
-        if (e.IsInertial)
+        if (_drawButton.IsChecked == true) return;   // 写字模式：触摸交给 InkCanvas 画
+        // 右下角缩放柄：直接走触摸事件自己算缩放，不等 WPF Thumb 的触摸→鼠标提升（否则拖了要等半天）
+        if (Ancestor<Thumb>(InputHitTest(p) as DependencyObject) is not null)
         {
-            e.Complete();
+            _dragging = false;
+            _gripTouchId = e.TouchDevice.Id;
+            _gripStartScreen = ScreenDip(p);
+            _gripStartScale = _scale;
+            GetBaseSize(out var bw, out var bh);
+            _gripStartW = bw * _scale;
+            _gripStartH = bh * _scale;
+            try { CaptureTouch(e.TouchDevice); } catch { }
+            ResetPinch();
             e.Handled = true;
             return;
         }
 
-        // 触点屏幕 DIP：窗口移动不会改变它，用它算位移不会形成"窗口追指针"的正反馈
-        var screen = ScreenDip(e.ManipulationOrigin);
-        var d = e.DeltaManipulation;
-        var pinch = (d.Scale.X + d.Scale.Y) / 2;   // WPF 的 Scale 是 Vector，取两轴均值做等比
-        if (Math.Abs(pinch - 1) > 0.0005 && _image.Width > 1)
-        {
-            var oldW = _image.Width;
-            _scale = Math.Clamp(_scale * pinch, 0.1, 4.0);
-            UpdateImageSize();
-            var ratio = _image.Width / oldW;
-            // 以手指位置为锚点：手指下的那块图不动
-            Left -= (screen.X - Left) * (ratio - 1);
-            Top -= (screen.Y - Top) * (ratio - 1);
-        }
-
-        var dx = screen.X - _touchScreen.X;
-        var dy = screen.Y - _touchScreen.Y;
-        _touchScreen = screen;
-        if (dx != 0 || dy != 0)
-        {
-            Left += dx;
-            Top += dy;
-        }
+        _dragging = false;   // 触摸接管时结束可能残留的鼠标拖拽
+        var screen = ScreenDip(p);
+        _touchPts[e.TouchDevice.Id] = screen;
+        try { CaptureTouch(e.TouchDevice); } catch { }
         e.Handled = true;
+        if (_touchPts.Count == 1)
+        {
+            _touchLast = screen;
+            _touchStart = screen;
+            _touchMoved = false;
+            _touchFirstDownAt = Environment.TickCount64;
+            ResetPinch();
+        }
+        else if (_touchPts.Count >= 2 && !_pinching)
+        {
+            // 只有两根手指“几乎同时按下”、且第一根还没开始拖动时才进入缩放；
+            // 单指拖动过程中掌缘 / 误触多出来的触点直接忽略（否则单指拖动会变成缩放）
+            if (_touchPts.Count == 2 && !_touchMoved && Environment.TickCount64 - _touchFirstDownAt <= 300)
+            {
+                // 固定双指期间使用的两根手指：第三根手指（掌缘误触）按下不重置基准，避免窗口乱跳
+                var ids = new List<int>(_touchPts.Keys);
+                _pinchIdA = ids[0];
+                _pinchIdB = ids[1];
+                BeginPinch();
+            }
+            else
+            {
+                _touchPts.Remove(e.TouchDevice.Id);
+                try { ReleaseTouchCapture(e.TouchDevice); } catch { }
+            }
+        }
+    }
+
+    private void OnPreviewTouchMove(object? sender, TouchEventArgs e)
+    {
+        // 右下角缩放柄的触摸拖动（直接处理，响应跟手）
+        if (e.TouchDevice.Id == _gripTouchId)
+        {
+            var gs = ScreenDip(e.GetTouchPoint(this).Position);
+            var dx = gs.X - _gripStartScreen.X;
+            var dy = gs.Y - _gripStartScreen.Y;
+            var k = 1 + (dx / Math.Max(1, _gripStartW) + dy / Math.Max(1, _gripStartH)) / 2;
+            var gz = Math.Clamp(_gripStartScale * k, 0.2, 3.0);
+            if (Math.Abs(gz - _scale) > 0.0005)
+            {
+                _scale = gz;
+                UpdateImageSize();
+                ClampToWorkArea();
+            }
+            e.Handled = true;
+            return;
+        }
+        if (!_touchPts.ContainsKey(e.TouchDevice.Id)) return;
+        if (_drawButton.IsChecked == true){ _touchPts.Remove(e.TouchDevice.Id); return; }
+        var screen = ScreenDip(e.GetTouchPoint(this).Position);
+        _touchPts[e.TouchDevice.Id] = screen;
+        e.Handled = true;
+
+        if (_pinching)
+        {
+            var pts = TwoTouches();
+            if (pts.Length < 2)
+            {
+                ResetPinch();
+            }
+            else
+            {
+                var mx = (pts[0].X + pts[1].X) / 2;
+                var my = (pts[0].Y + pts[1].Y) / 2;
+                var d = Math.Max(1, Math.Sqrt((pts[0].X - pts[1].X) * (pts[0].X - pts[1].X) +
+                                              (pts[0].Y - pts[1].Y) * (pts[0].Y - pts[1].Y)));
+                // 1) 起始死区：两指距离变化不足 14 DIP 时先不缩放，过滤落指抖动
+                if (!_pinchEngaged)
+                {
+                    if (Math.Abs(d - _pinchStartD) < 14) return;
+                    _pinchEngaged = true;
+                    _pinchSmoothD = d;
+                    _pinchMx = mx;
+                    _pinchMy = my;
+                    _pinchD0 = d;
+                    _pinchBaseScale = _scale;
+                    ReAnchorPinch(mx, my);
+                    return;
+                }
+                // 2) 低通平滑手指距离与中点，避免触摸跳点让画面乱颤
+                _pinchSmoothD += (d - _pinchSmoothD) * 0.22;
+                _pinchMx += (mx - _pinchMx) * 0.22;
+                _pinchMy += (my - _pinchMy) * 0.22;
+                // 3) 缩放曲线：参考底数 260 DIP + 0.8 次幂，手指动一点只轻微缩放；
+                //    单帧最多 ±3.5%，一体机触点跳数时也不会一下放/缩过头
+                const double floor = 260;
+                var ratio = (_pinchSmoothD + floor) / (_pinchD0 + floor);
+                var z = Math.Clamp(_pinchBaseScale * Math.Pow(ratio, 0.8), 0.2, 3.0);
+                z = Math.Clamp(z, _scale * 0.965, _scale * 1.035);
+                if (Math.Abs(z - _scale) > 0.0005)
+                {
+                    _scale = z;
+                    UpdateImageSize();
+                }
+                // 两指中点下的那块图始终留在手指下面：缩放 + 平移同时生效
+                GetBaseSize(out var bw, out var bh);
+                Left = _pinchMx - _pinchOx - _pinchFx * (bw * _scale);
+                Top = _pinchMy - _pinchOy - _pinchFy * (bh * _scale);
+                ClampToWorkArea();
+                return;
+            }
+        }
+        if (_touchPts.Count == 1)
+        {
+            // 单指拖动死区：按压时手指轻微抖动不拖走贴图
+            if (!_touchMoved)
+            {
+                var tx = screen.X - _touchStart.X;
+                var ty = screen.Y - _touchStart.Y;
+                if (Math.Abs(tx) + Math.Abs(ty) < 6) return;
+                _touchMoved = true;
+                _touchLast = screen;
+                return;
+            }
+            var dx = screen.X - _touchLast.X;
+            var dy = screen.Y - _touchLast.Y;
+            _touchLast = screen;
+            if (dx != 0 || dy != 0)
+            {
+                Left += dx;
+                Top += dy;
+                ClampToWorkArea();
+            }
+        }
+    }
+
+    private void OnPreviewTouchUp(object? sender, TouchEventArgs e)
+    {
+        if (e.TouchDevice.Id == _gripTouchId)
+        {
+            _gripTouchId = -1;
+            try { ReleaseTouchCapture(e.TouchDevice); } catch { }
+            e.Handled = true;
+            return;
+        }
+        if (!_touchPts.ContainsKey(e.TouchDevice.Id)) return;
+        var id = e.TouchDevice.Id;
+        _touchPts.Remove(id);
+        try { ReleaseTouchCapture(e.TouchDevice); } catch { }
+        e.Handled = true;
+        if (id == _pinchIdA || id == _pinchIdB) ResetPinch();
+        if (_touchPts.Count < 2) ResetPinch();
+        if (_touchPts.Count == 1)
+        {
+            // 双指抬起一根后：剩下一根接着拖动，从当前位置起算，不跳一下
+            foreach (var kv in _touchPts) { _touchLast = kv.Value; _touchStart = kv.Value; _touchMoved = true; break; }
+        }
+    }
+
+    private void ResetPinch()
+    {
+        _pinching = false;
+        _pinchIdA = -1;
+        _pinchIdB = -1;
+        _pinchEngaged = false;
+    }
+
+    /// <summary>以当前中点和图片位置重置双指锚点（进入有效缩放时调用，避免跨越死区时画面跳一下）。</summary>
+    private void ReAnchorPinch(double mx, double my)
+    {
+        var ori = _image.TranslatePoint(new Point(0, 0), this);
+        _pinchOx = ori.X;
+        _pinchOy = ori.Y;
+        _pinchFx = (mx - (Left + _pinchOx)) / Math.Max(1, _image.Width);
+        _pinchFy = (my - (Top + _pinchOy)) / Math.Max(1, _image.Height);
+    }
+
+    private Point[] TwoTouches()
+    {
+        if (_pinchIdA >= 0 && _pinchIdB >= 0 &&
+            _touchPts.TryGetValue(_pinchIdA, out var a) &&
+            _touchPts.TryGetValue(_pinchIdB, out var b))
+            return new[] { a, b };
+        var list = new List<Point>();
+        foreach (var kv in _touchPts)
+        {
+            list.Add(kv.Value);
+            if (list.Count == 2) break;
+        }
+        return list.ToArray();
+    }
+
+    private void BeginPinch()
+    {
+        var pts = TwoTouches();
+        if (pts.Length < 2) return;
+        var mx = (pts[0].X + pts[1].X) / 2;
+        var my = (pts[0].Y + pts[1].Y) / 2;
+        _pinchStartD = _pinchD0 = Math.Max(1, Math.Sqrt((pts[0].X - pts[1].X) * (pts[0].X - pts[1].X) +
+                                                       (pts[0].Y - pts[1].Y) * (pts[0].Y - pts[1].Y)));
+        _pinchSmoothD = _pinchStartD;
+        _pinchMx = mx;
+        _pinchMy = my;
+        _pinchEngaged = false;
+        ReAnchorPinch(mx, my);
+        _pinchBaseScale = _scale;
+        _pinching = true;
+    }
+
+    private static T? Ancestor<T>(DependencyObject? node) where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T t) return t;
+            try { node = VisualTreeHelper.GetParent(node); }
+            catch { return null; }
+        }
+        return null;
     }
 
     /// <summary>触点是否落在底部工具条上（点按钮时不能当成拖动贴图）。</summary>

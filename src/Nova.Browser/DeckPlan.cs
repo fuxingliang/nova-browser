@@ -45,6 +45,10 @@ public static partial class DeckPlan
             if (layout.Length == 0) layout = "right";
             var width = ParseNum(YamlStr(m, "width"));
             if (width <= 0) width = 0.3;
+            var afterRaw = YamlStr(m, "after_block");
+            if (afterRaw.Length == 0) afterRaw = YamlStr(m, "afterBlock");
+            var afterBlock = -2;
+            if (afterRaw.Trim().Length > 0) afterBlock = (int)Math.Round(ParseNum(afterRaw));
             list.Add(new WholeFigure
             {
                 Id = Trim(YamlStr(m, "id"), 40),
@@ -54,6 +58,8 @@ public static partial class DeckPlan
                 Layout = layout,
                 Width = width,
                 Alt = Trim(YamlStr(m, "alt"), 120),
+                Step = (int)Math.Round(ParseNum(YamlStr(m, "step"))),
+                AfterBlock = afterBlock,
             });
         }
         return list.Take(4).ToList();
@@ -70,6 +76,10 @@ public static partial class DeckPlan
         if (src.Length == 0) return null;
         var layout = YamlStr(m, "layout").Trim().ToLowerInvariant();
         if (layout is not ("bottom" or "top" or "right" or "left")) layout = "bottom";
+        var afterRaw = YamlStr(m, "after_block");
+        if (afterRaw.Length == 0) afterRaw = YamlStr(m, "afterBlock");
+        var afterBlock = -2;
+        if (afterRaw.Trim().Length > 0) afterBlock = (int)Math.Round(ParseNum(afterRaw));
         return new WholeEmbed
         {
             Src = src,
@@ -77,6 +87,8 @@ public static partial class DeckPlan
             Layout = layout,
             Height = Math.Clamp(ParseNum(YamlStr(m, "height")), 0, 1),
             Alt = Trim(YamlStr(m, "alt"), 120),
+            Step = (int)Math.Round(ParseNum(YamlStr(m, "step"))),
+            AfterBlock = afterBlock,
         };
     }
 
@@ -95,21 +107,39 @@ public static partial class DeckPlan
         {
             var e = s.Embed;
             if (e is null || e.Html.Length > 0 || e.Src.Length == 0) continue;
-            var src = e.Src.Replace('\\', '/').TrimStart('/');
-            if (src.Contains("://")) continue;
-            var path = Path.Combine(baseDir, src.Replace('/', Path.DirectorySeparatorChar));
+            var html = ReadEmbedHtml(e.Src, baseDir, "");
+            if (html is null) continue;
+            e.Html = html;
+            e.BaseDir = baseDir;
+            done++;
+        }
+        return done;
+    }
+
+    /// <summary>
+    /// 读外部教具正文（只收本地单文件 HTML）：先按 <paramref name="baseDir"/>（lesson.yaml 所在目录），
+    /// 再按 <paramref name="deckDir"/>（课件所在目录，编辑器插入的教具在 assets/教具/）。
+    /// 读不到返回 null，由调用方保留已有正文 / 报「缺包间」。
+    /// </summary>
+    public static string? ReadEmbedHtml(string src, string baseDir, string deckDir)
+    {
+        var rel = (src ?? "").Replace('\\', '/').TrimStart('/');
+        if (rel.Length == 0 || rel.Contains("://")) return null;
+        foreach (var dir in new[] { baseDir, deckDir })
+        {
+            if (string.IsNullOrWhiteSpace(dir)) continue;
+            var path = Path.Combine(dir, rel.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(path)) continue;
             var ext = Path.GetExtension(path).ToLowerInvariant();
             if (ext is not (".html" or ".htm")) continue;
             try
             {
                 if (new FileInfo(path).Length > EmbedMaxBytes) continue;
-                e.Html = File.ReadAllText(path);
-                done++;
+                return File.ReadAllText(path);
             }
-            catch { /* 读不到就留给校验器报「缺包间」 */ }
+            catch { /* 读不到就试下一个目录 */ }
         }
-        return done;
+        return null;
     }
 
     /// <summary>
@@ -292,6 +322,28 @@ public static partial class DeckPlan
 
         /// <summary>每条揭示绑定的题干对象（与 Reveals 同下标，空 = 不绑定，`*` = 通用结论）。</summary>
         public List<string> RevealOn { get; set; } = [];
+        /// <summary>每条揭示的字号倍率 / 字体 / 语义色（与 Reveals 同下标；0 / 空 = 默认）。</summary>
+        public List<double> RevealScales { get; set; } = [];
+        public List<string> RevealFonts { get; set; } = [];
+        public List<string> RevealColors { get; set; } = [];
+
+        // 元素级字号 / 字体（YAML 页级字段：compareScale/compareFont 等；scale=0 / font 空 = 未写，不覆盖）
+        public double ItemsScale { get; set; }
+        public string ItemsFont { get; set; } = "";
+        public double CompareScale { get; set; }
+        public string CompareFont { get; set; } = "";
+        public double CardGridScale { get; set; }
+        public string CardGridFont { get; set; } = "";
+        public double FooterScale { get; set; }
+        public string FooterFont { get; set; } = "";
+        public double StepsScale { get; set; }
+        public string StepsFont { get; set; } = "";
+        public double TableScale { get; set; }
+        public string TableFont { get; set; } = "";
+        public double DistributeScale { get; set; }
+        public string DistributeFont { get; set; } = "";
+        public double ErrorPairScale { get; set; }
+        public string ErrorPairFont { get; set; } = "";
 
         /// <summary>页级插图（YAML `figures`）：装配时按规划文件目录读图并内嵌为 data URI。</summary>
         public List<WholeFigure> Figures { get; set; } = [];
@@ -727,9 +779,12 @@ public static partial class DeckPlan
             cards = [];
             listItems = YamlStrings(itemNodes);
         }
-        var reveals = YamlReveals(YamlList(m, "reveals"), out var revealOn);
-        if (reveals.Count == 0) reveals = YamlReveals(YamlList(m, "reveal"), out revealOn);
-        if (reveals.Count == 0) reveals = YamlReveals(YamlList(m, "揭示"), out revealOn);
+        var revealScales = new List<double>();
+        var revealFonts = new List<string>();
+        var revealColors = new List<string>();
+        var reveals = YamlReveals(YamlList(m, "reveals"), out var revealOn, out revealScales, out revealFonts, out revealColors);
+        if (reveals.Count == 0) reveals = YamlReveals(YamlList(m, "reveal"), out revealOn, out revealScales, out revealFonts, out revealColors);
+        if (reveals.Count == 0) reveals = YamlReveals(YamlList(m, "揭示"), out revealOn, out revealScales, out revealFonts, out revealColors);
         var figures = YamlFigures(YamlList(m, "figures"));
         if (figures.Count == 0) figures = YamlFigures(YamlList(m, "figure"));
         var embed = YamlEmbed(m.TryGetValue("embed", out var embNode) && embNode is Dictionary<string, object?> embMap
@@ -797,6 +852,25 @@ public static partial class DeckPlan
             MoveVisual = moveVisual,
             Reveals = reveals,
             RevealOn = revealOn,
+            RevealScales = revealScales,
+            RevealFonts = revealFonts,
+            RevealColors = revealColors,
+            ItemsScale = YamlExtraScale(m, "itemsScale"),
+            ItemsFont = YamlExtraFont(m, "itemsFont"),
+            CompareScale = YamlExtraScale(m, "compareScale"),
+            CompareFont = YamlExtraFont(m, "compareFont"),
+            CardGridScale = YamlExtraScale(m, "cardGridScale"),
+            CardGridFont = YamlExtraFont(m, "cardGridFont"),
+            FooterScale = YamlExtraScale(m, "footerScale"),
+            FooterFont = YamlExtraFont(m, "footerFont"),
+            StepsScale = YamlExtraScale(m, "stepsScale"),
+            StepsFont = YamlExtraFont(m, "stepsFont"),
+            TableScale = YamlExtraScale(m, "tableScale"),
+            TableFont = YamlExtraFont(m, "tableFont"),
+            DistributeScale = YamlExtraScale(m, "distributeScale"),
+            DistributeFont = YamlExtraFont(m, "distributeFont"),
+            ErrorPairScale = YamlExtraScale(m, "errorPairScale"),
+            ErrorPairFont = YamlExtraFont(m, "errorPairFont"),
             Figures = figures,
             Embed = embed,
             Stem = TrimBlock(YamlStr(m, "stem").Length > 0 ? YamlStr(m, "stem") : YamlStr(m, "题干"), 600),
@@ -856,10 +930,14 @@ public static partial class DeckPlan
     /// 支持 `{on: "3x+5", text: "是代数式，没有等号"}`——`on` 是这条揭示对应的题干对象，
     /// 校验器据此核对「解答没配错题」；字符串写法没有绑定，on 留空。
     /// </summary>
-    private static List<string> YamlReveals(List<object?> items, out List<string> on)
+    private static List<string> YamlReveals(List<object?> items, out List<string> on,
+        out List<double> scales, out List<string> fonts, out List<string> colors)
     {
         var list = new List<string>();
         on = [];
+        scales = [];
+        fonts = [];
+        colors = [];
         foreach (var item in items)
         {
             if (item is string s)
@@ -870,6 +948,9 @@ public static partial class DeckPlan
                     if (t.Length == 0) continue;
                     list.Add(t);
                     on.Add("");
+                    scales.Add(0);
+                    fonts.Add("");
+                    colors.Add("");
                 }
             }
             else if (item is Dictionary<string, object?> m)
@@ -879,10 +960,37 @@ public static partial class DeckPlan
                 if (t.Length == 0) continue;
                 list.Add(t);
                 on.Add(YamlStr(m, "on"));
+                var sc = ParseNum(YamlStr(m, "scale"));
+                scales.Add(sc > 0 ? Math.Round(Math.Clamp(sc, 0.6, 2), 2) : 0);
+                fonts.Add(YamlExtraFont(m, "font"));
+                colors.Add(YamlRevealColor(YamlStr(m, "color")));
             }
         }
         // 不截断：静默丢答案比版面溢出严重，条数多由版面预算提示拆页
         return list;
+    }
+
+    /// <summary>元素级字号倍率：compareScale / compare_scale，0.6–2；0 = 未写。</summary>
+    private static double YamlExtraScale(Dictionary<string, object?> m, string key)
+    {
+        var raw = YamlStr(m, key);
+        if (raw.Length == 0) raw = YamlStr(m, key.Replace("Scale", "_scale"));
+        var n = ParseNum(raw);
+        return n > 0 ? Math.Round(Math.Clamp(n, 0.6, 2), 2) : 0;
+    }
+
+    /// <summary>元素级字体：compareFont / compare_font（英文系统字体名，如 KaiTi / Microsoft YaHei）。</summary>
+    private static string YamlExtraFont(Dictionary<string, object?> m, string key)
+    {
+        var s = YamlStr(m, key);
+        if (s.Length == 0) s = YamlStr(m, key.Replace("Font", "_font"));
+        return Trim(s, 40);
+    }
+
+    private static string YamlRevealColor(string raw)
+    {
+        var c = (raw ?? "").Trim().ToLowerInvariant();
+        return c is "hot" or "ok" or "accent" or "kw" or "box" or "ink" ? c : "";
     }
 
     /// <summary>

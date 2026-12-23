@@ -12,16 +12,29 @@ public partial class HistoryWindow : Window
 {
     private readonly MainWindow _main;
     private readonly CollectionViewSource _cvs;
+    /// <summary>程序改 SearchBox（清空搜索）时抑制 TextChanged 的重复刷新。</summary>
+    private bool _loading;
 
     public HistoryWindow(MainWindow main)
     {
         InitializeComponent();
         _main = main;
-        _cvs = new CollectionViewSource { Source = HistoryStore.Search("") };
+        _cvs = new CollectionViewSource();
         _cvs.GroupDescriptions.Add(new PropertyGroupDescription(nameof(HistoryItem.DayLabel)));
-        HistoryList.ItemsSource = _cvs.View;
-        UpdateEmptyHint();
+        Reload("");
         SearchBox.Focus();
+    }
+
+    /// <summary>按关键字重新取历史并刷新空状态提示（只查一次，不再重复 Search）。
+    /// 注意：必须先设 Source 再取 View —— Source 为空时 View 是 null，提前绑到 ItemsSource 会导致列表一直空白。</summary>
+    private void Reload(string keyword)
+    {
+        var items = HistoryStore.Search(keyword);
+        _cvs.Source = items;
+        var view = _cvs.View;
+        if (!ReferenceEquals(HistoryList.ItemsSource, view))
+            HistoryList.ItemsSource = view;
+        EmptyHint.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Ctrl+H 在历史窗口内也生效：再次按下关闭（开关行为）。
@@ -47,9 +60,9 @@ public partial class HistoryWindow : Window
     /// <summary>复用窗口重新显示时调用：清空搜索、刷新最新历史、聚焦搜索框。</summary>
     public void ResetView()
     {
-        SearchBox.Text = "";
-        _cvs.Source = HistoryStore.Search("");
-        UpdateEmptyHint();
+        _loading = true;
+        try { SearchBox.Text = ""; } finally { _loading = false; }
+        Reload("");
         SearchBox.Focus();
     }
 
@@ -57,14 +70,8 @@ public partial class HistoryWindow : Window
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        _cvs.Source = HistoryStore.Search(SearchBox.Text);
-        UpdateEmptyHint();
-    }
-
-    private void UpdateEmptyHint()
-    {
-        var count = HistoryStore.Search(SearchBox.Text).Count;
-        EmptyHint.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_loading) return;
+        Reload(SearchBox.Text);
     }
 
     private void ClearButton_Click(object sender, RoutedEventArgs e)
@@ -72,8 +79,7 @@ public partial class HistoryWindow : Window
         if (MessageBox.Show(this, "确定清空全部浏览历史？", "清空历史",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         HistoryStore.Clear();
-        _cvs.Source = HistoryStore.Search(SearchBox.Text);
-        UpdateEmptyHint();
+        Reload(SearchBox.Text);
     }
 
     /// <summary>双击记录 → 浏览器打开该网址。</summary>

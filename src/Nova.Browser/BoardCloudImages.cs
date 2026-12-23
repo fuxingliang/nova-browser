@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Nova.Browser;
 
 /// <summary>
-/// 板书「云端题图」：课堂上拍照 / 截图得到的题目图，云端只留最近 30 张。
+/// 板书「云端题图」：课堂上拍照 / 截图得到的题目图，云端只留最近 100 张。
 /// <para>
 /// 为什么要有它：板书上的图片存在本机 localStorage 里，换电脑、换教室就带不走；
 /// 存一份云端后，在另一台电脑的板书底部点「云图」就能多选插回来。
@@ -49,7 +49,7 @@ public static class BoardCloudImages
         catch { return false; }
     }
 
-    /// <summary>最近用过的题图（新的在前），最多 30 条。</summary>
+    /// <summary>最近用过的题图（新的在前），最多 100 条。</summary>
     public static async Task<(bool Ok, string Error, List<Item> Items)> ListAsync(CancellationToken ct = default)
     {
         var (ok, error, data) = await CampusAuth.Shared.GetJsonAsync(PathList, ct);

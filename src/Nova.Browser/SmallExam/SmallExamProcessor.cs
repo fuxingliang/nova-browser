@@ -185,6 +185,56 @@ public static class SmallExamProcessor
     }
 
     /// <summary>
+    /// 只做「配准」，不切题：还没做题框时，全自动模式也能先识别第 1 页的考生信息。
+    /// 成功时落盘校正后的整页图（后续正式切割会用同样的参数重新生成）。
+    /// 返回是否产出了校正图；失败时识别会退回原始照片。
+    /// </summary>
+    public static bool AlignInfoPage(SmallExamSession session, ReceivedPaper paper)
+    {
+        var page = session.Plan.PageAt(paper.PageNo);
+        if (page is null || paper.ImageFile.Length == 0) return false;
+
+        var w = page.FrameWidth > 0 ? page.FrameWidth : 2480;
+        var h = page.FrameHeight > 0 ? page.FrameHeight : 3508;
+
+        var srcPath = SmallExamStore.ToAbsolute(session.Id, paper.ImageFile);
+        if (!File.Exists(srcPath)) return false;
+        using var src = Cv2.ImRead(srcPath, ImreadModes.Color);
+        if (src.Empty()) return false;
+
+        var templatePath = page.TemplateImage.Length > 0
+            ? SmallExamStore.ToAbsolute(session.Id, page.TemplateImage)
+            : "";
+
+        Mat? aligned = null;
+        try
+        {
+            // 与 ProcessPaper 相同的两级配准，只是没有题框（不需要切题）。
+            aligned = SmallExamTemplateAligner.AlignRaw(src, templatePath, w, h, [], out _, page.FrameRotation);
+            if (aligned is null)
+            {
+                using var rectified = SmallExamPaperDetect.Rectify(src, w, h, out _, paper.Quad);
+                if (rectified is null) return false;
+                aligned = SmallExamTemplateAligner.Align(rectified, templatePath, [], out _, page.FrameRotation);
+            }
+            if (aligned is null || aligned.Empty()) return false;
+
+            var alignedPath = SmallExamStore.AlignedPath(session.Id, paper.Seq);
+            Directory.CreateDirectory(Path.GetDirectoryName(alignedPath)!);
+            Cv2.ImWrite(alignedPath, aligned, new ImageEncodingParam(ImwriteFlags.JpegQuality, 88));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            aligned?.Dispose();
+        }
+    }
+
+    /// <summary>
     /// 对齐：检测试卷纸张四角 → 透视变换到方案基准分辨率。
     /// 检测失败时<b>直接抛错</b>（由上层标为该份失败并提示重拍），不再静默用整幅画面兜底——
     /// 拿整张照片当试卷会让后续切题整体错位且不报错。

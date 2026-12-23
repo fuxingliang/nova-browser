@@ -51,6 +51,8 @@ public partial class SmallExamWindow : Window
     private volatile bool _gradePaused;
     private readonly object _gradePauseLock = new();
     private TaskCompletionSource<bool>? _gradePauseGate;
+    /// <summary>「阅卷直播」窗口（判分时自动弹出；关闭后置空，可再从菜单打开）。</summary>
+    private GradeLiveWindow? _live;
     private SmallExamSession? _session;
     /// <summary>程序化改动下拉/列表时抑制 SelectionChanged 的重复处理。</summary>
     private bool _loading;
@@ -156,6 +158,7 @@ public partial class SmallExamWindow : Window
             _relay.Stop();
             // 窗口关闭后不再接收：把接收场次置空，避免手机仍往"无人看的窗口"上传
             if (ReferenceEquals(_server.Session, _session)) _server.Session = null;
+            _live?.ForceClose();   // 隐藏中的直播窗也要销毁，否则会留住进程
             if (ReferenceEquals(Current, this)) Current = null;
         };
         SmallExamStore.Load();
@@ -1043,13 +1046,56 @@ public partial class SmallExamWindow : Window
                 _papers.Add(paper);
                 StatusText.Text = $"收到答卷：#{paper.Seq} {paper.WhoText} {paper.PageText}（{paper.ReceivedAt:HH:mm:ss}）";
             }
+            // 第 2 页起可能比第 1 页识别更晚到达：从同一摞已认出身份的页补齐，
+            // 否则「按图片」视图会一直显示“考生N”。
+            if (SmallExamInfoReader.InheritFromStack(session, paper))
+                SmallExamStore.SaveSession(session);
             UpdateStatus();
             SmallExamServer.LogUi($"[UI] 收到 #{paper.Seq} {paper.StudentNo}/{paper.StudentName} 第{paper.PageNo}页"
                                   + $" → 场次 {_session.Id}，场次答卷 {_session.Papers.Count}，界面答卷 {_papers.Count}，学生行 {_students.Count}");
             // 方案已就绪时，收到即自动切割（省去手动点「配准并切割」）
             if (_session is not null && _session.Plan.IsReady)
                 _ = CutPapersAsync([paper]);
+            // 还没做题框（方案未就绪）时，全自动模式也要能识别考生信息：只做配准，不切题。
+            else if (_session is not null && _session.InfoMode == "auto" && SmallExamInfoReader.ShouldRead(paper))
+                _ = RecognizeInfoOnlyAsync(paper);
         });
+    }
+
+    /// <summary>
+    /// 全自动模式、但还没做题框时：先只做「配准」，再识别第 1 页的班级/姓名/学号。
+    /// 这样老师可以先拍照、后补题框；正式切割后再识别时（若这次没认出来）会自动重试。
+    /// </summary>
+    private async Task RecognizeInfoOnlyAsync(ReceivedPaper paper)
+    {
+        var session = _session;
+        if (session is null) return;
+        await _cutLock.WaitAsync();
+        try
+        {
+            var aligned = false;
+            try { aligned = await Task.Run(() => SmallExamProcessor.AlignInfoPage(session, paper)); }
+            catch (Exception ex) { SmallExamServer.LogUi("[UI] 识别前配准失败：" + ex.Message); }
+
+            var (endpoint, model) = MarkingLlm();
+            Dispatcher.Invoke(() => StatusText.Text = $"正在识别 #{paper.Seq} 第 1 页的班级/姓名/学号…");
+            var note = await SmallExamInfoReader.ReadAsync(session, paper, endpoint, model, CancellationToken.None);
+            SmallExamStore.SaveSession(session);
+            SmallExamServer.LogUi($"[UI] 识别考生信息 #{paper.Seq}（{(aligned ? "已配准" : "退回原图")}）→ {note}");
+
+            Dispatcher.Invoke(() =>
+            {
+                UpdateStatus(keepStatusText: true);
+                StatusText.Text = note;
+            });
+        }
+        catch (Exception ex)
+        {
+            paper.InfoNote = "识别失败：" + ex.Message;
+            SmallExamServer.LogUi($"[UI] 识别考生信息 #{paper.Seq} 失败：{ex.Message}");
+            Dispatcher.Invoke(() => UpdateStatus(keepStatusText: true));
+        }
+        finally { _cutLock.Release(); }
     }
 
     /// <param name="keepStatusText">true = 不动状态栏文字（判分等流程刚写完自己的结果，别被这里覆盖）。</param>
@@ -1057,8 +1103,10 @@ public partial class SmallExamWindow : Window
     {
         var plan = _session?.Plan;
         var planReady = plan is { IsReady: true };
-        var paperCount = _session?.Papers.Count ?? 0;
-        var gradedCount = _session?.Papers.Count(p => p.Stage == StageGraded) ?? 0;
+        // 统计用“有效答卷”：同一位学生被重拍成两摞时，每页只保留最新那份，避免人数/页数/待判数虚高。
+        var effective = EffectivePapers();
+        var paperCount = effective.Count;
+        var gradedCount = effective.Count(p => p.Stage == StageGraded);
 
         // ── 底部的两个固定动作：方案与判分互不依赖（拍照/切割/判分的先后可以打乱），
         //    这里只按"能不能做"启用，不再猜一个"下一步"。 ──
@@ -1702,14 +1750,26 @@ public partial class SmallExamWindow : Window
     private static string DigitsOf(string s) => new((s ?? "").Where(char.IsDigit).ToArray());
 
 
+    /// <summary>本场“有效答卷”：同一位学生被重拍成两摞时，每页只保留最新那份（按 Seq）。</summary>
+    private List<ReceivedPaper> EffectivePapers()
+    {
+        var s = _session;
+        if (s is null) return [];
+        return s.Papers
+            .GroupBy(p => SmallExamStudentRow.KeyOf(s, p))
+            .SelectMany(g => SmallExamStudentRow.DedupeByPage(g))
+            .ToList();
+    }
+
     private void UpdateStats()
     {
         var rep = _session is null ? null : SmallExamRoster.Check(_session);
         var expected = rep?.Expected ?? 0;
         var receivedStudents = _students.Count;
-        var pages = _session?.Papers.Count ?? 0;
+        var effective = EffectivePapers();
+        var pages = effective.Count;
         var planPages = _session?.Plan.PageCount ?? 0;
-        var gradedPages = _session?.Papers.Count(p => p.Stage == StageGraded) ?? 0;
+        var gradedPages = effective.Count(p => p.Stage == StageGraded);
         var gradedStudents = _students.Count(r => r.Pages.Count > 0 && r.Pages.All(p => p.Stage == StageGraded));
         var avg = AverageGradeSeconds();
 
@@ -1754,8 +1814,9 @@ public partial class SmallExamWindow : Window
         var rep = _session is null ? null : SmallExamRoster.Check(_session);
         var expected = rep?.Expected ?? 0;
         var received = _students.Count;
-        var pages = _session?.Papers.Count ?? 0;
-        var gradedPages = _session?.Papers.Count(p => p.Stage == StageGraded) ?? 0;
+        var effective = EffectivePapers();
+        var pages = effective.Count;
+        var gradedPages = effective.Count(p => p.Stage == StageGraded);
 
         FooterCount.Text = expected > 0
             ? $"已收 {received} / {expected} 人（{pages} 页）"
@@ -2073,7 +2134,15 @@ public partial class SmallExamWindow : Window
         {
             page1.InfoConfidence = 0;
             StatusText.Text = "正在识别第 1 页的班级/学号/姓名…";
+            // 还没切过（没有校正图）时先只做配准：否则考试信息区会按原图裁，位置对不上。
+            var alignedPath = SmallExamStore.AlignedPath(_session.Id, page1.Seq);
+            if (!File.Exists(alignedPath))
+            {
+                try { await Task.Run(() => SmallExamProcessor.AlignInfoPage(_session, page1)); }
+                catch { /* 配准失败就按原图识别 */ }
+            }
             var note = await SmallExamInfoReader.ReadAsync(_session, page1, endpoint, model, CancellationToken.None);
+            SmallExamServer.LogUi($"[UI] 手动识别考生信息 #{page1.Seq} → {note}");
             SmallExamStore.SaveSession(_session);
             UpdateStatus(keepStatusText: true);
             StatusText.Text = note;
@@ -2970,6 +3039,8 @@ public partial class SmallExamWindow : Window
         AddMenuItem(menu, "重新切割试卷", ProcessButton_Click, enabled: hasPapers);
 
         AddSection(menu, "判分");
+        AddMenuItem(menu, "阅卷直播…", (_, _) => ShowGradeLive()).ToolTip =
+            "打开/收起「阅卷直播」小窗口：逐题点亮、激光扫描、最近完成的得分";
         AddMenuItem(menu, "AI 复阅这一份…", RegradeButton_Click, enabled: selected is not null).ToolTip =
             selected is null ? "先在列表里选一行" : null;
         AddMenuItem(menu, "AI 复阅全部…", RegradeAllButton_Click, enabled: hasPapers);
@@ -3563,7 +3634,7 @@ public partial class SmallExamWindow : Window
         // 校园门禁复核（与小考线入口同策略，尽量以服务端为准）
         if (!await EnsureMarkingAllowedAsync()) return;
 
-        var all = _session!.Papers.ToList();
+        var all = EffectivePapers();
         var pending = all.Where(p => p.Stage != StageGraded).ToList();
         var note = "";
         if (pending.Count == 0)
@@ -3618,7 +3689,7 @@ public partial class SmallExamWindow : Window
     private async void RegradeAllButton_Click(object sender, RoutedEventArgs e)
     {
         if (!CanGrade()) return;
-        var all = _session!.Papers.ToList();
+        var all = EffectivePapers();
         if (MessageBox.Show(this,
                 $"确定把本场全部 {all.Count} 份答卷都重新判一遍？\n\n已判过的分数会被覆盖（会重新消耗模型额度）。",
                 "小考重阅", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
@@ -3659,6 +3730,8 @@ public partial class SmallExamWindow : Window
                     continue;
                 }
                 await WaitWhileGradePausedAsync();   // 暂停时停在这里，不再开新的一份
+                _live?.BeginPaper(p, session.Plan.PageAt(p.PageNo)?.Questions ?? [],
+                    SmallExamStore.AlignedPath(session.Id, p.Seq));
                 p.Stage = "判分中";
                 RefreshPaperRow(p);   // 列表里立刻显示「正在阅卷」，老师可继续翻看，不会被重建打断
                 var sw = Stopwatch.StartNew();
@@ -3672,7 +3745,9 @@ public partial class SmallExamWindow : Window
                             if (!_gradePaused) StatusText.Text = s;
                         }), CancellationToken.None,
                         concurrency: Math.Clamp(AppSettings.LlmMarkingConcurrency, 1, 20),
-                        waitWhilePaused: WaitWhileGradePausedAsync);
+                        waitWhilePaused: WaitWhileGradePausedAsync,
+                        questionStarted: idx => Dispatcher.Invoke(() => _live?.QuestionStarted(idx)),
+                        questionDone: (idx, sc, mx) => Dispatcher.Invoke(() => _live?.QuestionDone(idx, sc, mx)));
                     p.GradeSeconds = sw.Elapsed.TotalSeconds;
                     p.Stage = StageGraded;
                     p.Error = allOk ? "" : "部分题目未判成功，请核对";
@@ -3684,6 +3759,19 @@ public partial class SmallExamWindow : Window
                     p.Error = ex.Message;
                 }
                 sw.Stop();
+                if (_live is { IsLoaded: true })
+                {
+                    // 流水按“学生”累计：判完第 2 页时把同一人的两页分数加起来，只保留一行。
+                    var key = SmallExamStudentRow.KeyOf(session, p);
+                    var pages = SmallExamStudentRow.DedupeByPage(
+                        session.Papers.Where(x => SmallExamStudentRow.KeyOf(session, x) == key));
+                    var donePages = pages.Count(x => x.Stage == StageGraded);
+                    var expectedPages = Math.Max(1, session.Plan.PageCount);
+                    var totalMax = session.Plan.AllQuestions.Sum(q => (double)q.MaxScore);
+                    var totalScore = pages.Sum(x => (double)x.Score);
+                    _live.EndPaper(p, sw.Elapsed.TotalSeconds, p.Stage == StageGraded,
+                        key, totalScore, totalMax, donePages >= expectedPages, donePages, expectedPages);
+                }
                 _gradeCurrent = null;
                 _gradeDone++;
                 _gradeElapsedSum += sw.Elapsed.TotalSeconds;
@@ -3730,8 +3818,41 @@ public partial class SmallExamWindow : Window
         _gradeTick.Tick -= GradeTick_Tick;
         _gradeTick.Tick += GradeTick_Tick;
         _gradeTick.Start();
+        var live = EnsureGradeLive();
+        live.Show();   // 先显示再喂数据：控件已完成布局，页面/激光能按实际大小排版
+        live.BeginRun(_gradeTotal);
+        GradeLiveButton.Visibility = Visibility.Visible;
         RenderGradeProgress();
     }
+
+    /// <summary>打开/聚焦「阅卷直播」窗口；老师关掉后再次需要时重新创建。</summary>
+    private GradeLiveWindow EnsureGradeLive()
+    {
+        if (_live is { IsLoaded: true })
+        {
+            if (_live.WindowState == WindowState.Minimized) _live.WindowState = WindowState.Normal;
+            return _live;
+        }
+        var w = new GradeLiveWindow { Owner = this };
+        w.Closed += (_, _) => { if (ReferenceEquals(_live, w)) _live = null; };
+        w.HiddenByUser += () =>
+            StatusText.Text = "直播窗口已收起：点底部「直播」或「更多 ▾ → 阅卷直播…」可重新打开。";
+        _live = w;
+        w.PlaceNearOwner();
+        GradeLiveButton.Visibility = Visibility.Visible;   // 打开过就保留入口，关了也能一键再开
+        return w;
+    }
+
+    /// <summary>「直播」按钮 / 「更多 ▾ → 阅卷直播…」：显示（或重新显示）直播窗口，不清空已有进度。</summary>
+    private void ShowGradeLive()
+    {
+        var w = EnsureGradeLive();
+        w.Show();
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+        w.Activate();
+    }
+
+    private void GradeLive_Click(object sender, RoutedEventArgs e) => ShowGradeLive();
 
     private void StopGradeProgress()
     {
@@ -3740,6 +3861,8 @@ public partial class SmallExamWindow : Window
         ResetGradePause();
         GradePauseButton.Visibility = Visibility.Collapsed;
         GradePauseButton.Content = "暂停";
+        // 「直播」按钮保留：判完后关掉直播窗，还能一键再打开看结果。
+        _live?.FinishRun(_gradeOk, _gradeTotal);
     }
 
     /// <summary>暂停/继续：暂停后不再发出新的判分请求，已发出的会做完。</summary>
@@ -3838,6 +3961,11 @@ public partial class SmallExamWindow : Window
         if (text == _gradeFooterText) return;
         _gradeFooterText = text;
         FooterGradeInfo.Text = text;
+
+        var remainSeconds = !_gradePaused && avg > 0 && remainCount > 0
+            ? (int)Math.Round(avg * remainCount)
+            : 0;
+        _live?.UpdateRun(_gradeDone, _gradeTotal, _gradeOk, _gradePaused, avg, remainSeconds);
     }
 
     private static string FormatDuration(TimeSpan t) =>

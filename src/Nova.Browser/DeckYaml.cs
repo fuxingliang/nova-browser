@@ -20,6 +20,22 @@ public static class DeckYaml
           .Append(", minutes: ").Append(N(l.Duration));
         if (l.Textbook.Length > 0) sb.Append(", textbook: ").Append(Q(l.Textbook));
         if (l.Chapter.Length > 0) sb.Append(", chapter: ").Append(Q(l.Chapter));
+        // 封面字段（整课级）：不回写的话模型改封面 / 读页往返都会把它们弄丢
+        if (l.Brand.Length > 0) sb.Append(", brand: ").Append(Q(l.Brand));
+        if (l.Edition.Length > 0) sb.Append(", edition: ").Append(Q(l.Edition));
+        if (l.LessonNo.Length > 0) sb.Append(", lesson_no: ").Append(Q(l.LessonNo));
+        if (l.LessonName.Length > 0) sb.Append(", lesson_name: ").Append(Q(l.LessonName));
+        if (l.Period.Length > 0) sb.Append(", period: ").Append(Q(l.Period));
+        if (l.Org.Length > 0) sb.Append(", org: ").Append(Q(l.Org));
+        if (l.CoverVariant.Length > 0) sb.Append(", cover_variant: ").Append(Q(l.CoverVariant));
+        if (l.CoverWatermark.Length > 0) sb.Append(", cover_watermark: ").Append(Q(l.CoverWatermark));
+        if (l.CoverScales.Count > 0)
+        {
+            sb.Append(", cover_scales: {");
+            sb.Append(string.Join(", ", l.CoverScales.OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                .Select(kv => kv.Key + ": " + N(kv.Value))));
+            sb.Append('}');
+        }
         sb.Append("}\nslides:\n");
         foreach (var c in l.Cycles)
             foreach (var s in c.Slides)
@@ -36,6 +52,15 @@ public static class DeckYaml
         sb.Append("    minutes: ").Append(N(s.Minutes)).Append('\n');
         if (s.Core) sb.Append("    core: true\n");
         if (s.Cut > 0) sb.Append("    cut: ").Append(s.Cut).Append('\n');
+        // 自定义框题（boxCaption）要写回，否则模型改页时丢掉「方法 / 提示 / 情境」变成默认「定义」
+        var boxCaption = s.BoxCaption;
+        if (boxCaption.Length == 0)
+        {
+            var box0 = s.Blocks.FirstOrDefault(b => b.Type == "box");
+            if (box0 is not null && box0.Caption.Length > 0 && box0.Caption != "定义") boxCaption = box0.Caption;
+        }
+        if (boxCaption.Length > 0 && boxCaption != "定义")
+            sb.Append("    boxCaption: ").Append(Q(boxCaption)).Append('\n');
         var stem = StemOf(s);
         if (stem.Length > 0) sb.Append("    stem: ").Append(Q(stem)).Append('\n');
         if (s.Reveal.Count > 0)
@@ -44,9 +69,21 @@ public static class DeckYaml
             foreach (var r in s.Reveal)
             {
                 if (string.IsNullOrWhiteSpace(r.Content)) continue;
-                sb.Append("      - ");
-                if (r.On.Length > 0) sb.Append("{on: ").Append(Q(r.On)).Append(", text: ").Append(Q(r.Content)).Append("}\n");
-                else sb.Append(Q(r.Content)).Append('\n');
+                var sc = r.Scale > 0 ? r.Scale : 1.0;
+                var styled = Math.Abs(sc - 1.0) > 0.005 || r.Font.Length > 0 || r.Color.Length > 0;
+                if (r.On.Length == 0 && !styled)
+                {
+                    sb.Append("      - ").Append(Q(r.Content)).Append('\n');
+                    continue;
+                }
+                // 带样式或对象绑定的揭示写成映射（模型可读可改 scale / font / color）
+                var parts = new List<string>();
+                if (r.On.Length > 0) parts.Add("on: " + Q(r.On));
+                parts.Add("text: " + Q(r.Content));
+                if (Math.Abs(sc - 1.0) > 0.005) parts.Add("scale: " + N(sc));
+                if (r.Font.Length > 0) parts.Add("font: " + Q(r.Font));
+                if (r.Color.Length > 0) parts.Add("color: " + Q(r.Color));
+                sb.Append("      - {").Append(string.Join(", ", parts)).Append("}\n");
             }
         }
         if (s.Items.Count > 0)
@@ -78,14 +115,18 @@ public static class DeckYaml
             foreach (var f in s.Figures)
                 sb.Append("      - {src: ").Append(Q(f.Src)).Append(", caption: ").Append(Q(f.Caption))
                   .Append(", layout: ").Append(f.Layout.Length > 0 ? f.Layout : "right")
-                  .Append(", width: ").Append(N(f.Width)).Append("}\n");
+                  .Append(", width: ").Append(N(f.Width))
+                  .Append(f.Step > 1 ? ", step: " + f.Step : "")
+                  .Append(f.AfterBlock >= -1 ? ", after_block: " + f.AfterBlock : "").Append("}\n");
         }
         if (s.Embed is { Src.Length: > 0 } em)
             sb.Append("    embed: {src: ").Append(Q(em.Src))
               .Append(", caption: ").Append(Q(em.Caption))
               .Append(", layout: ").Append(em.Layout.Length > 0 ? em.Layout : "bottom")
               .Append(", height: ").Append(N(em.Height))
-              .Append(", alt: ").Append(Q(em.Alt)).Append("}\n");
+              .Append(", alt: ").Append(Q(em.Alt))
+              .Append(em.Step > 1 ? ", step: " + em.Step : "")
+              .Append(em.AfterBlock >= -1 ? ", after_block: " + em.AfterBlock : "").Append("}\n");
         if (s.Distribute is { } d)
         {
             sb.Append("    distribute: {animate: ").Append(Q(d.Animate))
@@ -107,6 +148,24 @@ public static class DeckYaml
               .Append(", wrong: ").Append(ErrorSide(ep.Wrong))
               .Append(", foot: ").Append(Q(ep.Foot)).Append("}\n");
         }
+        // 元素级字号 / 字体（模型调版面用；只在非默认值时写出）
+        if (s.Items.Count > 0) ScaleFont(sb, "itemsScale", s.ItemsScale, "itemsFont", s.ItemsFont);
+        if (s.Compare.Count > 0) ScaleFont(sb, "compareScale", s.CompareScale, "compareFont", s.CompareFont);
+        if (s.CardGrid.Count > 0) ScaleFont(sb, "cardGridScale", s.CardGridScale, "cardGridFont", s.CardGridFont);
+        if (s.Footer.Length > 0) ScaleFont(sb, "footerScale", s.FooterScale, "footerFont", s.FooterFont);
+        if (s.Steps.Count > 0) ScaleFont(sb, "stepsScale", s.StepsScale, "stepsFont", s.StepsFont);
+        if (s.Table is not null) ScaleFont(sb, "tableScale", s.TableScale, "tableFont", s.TableFont);
+        if (s.Distribute is not null) ScaleFont(sb, "distributeScale", s.DistributeScale, "distributeFont", s.DistributeFont);
+        if (s.ErrorPair is not null) ScaleFont(sb, "errorPairScale", s.ErrorPairScale, "errorPairFont", s.ErrorPairFont);
+    }
+
+    /// <summary>写出非默认的元素级字号倍率（0.6–2，默认 1 不写）与字体（空不写）。</summary>
+    private static void ScaleFont(StringBuilder sb, string scaleKey, double scale, string fontKey, string font)
+    {
+        if (scale > 0 && Math.Abs(scale - 1.0) > 0.005)
+            sb.Append("    ").Append(scaleKey).Append(": ").Append(N(scale)).Append('\n');
+        if (!string.IsNullOrWhiteSpace(font))
+            sb.Append("    ").Append(fontKey).Append(": ").Append(Q(font.Trim())).Append('\n');
     }
 
     private static string ErrorSide(WholeErrorPairSide? s) =>
@@ -115,11 +174,17 @@ public static class DeckYaml
 
     private static string StemOf(WholeSlide s)
     {
-        // 装配时 stem 落成了 box / text / problem 块；转回 yaml 时取第一个主内容块
+        // 装配时 stem 落成了 box / text / problem 块；转回 yaml 时取第一个主内容块。
+        // 注意：box 的 Caption 是框题（定义 / 方法…），不属于 stem；把它拼进 stem 会在
+        // 「读页 → 改页 → 再读页」的往返里每轮多出一行「定义」，定义卡就出现重复文字。
         foreach (var b in s.Blocks)
         {
             if (b.Type == "problem" && b.Text.Length > 0) return b.Text;
-            if (b.Type == "box" && b.Caption.Length > 0) return b.Caption + (b.Items.Count > 0 ? "\n" + string.Join("\n", b.Items) : "");
+            if (b.Type == "box")
+            {
+                if (b.Items.Count > 0) return string.Join("\n", b.Items);
+                if (b.Text.Length > 0) return b.Text;
+            }
             if (b.Type == "text" && b.Text.Length > 0) return b.Text;
         }
         return "";

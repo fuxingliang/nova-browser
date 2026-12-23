@@ -175,7 +175,8 @@ public static partial class WholeLessonHtml
   #novaBoardBg{position:absolute;inset:0;z-index:0;pointer-events:none;display:none;border-radius:12px;overflow:hidden}
   #novaBoardBg.on{display:block}
   #novaBgImg{position:absolute;left:50%;top:50%;max-width:none;max-height:none;
-             transform:translate(-50%,-50%);user-select:none;-webkit-user-drag:none}
+             transform:translate(-50%,-50%);transform-origin:50% 50%;will-change:transform;
+             user-select:none;-webkit-user-drag:none}
   body.nova-board .board-card.drop{box-shadow:inset 0 0 0 3px #ffd279}
   /* 挪图模式：一根手指拖图，写字暂时让路 */
   body.imgmove #ink{pointer-events:none !important}
@@ -204,6 +205,18 @@ public static partial class WholeLessonHtml
              font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
   #novaImgBar b{min-width:44px;text-align:center;color:#dfe7ef;font-size:13px;font-weight:600}
   #novaImgBar.noimg .onlyimg{display:none}
+  /* 手机拍照二维码：右下角、底部按钮条上方的一张小卡片——大屏上不挡内容，也不遮按钮 */
+  #novaPhotoQr{position:fixed;right:14px;bottom:96px;z-index:80;display:none;width:214px;padding:10px 10px 8px;
+    border-radius:14px;background:rgba(17,24,32,.95);border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);color:#e8eef6;text-align:center;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+  #novaPhotoQr.on{display:block}
+  #novaPhotoQr .pq-t{font-size:12.5px;font-weight:700;margin:0 18px 8px 2px;letter-spacing:.4px}
+  #novaPhotoQr .pq-img{display:block;width:168px;height:168px;margin:0 auto;border-radius:8px;background:#fff}
+  #novaPhotoQr .pq-s{font-size:11.5px;color:#9fb0c6;line-height:1.5;margin-top:7px}
+  #novaPhotoQr .pq-x{position:absolute;right:6px;top:4px;width:28px;height:28px;border:0;border-radius:50%;
+    background:transparent;color:#aab6c6;font-size:20px;line-height:1;cursor:pointer}
+  #novaPhotoQr .pq-x:active{background:rgba(255,255,255,.12)}
   /* 底部按钮条也能折叠：收起后只剩一个「图片」小胶囊 */
   #novaImgBar.folded > *{display:none !important}
   #novaImgBar.folded > #novaBarFold{display:inline-flex !important;align-items:center}
@@ -512,17 +525,25 @@ public static partial class WholeLessonHtml
     var iw = bgImg.naturalWidth || 0, ih = bgImg.naturalHeight || 0;
     if (!iw || !ih) return;
     fitScale = Math.min(s.w / iw, s.h / ih);
+    /* 布局尺寸只在这里定一次（适屏大小）；缩放走 transform:scale——一体机上不重排、不重绘大图 */
+    bgImg.style.width = (iw * fitScale) + "px";
+    bgImg.style.height = (ih * fitScale) + "px";
   }
   function layout(){
     if (!bgImg.naturalWidth) return;
     var s = boardSize();
-    bgImg.style.width = (bgImg.naturalWidth * fitScale * zoom) + "px";
-    bgImg.style.height = "auto";
     /* 挪图按「黑板宽高的比例」记，换窗口大小 / 分屏宽度不会跑位；
-       书写区往上滚动时题图跟着一起挪，像翻卷子一样 */
+       书写区往上滚动时题图跟着一起挪，像翻卷子一样。
+       缩放用 transform:scale 合成，不改变布局宽度，双指缩放更跟手（一体机也不掉帧） */
     bgImg.style.transform =
       "translate(calc(-50% + " + (panFX * s.w) + "px), calc(-50% + " +
-      (panFY * s.h - scrollY) + "px))";
+      (panFY * s.h - scrollY) + "px)) scale(" + zoom + ")";
+  }
+  /* 指针移动很密（手指每秒上百个事件）：缩放/拖动合并到每帧只改一次 transform */
+  var layoutRaf = 0;
+  function scheduleLayout(){
+    if (layoutRaf) return;
+    layoutRaf = requestAnimationFrame(function(){ layoutRaf = 0; layout(); });
   }
   function fitImage(){
     computeFit();
@@ -696,6 +717,11 @@ public static partial class WholeLessonHtml
     idx = imgs.length - 1;
     saveImgs();
     showImg();
+    // 手机拍照 / 云图 / 粘贴进来的讲评图：默认切红笔——白底图片上红笔最像老师批改，
+    // 一眼能和印刷的黑色题目区分开。老师随时可以点色板改成别的颜色。
+    if (fromShell){
+      try { if (window.__novaBoardUsePen) window.__novaBoardUsePen("#c0392b"); } catch(e){}
+    }
     // 本机新加的图（＋图片 / 拖进来 / 页内 Ctrl+V）顺手存一份到云端，换电脑也能取回来；
     // 外壳贴进来的图（拍照 / 粘贴 / 云图）由外壳自己负责，这里不重复传。
     if (!fromShell && /^data:image\//i.test(url)) cloudSave(url);
@@ -1008,32 +1034,152 @@ public static partial class WholeLessonHtml
     if (!imgs.length){ toastMsg("先贴一张图再挪"); return; }
     var on = document.body.classList.toggle("imgmove");
     moveBtn.classList.toggle("on", on);
-    toastMsg(on ? "现在一根手指拖动可以挪图；点「挪图」回来写字" : "已回到写字");
+    if (!on && (drag || pinch)){
+      // 拖到一半退出挪图：结束本次手势并记下位置，别把触点留到下次
+      drag = null;
+      pinch = null;
+      saveView();
+    }
+    if (!on) touchPts = {};
+    toastMsg(on ? "一根手指拖动挪图，两根手指缩放；点「挪图」回来写字" : "已回到写字");
   };
 
-  // 挪图：图片层接指针，写字层临时让路
+  // 挪图：图片层接指针，写字层临时让路。
+  // 一根手指拖动 = 挪图；两根手指 = 手机式双指缩放（并跟着两指中点平移）。
+  // 只有两根手指「几乎同时按下」才进入缩放；单指拖动过程中多出来的手指（掌缘/误触）
+  // 一律忽略——否则单指挪图会被当成捏合，图片一边挪一边缩放。
   var drag = null;
+  var pinch = null;
+  var touchPts = {};          // pointerId → {x, y}
+  var dragStart = 0;          // 当次单指按下的时间戳（毫秒）
+  function ptList(){
+    var list = [];
+    for (var k in touchPts) list.push(touchPts[k]);
+    return list;
+  }
+  /* 黑板几何量在手指按下时量一次并存起来：pointermove 里不再反复读 clientWidth / getBoundingClientRect，
+     避免拖拽/缩放过程中触发强制同步布局（一体机上这是掉帧的大头） */
+  function pinchInfo(a, b, geo){
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    return {
+      d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      mx: (mx - (geo.left + geo.width / 2)) / geo.sw,   // 两指中点相对黑板中心的比例
+      my: (my - (geo.top + geo.height / 2)) / geo.sh
+    };
+  }
+  function boardGeo(){
+    var s = boardSize();
+    var o = bg.getBoundingClientRect();
+    return { left: o.left, top: o.top, width: o.width, height: o.height, sw: s.w, sh: s.h };
+  }
   bg.addEventListener("pointerdown", function(e){
     if (!document.body.classList.contains("imgmove") || !imgs.length) return;
-    var s = boardSize();
-    drag = { x: e.clientX, y: e.clientY, fx: panFX, fy: panFY, w: s.w, h: s.h };
-    try { bg.setPointerCapture(e.pointerId); } catch(err){}
-    e.preventDefault();
+    // 双指缩放进行中：第三根手指（掌缘 / 误触）直接忽略
+    if (pinch){ e.preventDefault(); return; }
+    var list = ptList();
+    // 有残留触点但既没在拖动也没在缩放（上一次抬起丢了）→ 清空，别让单指被当成双指
+    if (!drag && list.length){ touchPts = {}; list = []; }
+    var x = e.clientX, y = e.clientY;
+    if (!list.length){
+      touchPts[e.pointerId] = { x: x, y: y };
+      try { bg.setPointerCapture(e.pointerId); } catch(err){}
+      e.preventDefault();
+      var geo = boardGeo();
+      drag = { id: e.pointerId, x: x, y: y, fx: panFX, fy: panFY, w: geo.sw, h: geo.sh, moved: 0 };
+      dragStart = Date.now();
+      return;
+    }
+    // 已经有手指在屏上：只有刚开始（260ms 内、还没怎么移动）时按下的第二根手指才算双指缩放；
+    // 单指拖动起来之后多出来的触点一律忽略，避免「单指挪图也在缩放」
+    if (drag && drag.id !== e.pointerId && Date.now() - dragStart <= 260 && drag.moved < 10 && list.length === 1){
+      touchPts[e.pointerId] = { x: x, y: y };
+      try { bg.setPointerCapture(e.pointerId); } catch(err){}
+      e.preventDefault();
+      var ids = Object.keys(touchPts);
+      var geo2 = boardGeo();
+      var i = pinchInfo(touchPts[ids[0]], touchPts[ids[1]], geo2);
+      pinch = {
+        idA: Number(ids[0]), idB: Number(ids[1]),
+        d0: i.d, z0: zoom, fx: panFX, fy: panFY, mx0: i.mx, my0: i.my,
+        geo: geo2, engaged: false, smoothD: i.d, smoothMx: i.mx, smoothMy: i.my
+      };
+      drag = null;
+      return;
+    }
+    e.preventDefault();   // 其余多出来的触点只吞掉事件，不参与拖动 / 缩放
   });
   bg.addEventListener("pointermove", function(e){
-    if (!drag) return;
-    panFX = drag.fx + (e.clientX - drag.x) / drag.w;
-    panFY = drag.fy + (e.clientY - drag.y) / drag.h;
-    layout();
+    var pt = touchPts[e.pointerId];
+    if (!pt) return;
+    pt.x = e.clientX; pt.y = e.clientY;
+    if (pinch){
+      if (e.pointerId !== pinch.idA && e.pointerId !== pinch.idB){ e.preventDefault(); return; }
+      var a = touchPts[pinch.idA], b = touchPts[pinch.idB];
+      if (!a || !b){ e.preventDefault(); return; }
+      var i = pinchInfo(a, b, pinch.geo);
+      // 起始死区：两指距离变化不足 10px 不缩放，过滤落指 / 轻动抖动
+      if (!pinch.engaged){
+        if (Math.abs(i.d - pinch.d0) < 10){ e.preventDefault(); return; }
+        pinch.engaged = true;
+        pinch.d0 = i.d; pinch.z0 = zoom;
+        pinch.fx = panFX; pinch.fy = panFY;
+        pinch.mx0 = i.mx; pinch.my0 = i.my;
+        pinch.smoothD = i.d; pinch.smoothMx = i.mx; pinch.smoothMy = i.my;
+        e.preventDefault();
+        return;
+      }
+      // 低通平滑 + 参考底数曲线：手指动一点不会猛放 / 猛缩
+      pinch.smoothD += (i.d - pinch.smoothD) * 0.25;
+      pinch.smoothMx += (i.mx - pinch.smoothMx) * 0.25;
+      pinch.smoothMy += (i.my - pinch.smoothMy) * 0.25;
+      var floor = 120;
+      var ratio = (pinch.smoothD + floor) / (pinch.d0 + floor);
+      var z1 = Math.max(0.5, Math.min(5, pinch.z0 * Math.pow(ratio, 0.85)));
+      z1 = Math.max(zoom * 0.94, Math.min(zoom * 1.06, z1));   // 单帧最多 ±6%，避免跳变
+      var r = z1 / pinch.z0;
+      zoom = z1;
+      panFX = pinch.smoothMx - (pinch.mx0 - pinch.fx) * r;
+      panFY = pinch.smoothMy - (pinch.my0 - pinch.fy) * r;
+      scheduleLayout();
+      e.preventDefault();
+      return;
+    }
+    if (!drag || drag.id !== e.pointerId) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+    panFX = drag.fx + dx / drag.w;
+    panFY = drag.fy + dy / drag.h;
+    scheduleLayout();
+    e.preventDefault();
   });
   function endDrag(e){
-    if (!drag) return;
-    drag = null;
-    saveView();   // 挪完立刻记住位置：下次打开、换分屏宽度都不跑位
+    if (!touchPts[e.pointerId]) return;
+    delete touchPts[e.pointerId];
     try { bg.releasePointerCapture(e.pointerId); } catch(err){}
+    if (pinch){
+      if (e.pointerId === pinch.idA || e.pointerId === pinch.idB){
+        pinch = null;
+        saveView();   // 缩放 / 挪完立刻记住位置：下次打开、换分屏宽度都不跑位
+        var restId = -1, rest = null;
+        for (var k in touchPts){ restId = Number(k); rest = touchPts[k]; break; }
+        if (rest){
+          // 双指抬起一根后：剩下一根接着拖动，从当前位置起算，不跳一下
+          var geo = boardGeo();
+          drag = { id: restId, x: rest.x, y: rest.y, fx: panFX, fy: panFY, w: geo.sw, h: geo.sh, moved: 0 };
+          dragStart = Date.now();
+        }
+      }
+      return;
+    }
+    if (!drag || drag.id !== e.pointerId) return;
+    drag = null;
+    saveView();
   }
-  bg.addEventListener("pointerup", endDrag);
-  bg.addEventListener("pointercancel", endDrag);
+  // 挂在 window 捕获阶段：手指在按钮 / 别处抬起也能清掉触点，避免残留触点让下次单指变双指
+  window.addEventListener("pointerup", endDrag, true);
+  window.addEventListener("pointercancel", endDrag, true);
+  // 窗口失焦 / 切走时清空手势状态，回来不会带着上一轮的触点
+  window.addEventListener("blur", function(){ touchPts = {}; drag = null; pinch = null; });
 
   window.addEventListener("resize", function(){
     if (imgs.length) computeFit();
@@ -1051,6 +1197,43 @@ public static partial class WholeLessonHtml
     return idx;
   };
   window.__novaBoardToast = toastMsg;
+
+  // ── 手机拍照二维码：右下角、底部按钮条上方的小卡片 ──
+  // 收起只隐藏卡片，不停止接收：老师把码收起来后，手机照样能把照片传上来贴到黑板。
+  var photoQr = null, photoQrImg = null, photoQrState = null;
+  function photoQrPlace(){
+    if (!photoQr) return;
+    var barEl = document.getElementById("novaImgBar");
+    var r = barEl ? barEl.getBoundingClientRect() : null;
+    var bottom = r ? (window.innerHeight - r.top + 8) : 96;
+    photoQr.style.bottom = Math.max(72, bottom) + "px";
+    photoQr.style.right = r ? Math.max(12, window.innerWidth - r.right) + "px" : "14px";
+  }
+  window.__novaBoardPhotoOpen = function(dataUri, url, hint){
+    if (!photoQr){
+      photoQr = document.createElement("div");
+      photoQr.id = "novaPhotoQr";
+      photoQr.innerHTML =
+        '<button type="button" class="pq-x" title="收起（不影响接收）">×</button>' +
+        '<div class="pq-t">手机扫码 · 拍照到板书</div>' +
+        '<img class="pq-img" alt="拍照二维码">' +
+        '<div class="pq-s">等待拍照…</div>';
+      document.body.appendChild(photoQr);
+      photoQrImg = photoQr.querySelector(".pq-img");
+      photoQrState = photoQr.querySelector(".pq-s");
+      photoQr.querySelector(".pq-x").onclick = function(){ photoQr.classList.remove("on"); };
+    }
+    if (dataUri) photoQrImg.src = dataUri;
+    if (hint) photoQr.title = hint;
+    photoQr.classList.add("on");
+    photoQrPlace();
+  };
+  window.__novaBoardPhotoStatus = function(n){
+    if (!photoQrState) return;
+    photoQrState.textContent = n > 0 ? ("已收到 " + n + " 张，已贴到黑板") : "等待拍照…";
+  };
+  window.__novaBoardPhotoClose = function(){ if (photoQr) photoQr.classList.remove("on"); };
+  window.addEventListener("resize", photoQrPlace);
 
   // 同屏对比翻页后回到板书：直接定位到第 N 页（1～8）
   window.__novaBoardGoPage = function(page){

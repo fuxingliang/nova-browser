@@ -15,7 +15,7 @@ namespace Nova.Browser;
 /// </summary>
 public static class ContractPack
 {
-    public const string ContractVersion = "1.0.0";
+    public const string ContractVersion = "1.1.0";
     public static string InstallDir => Path.Combine(AppContext.BaseDirectory, "contract");
     public static string PointerPath => Path.Combine(AppContext.BaseDirectory, "NOVA-CONTRACT.md");
 
@@ -30,9 +30,12 @@ public static class ContractPack
     // ── 作者面（yaml）页级键：与 DeckPlan.YamlPage 消费的一致；回归用金标准实测键覆盖它 ──
     private static readonly string[] PageKeys =
     [
-        "title", "type", "cycle", "do", "minutes", "core", "cut", "stem", "reveals", "items",
+        "title", "type", "cycle", "do", "minutes", "core", "cut", "stem", "boxCaption", "reveals", "items",
         "geo", "widget", "figures", "embed", "table", "steps", "steps_layout", "compare", "cardGrid",
         "footer", "distribute", "moveVisual", "errorPair", "notes",
+        "itemsScale", "itemsFont", "compareScale", "compareFont", "cardGridScale", "cardGridFont",
+        "footerScale", "footerFont", "stepsScale", "stepsFont", "tableScale", "tableFont",
+        "distributeScale", "distributeFont", "errorPairScale", "errorPairFont",
     ];
     private static readonly string[] GeoKeys =
     [
@@ -75,8 +78,9 @@ public static class ContractPack
         ["meta.lessonName"] = "封面课题（新式封面必填）",
         ["meta.period"] = "封面课时胶囊（新式封面必填）",
         ["meta.org"] = "封面单位行",
-        ["meta.coverVariant"] = "封面版式 A/B；不写按课题长度自动",
-        ["meta.coverWatermark"] = "封面右下水印公式",
+        ["meta.coverVariant"] = "封面版式 A/B：A 左对齐、B 居中对称；不写按课题长度自动（也可写 cover_variant）",
+        ["meta.coverWatermark"] = "封面右下水印公式（也可写 cover_watermark）",
+        ["meta.coverScales"] = "封面各行字号缩放 {brand, edition, chapter, no, lesson, period, org, wm}，0.5–2.5（也可写 cover_scales）",
         ["page.title"] = "页标题（页头淡色小字；重复标题会报）",
         ["page.type"] = "页型（课堂动作）；白名单见 enum",
         ["page.cycle"] = "环节名（同名页归一组；不写跟上一页）",
@@ -84,8 +88,9 @@ public static class ContractPack
         ["page.minutes"] = "本页分钟",
         ["page.core"] = "核心页标记（不可删）",
         ["page.cut"] = "可删减标记",
-        ["page.stem"] = "题干/主内容：define→定义框、summary/homework→段落、其余→题目块；双引号内 \\n 换行",
-        ["page.reveals"] = "揭示卡＝规范解答（解：开头、一行一步）；字符串或 {on,text}；走揭示闸门",
+        ["page.stem"] = "题干/主内容：define→定义框（只放教材原话定义/法则/结论，不写问题、练习、请问/吗）、summary/homework→段落、其余→题目块；双引号内 \\n 换行",
+        ["page.boxCaption"] = "define 页重点框标题（≤12 字，空=「定义」）：只有放教材定义/法则/结论原话时才用默认「定义」；提示/方法/情境等写对应词（提示/方法/情境/类比）",
+        ["page.reveals"] = "揭示卡＝规范解答（解：开头、一行一步）；字符串或 {on, text, scale, font, color}；走揭示闸门",
         ["page.items"] = "并列条目「徽章｜正文」（全角竖线）；一次全显示、不进揭示；>6 条必须拆页",
         ["page.geo"] = "页级几何图（画布）；widget 页同挂时进页全画",
         ["page.widget"] = "交互件：slider 滑块 / drag-sort 拖拽分类",
@@ -96,6 +101,8 @@ public static class ContractPack
         ["embed.layout"] = "bottom / top / right / left（默认 bottom：题干下整行，给教具最大视窗）",
         ["embed.height"] = "占剩余内容区高度的比例 0.25–1；0 / 不写 = 占满剩余空间",
         ["embed.alt"] = "读屏 / 加载失败兜底文字（≤120 字）",
+        ["embed.step"] = "显示步号：0/1 进页即显示，>1 到该步才出现",
+        ["embed.afterBlock"] = "上下移动后的插入位置：-2 自动（默认），-1 最前，N = 第 N 个内容块之后（0 基）",
         ["page.table"] = "表格（题干的一部分，不是页型）",
         ["page.steps"] = "流程条＝式子变形链（2–8 步）",
         ["page.steps_layout"] = "流程条布局；不写按步数自动（≤2 横、≥3 纵）",
@@ -106,6 +113,22 @@ public static class ContractPack
         ["page.moveVisual"] = "移项搬家图（上下两行方程 + 交叉变号箭头）",
         ["page.errorPair"] = "易错对比卡（正绿误红 + 铁律）",
         ["page.notes"] = "教师讲解提示（编辑态可见）",
+        ["page.itemsScale"] = "并列条目整体字号倍率 0.6–2（默认 1；版面太空/文字太小就放大）",
+        ["page.itemsFont"] = "并列条目字体（英文系统字体名，如 KaiTi / SimSun / Microsoft YaHei；空=默认）",
+        ["page.compareScale"] = "对比卡整体字号倍率 0.6–2（默认 1；调大卡片标题/正文/结论的字号与留白）",
+        ["page.compareFont"] = "对比卡字体（英文系统字体名，如 KaiTi / SimSun / Microsoft YaHei；空=默认）",
+        ["page.cardGridScale"] = "卡片网格整体字号倍率 0.6–2（默认 1；调大卡片文字）",
+        ["page.cardGridFont"] = "卡片网格字体（英文系统字体名；空=默认）",
+        ["page.footerScale"] = "结论条字号倍率 0.6–2（默认 1）",
+        ["page.footerFont"] = "结论条字体（英文系统字体名；空=默认）",
+        ["page.stepsScale"] = "流程条字号倍率 0.6–2（默认 1）",
+        ["page.stepsFont"] = "流程条字体（英文系统字体名；空=默认）",
+        ["page.tableScale"] = "表格字号倍率 0.6–2（默认 1）",
+        ["page.tableFont"] = "表格字体（英文系统字体名；空=默认）",
+        ["page.distributeScale"] = "分配律展开字号倍率 0.6–2（默认 1）",
+        ["page.distributeFont"] = "分配律展开字体（英文系统字体名；空=默认）",
+        ["page.errorPairScale"] = "易错对比卡字号倍率 0.6–2（默认 1）",
+        ["page.errorPairFont"] = "易错对比卡字体（英文系统字体名；空=默认）",
         ["geo.caption"] = "图注（居中；题干写「图 x-y」时按它认图号）",
         ["geo.anim"] = "动画类型；不写=静图",
         ["geo.net"] = "net 的立体种类：cube 正方体 / cuboid 长方体（长方体要 dims）",
@@ -166,6 +189,9 @@ public static class ContractPack
         ["figure.caption"] = "图注",
         ["figure.layout"] = "right/left/top/bottom",
         ["figure.width"] = "并排时宽度占比 0.15–0.45",
+        ["figure.alt"] = "读屏 / 加载失败兜底文字（≤120 字）",
+        ["figure.step"] = "显示步号：0/1 进页即显示，>1 到该步才出现",
+        ["figure.afterBlock"] = "上下移动后的插入位置：-2 自动（默认），-1 最前，N = 第 N 个内容块之后（0 基）",
         ["table.head"] = "表头 ≤2 行；省略时首行提升为表头",
         ["table.rows"] = "数据行 ≤8；单元格字符串或 {t,span}",
         ["table.highlight"] = "高亮 rows/cols/cells（1 基）",
@@ -291,6 +317,7 @@ public static class ContractPack
             props[k] = k switch
             {
                 "type" => EnumSchema("page.type", "页型"),
+                "boxCaption" => Str(Desc["page.boxCaption"]),
                 "steps_layout" => EnumSchema("steps_layout", "流程条布局"),
                 "core" or "cut" => new JsonObject { ["type"] = new JsonArray("boolean", "number"), ["description"] = Desc["page." + k] },
                 "minutes" => new JsonObject { ["type"] = "number", ["description"] = Desc["page.minutes"] },
@@ -336,6 +363,8 @@ public static class ContractPack
                 "errorPair" => Reflect(typeof(WholeErrorPair), "errorPair"),
                 "footer" => Str("page.footer"),
                 "notes" => Str("page.notes"),
+                _ when k.EndsWith("Scale", StringComparison.Ordinal) => Num(Desc["page." + k]),
+                _ when k.EndsWith("Font", StringComparison.Ordinal) => Str(Desc["page." + k]),
                 _ => Str("page." + k),
             };
         }
@@ -414,6 +443,8 @@ public static class ContractPack
     {
         var o = Reflect(typeof(WholeCompareCard), "card");
         var props = (JsonObject)o["properties"]!;
+        if (props["tone"] is JsonObject toneSchema)
+            toneSchema["enum"] = new JsonArray(Enums["tone"].Select(t => (JsonNode?)JsonValue.Create(t)).ToArray());
         var obj = Reflect(typeof(GeoObject), "object");
         obj["properties"] = new JsonObject
         {
@@ -551,6 +582,15 @@ public static class ContractPack
         sb.AppendLine(FieldTable(schema, "meta"));
         sb.AppendLine(FieldTable(schema, "page"));
         sb.AppendLine();
+        sb.AppendLine("### 封面（type: cover）调整");
+        sb.AppendLine("- 封面是整课级版式，由 meta 里的封面字段控制，不要去翻生成的 HTML 模板：`cover_variant`（或 `coverVariant`）= `A` 左对齐 / `B` 居中对称（老师要求「封面居中 / 对称」改成 B）；`brand` / `edition` / `lesson_no` / `lesson_name` / `period` / `org` 是封面各行文字；`cover_watermark` 是右下水印公式；`cover_scales` 是各行字号倍率（键 brand/edition/chapter/no/lesson/period/org/wm，0.5–2.5）。");
+        sb.AppendLine("- 推荐直接调用 `deck.cover`（只传要改的字段，如 {variant:\"B\"}，其余保留）；也可以 `deck.page` 读出 `pageYaml`（已含封面 meta 字段），改 meta 后把整份 `pageYaml` 传回 `deck.edit_page`。");
+        sb.AppendLine();
+        sb.AppendLine("### define 页（定义卡）规则");
+        sb.AppendLine("- define 页的黄色框是「定义卡」：正文只放教材原话的定义 / 法则 / 结论（陈述句）；数学定义必须与教材原文一致，不得自编、改写或加戏（最多删去举例）。");
+        sb.AppendLine("- 不要用 define 卡承载提问 / 追问 / 辨析 / 练习（如「请判断…」「请问…」「…吗？」「试一试」）；这些用 predict / practice / demo 页，Nova 装配时会把提问内容自动改成练习页。");
+        sb.AppendLine("- 只是提示 / 方法 / 情境 / 类比的重点框，写 boxCaption（提示 / 方法 / 情境 / 类比…），不要沿用默认的「定义」标题。");
+        sb.AppendLine();
         sb.AppendLine("## 4. 元素卡片索引");
         foreach (var e in DeckExtras.All) sb.AppendLine($"- cards/{e.Key}.md — {e.Name}");
         sb.AppendLine("- cards/geo.md — 几何画布（构造点/图元/标注/动画/orbit/变换）");
@@ -579,6 +619,8 @@ public static class ContractPack
         sb.AppendLine("## 6. 自检清单");
         sb.AppendLine("1. schema 校验 0 error；2. Nova 装配日志 Check 0 issue；3. 播放逐页：揭示闸门/交互/动画终帧不泄底；");
         sb.AppendLine("4. 滑块页画读一致（画出的角/长度 == 读数）；5. 1600×900 展开到末步无溢出角标；6. 老课件零影响（只加可选字段）。");
+        sb.AppendLine();
+        sb.AppendLine("说明：课件编辑器里老师的后编辑（自由图形 / 自由图片 / 裁剪 / 分栏容器 / 调序 / 教学环节修改 / 自由画布）只保存在课件 sidecar，不属于 lesson.yaml 契约；重新导入 yaml、重新生成或模型修订时 Nova 会自动三方合并保留这些编辑与新 yaml 更新；同一字段双方都改时弹窗按页让老师选择以 yaml 还是自己的修改为准（仅覆盖冲突字段）。");
         sb.AppendLine();
         sb.AppendLine("## 7. 随包示例");
         foreach (var n in examples.Keys) sb.AppendLine($"- examples/{n}.yaml");
@@ -637,7 +679,7 @@ public static class ContractPack
         var rv = new StringBuilder();
         rv.AppendLine("# 揭示卡（reveals）");
         rv.AppendLine("规范解答：解：开头、一行一步、末条结论；学生先做的页 steps/answer 留空。");
-        rv.AppendLine("字符串或 {on, text}；on/箭头左半边须在本页题干或卡片里（否则 Check 报配错题）。");
+        rv.AppendLine("字符串或 {on, text, scale, font, color}；on/箭头左半边须在本页题干或卡片里（否则 Check 报配错题）；scale（0.6–2）调字号、font 英文系统字体名、color 语义色 hot/ok/accent/kw/box/ink。");
         cards["reveals"] = rv.ToString();
         return cards;
     }
@@ -697,12 +739,15 @@ public static class ContractPack
         sb.AppendLine("- cardGrid 的「看图判断/看图选择」页：给每张卡的 geo 配静态小图（objects 只写 point + 字面 x/y，shapes 只许 point/segment/line/ray/polygon/polyline/rect/circle/arc，marks 只许 angle/right/tick）；曲线用 polyline 多点近似；卡片小图恒为全画，不要写 anim / step / until / duration。");
         sb.AppendLine("- 度数 / 长度文字压线：优先调 mark.radius（弧大小）或 labelDx / labelDy（版面百分比微调，0=自动），不要靠加空格挪字。");
         sb.AppendLine("- 图元显隐窗口：shapes / marks 可写 until（第几拍消失，≥ step 且 ≤8，不写=永久可见）；「先画辅助线 → 擦掉 → 只留结果」（五角星擦去多余的线、角平分线藏辅助弧）用它，页面会自动多一拍显示擦除后的终态，不要拆成两页。");
-        sb.AppendLine("- 外部教具（包间）：重交互 3D / 仿真 / 互动演示做成一份自包含 HTML（零外链、断网可用、按容器自适应大小），页级写 embed: {src, caption, layout, height}（src 相对 lesson.yaml，构建时内联）；不要用它放视频 / 普通图片，也不要写 anim / step。");
+        sb.AppendLine("- 外部教具（包间）：重交互 3D / 仿真 / 互动演示做成一份自包含 HTML（零外链、断网可用、按容器自适应大小），页级写 embed: {src, caption, layout, height}（src 相对 lesson.yaml，构建时内联）；不要用它放视频 / 普通图片，也不要写 anim / step。写 HTML 前先调 aid.guide 读规范与骨架模板（主题用 data-theme / nova-theme、投影关键文字 ≥24–28px、右下角全屏按钮、按钮位置固定、提示不要夹在按钮之间），并按 aid.write → aid.lint → aid.render_matrix → aid.verify_visual → aid.import 走完质检。");
         sb.AppendLine("- orbit：{center,r,deg}，deg 正=逆时针、0°=正东；与 x/y 互斥；center 禁嵌套；r∈(0,100]。");
         sb.AppendLine("- 变换 translate/spin/dilate：像由 Nova 生成；fixed:true=不动参照；被变换图元必须 names。");
         sb.AppendLine("- widget.kind：" + string.Join(" / ", Enums["widget.kind"]) + "；slider 读数 expr 只许 k±v / v±k / k×v / 纯常数；坐标/deg 算式只许数字+v+四则+括号。");
         sb.AppendLine("- 滑块页 geo 进页全画（step 忽略）；reveals 走揭示闸门＝规范解答（解：开头、一行一步、末条结论）。");
         sb.AppendLine("- 题面三要素：条件 + 明确问句 + 答案；items 用全角｜徽章；>6 条拆页；compare 恰好 2 张、3 张以上用 cardGrid。");
+        sb.AppendLine("- 排版微调（字太小/版面太空）：compare / cardGrid / items / footer / steps / table / distribute / errorPair 可在页级写 <元素>Scale（0.6–2，默认 1）与 <元素>Font（英文系统字体名，如 KaiTi / SimSun / Microsoft YaHei）；reveals 每条可写 {on, text, scale, font, color}；卡片 tone 用 blue / green / red / amber。");
+        sb.AppendLine("- 封面（type: cover）是整课级版式，改封面不要搜 HTML 模板：优先用 deck.cover（variant: A 左对齐 / B 居中对称；watermark；scales；brand/edition/lessonNo/lessonName/period/org）；也可改 deck.page 返回的 pageYaml 里 meta 的 cover_variant / cover_watermark / cover_scales / brand / edition / lesson_no / lesson_name / period / org 后用 deck.edit_page 回写。");
+        sb.AppendLine("- define 页（定义卡）只放教材原话的定义 / 法则 / 结论（陈述句）：数学定义不得自编或改写；提问 / 辨析 / 练习不要用 define（用 predict / practice / demo）；非定义提示框写 boxCaption（提示/方法/情境…）。");
         return sb.ToString();
     }
 
@@ -729,6 +774,7 @@ public static class ContractPack
         foreach (var e in errors.Take(20)) sb.AppendLine("- " + e);
         sb.AppendLine();
         sb.AppendLine("请只输出修正后的**完整** lesson.yaml（不要围栏、不要解释、不要省略未改部分）。");
+        sb.AppendLine("提示：可选字段（lessonNo / lessonName / period / brand / edition / org / coverVariant / coverWatermark / coverScales，也兼容 lesson_no / lesson_name / cover_variant / cover_watermark / cover_scales）不确定就整行删掉；字符串字段的值一律用双引号包起来（如 lessonNo: \"1\"），不要写成数字。");
         sb.AppendLine("修报错的同时保持其余内容逐字不变。上一版：");
         sb.AppendLine(yaml);
         return sb.ToString();
@@ -773,8 +819,21 @@ public static class ContractPack
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var tmp = path + ".tmp";
             File.WriteAllBytes(tmp, bytes);
-            if (File.Exists(path)) File.Replace(tmp, path, null);
-            else File.Move(tmp, path);
+            try
+            {
+                if (File.Exists(path)) File.Replace(tmp, path, null);
+                else File.Move(tmp, path);
+            }
+            catch (IOException)
+            {
+                // ReplaceFile 在文件被短暂占用 / 安全软件扫描时可能失败：退回复写，
+                // 单个文件失败不挡后面的文件（尤其 manifest.json）落盘。
+                try
+                {
+                    if (File.Exists(path)) File.Move(tmp, path, overwrite: true);
+                }
+                catch (IOException) { /* 下次启动再重试 */ }
+            }
         }
     }
 
@@ -809,14 +868,15 @@ public static class ContractPack
         return errs;
     }
 
-    public static List<string> ValidateYaml(string text)
+    public static List<string> ValidateYaml(string text, string baseDir = "")
     {
         var errs = new List<string>();
         var json = DeckPlan.YamlToJsonForContract(text);
         if (json is null) { errs.Add("yaml 解析失败（不在 Nova 子集内或语法错）"); return errs; }
         var schema = BuildSchema();
         WalkSchema(schema, json, "$", errs);
-        var lesson = DeckPlan.BuildLessonFromYaml(text, "校验");
+        // baseDir：按 yaml 所在目录解析本地 figures / embed 正文，避免带图 / 带教具的课件被误报「缺图 / 缺包间」
+        var lesson = DeckPlan.BuildLessonFromYaml(text, "校验", baseDir);
         if (lesson is null) errs.Add("装配失败：读不出页（检查 slides/pages 与 YAML 子集）");
         else errs.AddRange(DeckPlan.Check(lesson, trustPlan: true).Select(x => "Check: " + x));
         return errs;

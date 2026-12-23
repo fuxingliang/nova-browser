@@ -58,6 +58,15 @@ public static partial class WholeLessonHtml
             },
             scale = b.Scale, font = b.Font, color = b.Color, step = b.Step,
         },
+        "cols" => new
+        {
+            type = "cols",
+            columns = (b.Columns ?? []).Select(c => new
+            {
+                title = c.Title, text = c.Text, tone = c.Tone, img = c.Img, caption = c.Caption,
+            }).ToList(),
+            scale = b.Scale, font = b.Font, color = b.Color, step = b.Step,
+        },
         _ => new { type = "text", style = string.IsNullOrEmpty(b.Style) ? "bullets" : b.Style, text = b.Text, items = b.Items, scale = b.Scale, font = b.Font, color = b.Color, step = b.Step },
     };
 

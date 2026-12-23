@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
         mc:Ignorable="d"
         Title="{DynamicResource Str.SettingsTitle}"
         Width="680" Height="580" SizeToContent="Manual"
@@ -147,6 +148,7 @@
             <Grid>
                 <TextBlock Text="{DynamicResource Str.SettingsTitle}" Margin="14,0,0,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <controls:WindowButtons HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,0,46,0"/>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
                         Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                         Background="Transparent" BorderThickness="0"
@@ -359,6 +361,15 @@
             <TabItem Header="{DynamicResource Str.TabLocalAI}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
+                    <TextBlock Text="云端大模型（Nova AI 助手 / 课件生成 / 自动阅卷）" Style="{StaticResource FieldLabel}"/>
+                    <Button x:Name="CloudModelManagerButton" Content="管理云端模型（添加 DeepSeek、通义、Kimi…）"
+                            Width="320" Height="32" HorizontalAlignment="Left"
+                            Background="{DynamicResource Theme.PanelDark}"
+                            Foreground="{DynamicResource Theme.TextSecondary}"
+                            BorderThickness="0" Cursor="Hand" Click="CloudModelManagerButton_Click"/>
+                    <TextBlock Text="任何 OpenAI 兼容服务都能加；填一次 API Key 即加密记住，保存后立刻出现在 AI 对话框的模型菜单里。登录校园账号后会自动加密同步到云端，换电脑不用重配。"
+                               Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+
                     <TextBlock Text="{DynamicResource Str.LocalModelService}" Style="{StaticResource FieldLabel}"/>
                     <TextBlock Text="{DynamicResource Str.LocalModelServiceNote}"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap"/>
@@ -398,11 +409,11 @@
                              ToolTip="同一份卷同时判几道题，1–20，默认 4"/>
                     <TextBlock Text="默认 4，最大 20。建议与 llama.cpp 的 --parallel（或 vLLM 的并发上限）保持一致；本地模型并发越高越吃显存。"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                    <TextBlock Text="单次输出上限（tokens）" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
+                    <TextBlock Text="单次输出上限（tokens，可选）" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
                     <TextBox x:Name="MaxOutputTokensBox" Width="96" HorizontalAlignment="Left"
                              Style="{StaticResource InputBox}" Height="32"
-                             ToolTip="每个请求最多输出多少 tokens，512–65536，默认 65536（按模型上限给足）"/>
-                    <TextBlock Text="默认 65536（把上限直接拉满，不再替模型省）。推理模型的思考 token 与正文共用这个上限；厂商不接受这么大的值时会自动折半重试，并记住该模型实际能接受的上限。"
+                             ToolTip="留空 / 0 = 不发送 max_tokens，完全跟随模型 / 厂商默认输出；填写则作为 max_tokens 发送（如 8192、65536、300000）"/>
+                    <TextBlock Text="默认留空：不发送 max_tokens，按模型 / 厂商自己的默认输出上限来（DeepSeek 等云端模型默认上限很大，不再被小上限卡住思考与长文；本地模型同样按服务端默认）。只有想人为限制单次输出时才填写；厂商不接受所填值时自动折半重试并记住该模型上限。"
                                Style="{StaticResource NoteText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     <TextBlock Text="DeepSeek 思考强度" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
                     <ComboBox x:Name="ReasoningEffortBox" Width="240" HorizontalAlignment="Left" Height="32"

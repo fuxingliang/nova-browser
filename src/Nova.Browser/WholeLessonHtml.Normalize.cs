@@ -50,6 +50,10 @@ public static partial class WholeLessonHtml
             {
                 s.Title = (s.Title ?? "").Trim();
                 s.Blocks ??= [];
+                s.Layout ??= [];
+                s.LayoutMode = (s.LayoutMode ?? "").Trim().ToLowerInvariant();
+                if (s.LayoutMode != "canvas") s.LayoutMode = "";
+                s.Free ??= [];
                 var pt = (s.Type ?? "").Trim().ToLowerInvariant();
                 if (pt == "exercise") pt = "practice";
                 if (pt == "intro") pt = "demo";
@@ -244,8 +248,8 @@ public static partial class WholeLessonHtml
                 foreach (var b in s.Blocks)
                 {
                     b.Type = (b.Type ?? "text").Trim().ToLowerInvariant();
-                    // 只认这七种元素；公式 / 表格 / 其它一律降级成文字（内容不丢）
-                    if (b.Type is not ("text" or "box" or "image" or "video" or "audio" or "problem" or "geo"))
+                    // 只认这几种元素；公式 / 表格 / 其它一律降级成文字（内容不丢）
+                    if (b.Type is not ("text" or "box" or "image" or "video" or "audio" or "problem" or "geo" or "cols"))
                         b.Type = "text";
                     b.Items ??= [];
                     if (!(b.Scale > 0)) b.Scale = 1;
@@ -258,17 +262,119 @@ public static partial class WholeLessonHtml
                     b.Style = (b.Style ?? "bullets").Trim().ToLowerInvariant();
                     if (b.Type == "text" && b.Style is not ("para" or "lead" or "bullets")) b.Style = "bullets";
                     if (b.Type == "geo") NormalizeGeo(b);
+                    if (b.Type == "cols")
+                    {
+                        // 分栏容器：最多 4 栏；空的栏丢掉；配色只认四种语义色
+                        b.Columns ??= [];
+                        var colsOut = new List<WholeColumn>();
+                        foreach (var colIn in b.Columns)
+                        {
+                            if (colIn is null) continue;
+                            var title = (colIn.Title ?? "").Trim();
+                            var text = (colIn.Text ?? "").Trim();
+                            var img = (colIn.Img ?? "").Trim();
+                            var cap = (colIn.Caption ?? "").Trim();
+                            if (title.Length == 0 && text.Length == 0 && img.Length == 0) continue;
+                            var tone = (colIn.Tone ?? "").Trim().ToLowerInvariant();
+                            if (tone is not ("blue" or "green" or "red" or "amber")) tone = "";
+                            colsOut.Add(new WholeColumn { Title = title, Text = text, Img = img, Caption = cap, Tone = tone });
+                        }
+                        b.Columns = colsOut.Take(4).ToList();
+                    }
                 }
                 s.Blocks.RemoveAll(b => b.Type == "text" && b.Items.Count == 0 && string.IsNullOrWhiteSpace(b.Text));
                 s.Blocks.RemoveAll(b => b.Type == "box" && b.Items.Count == 0 && string.IsNullOrWhiteSpace(b.Text));
                 s.Blocks.RemoveAll(b => b.Type is "image" or "video" or "audio" && b.Src.Length == 0);
                 s.Blocks.RemoveAll(b => b.Type == "problem" && string.IsNullOrWhiteSpace(b.Text));
+                s.Blocks.RemoveAll(b => b.Type == "cols" && b.Columns.Count == 0);
+                // 自由画布元素：坐标 / 尺寸夹在页面内，配色只认白名单，最多 40 个
+                s.Free = (s.Free ?? [])
+                    .Where(x => x is not null)
+                    .Select(x =>
+                    {
+                        var kind = (x.Kind ?? "rect").Trim().ToLowerInvariant();
+                        if (kind is not ("rect" or "round" or "ellipse" or "line" or "arrow" or "text" or "image")) kind = "rect";
+                        var img = (x.Img ?? "").Trim();
+                        if (!img.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase)) img = "";
+                        var fit = (x.Fit ?? "").Trim().ToLowerInvariant();
+                        if (fit is not ("cover" or "contain")) fit = "cover";
+                        var w = double.IsFinite(x.W) ? Math.Clamp(x.W, 2, 100) : 20;
+                        var h = double.IsFinite(x.H) ? Math.Clamp(x.H, 2, 100) : 12;
+                        var px = double.IsFinite(x.X) ? Math.Clamp(x.X, 0, 100 - w) : 20;
+                        var py = double.IsFinite(x.Y) ? Math.Clamp(x.Y, 0, 100 - h) : 20;
+                        var fill = (x.Fill ?? "").Trim().ToLowerInvariant();
+                        if (fill is not ("blue" or "green" or "red" or "amber" or "ink" or "white" or "soft")) fill = "";
+                        var stroke = (x.Stroke ?? "").Trim().ToLowerInvariant();
+                        if (stroke is not ("blue" or "green" or "red" or "amber" or "ink" or "white")) stroke = "";
+                        var swDefault = kind is "line" or "arrow" ? 3.0 : 0.0;
+                        var sw = double.IsFinite(x.StrokeW) ? Math.Clamp(x.StrokeW, 0, 8) : swDefault;
+                        var rot = double.IsFinite(x.Rot) ? Math.Clamp(x.Rot, -180, 180) : 0;
+                        var scale = x.Scale > 0 ? Math.Clamp(x.Scale, 0.5, 2.5) : 1.0;
+                        var cropW = double.IsFinite(x.CropW) && x.CropW > 0 ? Math.Clamp(x.CropW, 2, 100) : 100;
+                        var cropH = double.IsFinite(x.CropH) && x.CropH > 0 ? Math.Clamp(x.CropH, 2, 100) : 100;
+                        var cropX = double.IsFinite(x.CropX) ? Math.Clamp(x.CropX, 0, 100 - cropW) : 0;
+                        var cropY = double.IsFinite(x.CropY) ? Math.Clamp(x.CropY, 0, 100 - cropH) : 0;
+                        var group = (x.Group ?? "").Trim();
+                        if (group.Length > 24) group = group[..24];
+                        return new WholeFreeElement
+                        {
+                            Kind = kind,
+                            X = Math.Round(px, 2),
+                            Y = Math.Round(py, 2),
+                            W = Math.Round(w, 2),
+                            H = Math.Round(h, 2),
+                            Rot = Math.Round(rot, 1),
+                            Fill = fill,
+                            Stroke = stroke,
+                            StrokeW = sw,
+                            Text = (x.Text ?? "").Trim(),
+                            Color = NormColor(x.Color),
+                            Scale = scale,
+                            Step = Math.Max(0, x.Step),
+                            Img = img,
+                            Fit = fit,
+                            CropX = Math.Round(cropX, 2),
+                            CropY = Math.Round(cropY, 2),
+                            CropW = Math.Round(cropW, 2),
+                            CropH = Math.Round(cropH, 2),
+                            Group = group,
+                            Locked = x.Locked,
+                        };
+                    })
+                    .Where(x => x.Kind != "text" || x.Text.Length > 0)
+                    .Where(x => x.Kind != "image" || x.Img.Length > 0)
+                    .Take(40)
+                    .ToList();
+                // 自由画布实验：元素键 → 百分比矩形位置；只留合法键，矩形夹在页面内
+                var cleanPos = new Dictionary<string, WholeCanvasBox>();
+                foreach (var kv in s.CanvasPos ?? [])
+                {
+                    var ck = (kv.Key ?? "").Trim();
+                    if (ck.Length == 0 || ck.Length > 80 || kv.Value is null) continue;
+                    var cv = kv.Value;
+                    if (!double.IsFinite(cv.X) || !double.IsFinite(cv.Y) || !double.IsFinite(cv.W) || !double.IsFinite(cv.H)) continue;
+                    var cbw = Math.Clamp(cv.W, 2, 100);
+                    var cbh = Math.Clamp(cv.H, 2, 100);
+                    cleanPos[ck] = new WholeCanvasBox
+                    {
+                        W = Math.Round(cbw, 2),
+                        H = Math.Round(cbh, 2),
+                        X = Math.Round(Math.Clamp(cv.X, 0, 100 - cbw), 2),
+                        Y = Math.Round(Math.Clamp(cv.Y, 0, 100 - cbh), 2),
+                        Rot = Math.Round(Math.Clamp(double.IsFinite(cv.Rot) ? cv.Rot : 0, -180, 180), 1),
+                        Z = Math.Clamp(cv.Z, 0, 999),
+                        Locked = cv.Locked,
+                    };
+                    if (cleanPos.Count >= 80) break;
+                }
+                s.CanvasPos = cleanPos;
+                if (s.LayoutMode == "canvas" && s.CanvasPos.Count == 0) s.LayoutMode = "";
                 // 几何图：一个图元都没有（连 caption 都没有）就整块丢掉；带几何动画的块（可能没有图元）保留
                 s.Blocks.RemoveAll(b => b.Type == "geo" && b.Shapes.Count == 0 && b.Marks.Count == 0 &&
                                         b.Anim.Length == 0 && string.IsNullOrWhiteSpace(b.Caption));
                 if (s.Title.Length == 0) s.Title = DeriveTitle(s);
             }
-            c.Slides.RemoveAll(s => s.Blocks.Count == 0 && string.IsNullOrWhiteSpace(s.Title));
+            c.Slides.RemoveAll(s => s.Blocks.Count == 0 && s.Free.Count == 0 && string.IsNullOrWhiteSpace(s.Title));
             if (c.Slides.Count == 0) continue;
             if (c.Label.Length == 0) c.Label = "课堂环节";
             if (c.Minutes <= 0) c.Minutes = Math.Max(3, lesson.Duration / Math.Max(1, cycles.Count + 1));

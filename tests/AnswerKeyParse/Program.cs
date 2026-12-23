@@ -451,6 +451,23 @@ internal static class Program
         cloud.Papers[0].ClassId = "c9";
         Check("上云：答卷自带班 Id 优先", SmallExamScorePayload.Build(cloud)[0].ClassId, "c9");
         Check("上云：没判分就没人可传", SmallExamScorePayload.Build(new SmallExamSession { Name = "空" }).Count.ToString(), "0");
+
+        // ⑥b 云端导入新建的场次（切割方案为空）：用答卷带回来的逐题（题号 / 满分）还原题表，
+        // 否则满分 = 0，统计页会把所有人算进「60 分以下」。
+        var imported = new SmallExamSession { Name = "云端导入" };
+        imported.Papers.Add(new ReceivedPaper
+        {
+            Seq = 1, ClassName = "2605", StudentNo = "1", StudentName = "张三", PageNo = 1,
+            Stage = "已判分", Score = 6,
+            QuestionGrades =
+            {
+                new QuestionGrade { No = "1", MaxScore = 4, Score = 4 },
+                new QuestionGrade { No = "2", MaxScore = 6, Score = 2 },
+            },
+        });
+        var impRows = SmallExamScorePayload.Build(imported);
+        Check("导入：没有方案也能算出满分", impRows[0].Full.ToString(), "10");
+        Check("导入：逐题按题号还原", string.Join(",", impRows[0].Detail.Select(d => $"{d.No}:{d.Score}/{d.Max}")), "1:4/4,2:2/6");
     }
 
     private static void Math(string name, string subject, string xml, string expect)

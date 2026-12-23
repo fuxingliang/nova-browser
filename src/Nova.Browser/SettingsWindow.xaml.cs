@@ -197,7 +197,7 @@ public partial class SettingsWindow : Window
         LlmManualModelBox.Text = AppSettings.LlmModel; // 生效模型名走手动框；下拉列表待"刷新模型"或选预设后填充
         LlmApiKeyBox.Password = AppSettings.LlmKeyFor(AppSettings.LlmBaseUrl);
         MarkingConcurrencyBox.Text = AppSettings.LlmMarkingConcurrency.ToString();
-        MaxOutputTokensBox.Text = AppSettings.LlmMaxOutputTokens.ToString();
+        MaxOutputTokensBox.Text = AppSettings.LlmMaxOutputTokens > 0 ? AppSettings.LlmMaxOutputTokens.ToString() : "";
         SelectReasoningEffort(AppSettings.LlmReasoningEffort);
         LlmTranslateToggle.IsChecked = AppSettings.LlmTranslateEnabled;
 
@@ -404,6 +404,11 @@ public partial class SettingsWindow : Window
 
     /// <summary>打开 Windows 麦克风隐私设置页（桌面应用访问权限在那里）。</summary>
     private void MicPrivacyButton_Click(object sender, RoutedEventArgs e) => MicPermission.OpenSettings();
+
+    private void CloudModelManagerButton_Click(object sender, RoutedEventArgs e)
+    {
+        new MarkingModelWindow(this).ShowDialog();
+    }
 
     /// <summary>拾音测试：采 4 秒，边采边刷新电平条，结束时报告峰值并可回放试音。</summary>
     private async void TestMicButton_Click(object sender, RoutedEventArgs e)
@@ -752,11 +757,18 @@ public partial class SettingsWindow : Window
         else
             AppSettings.LlmMarkingConcurrency = 4;
         MarkingConcurrencyBox.Text = AppSettings.LlmMarkingConcurrency.ToString();
-        if (int.TryParse((MaxOutputTokensBox.Text ?? "").Trim(), out var maxOut))
-            AppSettings.LlmMaxOutputTokens = Math.Clamp(maxOut, 512, 65536);
+        var rawMaxOut = (MaxOutputTokensBox.Text ?? "").Trim();
+        if (rawMaxOut.Length > 0 && int.TryParse(rawMaxOut, out var maxOut) && maxOut > 0)
+        {
+            AppSettings.LlmMaxOutputTokens = AppSettings.NormalizeMaxOutputTokens(maxOut);
+            AppSettings.LlmMaxOutputTokensConfigured = true;
+        }
         else
-            AppSettings.LlmMaxOutputTokens = 65536;
-        MaxOutputTokensBox.Text = AppSettings.LlmMaxOutputTokens.ToString();
+        {
+            AppSettings.LlmMaxOutputTokens = 0;
+            AppSettings.LlmMaxOutputTokensConfigured = false;
+        }
+        MaxOutputTokensBox.Text = AppSettings.LlmMaxOutputTokens > 0 ? AppSettings.LlmMaxOutputTokens.ToString() : "";
         AppSettings.LlmReasoningEffort = AppSettings.NormalizeReasoningEffort(
             (ReasoningEffortBox.SelectedItem as ComboBoxItem)?.Content?.ToString());
         // 校园账号：服务器地址与云同步模式（token 由 CampusAuth 经 SecretStore 单独保存）

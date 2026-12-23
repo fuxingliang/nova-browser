@@ -261,8 +261,16 @@ internal sealed class BoardPhoneWindow : Window
         _receiving = false;
     }
 
+    /// <summary>结束这次的收图会话（板书页关闭 / 换会话时调用）：之后手机再传就不再收。
+    /// 板书页把二维码收到右下角只是隐藏，不会走到这里。</summary>
+    public void End()
+    {
+        StopSession();
+        if (IsVisible) Close();
+    }
+
     /// <summary>手机原图先缩到 1800px 宽再转 JPEG，免得脚本参数太大、本机存储放不下。</summary>
-    private static string EncodeJpeg(string path)
+    internal static string EncodeJpeg(string path)
     {
         try
         {

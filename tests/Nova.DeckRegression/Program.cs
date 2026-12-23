@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Nodes;
 using Nova.Browser;
+using Nova.Browser.Agent;
+using Nova.Browser.Agent.Render;
 
 // 整课课件「规格装配」回归：任何改动先跑这一份（docs / AGENTS.md 里的金标准）
 // 用法：dotnet run --project tests/Nova.DeckRegression
@@ -109,7 +112,8 @@ Check(html.Length > 200_000, $"渲染 HTML 体积正常（{html.Length:n0} 字�
 Check(html.Contains("nova-mathjax-"), "课件引用外部公式库（不再是 2MB 内嵌）");
 Check(!html.Contains("__MATHJAXFILE__"), "公式库文件名的占位符在编译时被替换掉");
 Check(html.Contains("__novaMathReady"), "公式库加载完成后重新排版公式（首屏不等库）");
-Check(html.Length < 600_000, $"单份课件不再背 2MB 公式库（{html.Length:n0} 字符）");
+// 模板脚本（含离屏渲染探测钩子）会随功能增长；这里只卡住「没有把 2MB 公式库塞回来」
+Check(html.Length < 700_000, $"单份课件不再背 2MB 公式库（{html.Length:n0} 字符）");
 Check(html.Contains("api/static/mathjax/tex-svg.js") && html.Contains("cdn.jsdelivr.net"),
     "公式库兜底顺序：同目录 → 自家服务器 → jsDelivr");
 Check(html.Contains("https://www.novaxingsha.com/api/static/mathjax/tex-svg.js"),
@@ -749,7 +753,193 @@ Check(jgEditor.Contains("function resequencePage(") && jgEditor.Contains("edRenu
     "有「重排步号」：按排版顺序重编本页步号");
 Check(jgEditor.Contains("粘贴到页首") && jgEditor.Contains("粘贴到页末"),
     "粘贴位置可选（选中之后 / 页首 / 页末）");
-Check(jgEditor.Contains("步号已跟着位置互换"), "上下移 / 拖动后步号跟着位置走（不会第 2 行标着①）");
+Check(jgEditor.Contains("function moveFlowByKey(") && jgEditor.Contains("function collectFlowEntries("),
+    "任意元素可上下调换顺序（统一走 key 表，步号不变）");
+Check(jgEditor.Contains("function tryToggleMulti(") && jgEditor.Contains("function setKeySelection("),
+    "支持跨类型多选（Ctrl / Shift 点选 + 统一 key 选择模型）");
+Check(jgEditor.Contains("function marqueeDown(") && jgEditor.Contains("function marqueeUp(") && jgEditor.Contains("\"edMarquee\""),
+    "支持在页面空白处拖出框选矩形，一次选中范围内任意元素");
+Check(jgEditor.Contains("function moveKeysBy(") && jgEditor.Contains("function deleteKeySelection(") &&
+      jgEditor.Contains("function duplicateKeySelection(") && jgEditor.Contains("function copyKeysToClip("),
+    "多选支持整组调序 / 删除 / 就地复制 / 组合复制粘贴");
+Check(jgEditor.Contains("edMultiBar") && jgEditor.Contains("edMultiUp") && jgEditor.Contains("edMultiDown"),
+    "多选工具条（整组上移 / 下移 / 复制 / 删除）");
+// 分栏容器（cols）：渲染分支 / 样式 / 编辑器入口 / 图片通道 / JSON 往返
+Check(jgHtmlText.Contains("t === \"cols\"") && jgHtmlText.Contains("cols-n") && jgHtmlText.Contains("data-col-act"),
+    "分栏容器有渲染分支与编辑器栏内按钮");
+Check(jgHtmlText.Contains("#body .cols") && jgHtmlText.Contains("tone-blue") && jgHtmlText.Contains(".col-ed"),
+    "分栏容器有分栏网格 / 语义配色 / 栏内工具样式");
+Check(jgEditor.Contains("分栏容器") && jgEditor.Contains("function colAct(") && jgEditor.Contains("function addColToSelected(") &&
+      jgEditor.Contains("edSelColAdd") && jgEditor.Contains("nova-deck-pick-image|col|"),
+    "编辑器可插入 / 编辑 / 加栏 / 删栏 / 换色 / 栏内换图");
+var colsLesson = new WholeLesson { Title = "分栏测试", Duration = 10 };
+var colsCycle = new WholeCycle { Label = "练习" };
+var colsSlide = new WholeSlide { Title = "分栏页", Type = "practice", Do = "做", Minutes = 10 };
+colsSlide.Blocks.Add(new WholeBlock { Type = "cols", Columns = [
+    new WholeColumn { Title = "左栏", Text = "左边内容", Tone = "blue" },
+    new WholeColumn { Title = "右栏", Text = "右边内容", Tone = "green" } ] });
+colsCycle.Slides.Add(colsSlide);
+colsLesson.Cycles.Add(colsCycle);
+WholeLessonHtml.Normalize(colsLesson);
+DeckPlan.CompileSteps(colsLesson);
+var colsBlock = colsLesson.Cycles[0].Slides[0].Blocks[0];
+CheckEqual(colsBlock.Type, "cols", "分栏容器经 Normalize 保持 cols 类型");
+CheckEqual(colsBlock.Columns.Count, 2, "分栏容器两栏内容保留");
+var colsHtml = WholeLessonHtml.Build(colsLesson);
+var colsHtmlText = System.Text.RegularExpressions.Regex.Replace(colsHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(colsHtmlText.Contains("\"type\":\"cols\"") && colsHtmlText.Contains("左边内容") && colsHtmlText.Contains("\"tone\":\"blue\""),
+    "分栏容器进入播放页面数据（含栏内文字 / 配色）");
+// 自由画布元素（自由图形 / 文本框）：渲染 / 样式 / 编辑器交互 / 对齐吸附 / JSON 往返
+Check(jgHtmlText.Contains("function renderFree(") && jgHtmlText.Contains("freelayer") && jgHtmlText.Contains("data-free-kind"),
+    "自由画布元素有渲染层（叠在正文之上）");
+Check(jgHtmlText.Contains("#body .freelayer") && jgHtmlText.Contains(".free-item.free-fill-blue") && jgHtmlText.Contains(".free-arrow .free-shape::after"),
+    "自由图形有叠层 / 填充 / 箭头样式");
+Check(jgEditor.Contains("function freeInsertKind(") && jgEditor.Contains("function freeDown(") && jgEditor.Contains("function freeMove(") &&
+      jgEditor.Contains("freeSnapLinesX") && jgEditor.Contains("edFreeFill") && jgEditor.Contains("function openFreeStepEditor("),
+    "编辑器支持自由图形的插入 / 拖动缩放旋转 / 对齐吸附 / 工具条");
+Check(jgEditor.Contains("function selectFreeMulti(") && jgEditor.Contains("function freeAlign(") &&
+      jgEditor.Contains("function freeDistribute(") && jgEditor.Contains("edFreeAlL") && jgEditor.Contains("freeMulti"),
+    "自由图形支持多选整组拖动 / 对齐 / 等距分布 / 整组复制粘贴");
+Check(jgEditor.Contains("edFStem") && jgEditor.Contains("function freeRotateBy(") && jgEditor.Contains("edFreeRotL") &&
+      jgEditor.Contains("var freeHits = [];"),
+    "旋转手柄醒目 + 工具条旋转 + 框选自由图形 + 拖动时步号跟随");
+Check(jgHtmlText.Contains("@keyframes freeRvIn") && jgHtmlText.Contains(".free-item.rv.in{display:flex"),
+    "自由图形步号入场动画不再覆盖旋转 transform");
+Check(jgEditor.Contains("var belowTop = maxB + 12;"),
+    "自由图形工具条默认放选中框下方，不遮住顶部旋转圆点");
+var freeLesson = new WholeLesson { Title = "自由图形测试", Duration = 10 };
+var freeCycle = new WholeCycle { Label = "练习" };
+var freeSlide = new WholeSlide { Title = "自由图形页", Type = "practice", Do = "做", Minutes = 10 };
+freeSlide.Blocks.Add(new WholeBlock { Type = "problem", Text = "画一个示意图。" });
+freeSlide.Free.Add(new WholeFreeElement { Kind = "rect", X = 10, Y = 20, W = 30, H = 15, Fill = "blue", Text = "示意", Step = 2 });
+freeSlide.Free.Add(new WholeFreeElement { Kind = "arrow", X = 60, Y = 70, W = 25, H = 8, Stroke = "red", StrokeW = 4 });
+freeCycle.Slides.Add(freeSlide);
+freeLesson.Cycles.Add(freeCycle);
+WholeLessonHtml.Normalize(freeLesson);
+DeckPlan.CompileSteps(freeLesson);
+var freeSlideAfter = freeLesson.Cycles[0].Slides[0];
+CheckEqual(freeSlideAfter.Free.Count, 2, "自由画布元素经 Normalize 保留");
+CheckEqual(freeSlideAfter.Free[0].Fill, "blue", "自由图形填充色保留");
+Check(freeSlideAfter.StepCount >= 2, "自由图形的显示步号计入步骤时间线");
+var freeHtml = WholeLessonHtml.Build(freeLesson);
+var freeHtmlText = System.Text.RegularExpressions.Regex.Replace(freeHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(freeHtmlText.Contains("\"kind\":\"rect\"") && freeHtmlText.Contains("\"text\":\"示意\"") && freeHtmlText.Contains("\"free\":"),
+    "自由画布元素进入播放页面数据");
+var freeOnlyLesson = new WholeLesson { Title = "只有自由图形", Duration = 10 };
+var freeOnlyCycle = new WholeCycle { Label = "练习" };
+var freeOnlySlide = new WholeSlide { Title = "自由图形页", Type = "generic", Minutes = 10 };
+freeOnlySlide.Free.Add(new WholeFreeElement { Kind = "rect", Fill = "blue", Step = 2 });
+freeOnlyCycle.Slides.Add(freeOnlySlide);
+freeOnlyLesson.Cycles.Add(freeOnlyCycle);
+WholeLessonHtml.Normalize(freeOnlyLesson);
+DeckPlan.CompileSteps(freeOnlyLesson);
+CheckEqual(freeOnlyLesson.Cycles[0].Slides[0].StepCount, 2, "只有自由图形的页面也能编出步号（stepCount=2）");
+var freeOnlyHtml = WholeLessonHtml.Build(freeOnlyLesson);
+var freeOnlyHtmlText = System.Text.RegularExpressions.Regex.Replace(freeOnlyHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(freeOnlyHtmlText.Contains("\"step\":2") && freeOnlyHtmlText.Contains("\"stepCount\":2"),
+    "自由图形步号保存进页面数据（重新打开编辑器不丢）");
+// 自由图片：数据 / 渲染样式 / 编辑器入口 / 裁剪完整切换
+Check(jgEditor.Contains("free:image") && jgEditor.Contains("function pickFreeImage(") &&
+      jgEditor.Contains("window.__novaEdApplyFreeImg") && jgEditor.Contains("function freeCycleFit(") &&
+      jgEditor.Contains("edFreeFit"),
+    "编辑器支持插入自由图片 / 换图 / 裁剪与完整显示切换");
+Check(jgHtmlText.Contains(".free-item.free-image") && jgHtmlText.Contains("free-fit-contain") &&
+      jgHtmlText.Contains("free-img-ph"),
+    "自由图片有样式（裁剪 / 完整）与占位提示");
+Check(jgEditor.Contains("function openFreeCrop(") && jgEditor.Contains("function applyFreeCrop(") &&
+      jgEditor.Contains("edCropUI") && jgEditor.Contains("edFreeCrop") && jgEditor.Contains("freeCropDown"),
+    "自由图片有裁剪弹层（拖动裁剪框 / 复位 / 完成取消 / 快捷键）");
+Check(jgHtmlText.Contains("free-cropped") && jgHtmlText.Contains("cropW") && jgHtmlText.Contains("10000 / cw"),
+    "自由图片裁剪区域在播放器按百分比定位显示");
+Check(jgEditor.Contains("function freeGroupSelected(") && jgEditor.Contains("function freeUngroupSelected(") &&
+      jgEditor.Contains("function freeLockSelected(") && jgEditor.Contains("function freeGroupPeers(") &&
+      jgEditor.Contains("edFreeGroup") && jgEditor.Contains("edFreeLock"),
+    "自由图形支持组合 / 取消组合 / 锁定解锁（整组选中与整组拖动）");
+Check(jgHtmlText.Contains("free-locked") && jgHtmlText.Contains("free-grouped"),
+    "自由图形的组合 / 锁定状态进入播放页面数据");
+Check(jgEditor.Contains("function openCycleModal(") && jgEditor.Contains("function cycleAct(") &&
+      jgEditor.Contains("function addCycle(") && jgEditor.Contains("function movePageToCycle(") &&
+      jgEditor.Contains("edCycleBtn") && jgEditor.Contains("edCycleUI") && jgEditor.Contains("edPageCycle"),
+    "编辑器支持修改教学环节：改名 / 分钟 / 排序 / 增删 / 页面跨环节移动");
+var cycleEditLesson = new WholeLesson { Title = "环节修改测试", Duration = 40 };
+var cycleEditA = new WholeCycle { Id = "c1", Label = "导入", Minutes = 8 };
+cycleEditA.Slides.Add(new WholeSlide { Title = "页A", Type = "generic" });
+var cycleEditB = new WholeCycle { Id = "c2", Label = "新授", Minutes = 22 };
+cycleEditB.Slides.Add(new WholeSlide { Title = "页B", Type = "generic" });
+cycleEditLesson.Cycles.Add(cycleEditA); cycleEditLesson.Cycles.Add(cycleEditB);
+WholeLessonHtml.Normalize(cycleEditLesson);
+DeckPlan.CompileSteps(cycleEditLesson);
+CheckEqual(cycleEditLesson.Cycles[1].Label, "新授", "教学环节改名经 Normalize 保留");
+CheckEqual(cycleEditLesson.Cycles[1].Minutes, 22, "教学环节分钟修改经 Normalize 保留");
+CheckEqual(cycleEditLesson.Cycles.Count, 2, "教学环节顺序与数量保留");
+// 自由画布实验：正文块按百分比位置绝对定位（与自由画布同一坐标系）
+Check(jgEditor.Contains("function toggleCanvasMode(") && jgEditor.Contains("edCanvasBtn") &&
+      jgEditor.Contains("layoutMode = \"canvas\"") && jgEditor.Contains("canvasKeyEl"),
+    "编辑器支持把本页元素转为自由画布 / 恢复流式布局");
+Check(jgHtmlText.Contains("body-canvas") && jgHtmlText.Contains("applyCanvasPositions") &&
+      jgHtmlText.Contains("canvasKeyOfEl") && jgHtmlText.Contains("layoutMode"),
+    "播放器支持按 canvasPos 渲染自由画布页（并排图组整体定位，图片与文本不再重叠）");
+var canvasLesson = new WholeLesson { Title = "自由画布实验", Duration = 10 };
+var canvasCycle = new WholeCycle { Label = "练习" };
+var canvasSlide = new WholeSlide { Title = "画布页", Type = "generic", LayoutMode = "canvas" };
+canvasSlide.Blocks.Add(new WholeBlock { Type = "box", Caption = "结论", Items = ["a"], Step = 1 });
+canvasSlide.Blocks.Add(new WholeBlock { Type = "text", Style = "para", Text = "第二块" });
+canvasSlide.CanvasPos["b:0+f:0"] = new WholeCanvasBox { X = 10, Y = 20, W = 50, H = 30 };
+canvasSlide.CanvasPos["b:1"] = new WholeCanvasBox { X = 6, Y = 60, W = 88, H = 12 };
+canvasCycle.Slides.Add(canvasSlide);
+canvasLesson.Cycles.Add(canvasCycle);
+WholeLessonHtml.Normalize(canvasLesson);
+DeckPlan.CompileSteps(canvasLesson);
+var canvasAfter = canvasLesson.Cycles[0].Slides[0];
+Check(canvasAfter.LayoutMode == "canvas" && canvasAfter.CanvasPos.Count == 2 &&
+      canvasAfter.CanvasPos.TryGetValue("b:0+f:0", out var canvasBox) &&
+      Math.Abs(canvasBox.X - 10) < 0.01 && Math.Abs(canvasBox.Y - 20) < 0.01 &&
+      Math.Abs(canvasBox.W - 50) < 0.01 && Math.Abs(canvasBox.H - 30) < 0.01,
+    "自由画布模式与元素百分比位置经 Normalize 保留");
+var canvasHtml = WholeLessonHtml.Build(canvasLesson);
+var canvasHtmlText = System.Text.RegularExpressions.Regex.Replace(canvasHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(canvasHtmlText.Contains("\"layoutMode\":\"canvas\"") &&
+      canvasHtmlText.Contains("\"b:0+f:0\":{\"x\":10,\"y\":20,\"w\":50,\"h\":30,\"rot\":0,\"z\":0,\"locked\":false}"),
+    "自由画布模式与元素位置下发到页面数据");
+// 自由画布旋转 / 层级 / 锁定字段：Normalize 保留并下发
+canvasSlide.CanvasPos["b:1"].Rot = 30;
+canvasSlide.CanvasPos["b:1"].Z = 5;
+canvasSlide.CanvasPos["b:1"].Locked = true;
+WholeLessonHtml.Normalize(canvasLesson);
+var canvasHtml2 = System.Text.RegularExpressions.Regex.Replace(WholeLessonHtml.Build(canvasLesson),
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(canvasHtml2.Contains("\"b:1\":{\"x\":6,\"y\":60,\"w\":88,\"h\":12,\"rot\":30,\"z\":5,\"locked\":true}"),
+    "自由画布旋转 / 层级 / 锁定字段经 Normalize 与播放数据下发");
+canvasSlide.CanvasPos["b:1"].Rot = 0;
+canvasSlide.CanvasPos["b:1"].Z = 0;
+canvasSlide.CanvasPos["b:1"].Locked = false;
+var freeImgLesson = new WholeLesson { Title = "自由图片测试", Duration = 10 };
+var freeImgCycle = new WholeCycle { Label = "练习" };
+var freeImgSlide = new WholeSlide { Title = "自由图片页", Type = "generic", Minutes = 10 };
+freeImgSlide.Free.Add(new WholeFreeElement { Kind = "image", Img = "data:image/png;base64,AAAA", Fit = "contain", Rot = 30, Step = 1, CropX = 10, CropY = 5, CropW = 50, CropH = 40, Group = "g1", Locked = true });
+freeImgSlide.Free.Add(new WholeFreeElement { Kind = "image", Img = "" });
+freeImgCycle.Slides.Add(freeImgSlide);
+freeImgLesson.Cycles.Add(freeImgCycle);
+WholeLessonHtml.Normalize(freeImgLesson);
+DeckPlan.CompileSteps(freeImgLesson);
+var freeImgAfter = freeImgLesson.Cycles[0].Slides[0].Free;
+Check(freeImgAfter.Count == 1 && freeImgAfter[0].Kind == "image" && freeImgAfter[0].Img == "data:image/png;base64,AAAA" &&
+      freeImgAfter[0].Fit == "contain" && Math.Abs(freeImgAfter[0].Rot - 30) < 0.01 &&
+      Math.Abs(freeImgAfter[0].CropX - 10) < 0.01 && Math.Abs(freeImgAfter[0].CropY - 5) < 0.01 &&
+      Math.Abs(freeImgAfter[0].CropW - 50) < 0.01 && Math.Abs(freeImgAfter[0].CropH - 40) < 0.01 &&
+      freeImgAfter[0].Group == "g1" && freeImgAfter[0].Locked,
+    "自由图片经 Normalize 保留（data URI / 裁剪方式 / 旋转 / 裁剪区域 / 组合 / 锁定），没选图片的占位项被丢弃");
+var freeImgHtml = WholeLessonHtml.Build(freeImgLesson);
+var freeImgHtmlText = System.Text.RegularExpressions.Regex.Replace(freeImgHtml,
+    @"\\u([0-9a-fA-F]{4})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+Check(freeImgHtmlText.Contains("\"kind\":\"image\"") && freeImgHtmlText.Contains("data:image/png;base64,AAAA") &&
+      freeImgHtmlText.Contains("\"fit\":\"contain\"") && freeImgHtmlText.Contains("\"cropW\":50") &&
+      freeImgHtmlText.Contains("\"group\":\"g1\"") && freeImgHtmlText.Contains("\"locked\":true"),
+    "自由图片进入播放页面数据（图片随单文件打包 + 裁剪区域 / 组合 / 锁定下发）");
 // 转换元素性质：复用课件素材（文本类互通 / 卡片 2 张 ↔ 对比卡；表格不参与）
 Check(jgEditor.Contains("function convertTargets(") && jgEditor.Contains("function runConvert("),
     "有「转换 ▾」：选中元素后可换性质");
@@ -1903,6 +2093,46 @@ Check(box2 is not null && box2.Caption == "定义", $"没写 boxCaption 仍是�
 Check(box3 is not null && box3.Caption.Length == 12, $"boxCaption 超长截到 12 字（实际 {box3?.Caption}）");
 Check(boxCapSlides.ElementAtOrDefault(3)?.Blocks.All(b => b.Caption != "不该生效") == true,
     "非 define 页不生成定义框");
+Check(Nova.Browser.ContractPack.ValidateStructure(
+    "meta: {title: t, minutes: 5}\nslides:\n  - title: a\n    type: define\n    boxCaption: 提示\n    stem: 做题时先看清正负号。\n    minutes: 5\n").Count == 0,
+    "boxCaption 通过契约 schema 校验");
+
+// ── define 卡防滥用：提问自动改练习页；非定义不再标「定义」；真定义保留 ──
+var defineMisuseYaml = """
+meta: {title: 定义卡测试, minutes: 20}
+slides:
+  - title: 正号与负号
+    type: define
+    cycle: 探究新知
+    do: 先用自己的话说一遍，再对照定义。
+    minutes: 5
+    stem: 教材说明：有时在正数前也加符号“+”，例如 +1800、+3、+0.5。请问“+”“-”分别读作什么？+3与3表示同一个数吗？负号能省略吗？
+    reveals: ["+3 读作正三，-3 读作负三"]
+  - title: 相反数的定义
+    type: define
+    cycle: 探究新知
+    minutes: 5
+    stem: 只有符号不同的两个数叫做互为相反数。
+  - title: 温馨提示
+    type: define
+    cycle: 探究新知
+    minutes: 5
+    stem: 做题时先看清正负号，说明符号写在数前面。
+""";
+var dmLesson = DeckPlan.BuildLessonFromYaml(defineMisuseYaml, "定义卡测试");
+var dmIssues = dmLesson is null ? new List<string>() : DeckPlan.Check(dmLesson, trustPlan: true);
+var dmSlides = dmLesson?.Cycles.SelectMany(c => c.Slides).ToList() ?? [];
+Check(dmIssues.Any(x => x.Contains("定义卡被误用为提问") && x.Contains("正号与负号")), "define 卡装提问会被报出来");
+Check(dmSlides.ElementAtOrDefault(0)?.Type == "practice", "误用为提问的 define 页自动改成练习页");
+Check(dmSlides.ElementAtOrDefault(0)?.Blocks.Any(b => b.Type == "problem" && b.Text.Contains("请问")) == true &&
+      dmSlides.ElementAtOrDefault(0)?.Blocks.All(b => b.Type != "box") == true, "提问框改成了题目块（不再显示定义卡）");
+Check(dmSlides.ElementAtOrDefault(0)?.Do == "先独立完成，再对照答案。", "练习页的 Do 同步成练习默认动作");
+Check(dmSlides.ElementAtOrDefault(1)?.Type == "define" &&
+      dmSlides.ElementAtOrDefault(1)?.Blocks.FirstOrDefault(b => b.Type == "box")?.Caption == "定义", "真定义页保留 define 与「定义」标题");
+Check(dmIssues.Any(x => x.Contains("定义卡内容不是定义") && x.Contains("温馨提示")), "非定义说明框会被报出来");
+var dmTipBox = dmSlides.ElementAtOrDefault(2)?.Blocks.FirstOrDefault(b => b.Type == "box");
+Check(dmSlides.ElementAtOrDefault(2)?.Type == "define" && dmTipBox is not null && dmTipBox.Caption == "提示",
+    "非定义说明框的框题改为「提示」（不标「定义」）");
 
 // ── 对比卡对比度（灵犀验收：结论胶囊隐形、暗色绿卡发闷）──
 Console.WriteLine("== 对比卡对比度 ==");
@@ -2941,14 +3171,20 @@ var cpSpec = Nova.Browser.ContractPack.SpecContext();
 Check(cpSpec.Contains("YAML 子集") && cpSpec.Contains("$schema") && cpSpec.Contains("meta:"), "写规格上下文 = guide + schema + 示例");
 var cpRepair = Nova.Browser.ContractPack.RepairPrompt("meta: {}", new List<string> { "未知键 x" });
 Check(cpRepair.Contains("未知键 x") && cpRepair.Contains("meta: {}"), "修复轮提示词带报错与上一版");
+Check(cpRepair.Contains("字符串字段"), "修复轮提示词带类型修正提示");
 var ppPrompt = WholeLessonWindow.BuildPagePlanPrompt(new WholeLesson { Title = "t", Grade = "七年级", Subject = "数学", Duration = 45 }, null, false);
 Check(ppPrompt.Contains(string.Join(" / ", Nova.Browser.ContractPack.PageTypeWhitelist)), "页级规划提示词白名单单源化");
 var specPrompt = WholeLessonWindow.BuildSpecPrompt("七年级", "数学", 45, "移项", "新授课", "要分层", "");
 Check(specPrompt.Contains("移项") && specPrompt.Contains("要分层") && specPrompt.Contains("$schema"), "写规格提示词带任务/要求/契约");
+Check(specPrompt.Contains("只讲本课题") && specPrompt.Contains("reveals 最多 3 条"), "写规格提示词含范围/顺序与版面约束");
+Check(specPrompt.Contains("定义卡规则") && specPrompt.Contains("boxCaption"), "写规格提示词含 define 定义卡规则");
+Check(ppPrompt.Contains("不要排 define"), "页级规划提示词约束 define 只给定义页");
 var cycLesson = new WholeLesson { Title = "t" };
 cycLesson.Cycles.Add(new WholeCycle { Label = "新授" });
 var cycPrompt = WholeLessonWindow.BuildCyclePrompt(cycLesson, cycLesson.Cycles[0], 0, 1, false, null, "");
 Check(cycPrompt.Contains("Nova 契约硬规则"), "正文提示词注入契约硬规则块");
+Check(cycPrompt.Contains("不要用 define") && cycPrompt.Contains("不得改写或加戏"), "正文提示词约束 define 只放教材原话定义");
+Check(cpRules.Contains("define 页（定义卡）"), "契约硬规则含 define 定义卡规则");
 
 // ── P2 修订闭环：yaml 发射器往返 / 页级 diff / 回合提示词 / 会话持久化 ──
 foreach (var gn in new[] { "lesson-5.1.1", "widget-slider-orbit", "geo-transform", "movevisual", "errorpair", "distribute", "steps", "compare", "cardgrid", "table", "figures" })
@@ -3187,6 +3423,8 @@ Check(embIssues.Count == 0 || !embIssues.Any(x => x.Contains("包间")),
     "包间合法时不被 Check 拦下：" + string.Join(" | ", embIssues.Take(4)));
 var embHtml = embLesson is null ? "" : WholeLessonHtml.Build(embLesson);
 Check(embHtml.Contains(".embedbox{"), "播放器带包间样式");
+Check(embHtml.Contains("flex:0 0 auto") && embHtml.Contains("tailVisual"),
+    "外部教具：教具框不参与 #body 纵向 flex 压缩，且按终态版面预留揭示卡等后续块的高度");
 Check(embHtml.Contains("frame.srcdoc = (emb.html"), "播放器用 srcdoc 属性赋值装教具（不拼属性字符串）");
 Check(embHtml.Contains("sandbox") && embHtml.Contains("allow-scripts"), "包间 iframe 带 sandbox=\"allow-scripts\"");
 Check(embHtml.Contains("nova-theme") && embHtml.Contains("data-theme"),
@@ -3224,6 +3462,2172 @@ var stepBadLesson = DeckPlan.BuildLessonFromYaml(stepBad, "逐格");
 var stepIssues = stepBadLesson is null ? new List<string> { "lesson=null" } : DeckPlan.Check(stepBadLesson, trustPlan: true);
 Check(stepIssues.Any(x => x.Contains("stack")), "Check 拦下逐格折回误用 reflect：" + string.Join(" | ", stepIssues.Take(5)));
 
+// ── 课件编辑保留：yaml 重新产出 / 外部升级 / 模型修订不丢老师在编辑器里的修改 ──
+Console.WriteLine("== 课件编辑保留（sidecar JSON 真源 + yaml 三方合并） ==");
+var lmYaml1 = """
+meta: {title: 合并测试, grade: 七年级, subject: 数学, minutes: 10}
+slides:
+  - title: 第一页
+    type: practice
+    cycle: 新授
+    do: 先独立完成
+    minutes: 5
+    stem: 计算 \(1+1\)。
+    reveals: ["解：原式=2"]
+  - title: 第二页
+    type: practice
+    cycle: 新授
+    do: 先独立完成
+    minutes: 5
+    stem: 计算 \(2+2\)。
+    reveals: ["解：原式=4"]
+""";
+var lmYaml2 = """
+meta: {title: 合并测试, grade: 七年级, subject: 数学, minutes: 15}
+slides:
+  - title: 第一页
+    type: practice
+    cycle: 新授
+    do: 先独立完成
+    minutes: 5
+    stem: 计算 \(1+1\)。
+    reveals: ["解：原式=2"]
+  - title: 第二页
+    type: practice
+    cycle: 新授
+    do: 先独立完成
+    minutes: 5
+    stem: 计算 \(2+2\) 并说明理由。
+    reveals: ["解：原式=4", "答：4"]
+  - title: 第三页
+    type: practice
+    cycle: 新授
+    do: 先独立完成
+    minutes: 5
+    stem: 计算 \(3+3\)。
+    reveals: ["解：原式=6"]
+""";
+var lmBase = LessonMerge.Rebuild(lmYaml1, "合并测试", "");
+var lmEdited = LessonMerge.Rebuild(lmYaml1, "合并测试", "");
+Check(lmBase is not null && lmEdited is not null, "合并测试：基线课件装配成功");
+if (lmBase is not null && lmEdited is not null)
+{
+    var e0 = lmEdited.Cycles[0].Slides[0];
+    // 模拟老师在课件编辑器里的修改：自由图形 / 排版 / 画布 / 文字 / 揭示 / 封面字号
+    e0.Free.Add(new WholeFreeElement { Kind = "rect", X = 5, Y = 6, W = 20, H = 12, Text = "老师添加的框" });
+    e0.Layout = ["b:0", "f:0"];
+    e0.LayoutMode = "canvas";
+    e0.CanvasPos["b:0"] = new WholeCanvasBox { X = 3, Y = 4, W = 50, H = 30 };
+    var blk = e0.Blocks.FirstOrDefault();
+    if (blk is not null) blk.Text = "老师改过的题干";
+    if (e0.Reveal.Count > 0) e0.Reveal[0].Content = "老师改过的解答";
+    lmEdited.CoverScales["lesson"] = 1.3;
+
+    var lmFresh = LessonMerge.Rebuild(lmYaml2, "合并测试", "");
+    Check(lmFresh is not null, "合并测试：新 yaml 装配成功");
+    if (lmFresh is not null)
+    {
+        var lmMerged = LessonMerge.MergeWithExisting(lmEdited, lmFresh, lmYaml1, "", out var lmChanged);
+        var m0 = lmMerged.Cycles[0].Slides[0];
+        var m1 = lmMerged.Cycles[0].Slides[1];
+        var m2 = lmMerged.Cycles[0].Slides.Count > 2 ? lmMerged.Cycles[0].Slides[2] : null;
+        Check(lmChanged, "合并：检测到老师编辑");
+        Check(m0.Free.Count == 1 && m0.Free[0].Text == "老师添加的框", "合并：自由图形保留");
+        Check(m0.LayoutMode == "canvas" && m0.Layout.SequenceEqual(new[] { "b:0", "f:0" }) && m0.CanvasPos.ContainsKey("b:0"), "合并：调序 / 画布坐标保留");
+        Check(m0.Blocks.FirstOrDefault()?.Text == "老师改过的题干", "合并：老师改过的题干保留");
+        Check(m0.Reveal.FirstOrDefault()?.Content == "老师改过的解答", "合并：老师改过的揭示保留");
+        Check(Math.Abs(lmMerged.CoverScales.GetValueOrDefault("lesson") - 1.3) < 1e-6, "合并：封面字号保留");
+        var m1Blocks = string.Join(" ", m1.Blocks.Select(b => b.Text));
+        Check(m1Blocks.Contains("并说明理由"), "合并：未编辑页应用新 yaml 的题干更新");
+        Check(m1.Reveal.Count == 2, "合并：未编辑页应用新 yaml 的揭示更新");
+        Check(m2 is not null && m2.Title == "第三页", "合并：新 yaml 新增的页保留");
+        CheckEqual(lmMerged.Duration, 15, "合并：新 yaml 修改的课时生效");
+
+        // 旧课件没有老师修改时：合并结果应与新 yaml 一致（不产生假编辑）
+        var lmUnedited = LessonMerge.Rebuild(lmYaml1, "合并测试", "")!;
+        var lmPlain = LessonMerge.MergeWithExisting(lmUnedited, LessonMerge.Rebuild(lmYaml2, "合并测试", "")!, lmYaml1, "", out var lmChanged2);
+        Check(!lmChanged2 && lmPlain.Cycles[0].Slides.Count == 3 && lmPlain.Duration == 15, "合并：未编辑课件按新 yaml 整体更新");
+
+        // 模型修订场景：base = 旧课件转回 yaml（DeckYaml.Write 不含编辑器产物），只改了第二页
+        var lmRevBaseYaml = DeckYaml.Write(lmEdited);
+        var lmRevNewYaml = lmRevBaseYaml.Replace(@"计算 \\(2+2\\)。", @"计算 \\(2+2\\)，写出过程。");
+        var lmRevFresh = LessonMerge.Rebuild(lmRevNewYaml, "合并测试", "");
+        Check(lmRevFresh is not null, "合并测试：修订 yaml 装配成功");
+        if (lmRevFresh is not null)
+        {
+            var lmRevMerged = LessonMerge.MergeWithExisting(lmEdited, lmRevFresh, lmRevBaseYaml, "", out _);
+            var r0 = lmRevMerged.Cycles[0].Slides[0];
+            var r1 = lmRevMerged.Cycles[0].Slides[1];
+            Check(r0.Free.Count == 1 && r0.LayoutMode == "canvas" && r0.CanvasPos.ContainsKey("b:0"), "修订：编辑器产物保留");
+            Check(r0.Blocks.FirstOrDefault()?.Text == "老师改过的题干", "修订：老师改过的文字保留");
+            Check(string.Join(" ", r1.Blocks.Select(b => b.Text)).Contains("写出过程"), "修订：模型改动生效");
+        }
+
+        // 没有基线时的兜底：只保留编辑器产物
+        var lmFallback = LessonMerge.PreserveEditorFields(lmEdited, LessonMerge.Rebuild(lmYaml2, "合并测试", "")!);
+        Check(lmFallback.Cycles[0].Slides[0].Free.Count == 1 && lmFallback.Cycles[0].Slides[0].LayoutMode == "canvas", "兜底：编辑器产物按页标题保留");
+        Check(lmFallback.Cycles[0].Slides.Count == 3, "兜底：新 yaml 内容完整");
+
+        // 教学环节被老师改名：仍能对齐同一个环节（按页标题重合），保留新名字并应用 yaml 更新
+        var lmCycleEdited = LessonMerge.Rebuild(lmYaml1, "合并测试", "")!;
+        lmCycleEdited.Cycles[0].Label = "老师改的环节名";
+        var lmCycleMerged = LessonMerge.MergeWithExisting(lmCycleEdited, LessonMerge.Rebuild(lmYaml2, "合并测试", "")!, lmYaml1, "", out _);
+        Check(lmCycleMerged.Cycles.Count == 1 && lmCycleMerged.Cycles[0].Label == "老师改的环节名", "合并：教学环节改名保留");
+        Check(lmCycleMerged.Cycles[0].Slides.Count == 3 && string.Join(" ", lmCycleMerged.Cycles[0].Slides[1].Blocks.Select(b => b.Text)).Contains("并说明理由"),
+            "合并：环节改名后 yaml 的页更新仍生效");
+
+        // 真冲突：yaml 和老师改了同一页的题干 → 按页选择以谁为准（仅冲突字段；编辑器产物始终保留）
+        var lmYamlConflict = lmYaml2.Replace("stem: 计算 \\(1+1\\)。", "stem: 计算 \\(1+1\\) 并验算。");
+        Check(lmYamlConflict != lmYaml2, "冲突测试：yaml 题干改动准备成功");
+        var lmConflictEdited = LessonMerge.Rebuild(lmYaml1, "合并测试", "")!;
+        lmConflictEdited.Cycles[0].Slides[0].Free.Add(new WholeFreeElement { Kind = "rect", X = 1, Y = 2, W = 10, H = 8 });
+        lmConflictEdited.Cycles[0].Slides[0].Blocks.FirstOrDefault()!.Text = "老师改的题干";
+        var lmConflictFresh = LessonMerge.Rebuild(lmYamlConflict, "合并测试", "")!;
+        var lmConflicts = LessonMerge.FindConflicts(lmConflictEdited, lmConflictFresh, lmYaml1, "");
+        Check(lmConflicts.Count > 0 && lmConflicts.Any(c => c.PageKey == "第一页" && c.Field.Contains("正文")),
+            "冲突：检测到同一页题干双方都改（归属第一页）");
+        var lmKeepMerged = LessonMerge.MergeWithExisting(lmConflictEdited, LessonMerge.Rebuild(lmYamlConflict, "合并测试", "")!, lmYaml1, "", out _, null);
+        Check(lmKeepMerged.Cycles[0].Slides[0].Blocks.FirstOrDefault()?.Text == "老师改的题干"
+              && lmKeepMerged.Cycles[0].Slides[0].Free.Count == 1, "冲突：默认保留老师修改且编辑器产物保留");
+        var lmUseYaml = new MergeChoice { UseYamlPages = new HashSet<string> { "第一页" } };
+        var lmYamlMerged = LessonMerge.MergeWithExisting(lmConflictEdited, LessonMerge.Rebuild(lmYamlConflict, "合并测试", "")!, lmYaml1, "", out _, lmUseYaml);
+        var ym0 = lmYamlMerged.Cycles[0].Slides[0];
+        Check(string.Join(" ", ym0.Blocks.Select(b => b.Text)).Contains("并验算"), "冲突：选择用 yaml 后该页冲突字段采用 yaml");
+        Check(ym0.Free.Count == 1, "冲突：选择用 yaml 仅覆盖冲突字段，自由图形仍保留");
+        Check(lmYamlMerged.Cycles[0].Slides.Count == 3 && string.Join(" ", lmYamlMerged.Cycles[0].Slides[1].Blocks.Select(b => b.Text)).Contains("并说明理由"),
+            "冲突：未冲突页仍应用 yaml 更新");
+        var lmPendingKeep = LessonMerge.PendingNode(lmConflicts, null);
+        Check(lmPendingKeep is not null && lmPendingKeep["count"] is not null && lmPendingKeep["count"]!.GetValue<int>() > 0,
+            "冲突：保留老师时生成待处理更新标记（课件库角标）");
+        var lmPendingYaml = LessonMerge.PendingNode(lmConflicts, new MergeChoice { AllUseYaml = true });
+        Check(lmPendingYaml is null, "冲突：全选 yaml 时不产生待处理标记");
+
+        // 老师改页标题：不产生「删一页 + 加一页」重复页，yaml 其他页更新照常生效
+        var lmRenameEdited = LessonMerge.Rebuild(lmYaml1, "合并测试", "")!;
+        lmRenameEdited.Cycles[0].Slides[0].Title = "老师改名的第一页";
+        lmRenameEdited.Cycles[0].Slides[0].Blocks.FirstOrDefault()!.Text = "老师改的题干";
+        var lmRenameMerged = LessonMerge.MergeWithExisting(lmRenameEdited, LessonMerge.Rebuild(lmYaml2, "合并测试", "")!, lmYaml1, "", out _);
+        Check(lmRenameMerged.Cycles[0].Slides.Count == 3
+              && lmRenameMerged.Cycles[0].Slides.Count(s => s.Title == "第一页") == 0,
+            "合并：老师改页标题不产生重复页");
+        Check(lmRenameMerged.Cycles[0].Slides.Any(s => s.Title == "老师改名的第一页" && string.Join(" ", s.Blocks.Select(b => b.Text)).Contains("老师改的题干")),
+            "合并：老师改页标题与题干都保留");
+        Check(string.Join(" ", lmRenameMerged.Cycles[0].Slides[1].Blocks.Select(b => b.Text)).Contains("并说明理由"),
+            "合并：老师改页标题时其他页 yaml 更新仍生效");
+
+        // 画布版式下标对齐：yaml 在页首插入新块后，老师原来给 b:0 的版式要跟到 b:1
+        var cvG = """
+meta: {title: 画布对齐测试, minutes: 10}
+slides:
+  - title: 画布页
+    type: practice
+    cycle: 新授
+    minutes: 5
+    stem: 第一题
+    reveals: ["答案一"]
+""";
+        var cvOld = LessonMerge.Rebuild(cvG, "画布对齐测试", "")!;
+        var cvFresh = LessonMerge.Rebuild(cvG, "画布对齐测试", "")!;
+        var os0 = cvOld.Cycles[0].Slides[0];
+        os0.LayoutMode = "canvas";
+        os0.CanvasPos["b:0"] = new WholeCanvasBox { X = 11, Y = 12, W = 30, H = 20, Rot = 5, Z = 2, Locked = true };
+        os0.CanvasPos["task"] = new WholeCanvasBox { X = 1, Y = 2, W = 50, H = 6 };
+        os0.CanvasPos["r:0"] = new WholeCanvasBox { X = 20, Y = 30, W = 40, H = 12 };
+        cvFresh.Cycles[0].Slides[0].Blocks.Insert(0,
+            new WholeBlock { Type = "text", Style = "paragraph", Text = "新增引入" });
+        var cvMerged = LessonMerge.MergeWithExisting(cvOld, cvFresh, cvG, "", out _);
+        var ms0 = cvMerged.Cycles[0].Slides[0];
+        Check(ms0.Blocks.Count == 2 && ms0.Blocks[0].Text.Contains("新增引入") && ms0.Blocks[1].Text.Contains("第一题"),
+            "画布对齐：yaml 插入的新块与老师原块都在（顺序正确）");
+        Check(ms0.CanvasPos.TryGetValue("b:1", out var cvBox1) && cvBox1.X == 11 && cvBox1.Rot == 5 &&
+              cvBox1.Z == 2 && cvBox1.Locked, "画布对齐：老师给 b:0 的版式（含旋转/层级/锁定）跟到新下标 b:1");
+        Check(!ms0.CanvasPos.ContainsKey("b:0"), "画布对齐：旧下标键不残留（不会贴到新插入的块上）");
+        Check(ms0.CanvasPos.ContainsKey("task") && ms0.CanvasPos.ContainsKey("r:0"), "画布对齐：稳定键 task / r:0 原样保留");
+        var cvFallback = LessonMerge.PreserveEditorFields(cvOld, LessonMerge.Rebuild(cvG, "画布对齐测试", "")!);
+        Check(cvFallback.Cycles[0].Slides[0].CanvasPos.ContainsKey("b:0"),
+            "画布对齐：兜底保留编辑器产物时同下标坐标保持");
+    }
+}
+
+// sidecar 读取：lesson 与 sources 快照（外部升级合并的基线）
+var lmDir = Path.Combine(Path.GetTempPath(), "nova-merge-" + Guid.NewGuid().ToString("N")[..8]);
+Directory.CreateDirectory(lmDir);
+var lmHtml = Path.Combine(lmDir, "整课-合并测试.html");
+var lmLs = LessonMerge.Rebuild(lmYaml1, "合并测试", "")!;
+File.WriteAllText(lmHtml, WholeLessonHtml.Build(lmLs));
+var lmSide = new System.Text.Json.Nodes.JsonObject
+{
+    ["lesson"] = System.Text.Json.JsonSerializer.SerializeToNode(lmLs),
+    ["sources"] = new System.Text.Json.Nodes.JsonObject
+    {
+        ["yamlPath"] = Path.Combine(lmDir, "lesson.yaml"),
+        ["yamlText"] = lmYaml1,
+        ["yamlHash"] = DeckSources.Hash(lmYaml1),
+    },
+};
+File.WriteAllText(Path.ChangeExtension(lmHtml, ".json"), lmSide.ToJsonString());
+var lmReadLesson = LessonMerge.LoadFromSidecar(lmHtml);
+var lmReadYaml = LessonMerge.ReadSidecarYaml(lmHtml, out var lmReadPath);
+Check(lmReadLesson is not null && lmReadLesson.Cycles[0].Slides.Count == 2, "sidecar：读回结构化 lesson");
+Check(lmReadYaml == lmYaml1 && lmReadPath.EndsWith("lesson.yaml"), "sidecar：读回旧 yaml 快照与路径");
+Check(LessonMerge.ReadSidecarSources(lmHtml) is not null, "sidecar：读回 sources 快照");
+Directory.Delete(lmDir, true);
+
+// 封面自由排版（模板）：封面各行（cv:<data-cf>）可独立定位，编辑器提供封面拖动
+var coverTpl = WholeLessonHtml.Build(lmLs);
+Check(coverTpl.Contains("cover.cover-canvas") && coverTpl.Contains("cv:rule") && coverTpl.Contains("cv:\" + node.getAttribute(\"data-cf\")"),
+    "封面自由排版：模板带 cover-canvas 样式与 cv:key 定位");
+var coverEditor = DeckEditorHtml.Build(coverTpl);
+Check(coverEditor.Contains("function coverDown") && coverEditor.Contains("封面已进入自由排版") && coverEditor.Contains("封面自由排版"),
+    "封面自由排版：编辑器可进入并拖动封面各行");
+Check(coverEditor.Contains("cover.cover-canvas [data-cf]"), "封面自由排版：编辑器封面行拖动光标样式");
+Check(coverTpl.Contains("body.is-cover.body-canvas") && coverTpl.Contains("cv:title") && coverTpl.Contains("covergoals"),
+    "旧式封面自由排版：模板带 is-cover body-canvas 样式与 cv:title / goals 定位");
+Check(coverTpl.Contains("data-ckey") && coverTpl.Contains("el.style.transform = Math.abs(rot) > 0.01"),
+    "自由画布：模板下发旋转 transform / 层级 / 锁定与 data-ckey");
+Check(coverEditor.Contains("function cvBatch") && coverEditor.Contains("function layoutCvMultiBar") &&
+      coverEditor.Contains("function layoutCvProps") && coverEditor.Contains("function convertAllPagesCanvas") &&
+      coverEditor.Contains("function cvRemapBeforeInsert") && coverEditor.Contains("function measureCanvasMapForCurrent"),
+    "自由画布编辑器：多选对齐 / 属性面板 / 整课转换 / 下标重排都在");
+// 列表悬挂缩进量测：必须先临时摘掉 .rv 并用 offsetWidth（不受 pagewrap 自适应 zoom 影响），否则长标签与正文重叠
+Check(coverTpl.Contains("classList.remove(\"rv\")") && coverTpl.Contains("b.offsetWidth || 0"),
+    "并列条目：隐藏态也能量出徽章列宽（长标签不再与正文重叠）");
+// 自由画布里插图随外框缩放（取消 320px / 56vh 上限）
+Check(coverTpl.Contains("#body.body-canvas .fig > img") && coverTpl.Contains("max-height:none !important"),
+    "自由画布：插图取消高度上限，随外框缩放");
+// 改字号 / 字体 / 颜色不能整串覆盖内联 style（会冲掉自由画布定位 → 元素跳回页顶 / 变回长条）
+Check(coverEditor.Contains("function setVisualStyle") && coverEditor.Contains("setVisualStyle(el, blkStyleCss(b))") &&
+      coverEditor.Contains("setVisualStyle(el, blkStyleCss({ scale: p.s[k.scale], font: p.s[k.font] }))"),
+    "自由画布：A+/A− 等视觉修改保留定位与尺寸（不跳回页顶 / 不还原默认长条）");
+
+// 基线资源快照：图片 / 包间文件在磁盘更新后，yaml 重新装配必须能拿到新内容（不能被旧内嵌数据挡住）
+var asDir = Path.Combine(Path.GetTempPath(), "nova-assets-" + Guid.NewGuid().ToString("N")[..8]);
+Directory.CreateDirectory(asDir);
+var oldPng = new byte[] { 1, 2, 3, 4 };
+var newPng = new byte[] { 5, 6, 7, 8 };
+File.WriteAllBytes(Path.Combine(asDir, "fig.png"), oldPng);
+File.WriteAllText(Path.Combine(asDir, "embed.html"), "<html><body>OLD_EMBED</body></html>", new UTF8Encoding(false));
+var asYaml = """
+meta: {title: 资产测试, grade: 七年级, subject: 数学, minutes: 10}
+slides:
+  - title: 图页
+    type: demo
+    cycle: 新授
+    do: 看图回答问题
+    minutes: 5
+    stem: 观察图 1-1，说说你看到了什么？
+    figures: [{src: fig.png, caption: 图 1-1, anchor: 观察, layout: bottom}]
+  - title: 教具页
+    type: demo
+    cycle: 新授
+    do: 操作教具
+    minutes: 5
+    stem: 拖一拖教具，观察变化？
+    embed: {src: embed.html, caption: 教具, layout: bottom}
+""";
+var asOld = LessonMerge.Rebuild(asYaml, "资产测试", asDir);
+Check(asOld is not null, "资产：初始装配成功");
+if (asOld is not null)
+{
+    var asOldFig = asOld.Cycles[0].Slides[0].Figures.FirstOrDefault();
+    var asOldEmb = asOld.Cycles[0].Slides[1].Embed;
+    Check(asOldFig is { Data.Length: > 0 } && asOldFig.Data.Contains(Convert.ToBase64String(oldPng)), "资产：旧图片已内嵌");
+    Check(asOldEmb is { Html.Length: > 0 } && asOldEmb.Html.Contains("OLD_EMBED"), "资产：旧教具已内联");
+    // 老师在这一页上加了个自由图形（让 old != base 走真正的合并而不是直接返回 fresh）
+    asOld.Cycles[0].Slides[0].Free.Add(new WholeFreeElement { Kind = "rect", X = 2, Y = 3, W = 10, H = 8 });
+    // 磁盘上的图片与教具文件被外部更新
+    File.WriteAllBytes(Path.Combine(asDir, "fig.png"), newPng);
+    File.WriteAllText(Path.Combine(asDir, "embed.html"), "<html><body>NEW_EMBED</body></html>", new UTF8Encoding(false));
+    var asFresh = LessonMerge.Rebuild(asYaml, "资产测试", asDir);
+    Check(asFresh is not null, "资产：更新后装配成功");
+    if (asFresh is not null)
+    {
+        var asMerged = LessonMerge.MergeWithExisting(asOld, asFresh, asYaml, asDir, out _);
+        var asNewFig = asMerged.Cycles[0].Slides[0].Figures.FirstOrDefault();
+        var asNewEmb = asMerged.Cycles[0].Slides[1].Embed;
+        Check(asNewFig is { Data.Length: > 0 } && asNewFig.Data.Contains(Convert.ToBase64String(newPng)), "资产：图片更新经合并生效（不被旧内嵌数据挡住）");
+        Check(asNewEmb is { Html.Length: > 0 } && asNewEmb.Html.Contains("NEW_EMBED"), "资产：教具更新经合并生效");
+        Check(asMerged.Cycles[0].Slides[0].Free.Count == 1, "资产：图片/教具更新时老师自由图形仍保留");
+    }
+}
+Directory.Delete(asDir, true);
+
+Console.WriteLine();
+Console.WriteLine("== 课件助手：核心逻辑 ==");
+
+// 文本工具协议（模型不支持原生 tools 时的降级格式）
+{
+    var agRaw = "先看看课件。\n```tool_call\n{\"name\":\"deck.read\",\"arguments\":{\"includeYaml\":true}}\n```\n";
+    var agParsed = AgentLoop.ParseTextToolCalls(agRaw);
+    Check(agParsed.Calls.Count == 1 && agParsed.Calls[0].Name == "deck.read" && agParsed.Calls[0].Arguments.Contains("includeYaml"),
+        "文本工具协议：```tool_call``` 解析");
+    var agParsed2 = AgentLoop.ParseTextToolCalls("<tool_call>{\"name\":\"deck.validate\",\"arguments\":{}}</tool_call>");
+    Check(agParsed2.Calls.Count == 1 && agParsed2.Calls[0].Name == "deck.validate", "文本工具协议：<tool_call> 解析");
+    var agParsed3 = AgentLoop.ParseTextToolCalls("{\"name\":\"deck.polish\",\"arguments\":{\"maxRounds\":2}}");
+    Check(agParsed3.Calls.Count == 1 && agParsed3.Calls[0].Name == "deck.polish", "文本工具协议：裸 JSON 解析");
+    // Qwen / SGLang 偶尔把工具调用按训练格式写进正文（原生 tool_calls 没被服务端解析）
+    var agXml = "Received visual feedback: fix overlap.\n<tool_call>\n<function=aid.write>\n<parameter=html>\n<!DOCTYPE html>\n<html><body>ok</body></html>\n</parameter>\n<parameter=name>\n温度计与数轴\n</parameter>\n<parameter=pageTitle>温度计中的大小关系</parameter>\n</function>\n</tool_call>";
+    Check(AgentLoop.LooksLikeTextToolCall(agXml), "文本工具协议：识别正文里混入的 <tool_call>");
+    var agXmlParsed = AgentLoop.ParseTextToolCalls(agXml);
+    using var agXmlDoc = agXmlParsed.Calls.Count == 1 ? System.Text.Json.JsonDocument.Parse(agXmlParsed.Calls[0].Arguments) : null;
+    var agXmlArgs = agXmlDoc?.RootElement;
+    Check(agXmlParsed.Calls.Count == 1 && agXmlParsed.Calls[0].Name == "aid.write" &&
+          agXmlArgs is { ValueKind: System.Text.Json.JsonValueKind.Object } &&
+          agXmlArgs.Value.TryGetProperty("html", out var agXmlHtml) && (agXmlHtml.GetString() ?? "").Contains("<!DOCTYPE html>") &&
+          agXmlArgs.Value.TryGetProperty("name", out var agXmlName) && agXmlName.GetString() == "温度计与数轴" &&
+          agXmlParsed.StrippedText.Contains("Received visual feedback") &&
+          !agXmlParsed.StrippedText.Contains("<tool_call>"),
+        "文本工具协议：Qwen XML 工具调用（<function=…><parameter=…>）解析与正文剥离");
+    var agXmlNum = AgentLoop.ParseTextToolCalls("<tool_call><function=deck.edit_page><parameter=page>3</parameter><parameter=includeYaml>true</parameter><parameter=slideYaml>title: 测试</parameter></function></tool_call>");
+    Check(agXmlNum.Calls.Count == 1 && agXmlNum.Calls[0].Arguments.Contains("\"page\":3") &&
+          agXmlNum.Calls[0].Arguments.Contains("\"includeYaml\":true"),
+        "文本工具协议：XML 参数里的数字 / 布尔按类型转换");
+    // Qwen3-Coder / Qwen3.5 / Qwen4 偶发省略外层 <tool_call>（社区已知高频问题）：裸 <function=…> + 孤立 </tool_call>
+    var agXmlBare = "我先看一下当前页。\n<function=deck.page>\n<parameter=page>\n3\n</parameter>\n</function>\n</tool_call>";
+    Check(AgentLoop.LooksLikeTextToolCall(agXmlBare), "文本工具协议：识别缺少 <tool_call> 外壳的 Qwen XML（裸 <function=…>）");
+    var agXmlBareParsed = AgentLoop.ParseTextToolCalls(agXmlBare);
+    using var agXmlBareDoc = agXmlBareParsed.Calls.Count == 1 ? System.Text.Json.JsonDocument.Parse(agXmlBareParsed.Calls[0].Arguments) : null;
+    Check(agXmlBareParsed.Calls.Count == 1 && agXmlBareParsed.Calls[0].Name == "deck.page" &&
+          agXmlBareDoc is not null && agXmlBareDoc.RootElement.TryGetProperty("page", out var agXmlBarePage) && agXmlBarePage.GetInt32() == 3 &&
+          agXmlBareParsed.StrippedText.Contains("我先看一下当前页") && !agXmlBareParsed.StrippedText.Contains("tool_call"),
+        "文本工具协议：裸 <function=…> 兜底解析并清理孤立 </tool_call>");
+    var agXmlNoClose = "<tool_call>\n<function=deck.page>\n<parameter=page>2</parameter>\n</function>";
+    var agXmlNoCloseParsed = AgentLoop.ParseTextToolCalls(agXmlNoClose);
+    Check(agXmlNoCloseParsed.Calls.Count == 1 && agXmlNoCloseParsed.Calls[0].Name == "deck.page" &&
+          agXmlNoCloseParsed.StrippedText.Length == 0,
+        "文本工具协议：缺 </tool_call> 闭合但 <function> 完整时仍解析");
+    var agXmlAttr = AgentLoop.ParseTextToolCalls("<tool_call><function=file.read><parameter name=\"path\" string=\"true\">123</parameter><parameter name=\"limit\" string=\"false\">10</parameter></function></tool_call>");
+    using var agXmlAttrDoc = agXmlAttr.Calls.Count == 1 ? System.Text.Json.JsonDocument.Parse(agXmlAttr.Calls[0].Arguments) : null;
+    Check(agXmlAttr.Calls.Count == 1 && agXmlAttrDoc is not null &&
+          agXmlAttrDoc.RootElement.TryGetProperty("path", out var agXmlPath) && agXmlPath.ValueKind == System.Text.Json.JsonValueKind.String && agXmlPath.GetString() == "123" &&
+          agXmlAttrDoc.RootElement.TryGetProperty("limit", out var agXmlLimit) && agXmlLimit.ValueKind == System.Text.Json.JsonValueKind.Number && agXmlLimit.GetInt32() == 10,
+        "文本工具协议：<parameter name=… string=\"true|false\"> 属性参数类型正确");
+    Check(AgentLoop.LooksLikeMalformedToolText("我来调用工具。\n<function=aid.write>\n<parameter=html>\n<html>"),
+        "文本工具协议：识别只有 <function=…> 开头的截断 XML");
+    var agXmlParams = AgentLoop.ParseTextToolCalls("<tool_call>{\"name\":\"deck.page\",\"parameters\":{\"page\":4}}</tool_call>");
+    Check(agXmlParams.Calls.Count == 1 && agXmlParams.Calls[0].Name == "deck.page" && agXmlParams.Calls[0].Arguments.Contains("\"page\":4"),
+        "文本工具协议：Hermes JSON 的 parameters 字段兼容");
+    // Qwen/SGLang 偶发残缺输出：只剩 YAML 片段 + </parameter></function></tool_call>，缺 <tool_call>/<function> 开头
+    var agOrphan = "- title: \"课后作业\"\n  type: homework\n  reveals:\n    - \"答案\"\n</parameter>\n</function>\n</tool_call>";
+    Check(AgentLoop.LooksLikeMalformedToolText(agOrphan), "文本工具协议：识别残缺 XML 工具调用尾巴");
+    Check(!AgentLoop.LooksLikeMalformedToolText("第 12 课时已保存成功，继续第 13 课时。"), "文本工具协议：正常回答不误判为残缺工具调用");
+    // DeepSeek 新模型把工具调用按 DSML 标签写在正文里（服务端没有返回原生 tool_calls）
+    var agDsml = "Let me read the current page first.\n<｜｜DSML｜｜ calls>\n" +
+                 "<｜｜DSML｜｜ invoke name=\"deck.page\">\n" +
+                 "<｜｜DSML｜｜ parameter name=\"pageTitle\" string=\"true\">不同能效空调的综合费用比较</｜｜DSML｜｜ parameter>\n" +
+                 "<｜｜DSML｜｜ parameter name=\"page\" string=\"false\">3</｜｜DSML｜｜ parameter>\n" +
+                 "</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>";
+    Check(AgentLoop.LooksLikeTextToolCall(agDsml), "文本工具协议：识别 DeepSeek DSML 工具调用");
+    var agDsmlParsed = AgentLoop.ParseTextToolCalls(agDsml);
+    using var agDsmlDoc = agDsmlParsed.Calls.Count == 1 ? System.Text.Json.JsonDocument.Parse(agDsmlParsed.Calls[0].Arguments) : null;
+    var agDsmlArgs = agDsmlDoc?.RootElement;
+    Check(agDsmlParsed.Calls.Count == 1 && agDsmlParsed.Calls[0].Name == "deck.page" &&
+          agDsmlArgs is { ValueKind: System.Text.Json.JsonValueKind.Object } &&
+          agDsmlArgs.Value.TryGetProperty("pageTitle", out var agDsmlTitle) && agDsmlTitle.GetString() == "不同能效空调的综合费用比较" &&
+          agDsmlArgs.Value.TryGetProperty("page", out var agDsmlPage) && agDsmlPage.ValueKind == System.Text.Json.JsonValueKind.Number && agDsmlPage.GetInt32() == 3 &&
+          agDsmlParsed.StrippedText.Contains("Let me read") && !agDsmlParsed.StrippedText.Contains("DSML"),
+        "文本工具协议：DSML 工具调用解析（字符串 / 数字参数）与正文剥离");
+    Check(AgentLoop.LooksLikeMalformedToolText("</｜｜DSML｜｜ calls>"), "文本工具协议：识别残缺 DSML 片段");
+    Check(AgentLoop.IsEmptyReplyError("模型没有返回内容（finish_reason=stop）"), "空回复：识别 finish_reason=stop 空响应");
+    Check(!AgentLoop.IsEmptyReplyError("模型调用失败：HTTP 500"), "空回复：普通错误不当作空回复重试");
+    Check(Nova.Browser.Agent.AgentLlmClient.IsLengthLimitError("模型没有返回内容（finish_reason=length）") &&
+          !Nova.Browser.Agent.AgentLlmClient.IsLengthLimitError("模型没有返回内容（finish_reason=stop）"),
+        "输出长度：识别 finish_reason=length（思考烧光预算）并走专门的续写 / 关思考重试");
+    Check(AppSettings.LlmMaxOutputTokens == 0 && !AppSettings.LlmMaxOutputTokensConfigured &&
+          AppSettings.NormalizeMaxOutputTokens(0) == 0 && AppSettings.NormalizeMaxOutputTokens(300000) == 300000,
+        "输出上限：默认不发送 max_tokens（0 = 跟随厂商默认），用户明确填写才生效且允许大值");
+    var agHistMsgs = new List<AgentMessage>
+    {
+        new() { Role = "user", Content = "继续" },
+        new() { Role = "assistant", Content = agOrphan },
+        new() { Role = "assistant", Content = "正常回答" },
+    };
+    var agHistJson = AgentLlmClient.BuildMessages(agHistMsgs, textMode: false);
+    Check(agHistJson.Count == 2 && !agHistJson.ToJsonString().Contains("</parameter>"),
+        "历史消息：残缺工具调用片段不再喂回模型");
+}
+
+// 外部教具静态检查
+{
+    const string agGood = """
+        <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+        <body data-theme="light" style="margin:0"><button style="min-height:48px;min-width:88px">重置</button>
+        <canvas style="touch-action:none"></canvas>
+        <script>canvas.addEventListener('pointerdown',function(){}); window.addEventListener('nova-theme',function(){});</script>
+        </body></html>
+        """;
+    var agGoodIssues = Nova.Browser.Agent.Aid.AidLint.Lint(agGood);
+    Check(agGoodIssues.All(x => x.Severity != "error"), "AidLint：合规教具 0 error");
+    const string agBad = """
+        <html><body>
+        <link rel="stylesheet" href="https://cdn.example.com/a.css">
+        <script>eval("1"); fetch("https://api.example.com"); window.top.location="x";</script>
+        <div style="width:1200px"><button style="height:20px">x</button></div>
+        </body></html>
+        """;
+    var agBadIssues = Nova.Browser.Agent.Aid.AidLint.Lint(agBad);
+    var agCodes = agBadIssues.Select(x => x.Code).ToHashSet();
+    Check(agCodes.Contains("external_url") && agCodes.Contains("remote_fetch") && agCodes.Contains("dangerous_api") && agCodes.Contains("top_parent_access"),
+        "AidLint：外链 / 联网 / 危险 API / 越权全部命中");
+    Check(agCodes.Contains("viewport_missing") && agCodes.Contains("fixed_width") && agCodes.Contains("no_reset") && agCodes.Contains("no_theme"),
+        "AidLint：自适应 / 重置 / 主题告警命中");
+    var agBig = "<html><body><script>/*" + new string('a', 5 * 1024 * 1024 + 100) + "*/</script></body></html>";
+    Check(Nova.Browser.Agent.Aid.AidLint.Lint(agBig).Any(x => x.Code == "size" && x.Severity == "error"), "AidLint：>5MB 报错");
+
+    var agNoFs = Nova.Browser.Agent.Aid.AidLint.Lint(
+        "<html><head><meta name=\"viewport\" content=\"width=device-width\">" +
+        "<style>body{font-size:12px} [data-theme=\"dark\"] body{background:#111}</style></head>" +
+        "<body><button>重置</button><script>window.addEventListener('pointerdown',function(){});</script></body></html>");
+    Check(agNoFs.Any(x => x.Code == "no_fullscreen" && x.Severity == "warn") &&
+          agNoFs.Any(x => x.Code == "small_font" && x.Severity == "warn"),
+        "AidLint：缺少全屏按钮 / 小字号告警");
+    var agThemeBad = Nova.Browser.Agent.Aid.AidLint.Lint(
+        "<html><head><meta name=\"viewport\" content=\"width=device-width\">" +
+        "<style>@media (prefers-color-scheme: dark){body{background:#111}}</style></head>" +
+        "<body><button style=\"min-height:48px;min-width:88px\">重置</button>" +
+        "<script>document.documentElement.setAttribute('data-theme','dark');</script></body></html>");
+    Check(agThemeBad.Any(x => x.Code == "theme_contract"),
+        "AidLint：只写 prefers-color-scheme 时提示主题契约");
+
+    var agGuideSpec = Nova.Browser.Agent.Aid.AidGuide.Spec;
+    var agGuideTpl = Nova.Browser.Agent.Aid.AidGuide.Template;
+    var agTplIssues = Nova.Browser.Agent.Aid.AidLint.Lint(agGuideTpl);
+    Check(agTplIssues.Count == 0,
+        "AidGuide：骨架模板通过 AidLint（0 错误 0 警告）" +
+        (agTplIssues.Count > 0 ? "（" + agTplIssues[0].Code + "：" + agTplIssues[0].Message + "）" : ""));
+    Check(agGuideSpec.Contains("全屏") && agGuideSpec.Contains("28px") &&
+          agGuideSpec.Contains("data-theme") && agGuideSpec.Contains("nova-theme") &&
+          agGuideSpec.Contains("actions") && agGuideSpec.Contains("interactionIssues"),
+        "AidGuide：规范包含投影字号 / 全屏 / 主题契约 / 测试动作与指标说明");
+
+    var agAidReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.RegisterAid(agAidReg);
+    Check(agAidReg.Find("aid.guide") is not null && agAidReg.Find("aid.write") is not null &&
+          agAidReg.Find("aid.lint") is not null && agAidReg.Find("aid.render_matrix") is not null &&
+          agAidReg.Find("aid.verify_visual") is not null && agAidReg.Find("aid.import") is not null,
+        "外部教具：aid.guide / write / lint / render_matrix / verify_visual / import 已注册");
+    var agAidCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = new RegFakeHost(),
+        Session = new AgentSession(),
+        Gate = new AgentGate(_ => { }),
+        Emit = _ => { },
+        Model = new AgentModelConfig(),
+    };
+    async Task<ToolResult> AidCall(string name, string json)
+        => await agAidReg.Find(name)!.Handler(agAidCtx, System.Text.Json.JsonDocument.Parse(json).RootElement, CancellationToken.None);
+    var agGuideRes = await AidCall("aid.guide", "{}");
+    Check(agGuideRes.Ok &&
+          (agGuideRes.Data?["spec"]?.GetValue<string>() ?? "").Contains("全屏") &&
+          (agGuideRes.Data?["template"]?.GetValue<string>() ?? "").Contains("requestFullscreen"),
+        "外部教具：aid.guide 工具返回规范与骨架模板");
+    var agPartBad = await AidCall("aid.guide", "{\"part\":\"nope\"}");
+    Check(!agPartBad.Ok, "外部教具：aid.guide 非法 part 报错");
+    var agDraftName = "reg_aid_tpl_" + Guid.NewGuid().ToString("N")[..6];
+    var agDraftPath = Path.Combine(App.DataRoot, "agent", "aid-drafts", agDraftName + ".html");
+    try
+    {
+        var agWriteArgs = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["name"] = agDraftName,
+            ["html"] = agGuideTpl,
+        });
+        var agWriteRes = await AidCall("aid.write", agWriteArgs);
+        Check(agWriteRes.Ok && File.Exists(agDraftPath) &&
+              agWriteRes.Data?["lint"]?["errors"]?.GetValue<int>() == 0 &&
+              agWriteRes.Data?["lint"]?["warnings"]?.GetValue<int>() == 0 &&
+              agWriteRes.Summary.Contains("静态检查全绿"),
+            "外部教具：aid.write 写入草稿并附带 lint 摘要（模板 0 错误 0 警告）");
+
+        // aid.import：原课件本来就有的检查错误不应挡住挂教具（只拦本次新引入的错误）
+        var aidImportDir = Path.Combine(Path.GetTempPath(), "nova-aid-reg-" + Guid.NewGuid().ToString("N")[..6]);
+        try
+        {
+            Directory.CreateDirectory(aidImportDir);
+            var cwPath = Path.Combine(aidImportDir, "整课-测试.html");
+            File.WriteAllText(cwPath, "<html>dummy</html>");
+            var preYaml = """
+                meta: {title: "测试课件", grade: "七年级", subject: "数学"}
+                slides:
+                  - title: "测试页"
+                    type: practice
+                    stem: "看 图 1 - 1，回答问题"
+                    reveals: ["答案"]
+                """;
+            var importHost = new RegFakeHost
+            {
+                Scope = "courseware", CoursewarePath = cwPath, CoursewareTitle = "测试课件", CurrentYaml = preYaml,
+            };
+            AgentGate importGate = null!;
+            importGate = new AgentGate(ev =>
+            {
+                if (ev["type"]?.GetValue<string>() == "gate_pending")
+                    importGate.Resolve(ev["permitId"]!.GetValue<string>(), "allow");
+            });
+            var importCtx = new Nova.Browser.Agent.AgentToolContext
+            {
+                Host = importHost, Session = new AgentSession(), Gate = importGate, Emit = _ => { }, Model = new AgentModelConfig(),
+            };
+            var importArgs = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+            {
+                ["htmlPath"] = agDraftPath,
+                ["pageTitle"] = "测试页",
+                ["embed"] = new Dictionary<string, object> { ["caption"] = "测试教具", ["layout"] = "bottom", ["height"] = 0.4 },
+            });
+            var importRes = await agAidReg.Find("aid.import")!.Handler(importCtx,
+                System.Text.Json.JsonDocument.Parse(importArgs).RootElement, CancellationToken.None);
+            Check(importRes.Ok && importHost.AppliedYaml.Contains("embed") &&
+                  importHost.AppliedYaml.Contains("assets/教具/"),
+                "外部教具：aid.import 忽略原课件已有的校验错误并成功挂载" +
+                (importRes.Ok ? "" : "（" + importRes.Error + "）"));
+        }
+        finally
+        {
+            try { if (Directory.Exists(aidImportDir)) Directory.Delete(aidImportDir, true); } catch { /* 清理失败不影响结论 */ }
+        }
+    }
+    finally
+    {
+        try { if (File.Exists(agDraftPath)) File.Delete(agDraftPath); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 权限闸：allow / always / deny / 取消
+{
+    var agGateEmits = new List<string>();
+    var agPendingCount = 0;
+    AgentGate agGate = null!;
+    agGate = new AgentGate(ev =>
+    {
+        var t = ev["type"]?.GetValue<string>() ?? "";
+        agGateEmits.Add(t);
+        if (t != "gate_pending") return;
+        agPendingCount++;
+        var pid = ev["permitId"]?.GetValue<string>() ?? "";
+        var action = agPendingCount == 1 ? "allow" : agPendingCount == 2 ? "always" : "deny";
+        agGate.Resolve(pid, action);
+    });
+    var agDecision1 = agGate.RequestAsync("t1", "a", "s", "r", CancellationToken.None).GetAwaiter().GetResult();
+    Check(agDecision1 == "allow", "AgentGate：allow 放行");
+    var agDecision2 = agGate.RequestAsync("t1", "a", "s", "r", CancellationToken.None).GetAwaiter().GetResult();
+    var agDecision3 = agGate.RequestAsync("t1", "a", "s", "r", CancellationToken.None).GetAwaiter().GetResult();
+    Check(agDecision2 == "always" && agDecision3 == "allow" && agGate.IsAllowed("t1"), "AgentGate：always 之后本会话直接放行");
+    var agDecision4 = agGate.RequestAsync("t2", "a", "s", "r", CancellationToken.None).GetAwaiter().GetResult();
+    Check(agDecision4 == "deny", "AgentGate：deny 拒绝");
+    var agGate2 = new AgentGate(_ => { });
+    using var agGateCts = new CancellationTokenSource();
+    agGateCts.Cancel();
+    var agGateCanceled = false;
+    try { agGate2.RequestAsync("t3", "a", "s", "r", agGateCts.Token).GetAwaiter().GetResult(); }
+    catch (OperationCanceledException) { agGateCanceled = true; }
+    Check(agGateCanceled && !agGate2.HasPending, "AgentGate：取消视为拒绝并抛出取消");
+    Check(agGateEmits.Contains("gate_pending") && agGateEmits.Contains("gate_done"), "AgentGate：事件顺序包含 gate_pending / gate_done");
+}
+
+// 工具注册与追问事件
+{
+    var agRegAll = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(agRegAll);
+    Check(agRegAll.Find("deck.play") is not null && agRegAll.Find("user.ask") is not null,
+        "工具注册：课件范围含 deck.play / user.ask");
+    Check(new[] { "deck.contract", "deck.draft", "deck.review", "deck.edit_page", "deck.apply_yaml", "deck.save_draft" }
+        .All(n => agRegAll.Find(n) is not null), "工具注册：自主生成工具链（草稿/评审/改页/应用/保存）齐全");
+    Check(agRegAll.Find("memory.read") is not null && agRegAll.Find("memory.write") is not null &&
+          agRegAll.Find("memory.compact") is not null,
+        "工具注册：长期记忆 memory.read / memory.write / memory.compact 已注册");
+    Check(new[] { "courseware.list", "courseware.open", "courseware.rename", "courseware.plan" }
+        .All(n => agRegAll.Find(n) is not null), "工具注册：课件目标与产出规划 courseware.list / open / rename / plan 已注册");
+    Check(new[] { "file.list", "file.read", "file.search", "file.write", "file.edit" }
+        .All(n => agRegAll.Find(n) is not null), "工具注册：文件工具 file.list / read / search / write / edit 已注册");
+    var agRegGlobal = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.RegisterGlobal(agRegGlobal);
+    Check(agRegGlobal.Find("context.get") is not null && agRegGlobal.Find("user.ask") is not null &&
+          agRegGlobal.Find("web.search") is not null && agRegGlobal.Find("sleep") is not null &&
+          agRegGlobal.Find("deck.draft") is not null && agRegGlobal.Find("deck.save_draft") is not null &&
+          agRegGlobal.Find("deck.edit_page") is not null,
+        "工具注册：全局侧栏可直接生成 / 修改课件（含 deck.draft / deck.save_draft / deck.edit_page）");
+    Check(agRegAll.Find("web.search") is not null && (agRegAll.Find("web.search")!.Description.Contains("联网搜索")),
+        "工具注册：web.search 联网搜索已注册");
+    var agWebPrefs = AgentUiPrefs.Load();
+    var agWebSaved = agWebPrefs.WebSearch;
+    try
+    {
+        agWebPrefs.WebSearch = false;
+        var agWebCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = new RegFakeHost(),
+            Session = new AgentSession(),
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var agWebTool = agRegAll.Find("web.search")!;
+        var agWebRes = await agWebTool.Handler(agWebCtx,
+            System.Text.Json.JsonDocument.Parse("{\"query\":\"有理数\"}").RootElement, CancellationToken.None);
+        Check(!agWebRes.Ok && (agWebRes.Error + agWebRes.Summary).Contains("未开启"),
+            "web.search：默认关闭时调用报错提示先开启");
+        var agWebBlock = Nova.Browser.Agent.AgentLoop.BuildDynamicContextBlock(agWebCtx);
+        Check(agWebBlock.Contains("联网搜索：已关闭"), "上下文：联网搜索关闭状态注入当前上下文");
+    }
+    finally { agWebPrefs.WebSearch = agWebSaved; }
+    var agAskEv = AgentEvents.Ask("选哪个年级？", ["七年级", "八年级"]);
+    Check(agAskEv["type"]?.GetValue<string>() == "ask" &&
+          agAskEv["question"]?.GetValue<string>() == "选哪个年级？" &&
+          agAskEv["options"] is System.Text.Json.Nodes.JsonArray { Count: 2 },
+        "事件：ask 带问题与选项");
+}
+
+// 拍照到输入框：助手照片落盘与事件
+{
+    var phEvents = new List<string>();
+    void PhHandler(LessonPhoto p) { lock (phEvents) phEvents.Add(p.Path); }
+    SmallExamServer.Shared.AgentPhotoReceived += PhHandler;
+    string? phWritten = null;
+    try
+    {
+        var phBytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xD9 };
+        var ph = SmallExamServer.Shared.DeliverAgentPhoto(phBytes, ".jpg");
+        phWritten = ph.Path;
+        Check(File.Exists(ph.Path) &&
+              ph.Path.StartsWith(Path.Combine(App.DataRoot, "agent-photos"), StringComparison.OrdinalIgnoreCase) &&
+              phEvents.Contains(ph.Path),
+            "助手拍照：照片落盘到 agent-photos 并触发 AgentPhotoReceived");
+    }
+    finally
+    {
+        SmallExamServer.Shared.AgentPhotoReceived -= PhHandler;
+        try { if (phWritten is not null && File.Exists(phWritten)) File.Delete(phWritten); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 课堂讲评：当前页题 / 答提取 + 临时讲评课件生成 + classroom.review 工具播放
+{
+    var crLesson = new WholeLesson
+    {
+        Title = "讲评回归课",
+        Cycles =
+        [
+            new WholeCycle
+            {
+                Id = "c1",
+                Label = "例题",
+                Slides =
+                [
+                    new WholeSlide
+                    {
+                        Title = "例题 1",
+                        Blocks = [new WholeBlock { Type = "problem", Text = "解方程 2x+3=7" }],
+                        Reveal =
+                        [
+                            new WholeReveal { Content = "2x=4" },
+                            new WholeReveal { Content = "x=2" },
+                        ],
+                    },
+                    new WholeSlide
+                    {
+                        Title = "练习 1",
+                        Blocks = [new WholeBlock { Type = "problem", Text = "计算 1+1" }],
+                        Reveal = [new WholeReveal { Content = "2" }],
+                    },
+                ],
+            },
+        ],
+    };
+    var crInfo = Nova.Browser.Agent.ClassroomReviewDeck.ReadPage(crLesson, 1);
+    Check(crInfo.Page == 1 && crInfo.Title == "例题 1" &&
+          crInfo.Question.Contains("2x+3=7") && crInfo.Answer.Contains("x=2") &&
+          crInfo.Context.Contains("【题目】") && crInfo.Context.Contains("【答案"),
+        "课堂讲评：当前播放页提取题面 / 答案 / 上下文");
+
+    var crSid = "reg_review_" + Guid.NewGuid().ToString("N")[..6];
+    var crRel = "agent/attachments/" + crSid + "/a_test1.jpg";
+    var crFull = Path.Combine(App.DataRoot, crRel);
+    Directory.CreateDirectory(Path.GetDirectoryName(crFull)!);
+    File.WriteAllBytes(crFull, [0xFF, 0xD8, 0xFF, 0xD9]);
+    var crAtt = new Nova.Browser.Agent.AgentAttachment
+    {
+        Id = "a_test1", Name = "拍照-1.jpg", Mime = "image/jpeg", Path = crRel,
+    };
+    var crBuiltPath = "";
+    var crToolPath = "";
+    try
+    {
+        using var crDoc = System.Text.Json.JsonDocument.Parse("""
+            {
+              "verdict": "错误",
+              "summary": "去括号正确，移项没变号",
+              "steps": [
+                {"title": "去括号", "detail": "2x+3=7", "ok": true},
+                {"title": "移项", "detail": "2x=7+3", "ok": false, "comment": "移项要变号"}
+              ],
+              "solution": ["2x=7-3", "2x=4", "x=2"],
+              "answer": "x=2",
+              "variant": "解方程 3x-1=5"
+            }
+            """);
+        var crArgs = crDoc.RootElement;
+        var crBuilt = Nova.Browser.Agent.ClassroomReviewDeck.Build(crArgs, "讲评回归课", crInfo, [crAtt]);
+        crBuiltPath = crBuilt.Path;
+        Check(crBuilt.Path.Length > 0 && File.Exists(crBuilt.Path) && crBuilt.Pages == 2,
+            "课堂讲评：生成临时讲评课件（学生解答页 + 同类变式页）");
+        var crHtml = File.Exists(crBuilt.Path) ? File.ReadAllText(crBuilt.Path) : "";
+        var crParsed = WholeLessonHtml.LessonFromEmbeddedHtml(crHtml);
+        var crSlide0 = crParsed?.Cycles.FirstOrDefault()?.Slides.FirstOrDefault();
+        Check(crHtml.Contains("nova.wholelesson/") && crParsed is not null && crSlide0 is not null &&
+              crSlide0.Blocks.Any(b => (b.Text ?? "").Contains("2x+3=7")) &&
+              crSlide0.Blocks.Any(b => (b.Caption ?? "") == "步骤点评" &&
+                                       b.Items.Any(it => it.Contains("移项要变号"))) &&
+              crSlide0.Reveal.Any(r => (r.Content ?? "").Contains("x=2")) &&
+              crSlide0.Figures.Any(f => f.Data.StartsWith("data:image/jpeg;base64,")),
+            "课堂讲评：临时课件含题面 / 学生照片 / 步骤点评 / 正确解法 / 答案");
+
+        var crHost = new RegFakeHost { PageInfo = crInfo };
+        var crSession = new AgentSession { Id = crSid };
+        crSession.Messages.Add(new AgentMessage { Role = "user", Content = "（图片）", Attachments = [crAtt] });
+        var crCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = crHost,
+            Session = crSession,
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var crDyn = Nova.Browser.Agent.AgentLoop.BuildDynamicContextBlock(crCtx);
+        Check(crDyn.Contains("当前播放页") && crDyn.Contains("2x+3=7") && crDyn.Contains("a_test1"),
+            "课堂讲评：当前上下文注入当前页题目 / 答案与照片附件 id");
+        var crTool = Nova.Browser.Agent.Tools.DeckTools.ClassroomReview();
+        var crRes = await crTool.Handler(crCtx, crArgs, CancellationToken.None);
+        crToolPath = crHost.ReviewPlayed.FirstOrDefault() ?? "";
+        Check(crRes.Ok && crHost.ReviewPlayed.Count == 1 && File.Exists(crToolPath) &&
+              crRes.Summary.Contains("讲评"),
+            "课堂讲评：classroom.review 生成讲评课件并交给播放器播放");
+        var crNoHost = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = new RegNoReviewHost(),
+            Session = crSession,
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var crNoRes = await crTool.Handler(crNoHost, crArgs, CancellationToken.None);
+        Check(!crNoRes.Ok && crNoRes.Error.Contains("课堂播放器"),
+            "课堂讲评：非播放器宿主调用 classroom.review 明确报错");
+
+        // 临时演示课件：现场出变式题（不自动贴学生照片、不污染课件库）
+        using var csDoc = System.Text.Json.JsonDocument.Parse("""
+            {
+              "title": "变式练习",
+              "pages": [
+                {"title": "变式 1", "question": "解方程 3x-1=5", "notes": ["移项", "系数化 1"], "solution": ["3x=6", "x=2"], "answer": "x=2"},
+                {"title": "变式 2", "question": "解方程 2x+1=9", "solution": ["2x=8", "x=4"], "answer": "x=4"}
+              ]
+            }
+            """);
+        var csSession = new AgentSession { Id = crSid };
+        csSession.Messages.Add(new AgentMessage { Role = "user", Content = "出两道变式题", Attachments = [crAtt] });
+        var csHost = new RegFakeHost { PageInfo = crInfo };
+        var csCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = csHost,
+            Session = csSession,
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var csTool = Nova.Browser.Agent.Tools.DeckTools.ClassroomShow();
+        var csRes = await csTool.Handler(csCtx, csDoc.RootElement, CancellationToken.None);
+        var csPath = csHost.ReviewPlayed.FirstOrDefault() ?? "";
+        try
+        {
+            var csParsed = csPath.Length > 0 && File.Exists(csPath)
+                ? WholeLessonHtml.LessonFromEmbeddedHtml(File.ReadAllText(csPath))
+                : null;
+            var csSlides = csParsed?.Cycles.FirstOrDefault()?.Slides ?? [];
+            Check(csRes.Ok && csSlides.Count == 2 &&
+                  csSlides[0].Title == "变式 1" &&
+                  csSlides[0].Blocks.Any(b => (b.Text ?? "").Contains("3x-1=5")) &&
+                  csSlides[0].Blocks.Any(b => b.Caption == "要点" && b.Items.Contains("移项")) &&
+                  csSlides[0].Reveal.Any(r => r.Content.Contains("3x=6")) &&
+                  csSlides[0].Figures.Count == 0,
+                "课堂演示：classroom.show 生成多页变式题临时课件并播放（不自动贴照片）");
+        }
+        finally
+        {
+            try { if (csPath.Length > 0 && File.Exists(csPath)) File.Delete(csPath); } catch { /* 清理失败不影响结论 */ }
+        }
+        var csNoRes = await csTool.Handler(crNoHost, csDoc.RootElement, CancellationToken.None);
+        Check(!csNoRes.Ok && csNoRes.Error.Contains("课堂播放器"),
+            "课堂演示：非播放器宿主调用 classroom.show 明确报错");
+
+        // 讲题课件模块：缺题目时明确报错（不触发引擎 / 网络）
+        var clTool = Nova.Browser.Agent.Tools.DeckTools.ClassroomLecture();
+        var clNoPage = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = new RegFakeHost(),
+            Session = csSession,
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var clRes = await clTool.Handler(clNoPage, System.Text.Json.JsonDocument.Parse("{}").RootElement, CancellationToken.None);
+        Check(!clRes.Ok && clRes.Error.Contains("没有题目"),
+            "讲题课件模块：缺题目时 classroom.lecture 明确提示（不调用引擎）");
+
+        // 翻页控制：next / goto 交给播放器宿主；配合定时等待
+        var pgHost = new RegFakeHost();
+        var pgCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = pgHost,
+            Session = csSession,
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var pgTool = Nova.Browser.Agent.Tools.DeckTools.ClassroomPage();
+        var pgNext = await pgTool.Handler(pgCtx, System.Text.Json.JsonDocument.Parse("{\"action\":\"next\"}").RootElement, CancellationToken.None);
+        var pgGoto = await pgTool.Handler(pgCtx, System.Text.Json.JsonDocument.Parse("{\"action\":\"goto\",\"page\":9}").RootElement, CancellationToken.None);
+        Check(pgNext.Ok && pgGoto.Ok && pgHost.PlaybackCalls.Count == 2 &&
+              pgHost.PlaybackCalls[0] == "next:0" && pgHost.PlaybackCalls[1] == "goto:9" &&
+              (pgNext.Summary ?? "").Contains("下一页"),
+            "课堂翻页：classroom.page next / goto 交给播放器宿主");
+        var pgNoRes = await pgTool.Handler(crNoHost, System.Text.Json.JsonDocument.Parse("{\"action\":\"next\"}").RootElement, CancellationToken.None);
+        Check(!pgNoRes.Ok && pgNoRes.Error.Contains("课堂播放器"),
+            "课堂翻页：非播放器宿主调用 classroom.page 明确报错");
+
+        // sleep 等待工具：可解析数字 / 带单位字符串，单次最短 0.2 秒；等待可被取消
+        var slTool = Nova.Browser.Agent.Tools.DeckTools.SleepTool();
+        var slSw = System.Diagnostics.Stopwatch.StartNew();
+        var slRes = await slTool.Handler(pgCtx, System.Text.Json.JsonDocument.Parse("{\"seconds\":0.2}").RootElement, CancellationToken.None);
+        slSw.Stop();
+        Check(slRes.Ok && slSw.ElapsedMilliseconds >= 150 && slRes.Summary.Contains("0.2"),
+            "定时工具：sleep 等待 0.2 秒后返回，供「每 N 秒翻页」循环使用");
+        var slRes2 = await slTool.Handler(pgCtx, System.Text.Json.JsonDocument.Parse("{\"seconds\":\"0.2s\"}").RootElement, CancellationToken.None);
+        Check(slRes2.Ok, "定时工具：sleep 支持带单位字符串（如 \\\"5s\\\"）");
+        using var slCts = new CancellationTokenSource(80);
+        var slCanceled = false;
+        try { await slTool.Handler(pgCtx, System.Text.Json.JsonDocument.Parse("{\"seconds\":5}").RootElement, slCts.Token); }
+        catch (OperationCanceledException) { slCanceled = true; }
+        Check(slCanceled, "定时工具：sleep 等待中取消立即中断");
+        var slReg = new ToolRegistry();
+        Nova.Browser.Agent.Tools.DeckTools.Register(slReg);
+        Check(pgCtx.Host is Nova.Browser.Agent.IAgentPlaybackHost &&
+              slReg.Find("sleep") is not null && slReg.Find("sleep")!.Description.Contains("每 5 秒"),
+            "工具注册：课件范围与播放器都可用 sleep 定时工具");
+    }
+    finally
+    {
+        try { if (crBuiltPath.Length > 0 && File.Exists(crBuiltPath)) File.Delete(crBuiltPath); } catch { /* 清理失败不影响结论 */ }
+        try { if (crToolPath.Length > 0 && File.Exists(crToolPath)) File.Delete(crToolPath); } catch { /* 清理失败不影响结论 */ }
+        try { Directory.Delete(Path.Combine(Path.Combine(App.DataRoot, "agent", "attachments"), crSid), true); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 合并冲突 gate 语义（deck.conflict：allow=用 yaml 覆盖冲突字段，deny=保留老师修改）
+{
+    var agMergeDir = Path.Combine(AppContext.BaseDirectory, "golden");
+    var agOld = DeckPlan.BuildLessonFromYaml(text, "5.1.1 从算式到方程（第1课时·方程）", agMergeDir)!;
+    var agFresh = DeckPlan.BuildLessonFromYaml(text, "5.1.1 从算式到方程（第1课时·方程）", agMergeDir)!;
+    agOld.Cycles[0].Slides[0].Do = "老师改后的课堂动作";
+    agFresh.Cycles[0].Slides[0].Do = "新版 yaml 的课堂动作";
+    var agConflicts = LessonMerge.FindConflicts(agOld, agFresh, text, agMergeDir);
+    Check(agConflicts.Count > 0 && agConflicts.Any(c => c.Field == "学生做"), "合并冲突：同一字段双方都改识别为冲突");
+    var agAllow = LessonMerge.MergeWithExisting(agOld, agFresh, text, agMergeDir, out _, new MergeChoice { AllUseYaml = true });
+    Check(agAllow.Cycles[0].Slides[0].Do == "新版 yaml 的课堂动作", "合并冲突：allow 采用 yaml 更新冲突字段");
+    var agDeny = LessonMerge.MergeWithExisting(agOld, agFresh, text, agMergeDir, out _, new MergeChoice());
+    Check(agDeny.Cycles[0].Slides[0].Do == "老师改后的课堂动作", "合并冲突：deny 保留老师修改");
+    Check(LessonMerge.PendingNode(agConflicts, new MergeChoice()) is not null &&
+          LessonMerge.PendingNode(agConflicts, new MergeChoice { AllUseYaml = true }) is null,
+        "合并冲突：保留老师时记录 mergePending，全部采用 yaml 时清除");
+}
+
+// 上下文用量估算
+{
+    Check(AgentContextBudget.ApproxTokens("") == 0, "ContextBudget：空文本 0 token");
+    var agCjk = AgentContextBudget.ApproxTokens("你好世界");
+    Check(agCjk >= 2 && agCjk <= 4, "ContextBudget：中文按 1.5 字/token 估算");
+    var agSession = new AgentSession();
+    agSession.Messages.Add(new AgentMessage { Role = "user", Content = "改一下第 3 页" });
+    Check(AgentContextBudget.UsedTokens(agSession) > 1500, "ContextBudget：含固定系统开销");
+    agSession.ContextUsedTokens = 12345;
+    Check(AgentContextBudget.UsedTokens(agSession) == 12345, "ContextBudget：优先使用 usage");
+}
+
+// 会话按课件路径共享 + 磁盘刷新
+{
+    var agTmpDir = Path.Combine(Path.GetTempPath(), "nova-agent-reg-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(agTmpDir);
+    var agDeck = Path.Combine(agTmpDir, "deck.html");
+    File.WriteAllText(agDeck, "<html></html>");
+    try
+    {
+        var agStoreA = new AgentSessionStore();
+        var agSessionA = agStoreA.GetOrCreateForCourseware(agDeck, "测试");
+        var agStoreB = new AgentSessionStore();
+        var agSessionB = agStoreB.GetOrCreateForCourseware(agDeck, "测试");
+        Check(agSessionA.Id == agSessionB.Id, "SessionStore：同一课件路径共享会话");
+        agSessionB.Messages.Add(new AgentMessage { Role = "user", Content = "来自 B" });
+        agStoreB.Save(agSessionB);
+        Thread.Sleep(30); // 确保 mtime 前进
+        var agSessionA2 = agStoreA.GetOrCreateForCourseware(agDeck, "测试");
+        Check(agSessionA2.Messages.Any(m => m.Content == "来自 B"), "SessionStore：另一端写入后自动重载磁盘会话");
+        var agGlobal = agStoreA.GetOrCreate("global", "");
+        Check(agGlobal.Scope == "global" && agGlobal.CoursewarePath == "", "SessionStore：global 会话独立");
+    }
+    finally
+    {
+        try { Directory.Delete(agTmpDir, true); } catch { /* 清理失败不影响测试结论 */ }
+    }
+}
+
+// 对话管理：多会话 / 列表 / 切换 / 重命名 / 清空 / 清理空对话 / 删除回退
+{
+    var mgTmpDir = Path.Combine(Path.GetTempPath(), "nova-agent-mgr-" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(mgTmpDir);
+    var mgDeck = Path.Combine(mgTmpDir, "mgr.html");
+    File.WriteAllText(mgDeck, "<html></html>");
+    var mgStore = new AgentSessionStore();
+    var mgIds = new List<string>();
+    try
+    {
+        var s0 = mgStore.GetOrCreateForCourseware(mgDeck, "管理测试");
+        mgIds.Add(s0.Id);
+        var s1 = mgStore.CreateForContext("courseware", mgDeck, "新对话");
+        mgIds.Add(s1.Id);
+        Check(s1.Id != s0.Id && s1.CoursewarePath.Length > 0, "对话管理：同一课件可新建多份对话");
+        Check(mgStore.GetOrCreateForCourseware(mgDeck, "管理测试").Id == s1.Id, "对话管理：新建后当前会话切到新的那份");
+        var mgList = mgStore.ListForContext("courseware", mgDeck);
+        Check(mgList.Count == 2 && mgList[0].Id == s1.Id, "对话管理：列表按上下文列出并按更新时间倒序");
+        var mgRenamed = mgStore.Rename(s1.Id, "第一课备课");
+        Check(mgRenamed?.Title == "第一课备课" && new AgentSessionStore().LoadById(s1.Id)?.Title == "第一课备课", "对话管理：重命名落盘");
+        s1.Messages.Add(new AgentMessage { Role = "user", Content = "第一课" });
+        mgStore.Save(s1);
+        var mgStore2 = new AgentSessionStore();
+        var mgOld = mgStore2.LoadById(s0.Id)!;
+        mgStore2.Activate(mgOld);
+        Check(new AgentSessionStore().GetOrCreateForCourseware(mgDeck, "管理测试").Id == s0.Id, "对话管理：切换会话后新窗口按路径取到选中的旧会话");
+        Check(mgStore2.LoadById(s1.Id)?.Messages.Count == 1, "对话管理：切换不丢另一份会话的消息");
+        mgStore2.RemoveMessages(s1.Id);
+        Check(mgStore2.LoadById(s1.Id)?.Messages.Count == 0, "对话管理：清空当前对话只清消息不删会话");
+
+        var s2 = mgStore2.CreateForContext("courseware", mgDeck, "保留我");
+        mgIds.Add(s2.Id);
+        s2.Messages.Add(new AgentMessage { Role = "user", Content = "保留" });
+        mgStore2.Save(s2);
+        var mgEmpties = mgStore2.DeleteEmptySessions("courseware", mgDeck, "", keepId: s2.Id);
+        Check(mgEmpties >= 1 && mgStore2.LoadById(s0.Id) is null && mgStore2.LoadById(s2.Id) is not null, "对话管理：清理空对话删空留用");
+
+        var s3 = mgStore2.CreateForContext("courseware", mgDeck, "最新的");
+        mgIds.Add(s3.Id);
+        s3.Messages.Add(new AgentMessage { Role = "user", Content = "最新" });
+        mgStore2.Save(s3);
+        var mgStore3 = new AgentSessionStore();
+        Check(mgStore3.GetOrCreateForCourseware(mgDeck, "管理测试").Id == s3.Id, "对话管理：新窗口按 active 索引取到当前会话");
+        Check(mgStore3.Delete(s3.Id) && mgStore3.LoadById(s3.Id) is null, "对话管理：删除会话文件");
+        var mgAfterDelete = new AgentSessionStore().GetOrCreateForCourseware(mgDeck, "管理测试");
+        Check(mgAfterDelete.Id == s2.Id, "对话管理：删除当前会话后自动回退到最近一份");
+
+        var mgGlobal1 = mgStore.CreateForContext("global", "", "全局一");
+        var mgGlobal2 = mgStore.CreateForContext("global", "", "全局二");
+        mgIds.Add(mgGlobal1.Id);
+        mgIds.Add(mgGlobal2.Id);
+        var mgGlobalList = mgStore.ListForContext("global", "");
+        Check(mgGlobalList.Count >= 2 && mgGlobalList.Any(x => x.Id == mgGlobal1.Id) && mgGlobalList.Any(x => x.Id == mgGlobal2.Id),
+            "对话管理：全局上下文独立分组");
+    }
+    finally
+    {
+        foreach (var id in mgIds) { try { mgStore.Delete(id); } catch { /* 清理失败不影响结论 */ } }
+        try { Directory.Delete(mgTmpDir, true); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 历史对话全局列表与跨课件切换（抽屉自动分组显示全部历史）
+{
+    var gaTmpDir = Path.Combine(Path.GetTempPath(), "nova-agent-all-" + Guid.NewGuid().ToString("N")[..8]);
+    var gaCh1 = Path.Combine(gaTmpDir, "第1章 有理数");
+    var gaCh2 = Path.Combine(gaTmpDir, "第2章 整式");
+    Directory.CreateDirectory(gaCh1);
+    Directory.CreateDirectory(gaCh2);
+    var gaDeckA = Path.Combine(gaCh1, "1.1 正数和负数.html");
+    var gaDeckB = Path.Combine(gaCh2, "2.1 单项式.html");
+    File.WriteAllText(gaDeckA, "<html></html>");
+    File.WriteAllText(gaDeckB, "<html></html>");
+    var gaStore = new AgentSessionStore();
+    var gaIds = new List<string>();
+    var gaPrevStickyId = gaStore.LoadLastCourseware()?.Id ?? "";
+    try
+    {
+        var gaSA = gaStore.GetOrCreateForCourseware(gaDeckA, "1.1 正数和负数");
+        gaSA.Messages.Add(new AgentMessage { Role = "user", Content = "准备第1章" });
+        gaStore.Save(gaSA);
+        gaIds.Add(gaSA.Id);
+        Thread.Sleep(30);
+        var gaSB = gaStore.GetOrCreateForCourseware(gaDeckB, "2.1 单项式");
+        gaSB.Messages.Add(new AgentMessage { Role = "user", Content = "准备第2章" });
+        gaStore.Save(gaSB);
+        gaIds.Add(gaSB.Id);
+        Thread.Sleep(30);
+        var gaEmpty = gaStore.CreateForContext("courseware", gaDeckB, "空的");
+        gaIds.Add(gaEmpty.Id);
+
+        var gaAll = gaStore.ListAll();
+        Check(gaAll.Any(x => x.Id == gaSA.Id) && gaAll.Any(x => x.Id == gaSB.Id),
+            "历史对话：全局列表跨章节目录列出全部非空会话");
+        Check(!gaAll.Any(x => x.Id == gaEmpty.Id), "历史对话：全局列表跳过空会话");
+        Check(gaAll.FindIndex(x => x.Id == gaSB.Id) < gaAll.FindIndex(x => x.Id == gaSA.Id),
+            "历史对话：全局列表按最近更新倒序");
+
+        // 整课 / 编辑宿主：点击另一份课件的对话 → 自动打开那份课件并切换会话
+        var gaHost = new RegFakeHost { Scope = "courseware", CoursewarePath = gaDeckA };
+        var gaSvc = new CoursewareAgentService(gaHost, _ => { });
+        gaSvc.EnsureSession();
+        var gaSw = await gaSvc.SwitchSessionAsync(gaSA.Id);
+        Check(gaSw.Session?.Id == gaSA.Id && gaHost.CoursewarePath == gaDeckA, "历史对话：同课件切换会话");
+        var gaSw2 = await gaSvc.SwitchSessionAsync(gaSB.Id);
+        Check(gaSw2.Session?.Id == gaSB.Id && gaHost.Opened.Contains(gaDeckB) && gaHost.CoursewarePath == gaDeckB,
+            "历史对话：跨课件切换会自动打开目标课件");
+
+        // 点选别的课件：保持用户当前选择的对话不变，不再自动新建空对话（跨课件连续任务）
+        var gaHostKeep = new RegFakeHost { Scope = "courseware", CoursewarePath = gaDeckA };
+        var gaSvcKeep = new CoursewareAgentService(gaHostKeep, _ => { });
+        var gaKeepSw = await gaSvcKeep.SwitchSessionAsync(gaSA.Id);
+        gaHostKeep.CoursewarePath = gaDeckB;
+        gaSvcKeep.SyncContext();
+        gaSvcKeep.EnsureSession();
+        Check(gaKeepSw.Session?.Id == gaSA.Id && gaSvcKeep.CurrentSession?.Id == gaSA.Id && gaHostKeep.CoursewarePath == gaDeckB,
+            "历史对话：点选别的课件保持当前对话（不自动新建空对话）");
+        // 重开窗口 / 重启 Nova：恢复上次停留的课程对话（跨课件粘性）
+        gaStore.RememberLastCourseware(gaSB.Id);
+        var gaHostSticky = new RegFakeHost { Scope = "courseware", CoursewarePath = gaDeckA };
+        var gaSvcSticky = new CoursewareAgentService(gaHostSticky, _ => { });
+        gaSvcSticky.EnsureSession();
+        Check(gaSvcSticky.CurrentSession?.Id == gaSB.Id, "历史对话：重开窗口恢复上次停留的对话（跨课件粘性）");
+
+        // 课件库 / 通用助手宿主：不允许跨课件切走（避免会话与宿主上下文脱节）
+        var gaLibHost = new RegFakeHost { Scope = "library", CoursewarePath = "" };
+        var gaSvcLib = new CoursewareAgentService(gaLibHost, _ => { });
+        gaSvcLib.EnsureSession();
+        var gaCurBefore = gaSvcLib.CurrentSession?.Id;
+        if (gaCurBefore is not null) gaIds.Add(gaCurBefore);
+        var gaLibSw = await gaSvcLib.SwitchSessionAsync(gaSA.Id);
+        Check(gaLibSw.Session is null && gaLibSw.Error.Contains("整课"), "历史对话：课件库窗口提示到整课/编辑窗口打开");
+        Check(gaSvcLib.CurrentSession?.Id == gaCurBefore, "历史对话：课件库窗口切换失败不改变当前会话");
+    }
+    finally
+    {
+        foreach (var id in gaIds) { try { gaStore.Delete(id); } catch { /* 清理失败不影响结论 */ } }
+        // 恢复测试前的「上次停留对话」指针，避免测试影响真实会话恢复
+        if (gaPrevStickyId.Length > 0 && gaStore.LoadById(gaPrevStickyId) is not null)
+            try { gaStore.RememberLastCourseware(gaPrevStickyId); } catch { /* 清理失败不影响结论 */ }
+        try { Directory.Delete(gaTmpDir, true); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 画布预览缓存：按页内容哈希，未改动的页命中缓存，只改一页时只有那一页换新键
+{
+    var ccLesson = new WholeLesson { Title = "缓存测试", Grade = "七年级", Subject = "数学" };
+    var ccCycle = new WholeCycle { Id = "c1", Label = "导入", Minutes = 5 };
+    ccCycle.Slides.Add(new WholeSlide { Title = "第一页", Type = "define", Blocks = [new WholeBlock { Type = "text", Text = "正数" }] });
+    ccCycle.Slides.Add(new WholeSlide { Title = "第二页", Type = "practice", Blocks = [new WholeBlock { Type = "problem", Text = "练习一" }] });
+    ccLesson.Cycles.Add(ccCycle);
+    var ccPlan1 = DeckRenderService.PlanCanvasThumbs(ccLesson, 960, 540);
+    Check(ccPlan1.Count == 2 && ccPlan1.All(x => !x.Cached), "画布缓存：按页生成缓存槽（未渲染前不命中）");
+    var ccKey1 = ccPlan1[0].CacheKey;
+    var ccKey2 = ccPlan1[1].CacheKey;
+    Directory.CreateDirectory(Path.GetDirectoryName(ccPlan1[0].ImagePath)!);
+    File.WriteAllBytes(ccPlan1[0].ImagePath, [1, 2, 3]);
+    var ccPlan2 = DeckRenderService.PlanCanvasThumbs(ccLesson, 960, 540);
+    Check(ccPlan2[0].Cached && !ccPlan2[1].Cached, "画布缓存：未改动的页再次规划时命中缓存");
+    ccCycle.Slides[1].Blocks[0].Text = "练习二";
+    var ccPlan3 = DeckRenderService.PlanCanvasThumbs(ccLesson, 960, 540);
+    Check(ccPlan3[0].CacheKey == ccKey1 && ccPlan3[1].CacheKey != ccKey2 && ccPlan3[0].Cached,
+        "画布缓存：只改一页时其余页仍命中，改动的页换新键");
+    var ccPlanBig = DeckRenderService.PlanCanvasThumbs(ccLesson, 1600, 900);
+    Check(ccPlanBig[0].CacheKey != ccKey1, "画布缓存：不同视口尺寸（缩略图 / 高清大图）互不复用");
+    try { File.Delete(ccPlan1[0].ImagePath); } catch { /* 清理失败不影响结论 */ }
+}
+
+// 图片附件：文件落盘 + 会话 JSON 引用 + 多模态消息 + 清理
+{
+    var atDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    var atSid = "s_att_" + Guid.NewGuid().ToString("N")[..10];
+    var atBad = AgentAttachmentStore.SaveDataUrl(atSid, "data:text/plain;base64,SGVsbG8=", "a.txt", out var atErr);
+    Check(atBad is null && atErr.Length > 0, "图片附件：非图片 data URL 被拒绝");
+    var at = AgentAttachmentStore.SaveDataUrl(atSid, atDataUrl, "测试.png", out var atErr2);
+    Check(at is not null && at.Width == 1 && at.Height == 1 && at.Mime == "image/png",
+        "图片附件：PNG 落盘并读出宽高" + (atErr2.Length > 0 ? "（" + atErr2 + "）" : ""));
+    var atFull = at is null ? "" : AgentAttachmentStore.FullPath(at.Path);
+    var atThumb = at is null ? "" : AgentAttachmentStore.FullPath(at.Thumb);
+    Check(atFull.Length > 0 && File.Exists(atFull) && atThumb.Length > 0 && File.Exists(atThumb), "图片附件：原图与缩略图文件存在");
+    var atThumbUrl = AgentAttachmentStore.ThumbnailDataUrl(at);
+    Check(atThumbUrl.StartsWith("data:image/png;base64,", StringComparison.Ordinal), "图片附件：缩略图 data URL 可供前端预览");
+
+    var atMsg = new AgentMessage { Role = "user", Content = "看看这张图", Attachments = at is null ? null : [at] };
+    var atRound = System.Text.Json.JsonSerializer.Deserialize<AgentMessage>(AgentJson.ToJson(atMsg), AgentJson.Options);
+    Check(atRound?.Attachments is { Count: 1 } && atRound.Attachments[0].Path == at?.Path,
+        "图片附件：会话消息 JSON 往返保留引用（不内嵌 base64）");
+    Check(!AgentJson.ToJson(atMsg).Contains("base64,", StringComparison.OrdinalIgnoreCase), "图片附件：会话 JSON 不内嵌 base64");
+
+    var atSystem = new AgentMessage { Role = "system", Content = "sys" };
+    var atBuilt = AgentLlmClient.BuildMessages([atSystem, atMsg], textMode: false);
+    var atContent = atBuilt.Count > 1 && atBuilt[1]?["content"] is JsonArray ca ? ca : null;
+    var atHasImg = atContent is not null && atContent.Any(n =>
+        n?["type"]?.GetValue<string>() == "image_url" &&
+        (n?["image_url"]?["url"]?.GetValue<string>() ?? "").StartsWith("data:image/png;base64,", StringComparison.Ordinal));
+    Check(atHasImg, "图片附件：转成 OpenAI 多模态 content 数组（text + image_url data URL）");
+
+    var atBudget = new AgentSession { Messages = [new AgentMessage { Role = "user", Content = "x", Attachments = at is null ? null : [at] }] };
+    Check(AgentContextBudget.UsedTokens(atBudget) >= 1500 + 800, "图片附件：上下文用量估算计入图片");
+
+    var atStore = new AgentSessionStore();
+    var atSession = atStore.CreateForContext("global", "", "图片会话");
+    var atSaved = AgentAttachmentStore.SaveDataUrl(atSession.Id, atDataUrl, "会话图.png", out _);
+    atSession.Messages.Add(new AgentMessage { Role = "user", Content = "(图片)", Attachments = atSaved is null ? null : [atSaved] });
+    atStore.Save(atSession);
+    var atLoaded = new AgentSessionStore().LoadById(atSession.Id);
+    Check(atLoaded?.Messages[0].Attachments is { Count: 1 }, "图片附件：会话存读保留图片消息");
+    var atDelFile = atSaved is null ? "" : AgentAttachmentStore.FullPath(atSaved.Path);
+    atStore.RemoveMessages(atSession.Id);
+    Check(atDelFile.Length > 0 && !File.Exists(atDelFile), "图片附件：清空对话时删除引用图片文件");
+    var atSaved2 = AgentAttachmentStore.SaveDataUrl(atSession.Id, atDataUrl, "删会话.png", out _);
+    atStore.Delete(atSession.Id);
+    var atDelDir = Path.Combine(AgentAttachmentStore.Root, atSession.Id);
+    Check(atSaved2 is not null && !Directory.Exists(atDelDir), "图片附件：删除会话时清理附件目录");
+    AgentAttachmentStore.DeleteSession(atSid);
+}
+
+// 自主工具链：草稿存储 + 页面级修改（保留其余页 / 改标题与环节 / 错误提示）
+{
+    var drYaml = """
+        meta: {title: 改页测试, minutes: 10}
+        slides:
+          - title: 第一页
+            type: practice
+            cycle: 导入
+            minutes: 5
+            stem: 原题干一。
+          - title: 第二页
+            type: practice
+            cycle: 探究
+            minutes: 5
+            stem: 原题干二。
+        """;
+    var drDraftId = AgentDraftStore.Create(drYaml);
+    Check(AgentDraftStore.Load(drDraftId) == drYaml, "草稿区：创建与读取");
+    var drEdited = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(drYaml, 2, "", """
+        title: 第二页
+        type: practice
+        cycle: 探究
+        minutes: 5
+        stem: 新题干二。
+        reveals: ["新答案"]
+        """, out var drHit, out var drTitle, out var drErr);
+    Check(drEdited is not null && drHit == 2 && drTitle == "第二页" && drErr.Length == 0, "页面级修改：按页号替换成功");
+    Check(drEdited is not null && drEdited.Contains("新题干二") && !drEdited.Contains("原题干二") && drEdited.Contains("原题干一"),
+        "页面级修改：只改目标页、其余页保留");
+    Check(drEdited is not null && ContractPack.ValidateStructure(drEdited).Count == 0 &&
+          DeckPlan.BuildLessonFromYaml(drEdited) is not null, "页面级修改：修改后的 yaml 通过结构与装配校验");
+    Check(AgentDraftStore.Update(drDraftId, drEdited ?? "") && AgentDraftStore.Load(drDraftId)!.Contains("新题干二"),
+        "草稿区：页面修改写回草稿");
+    var drMoved = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(drEdited ?? drYaml, 0, "第一", """
+        title: 第一页（改）
+        type: summary
+        cycle: 小结
+        minutes: 3
+        stem: 小结内容。
+        """, out var drHit2, out var drTitle2, out var drErr2);
+    Check(drMoved is not null && drHit2 == 1 && drTitle2 == "第一页" && drMoved.Contains("第一页（改）") && drMoved.Contains("cycle: \"小结\""),
+        "页面级修改：按标题匹配并允许改标题/移到新环节");
+    var drMiss = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(drYaml, 0, "不存在的页", "title: x\nstem: y\n", out _, out _, out var drMissErr);
+    Check(drMiss is null && drMissErr.Contains("没有标题包含"), "页面级修改：目标页不存在时给出可用页提示");
+    Check(AgentDraftStore.Delete(drDraftId) && AgentDraftStore.Load(drDraftId) is null, "草稿区：删除草稿");
+}
+
+// 长期记忆：写入 / 去重 / 更新 / 关键词与标签检索 / 删除
+{
+    var memA = AgentMemoryStore.Write("七年级数学新授课：例题要放在定义之后，优先用教材原题", ["七年级", "数学", "新授课"]); 
+    Check(memA.Created && memA.Entry.Id.StartsWith("m_") && memA.Entry.Content.Contains("例题"), "长期记忆：写入新条目");
+    var memDup = AgentMemoryStore.Write("七年级数学新授课：例题要放在定义之后，优先用教材原题", ["七年级", "数学"]);
+    Check(!memDup.Created && memDup.Entry.Id == memA.Entry.Id, "长期记忆：相同内容自动去重");
+    var memFind = AgentMemoryStore.Search("定义 教材", null, 10);
+    Check(memFind.Any(x => x.Id == memA.Entry.Id), "长期记忆：关键词检索命中");
+    AgentMemoryStore.Touch([memA.Entry.Id]);
+    Check(AgentMemoryStore.Load().FirstOrDefault(x => x.Id == memA.Entry.Id)?.Uses == 1, "长期记忆：命中计数（Uses）累加");
+    var memTag = AgentMemoryStore.Search("", ["数学"], 10);
+    Check(memTag.Any(x => x.Id == memA.Entry.Id), "长期记忆：按标签过滤命中");
+    var memUpdate = AgentMemoryStore.Write("定义卡只放教材原话定义与法则", ["七年级", "数学", "定义卡"], memA.Entry.Id);
+    Check(!memUpdate.Created && memUpdate.Entry.Id == memA.Entry.Id && memUpdate.Entry.Content.Contains("定义卡"),
+        "长期记忆：按 id 更新条目");
+    var memMiss = AgentMemoryStore.Search("完全不存在的关键词XYZ", null, 10);
+    Check(memMiss.All(x => x.Id != memA.Entry.Id), "长期记忆：无关键词命中时返回空");
+    Check(AgentMemoryStore.Delete(memA.Entry.Id) && AgentMemoryStore.Load().All(x => x.Id != memA.Entry.Id), "长期记忆：删除条目");
+
+    var memCap = AgentMemoryStore.Write(new string('长', 6500), Enumerable.Range(0, 20).Select(i => "标签" + i));
+    Check(memCap.Entry.Content.Length == AgentMemoryStore.MaxContentLength && memCap.Entry.Tags.Count == AgentMemoryStore.MaxTags,
+        "长期记忆：单条字数与标签数上限生效（6000 字 / 16 个）");
+    AgentMemoryStore.Delete(memCap.Entry.Id);
+
+    var memIds = new List<string>();
+    var memArchived = 0;
+    for (var i = 0; i < 34; i++)
+    {
+        var r = AgentMemoryStore.Write($"经验{i:D2}:" + new string('a', 5990), ["压力测试"]);
+        memIds.Add(r.Entry.Id);
+        memArchived += r.Archived;
+    }
+    Check(memArchived > 0 && AgentMemoryStore.Load().Any(e => e.Id == memIds[^1]),
+        "长期记忆：超出总量预算时归档旧条目、保留新条目");
+    Check(!string.IsNullOrWhiteSpace(AgentMemoryStore.Load().FirstOrDefault(e => e.Id == memIds[^1])?.Content) &&
+          File.Exists(AgentMemoryStore.ArchivePath), "长期记忆：归档文件 memory-archive.jsonl 已落盘");
+    AgentMemoryStore.RemoveMany(memIds);
+}
+
+// 课件寻址与章节产出规划（courseware.list / open / plan 的纯逻辑）
+{
+    var cwAll = new List<CoursewareItem>
+    {
+        new() { Path = @"D:\lib\第1章 有理数\整课-1.1 正数和负数.html", Title = "1.1 正数和负数", Kind = "whole",
+            Grade = "七年级", Subject = "数学", ChapterName = "第1章 有理数", Folder = "第1章 有理数", Modified = new DateTime(2026, 12, 18) },
+        new() { Path = @"D:\lib\第1章 有理数\整课-1.2.1 有理数的概念.html", Title = "1.2.1 有理数的概念", Kind = "whole",
+            Grade = "七年级", Subject = "数学", ChapterName = "第1章 有理数", Folder = "第1章 有理数", Modified = new DateTime(2026, 12, 17) },
+        new() { Path = @"D:\lib\整课-1.1 正数和负数（旧）.html", Title = "1.1 正数和负数（旧）", Kind = "whole",
+            Grade = "七年级", Subject = "数学", ChapterName = "第1章 有理数", Folder = "整课课件", Modified = new DateTime(2026, 12, 16) },
+        new() { Path = @"D:\lib\1.1 正数和负数.html", Title = "1.1 正数和负数", Kind = "lesson",
+            Grade = "七年级", Subject = "数学", ChapterName = "第1章 有理数", Folder = "", Modified = new DateTime(2026, 12, 15) },
+    };
+    var cwHit = Nova.Browser.Agent.Tools.DeckTools.FilterCoursewareList(cwAll, "正数和负数", "whole", "", "", "", 20);
+    Check(cwHit.Count == 2 && cwHit.All(x => x.Kind == "whole") && cwHit[0].Modified >= cwHit[1].Modified,
+        "课件寻址：按关键词搜索默认只返回整课课件并按修改时间排序");
+    var cwAllKind = Nova.Browser.Agent.Tools.DeckTools.FilterCoursewareList(cwAll, "正数和负数", "all", "", "", "", 20);
+    Check(cwAllKind.Any(x => x.Kind == "lesson"), "课件寻址：kind=all 时包含讲题等其它类型");
+    var cwChapter = Nova.Browser.Agent.Tools.DeckTools.FilterCoursewareList(cwAll, "", "whole", "七年级", "数学", "第1章 有理数", 20);
+    Check(cwChapter.Count == 3, "课件寻址：按年级 / 学科 / 章节过滤");
+
+    var (planCh, planSec, _) = Nova.Browser.Agent.Tools.DeckTools.ResolveCurriculum("七年级", "数学", "人教版（2024）", "第1章 有理数", "");
+    Check(planCh is not null && planCh.Name.Contains("有理数") && planSec is null, "产出规划：按章节名定位到章");
+    var (numCh, numSec, _) = Nova.Browser.Agent.Tools.DeckTools.ResolveCurriculum("七年级", "数学", "人教版（2024）", "第1章", "");
+    Check(numCh is not null && numCh.Name.Contains("有理数") && numSec is null, "产出规划：只说「第1章」也能定位到章");
+    var (chId, _, _) = Nova.Browser.Agent.Tools.DeckTools.ResolveCurriculum("", "", "", "rj2024-math-7a-1", "");
+    Check(chId is not null && chId.Id == "rj2024-math-7a-1", "产出规划：按章节 id 定位到章");
+    var (topicCh, topicSec, _) = Nova.Browser.Agent.Tools.DeckTools.ResolveCurriculum("七年级", "数学", "人教版（2024）", "", "1.1 正数和负数");
+    Check(topicCh is not null && topicSec is not null && topicSec.Name == "1.1 正数和负数", "产出规划：按课题定位到小节并补齐所属章");
+    var (badCh, _, badCand) = Nova.Browser.Agent.Tools.DeckTools.ResolveCurriculum("七年级", "数学", "人教版（2024）", "不存在的章节XYZ", "");
+    Check(badCh is null && badCand.Count > 0, "产出规划：未定位时返回候选章节");
+
+    var targetLesson = topicSec ?? new TeachingCurriculum.Node { Id = "x", Name = "1.1 正数和负数" };
+    var cwExisting = Nova.Browser.Agent.Tools.DeckTools.ExistingForLesson(cwAll, targetLesson);
+    Check(cwExisting.Count == 2 && cwExisting.All(x => x.Kind == "whole"), "产出规划：识别已有整课课件覆盖");
+    var cwNone = Nova.Browser.Agent.Tools.DeckTools.ExistingForLesson(cwAll, new TeachingCurriculum.Node { Id = "y", Name = "1.2.2 数轴" });
+    Check(cwNone.Count == 0, "产出规划：没有对应整课课件时标记为缺口");
+}
+
+// 文件工具：路径解析与安全边界
+{
+    static bool Resolve(string? raw, bool forWrite, out string full, out string root)
+        => Nova.Browser.Agent.Tools.DeckTools.TryResolveAgentPath(raw, forWrite, out full, out _, out root);
+
+    Check(Resolve("notes/a.txt", false, out var fRel, out var rRel) && rRel == "workspace" &&
+          fRel.StartsWith(Nova.Browser.Agent.Tools.DeckTools.AgentWorkspaceDir, StringComparison.OrdinalIgnoreCase),
+        "文件工具：相对路径默认落在工作区");
+    Check(Resolve("courseware/第1章 有理数/a.json", false, out var fCw, out var rCw) && rCw == "courseware" &&
+          fCw.StartsWith(CoursewareStore.Root, StringComparison.OrdinalIgnoreCase),
+        "文件工具：courseware/ 前缀解析到课件库");
+    Check(Resolve("contract/guide.md", false, out var fCt, out var rCt) && rCt == "contract" &&
+          fCt.StartsWith(ContractPack.InstallDir, StringComparison.OrdinalIgnoreCase),
+        "文件工具：contract/ 前缀解析到契约规范包");
+    Check(!Resolve("../../../outside-secret.txt", false, out _, out _),
+        "文件工具：相对路径越界（../..）被拒绝");
+    Check(!Resolve(@"C:\Windows\win.ini", false, out _, out _),
+        "文件工具：允许根目录之外的绝对路径被拒绝");
+    Check(Resolve("notes/a.txt", true, out _, out _) && !Resolve("agent/x.txt", true, out _, out _),
+        "文件工具：写入只允许工作区与课件库（agent 目录拒绝写入）");
+    Check(Nova.Browser.Agent.Tools.DeckTools.WildcardMatch("整课-1.1 正数和负数.html", "*.html") &&
+          !Nova.Browser.Agent.Tools.DeckTools.WildcardMatch("整课-1.1 正数和负数.html", "*.json") &&
+          Nova.Browser.Agent.Tools.DeckTools.WildcardMatch("第1章", "第?章"),
+        "文件工具：通配符 * / ? 匹配");
+}
+
+// 文件工具：读写搜改端到端（走 AgentGate 自动放行）
+{
+    var ftEvents = new List<string>();
+    AgentGate? ftGate = null;
+    ftGate = new AgentGate(ev =>
+    {
+        var t = ev["type"]?.GetValue<string>() ?? "";
+        ftEvents.Add(t);
+        if (t == "gate_pending")
+            ftGate!.Resolve(ev["permitId"]!.GetValue<string>(), "always");
+    });
+    var ftHost = new RegFakeHost();
+    var ftCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = ftHost,
+        Session = new AgentSession(),
+        Gate = ftGate,
+        Emit = _ => { },
+        Model = new AgentModelConfig(),
+    };
+    var ftReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(ftReg);
+    async Task<ToolResult> CallTool(string name, string json)
+        => await ftReg.Find(name)!.Handler(ftCtx, System.Text.Json.JsonDocument.Parse(json).RootElement, CancellationToken.None);
+
+    var ftName = "reg_" + Guid.NewGuid().ToString("N")[..8] + ".md";
+    var ftFull = Path.Combine(Nova.Browser.Agent.Tools.DeckTools.AgentWorkspaceDir, ftName);
+    try
+    {
+        var ftWrite = await CallTool("file.write", $"{{\"path\":\"{ftName}\",\"content\":\"第一行\\n第二行\\n第三行\"}}");
+        Check(ftWrite.Ok && File.Exists(ftFull) && !ftEvents.Contains("gate_pending"),
+            "文件工具：工作区写入自动放行（不弹确认卡）");
+
+        var ftRead = await CallTool("file.read", $"{{\"path\":\"{ftName}\",\"offset\":2,\"limit\":1}}");
+        Check(ftRead.Ok && ftRead.Data?["content"]?.GetValue<string>() == "第二行" &&
+              ftRead.Data?["totalLines"]?.GetValue<int>() == 3,
+            "文件工具：file.read 支持按行分段（offset/limit）");
+
+        var ftEdit = await CallTool("file.edit",
+            $"{{\"path\":\"{ftName}\",\"oldText\":\"第二行\",\"newText\":\"修改后\"}}");
+        Check(ftEdit.Ok && File.ReadAllText(ftFull).Contains("修改后", StringComparison.Ordinal),
+            "文件工具：file.edit 局部替换生效");
+
+        var ftEditMiss = await CallTool("file.edit",
+            $"{{\"path\":\"{ftName}\",\"oldText\":\"不存在的文本\",\"newText\":\"x\"}}");
+        Check(!ftEditMiss.Ok, "文件工具：file.edit 找不到 oldText 时不写入并报错");
+
+        var ftSearch = await CallTool("file.search",
+            $"{{\"query\":\"修改后\",\"path\":\"workspace\",\"glob\":\"{ftName}\"}}");
+        Check(ftSearch.Ok && (ftSearch.Data?["count"]?.GetValue<int>() ?? 0) == 1,
+            "文件工具：file.search 命中文件与行号");
+
+        var ftList = await CallTool("file.list", $"{{\"path\":\"workspace\",\"pattern\":\"{ftName}\"}}");
+        Check(ftList.Ok && (ftList.Data?["count"]?.GetValue<int>() ?? 0) == 1,
+            "文件工具：file.list 列出工作区文件");
+
+        var ftDenied = await CallTool("file.write", "{\"path\":\"../../../evil-reg.txt\",\"content\":\"x\"}");
+        Check(!ftDenied.Ok, "文件工具：file.write 拒绝写到允许目录之外");
+
+        var ftCwName = "reg_gate_" + Guid.NewGuid().ToString("N")[..8] + ".txt";
+        var ftCwFull = Path.Combine(CoursewareStore.Root, ftCwName);
+        try
+        {
+            var ftCw = await CallTool("file.write", $"{{\"path\":\"courseware/{ftCwName}\",\"content\":\"x\"}}");
+            Check(ftCw.Ok && ftEvents.Contains("gate_pending") && File.Exists(ftCwFull),
+                "文件工具：直接写课件库文件走确认卡放行");
+        }
+        finally
+        {
+            try { if (File.Exists(ftCwFull)) File.Delete(ftCwFull); } catch { /* 清理失败不影响结论 */ }
+        }
+    }
+    finally
+    {
+        try { if (File.Exists(ftFull)) File.Delete(ftFull); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 工作目录授权：老师添加资料目录后助手可读；默认只读、勾选可写后写入仍走确认卡
+{
+    var adDir = Path.Combine(Path.GetTempPath(), "nova_reg_authdir_" + Guid.NewGuid().ToString("N")[..8]);
+    Directory.CreateDirectory(adDir);
+    var adFile = Path.Combine(adDir, "资料.txt");
+    File.WriteAllText(adFile, "教学资料内容");
+    var adLabel = "";
+    try
+    {
+        Check(!AgentUiPrefs.AddAuthorizedDir(Path.Combine(adDir, "not-exist"), out _),
+            "工作目录：不存在的目录拒绝添加");
+        Check(AgentUiPrefs.AddAuthorizedDir(adDir, out _), "工作目录：添加已存在的目录成功");
+        var adFound = AgentUiPrefs.GetAuthorizedDirs().FirstOrDefault(x =>
+            string.Equals(AgentUiPrefs.NormalizeDirPath(x.Path), AgentUiPrefs.NormalizeDirPath(adDir), StringComparison.OrdinalIgnoreCase));
+        adLabel = adFound?.Label ?? "";
+        Check(adFound is not null && !adFound.Writable && adLabel.Length > 0,
+            "工作目录：默认只读并自动生成名称");
+        Check(!AgentUiPrefs.AddAuthorizedDir(adDir, out var adDup) && adDup.Contains("已在"),
+            "工作目录：重复添加被拒绝");
+        var adJson = AgentUiPrefs.AuthorizedDirsJson();
+        Check(adJson.Any(n => n?["path"]?.GetValue<string>() == AgentUiPrefs.NormalizeDirPath(adDir) &&
+                              n?["label"]?.GetValue<string>() == adLabel &&
+                              n?["writable"]?.GetValue<bool>() == false &&
+                              n?["exists"]?.GetValue<bool>() == true),
+            "工作目录：前端状态包含名称 / 路径 / 只读 / 存在");
+
+        static bool ResolveDir(string? raw, bool forWrite, out string full, out string root)
+            => Nova.Browser.Agent.Tools.DeckTools.TryResolveAgentPath(raw, forWrite, out full, out _, out root);
+        Check(ResolveDir("dir/" + adLabel + "/资料.txt", false, out var adFull, out var adRoot) &&
+              adRoot == "dir:" + adLabel &&
+              string.Equals(adFull, Path.GetFullPath(adFile), StringComparison.OrdinalIgnoreCase),
+            "工作目录：dir/<名称>/ 读取解析到授权目录");
+        Check(!ResolveDir("dir/" + adLabel + "/资料.txt", true, out _, out _),
+            "工作目录：只读目录拒绝写入");
+        Check(!ResolveDir("dir/" + adLabel + "/../逃逸.txt", false, out _, out _),
+            "工作目录：授权目录内 ../ 越界被拒绝");
+        Check(!ResolveDir("dir/不存在的名称/a.txt", false, out _, out _),
+            "工作目录：未授权的名称被拒绝");
+
+        var adCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = new RegFakeHost(),
+            Session = new AgentSession(),
+            Gate = new AgentGate(_ => { }),
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var adBlock = Nova.Browser.Agent.AgentLoop.BuildDynamicContextBlock(adCtx);
+        Check(adBlock.Contains(adLabel) && adBlock.Contains(AgentUiPrefs.NormalizeDirPath(adDir)) && adBlock.Contains("只读"),
+            "工作目录：上下文注入授权目录列表（名称 / 路径 / 权限）");
+
+        var adEvents = new List<string>();
+        AgentGate? adGate = null;
+        adGate = new AgentGate(ev =>
+        {
+            var t = ev["type"]?.GetValue<string>() ?? "";
+            adEvents.Add(t);
+            if (t == "gate_pending")
+                adGate!.Resolve(ev["permitId"]!.GetValue<string>(), "always");
+        });
+        var adToolCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = new RegFakeHost(),
+            Session = new AgentSession(),
+            Gate = adGate,
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var adReg = new ToolRegistry();
+        Nova.Browser.Agent.Tools.DeckTools.Register(adReg);
+        async Task<ToolResult> AdCall(string name, string json)
+            => await adReg.Find(name)!.Handler(adToolCtx, System.Text.Json.JsonDocument.Parse(json).RootElement, CancellationToken.None);
+
+        var adRead = await AdCall("file.read", $"{{\"path\":\"dir/{adLabel}/资料.txt\"}}");
+        Check(adRead.Ok && adRead.Data?["content"]?.GetValue<string>() == "教学资料内容",
+            "工作目录：file.read 读取授权目录里的文件");
+        Check(AgentUiPrefs.SetAuthorizedDirWritable(adLabel, true), "工作目录：勾选可写生效");
+        var adWrite = await AdCall("file.write", $"{{\"path\":\"dir/{adLabel}/新文件.txt\",\"content\":\"x\"}}");
+        Check(adWrite.Ok && adEvents.Contains("gate_pending") && File.Exists(Path.Combine(adDir, "新文件.txt")),
+            "工作目录：勾选可写后写入仍需确认卡放行");
+        var adBlock2 = Nova.Browser.Agent.AgentLoop.BuildDynamicContextBlock(adCtx);
+        Check(adBlock2.Contains("可读写"), "工作目录：可写状态同步到上下文");
+    }
+    finally
+    {
+        if (adLabel.Length > 0) AgentUiPrefs.RemoveAuthorizedDir(adLabel);
+        AgentUiPrefs.RemoveAuthorizedDir(adDir);
+        try { if (Directory.Exists(adDir)) Directory.Delete(adDir, true); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 文件整理工具：复制 / 移动 / 新建目录 / 删除（走确认卡）/ SHA-256 对比
+{
+    var fmEvents = new List<string>();
+    AgentGate? fmGate = null;
+    fmGate = new AgentGate(ev =>
+    {
+        var t = ev["type"]?.GetValue<string>() ?? "";
+        fmEvents.Add(t);
+        if (t == "gate_pending")
+            fmGate!.Resolve(ev["permitId"]!.GetValue<string>(), "allow");
+    });
+    var fmCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = new RegFakeHost(),
+        Session = new AgentSession(),
+        Gate = fmGate,
+        Emit = _ => { },
+        Model = new AgentModelConfig(),
+    };
+    var fmReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(fmReg);
+    async Task<ToolResult> FmCall(string name, string json)
+        => await fmReg.Find(name)!.Handler(fmCtx, System.Text.Json.JsonDocument.Parse(json).RootElement, CancellationToken.None);
+
+    var fmTag = "reg_fm_" + Guid.NewGuid().ToString("N")[..8];
+    var fmRoot = Nova.Browser.Agent.Tools.DeckTools.AgentWorkspaceDir;
+    var fmDir = Path.Combine(fmRoot, fmTag);
+    var fmCloneDir = Path.Combine(fmRoot, fmTag + "_clone");
+    var fmGated = Path.Combine(CoursewareStore.Root, fmTag + "_gated.txt");
+    try
+    {
+        Check(fmReg.Find("file.copy") is not null && fmReg.Find("file.move") is not null &&
+              fmReg.Find("file.delete") is not null && fmReg.Find("file.mkdir") is not null &&
+              fmReg.Find("file.hash") is not null,
+            "文件整理：file.copy / move / delete / mkdir / hash 已注册");
+        Check(AgentApproval.Category("file.delete") == "delete",
+            "文件整理：file.delete 归入删除类");
+
+        var fmMk = await FmCall("file.mkdir", $"{{\"path\":\"{fmTag}/sub/deep\"}}");
+        Check(fmMk.Ok && Directory.Exists(Path.Combine(fmDir, "sub", "deep")) && !fmEvents.Contains("gate_pending"),
+            "文件整理：工作区 file.mkdir 自动放行");
+
+        var fmWriteA = await FmCall("file.write", $"{{\"path\":\"{fmTag}/a.txt\",\"content\":\"hello-复制\"}}");
+        var fmWriteD = await FmCall("file.write", $"{{\"path\":\"{fmTag}/d.txt\",\"content\":\"different\"}}");
+        Check(fmWriteA.Ok && fmWriteD.Ok, "文件整理：准备测试文件");
+
+        var fmCopyRes = await FmCall("file.copy", $"{{\"source\":\"{fmTag}/a.txt\",\"destination\":\"{fmTag}/b.txt\"}}");
+        Check(fmCopyRes.Ok && File.Exists(Path.Combine(fmDir, "b.txt")) &&
+              File.ReadAllText(Path.Combine(fmDir, "b.txt")) == "hello-复制" && !fmEvents.Contains("gate_pending"),
+            "文件整理：工作区内 file.copy 自动放行并保留内容");
+        var fmCopyDup = await FmCall("file.copy", $"{{\"source\":\"{fmTag}/a.txt\",\"destination\":\"{fmTag}/b.txt\"}}");
+        Check(!fmCopyDup.Ok, "文件整理：file.copy 默认不覆盖已存在目标");
+        var fmCopyOver = await FmCall("file.copy", $"{{\"source\":\"{fmTag}/a.txt\",\"destination\":\"{fmTag}/b.txt\",\"overwrite\":true}}");
+        Check(fmCopyOver.Ok, "文件整理：file.copy overwrite=true 允许覆盖");
+
+        var fmHashSame = await FmCall("file.hash", $"{{\"path\":\"{fmTag}/a.txt\",\"compareWith\":\"{fmTag}/b.txt\"}}");
+        Check(fmHashSame.Ok && fmHashSame.Data?["same"]?.GetValue<bool>() == true &&
+              (fmHashSame.Data?["sha256"]?.GetValue<string>() ?? "").Length == 64,
+            "文件整理：file.hash 识别相同文件（SHA-256 + compareWith）");
+        var fmHashNe = await FmCall("file.hash", $"{{\"path\":\"{fmTag}/a.txt\",\"compareWith\":\"{fmTag}/d.txt\"}}");
+        Check(fmHashNe.Ok && fmHashNe.Data?["same"]?.GetValue<bool>() == false,
+            "文件整理：file.hash 识别内容不同");
+
+        var fmCopyDir = await FmCall("file.copy", $"{{\"source\":\"{fmTag}\",\"destination\":\"{fmTag}_clone\"}}");
+        Check(fmCopyDir.Ok && File.Exists(Path.Combine(fmCloneDir, "a.txt")) &&
+              Directory.Exists(Path.Combine(fmCloneDir, "sub", "deep")),
+            "文件整理：file.copy 递归复制目录");
+        var fmHashDir = await FmCall("file.hash", $"{{\"path\":\"{fmTag}\",\"compareWith\":\"{fmTag}_clone\"}}");
+        Check(fmHashDir.Ok && fmHashDir.Data?["kind"]?.GetValue<string>() == "dir" &&
+              fmHashDir.Data?["same"]?.GetValue<bool>() == true,
+            "文件整理：file.hash 支持目录整体 digest 对比");
+
+        var fmMoveRes = await FmCall("file.move", $"{{\"source\":\"{fmTag}/b.txt\",\"destination\":\"{fmTag}/c.txt\"}}");
+        Check(fmMoveRes.Ok && !File.Exists(Path.Combine(fmDir, "b.txt")) &&
+              File.Exists(Path.Combine(fmDir, "c.txt")) && !fmEvents.Contains("gate_pending"),
+            "文件整理：工作区内 file.move 自动放行");
+
+        var fmDelNonEmpty = await FmCall("file.delete", $"{{\"path\":\"{fmTag}/sub\"}}");
+        Check(!fmDelNonEmpty.Ok && Directory.Exists(Path.Combine(fmDir, "sub")),
+            "文件整理：非空目录未传 recursive=true 时拒绝删除");
+        var fmDelDir = await FmCall("file.delete", $"{{\"path\":\"{fmTag}/sub\",\"recursive\":true}}");
+        Check(fmDelDir.Ok && !Directory.Exists(Path.Combine(fmDir, "sub")) && fmEvents.Contains("gate_pending"),
+            "文件整理：file.delete 目录走确认卡并递归删除");
+        var fmDelRoot = await FmCall("file.delete", "{\"path\":\"workspace\"}");
+        Check(!fmDelRoot.Ok, "文件整理：file.delete 拒绝删除根目录本身");
+        fmEvents.Clear();
+        var fmDelFile = await FmCall("file.delete", $"{{\"path\":\"{fmTag}/c.txt\"}}");
+        Check(fmDelFile.Ok && !File.Exists(Path.Combine(fmDir, "c.txt")) && fmEvents.Contains("gate_pending"),
+            "文件整理：file.delete 文件走确认卡");
+        fmEvents.Clear();
+
+        var fmCopyCw = await FmCall("file.copy", $"{{\"source\":\"{fmTag}/a.txt\",\"destination\":\"courseware/{Path.GetFileName(fmGated)}\"}}");
+        Check(fmCopyCw.Ok && File.Exists(fmGated) && fmEvents.Contains("gate_pending"),
+            "文件整理：复制到课件库走确认卡");
+        fmEvents.Clear();
+        var fmMkCw = await FmCall("file.mkdir", $"{{\"path\":\"courseware/{fmTag}_mk\"}}");
+        Check(fmMkCw.Ok && fmEvents.Contains("gate_pending"), "文件整理：课件库内 file.mkdir 走确认卡");
+        try { Directory.Delete(Path.Combine(CoursewareStore.Root, fmTag + "_mk"), false); } catch { /* 清理 */ }
+    }
+    finally
+    {
+        try { if (Directory.Exists(fmDir)) Directory.Delete(fmDir, true); } catch { /* 清理失败不影响结论 */ }
+        try { if (Directory.Exists(fmCloneDir)) Directory.Delete(fmCloneDir, true); } catch { /* 清理失败不影响结论 */ }
+        try { if (File.Exists(fmGated)) File.Delete(fmGated); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 定义卡 YAML 往返：框题不混进 stem、多次往返不增长
+{
+    var defYaml = "meta: {title: \"定义测试\", grade: \"七年级\", subject: \"数学\", minutes: 45}\nslides:\n  - title: \"定义页\"\n    type: define\n    cycle: \"探究新知\"\n    minutes: 5\n    boxCaption: \"方法\"\n    stem: \"正数前可以加正号。\"\n";
+    var defLesson = DeckPlan.BuildLessonFromYaml(defYaml, "定义测试")!;
+    var defOut = DeckYaml.Write(defLesson);
+    Check(defOut.Contains("boxCaption: \"方法\"") && defOut.Contains("stem: \"正数前可以加正号。\"") &&
+          !defOut.Contains("stem: \"方法"),
+        "YAML 往返：定义页 boxCaption 写回、stem 不再混入框题");
+    var defAgain = DeckPlan.BuildLessonFromYaml(defOut, "定义测试")!;
+    Check(DeckYaml.Write(defAgain) == defOut, "YAML 往返：定义页多次往返稳定（不会每轮多一行「定义」）");
+    var legacyYaml = defYaml.Replace("stem: \"正数前可以加正号。\"", "stem: \"定义\\n定义\\n正数前可以加正号。\"");
+    var legacyLesson = DeckPlan.BuildLessonFromYaml(legacyYaml, "定义测试")!;
+    var legacyBox = legacyLesson.Cycles[0].Slides[0].Blocks.First(b => b.Type == "box");
+    Check(legacyBox.Items.Count == 1 && legacyBox.Items[0] == "正数前可以加正号。",
+        "定义卡装配：stem 开头重复的「定义」行被清掉");
+}
+
+// 元素级字号 / 字体：YAML 读写往返 + 契约校验 + 单页修改保留
+{
+    var sfYaml = "meta: {title: \"字号测试\", grade: \"七年级\", subject: \"数学\", minutes: 45}\nslides:\n  - title: \"正负数与0\"\n    type: compare\n    cycle: \"探究新知\"\n    minutes: 45\n    stem: \"比较正数、负数与0的大小关系。\"\n    compareScale: 1.35\n    compareFont: \"KaiTi\"\n    compare:\n      - {head: \"正数与0\", mark: \"●\", tone: green, body: \"正数 > 0\"}\n      - {head: \"负数与0\", mark: \"●\", tone: red, body: \"负数 < 0\"}\n    footer: \"正数大于0，0大于负数\"\n    footerScale: 1.2\n    reveals:\n      - {text: \"正数大于0\", scale: 1.3, font: \"SimSun\", color: \"ok\"}\n";
+    var sfLesson = DeckPlan.BuildLessonFromYaml(sfYaml, "字号测试");
+    var sfSlide = sfLesson?.Cycles.SelectMany(c => c.Slides).FirstOrDefault();
+    Check(sfSlide is not null && Math.Abs(sfSlide.CompareScale - 1.35) < 1e-6 && sfSlide.CompareFont == "KaiTi" &&
+          Math.Abs(sfSlide.FooterScale - 1.2) < 1e-6 && sfSlide.Reveal.Count == 1 &&
+          Math.Abs(sfSlide.Reveal[0].Scale - 1.3) < 1e-6 && sfSlide.Reveal[0].Font == "SimSun" && sfSlide.Reveal[0].Color == "ok",
+        "元素字号：YAML 的 compareScale / compareFont / footerScale / reveals 样式落到页上");
+    var sfOut = sfLesson is null ? "" : DeckYaml.Write(sfLesson);
+    var sfBack = DeckPlan.BuildLessonFromYaml(sfOut, "字号测试");
+    var sfBackSlide = sfBack?.Cycles.SelectMany(c => c.Slides).FirstOrDefault();
+    Check(sfOut.Contains("compareScale: 1.35") && sfOut.Contains("compareFont: \"KaiTi\"") &&
+          sfOut.Contains("footerScale: 1.2") && sfOut.Contains("scale: 1.3") && sfOut.Contains("color: \"ok\"") &&
+          sfBackSlide is not null && Math.Abs(sfBackSlide.CompareScale - 1.35) < 1e-6 && sfBackSlide.CompareFont == "KaiTi" &&
+          sfBackSlide.Reveal.Count == 1 && Math.Abs(sfBackSlide.Reveal[0].Scale - 1.3) < 1e-6,
+        "元素字号：DeckYaml 写出并往返保持（模型可读可改）");
+    var sfStructErr = ContractPack.ValidateStructure(sfYaml);
+    Check(sfStructErr.Count == 0, "元素字号：契约 schema 允许字号 / 字体字段" + (sfStructErr.Count > 0 ? "（" + sfStructErr[0] + "）" : ""));
+    // 单页修改：模型只改文字没写字号时，原页的字号 / 字体设置保留
+    var sfEditYaml = "title: \"正负数与0\"\ntype: compare\ncycle: \"探究新知\"\nminutes: 45\nstem: \"比较正数、负数与0的大小关系。\"\ncompare:\n  - {head: \"正数与0\", mark: \"●\", tone: green, body: \"正数 > 0\"}\n  - {head: \"负数与0\", mark: \"●\", tone: red, body: \"负数 < 0\"}\nfooter: \"正数大于0，0大于负数\"\n";
+    var sfEdit = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(sfOut, 1, "", sfEditYaml, out _, out _, out var sfErr);
+    var sfEditLesson = sfEdit is null ? null : DeckPlan.BuildLessonFromYaml(sfEdit, "字号测试");
+    var sfEditSlide = sfEditLesson?.Cycles.SelectMany(c => c.Slides).FirstOrDefault();
+    Check(sfEditSlide is not null && Math.Abs(sfEditSlide.CompareScale - 1.35) < 1e-6 &&
+          sfEditSlide.CompareFont == "KaiTi" && string.IsNullOrEmpty(sfErr),
+        "元素字号：单页修改未写字号时沿用原页设置");
+    var sfCardYaml = "meta: {title: \"卡片字号\", minutes: 45}\nslides:\n  - title: \"卡片\"\n    type: cardgrid\n    cycle: \"探究\"\n    minutes: 45\n    cardGridScale: 1.25\n    cardGridFont: \"Microsoft YaHei\"\n    itemsScale: 1.1\n    cardGrid:\n      - {head: \"甲\", body: \"内容\"}\n      - {head: \"乙\", body: \"内容\"}\n";
+    var sfCardLesson = DeckPlan.BuildLessonFromYaml(sfCardYaml, "卡片字号");
+    var sfCardSlide = sfCardLesson?.Cycles.SelectMany(c => c.Slides).FirstOrDefault();
+    Check(sfCardSlide is not null && Math.Abs(sfCardSlide.CardGridScale - 1.25) < 1e-6 &&
+          sfCardSlide.CardGridFont == "Microsoft YaHei" && Math.Abs(sfCardSlide.ItemsScale - 1.1) < 1e-6,
+        "元素字号：cardGridScale / cardGridFont / itemsScale 同样生效");
+}
+
+// 封面：整课级 meta 字段往返 / deck.page / deck.edit_page / deck.cover / 工具参数剥壳
+{
+    var cvYaml = "meta: {title: \"封面测试\", grade: \"七年级\", subject: \"数学\", minutes: 45, brand: \"Nova 课件\", edition: \"人教版 2024\", lesson_no: \"5.3\", lesson_name: \"不同能效空调的综合费用比较\", period: \"总第 10 课时\", org: \"长沙县一中泉塘 七年级数学组\", cover_variant: \"A\", cover_watermark: \"3000 + 320t = 2600 + 400t\", cover_scales: {brand: 1.1, lesson: 1.2}}\nslides:\n  - title: \"不同能效空调的综合费用比较\"\n    type: cover\n    cycle: \"情境导入\"\n    minutes: 45\n    do: \"看课题，猜一猜今天要解决什么问题。\"\n    core: true\n";
+    var cvLesson = DeckPlan.BuildLessonFromYaml(cvYaml, "封面测试");
+    Check(cvLesson is not null && cvLesson.CoverVariant == "A" && cvLesson.CoverWatermark == "3000 + 320t = 2600 + 400t" &&
+          cvLesson.LessonNo == "5.3" && cvLesson.LessonName == "不同能效空调的综合费用比较" && cvLesson.Period == "总第 10 课时" &&
+          cvLesson.Org == "长沙县一中泉塘 七年级数学组" && cvLesson.Brand == "Nova 课件" && cvLesson.Edition == "人教版 2024" &&
+          cvLesson.CoverScales.TryGetValue("brand", out var cvb) && Math.Abs(cvb - 1.1) < 1e-6 &&
+          cvLesson.CoverScales.TryGetValue("lesson", out var cvl) && Math.Abs(cvl - 1.2) < 1e-6,
+        "封面：meta 的 snake_case 封面字段（版式 / 水印 / 字号 / 各行文字）全部装配");
+    var cvOut = cvLesson is null ? "" : DeckYaml.Write(cvLesson);
+    Check(cvOut.Contains("cover_variant: \"A\"") && cvOut.Contains("cover_watermark: \"3000 + 320t = 2600 + 400t\"") &&
+          cvOut.Contains("cover_scales: {brand: 1.1, lesson: 1.2}") && cvOut.Contains("lesson_no: \"5.3\"") &&
+          cvOut.Contains("lesson_name: \"不同能效空调的综合费用比较\"") && cvOut.Contains("period: \"总第 10 课时\"") &&
+          cvOut.Contains("org: \"长沙县一中泉塘 七年级数学组\""),
+        "封面：DeckYaml.Write 回写全部封面字段（不再丢失 cover_variant / cover_scales 等）");
+    var cvBack = DeckPlan.BuildLessonFromYaml(cvOut, "封面测试");
+    Check(cvBack is not null && DeckYaml.Write(cvBack) == cvOut, "封面：YAML 往返稳定");
+    var cvCamelYaml = "meta: {title: \"驼峰封面\", minutes: 45, lessonNo: \"5.3\", lessonName: \"课题\", coverVariant: \"B\", coverWatermark: \"x\", coverScales: {lesson: 1.3}}\nslides:\n  - title: \"驼峰封面\"\n    type: cover\n    cycle: \"情境导入\"\n    minutes: 45\n";
+    var cvCamel = DeckPlan.BuildLessonFromYaml(cvCamelYaml, "驼峰封面");
+    Check(cvCamel is not null && cvCamel.CoverVariant == "B" && cvCamel.LessonNo == "5.3" && cvCamel.LessonName == "课题" &&
+          cvCamel.CoverWatermark == "x" && cvCamel.CoverScales.TryGetValue("lesson", out var cvc) && Math.Abs(cvc - 1.3) < 1e-6,
+        "封面：契约 camelCase 写法（coverVariant / coverScales / lessonNo）同样生效");
+
+    // deck.page 的 pageYaml 要带封面字段，模型才看得到并回写
+    var cvReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(cvReg);
+    var cvCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = new RegFakeHost { CoursewareTitle = "封面测试" },
+        Session = new AgentSession(),
+        Gate = new AgentGate(_ => { }),
+        Emit = _ => { },
+        Model = new AgentModelConfig(),
+    };
+    var cvPageArgs = System.Text.Json.JsonDocument.Parse("{\"yaml\": " + System.Text.Json.JsonSerializer.Serialize(cvYaml) + ", \"page\": 1}").RootElement;
+    var cvPageRes = cvReg.Find("deck.page")!.Handler(cvCtx, cvPageArgs, CancellationToken.None).GetAwaiter().GetResult();
+    var cvPageYaml = cvPageRes.Data?["pageYaml"]?.GetValue<string>() ?? "";
+    Check(cvPageRes.Ok && cvPageYaml.Contains("cover_variant: \"A\"") && cvPageYaml.Contains("cover_scales:") &&
+          cvPageYaml.Contains("cover_watermark:"),
+        "封面：deck.page 返回的 pageYaml 带封面 meta 字段");
+
+    // deck.edit_page 带 meta 回写：写入的封面字段生效，没写的字段保留
+    var cvEditYaml = "meta: {title: \"封面测试\", minutes: 45, cover_variant: \"B\"}\nslides:\n  - title: \"不同能效空调的综合费用比较\"\n    type: cover\n    cycle: \"情境导入\"\n    minutes: 45\n";
+    var cvEdited = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(cvOut, 1, "", cvEditYaml, out _, out _, out var cvEditErr);
+    var cvEditedLesson = cvEdited is null ? null : DeckPlan.BuildLessonFromYaml(cvEdited, "封面测试");
+    Check(cvEditedLesson is not null && cvEditedLesson.CoverVariant == "B" &&
+          cvEditedLesson.CoverWatermark == "3000 + 320t = 2600 + 400t" &&
+          cvEditedLesson.CoverScales.ContainsKey("brand") && string.IsNullOrEmpty(cvEditErr),
+        "封面：deck.edit_page 的 slideYaml 带 cover_variant 回写，未写字段（水印 / 字号）保留");
+    var cvEditCamelYaml = "meta: {title: \"封面测试\", coverVariant: \"A\", lessonNo: \"5.4\"}\nslides:\n  - title: \"不同能效空调的综合费用比较\"\n    type: cover\n    cycle: \"情境导入\"\n    minutes: 45\n";
+    var cvEditedCamel = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(cvOut, 1, "", cvEditCamelYaml, out _, out _, out _);
+    var cvEditedCamelLesson = cvEditedCamel is null ? null : DeckPlan.BuildLessonFromYaml(cvEditedCamel, "封面测试");
+    Check(cvEditedCamelLesson is not null && cvEditedCamelLesson.CoverVariant == "A" && cvEditedCamelLesson.LessonNo == "5.4" &&
+          cvEditedCamelLesson.CoverWatermark == "3000 + 320t = 2600 + 400t",
+        "封面：deck.edit_page 的 slideYaml 用 camelCase 写封面字段同样回写");
+    var cvEditPlain = "title: \"不同能效空调的综合费用比较\"\ntype: cover\ncycle: \"情境导入\"\nminutes: 45\n";
+    var cvEdited2 = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(cvOut, 1, "", cvEditPlain, out _, out _, out _);
+    var cvEdited2Lesson = cvEdited2 is null ? null : DeckPlan.BuildLessonFromYaml(cvEdited2, "封面测试");
+    Check(cvEdited2Lesson is not null && cvEdited2Lesson.CoverVariant == "A" &&
+          cvEdited2Lesson.CoverWatermark == "3000 + 320t = 2600 + 400t",
+        "封面：deck.edit_page 不带 meta 时原封面完整保留");
+    var cvOnlyScales = "meta: {title: \"封面测试\", cover_scales: {brand: 1.4}}\nslides:\n  - title: \"不同能效空调的综合费用比较\"\n    type: cover\n    cycle: \"情境导入\"\n    minutes: 45\n";
+    var cvEdited3 = Nova.Browser.Agent.Tools.DeckTools.ApplySlideEdit(cvOut, 1, "", cvOnlyScales, out _, out _, out _);
+    var cvEdited3Lesson = cvEdited3 is null ? null : DeckPlan.BuildLessonFromYaml(cvEdited3, "封面测试");
+    Check(cvEdited3Lesson is not null && cvEdited3Lesson.CoverScales.TryGetValue("brand", out var cv3b) && Math.Abs(cv3b - 1.4) < 1e-6 &&
+          cvEdited3Lesson.Brand == "Nova 课件" && cvEdited3Lesson.Edition == "人教版 2024" &&
+          cvEdited3Lesson.Period == "总第 10 课时" && cvEdited3Lesson.Org == "长沙县一中泉塘 七年级数学组",
+        "封面：meta 只改 cover_scales 时，cover_scales 里的 brand 子键不会误清封面各行文字");
+
+    // deck.cover：一步改封面（variant B / 水印 / 字号）
+    Check(cvReg.Find("deck.cover") is not null, "封面：deck.cover 工具已注册");
+    var cvHost = new RegFakeHost { CoursewareTitle = "封面测试", CurrentYaml = cvYaml, CoursewarePath = "D:\\x\\cover-test.html" };
+    var cvCoverCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = cvHost, Session = new AgentSession(), Gate = new AgentGate(_ => { }), Emit = _ => { }, Model = new AgentModelConfig(),
+    };
+    var cvCoverArgs = System.Text.Json.JsonDocument.Parse("{\"variant\": \"B\", \"scales\": {\"lesson\": 1.15, \"brand\": 9}}").RootElement;
+    var cvCoverRes = cvReg.Find("deck.cover")!.Handler(cvCoverCtx, cvCoverArgs, CancellationToken.None).GetAwaiter().GetResult();
+    var cvApplied = DeckPlan.BuildLessonFromYaml(cvHost.AppliedYaml, "封面测试");
+    Check(cvCoverRes.Ok && cvApplied is not null && cvApplied.CoverVariant == "B" &&
+          cvApplied.CoverWatermark == "3000 + 320t = 2600 + 400t" &&
+          cvApplied.CoverScales.TryGetValue("lesson", out var cvNewL) && Math.Abs(cvNewL - 1.15) < 1e-6 &&
+          cvApplied.CoverScales.TryGetValue("brand", out var cvNewB) && Math.Abs(cvNewB - 2.5) < 1e-6,
+        "封面：deck.cover 改版式 B + 字号（钳制 2.5），水印等未传字段保留" + (cvCoverRes.Ok ? "" : "（" + cvCoverRes.Summary + "）"));
+    var cvBadArgs = System.Text.Json.JsonDocument.Parse("{\"variant\": \"C\"}").RootElement;
+    var cvBadRes = cvReg.Find("deck.cover")!.Handler(cvCoverCtx, cvBadArgs, CancellationToken.None).GetAwaiter().GetResult();
+    Check(!cvBadRes.Ok, "封面：deck.cover variant 非法值报错");
+
+    // 工具参数被模型多包一层 {"arguments": …} 时自动剥壳
+    var cvWrapObj = AgentToolCall.NormalizeArguments("{\"arguments\":{\"page\":3,\"pageTitle\":\"封面\"}}");
+    var cvWrapStr = AgentToolCall.NormalizeArguments("{\"arguments\":\"{\\\"query\\\":\\\"coverScales\\\"}\"}");
+    Check(cvWrapObj == "{\"page\":3,\"pageTitle\":\"封面\"}" &&
+          cvWrapStr == "{\"query\":\"coverScales\"}" &&
+          AgentToolCall.NormalizeArguments("{\"page\":2}") == "{\"page\":2}" &&
+          AgentToolCall.NormalizeArguments("") == "{}",
+        "工具参数：自动剥掉多余的 {\"arguments\": …} 外壳");
+}
+
+// 产物过滤：只展示关键产物（课件 / 讲评 / 讲题），渲染截图与教材裁图等中间产物不展示
+{
+    Check(AgentLoop.IsKeyArtifact("deck") && AgentLoop.IsKeyArtifact("review") && AgentLoop.IsKeyArtifact("lecture") &&
+          !AgentLoop.IsKeyArtifact("image") && !AgentLoop.IsKeyArtifact("") && !AgentLoop.IsKeyArtifact(null),
+        "产物：只有课件 / 讲评 / 讲题算关键产物，截图类中间产物过滤掉");
+}
+
+// 助手侧栏宽度预设（一体机触屏不用拖分隔条）
+{
+    Check(Nova.Browser.Controls.AgentPanelLayout.ResolveWidth("narrow", 1920) == 360 &&
+          Nova.Browser.Controls.AgentPanelLayout.ResolveWidth("normal", 1920) == 460 &&
+          Nova.Browser.Controls.AgentPanelLayout.ResolveWidth("wide", 1920) == 640 &&
+          Nova.Browser.Controls.AgentPanelLayout.ResolveWidth("half", 1920) == 960 &&
+          Nova.Browser.Controls.AgentPanelLayout.ResolveWidth("collapse", 1920) == 0 &&
+          Nova.Browser.Controls.AgentPanelLayout.ResolveWidth("unknown", 1920) == 0,
+        "助手宽度：窄 / 标准 / 宽 / 半屏 预设换算正确");
+    Check(Nova.Browser.Controls.AgentPanelLayout.ClampWidth(2000, 1280) == 860 &&
+          Nova.Browser.Controls.AgentPanelLayout.ClampWidth(180, 1280) == 300 &&
+          Nova.Browser.Controls.AgentPanelLayout.ClampWidth(500, 1920) == 500,
+        "助手宽度：宽度限制在 300 与「窗口宽 - 420」之间");
+    var prevPanelW = AgentUiPrefs.GetPanelWidth("__reg_test__", 0);
+    AgentUiPrefs.SetPanelWidth("__reg_test__", 512);
+    Check(AgentUiPrefs.GetPanelWidth("__reg_test__", 380) == 512, "助手宽度：各窗口宽度落盘并可恢复");
+    AgentUiPrefs.SetPanelWidth("__reg_test__", prevPanelW > 0 ? prevPanelW : 380);
+}
+
+// 原生 tools 工具名编码：OpenAI 兼容接口的 function.name 不允许 '.'（DeepSeek 会 400 被迫降级文本协议）
+{
+    Check(AgentLlmClient.EncodeToolName("deck.edit_page") == "deck__edit_page" &&
+          AgentLlmClient.DecodeToolName("deck__edit_page") == "deck.edit_page" &&
+          AgentLlmClient.DecodeToolName("aid__render_matrix") == "aid.render_matrix" &&
+          AgentLlmClient.DecodeToolName("sleep") == "sleep" &&
+          AgentLlmClient.DecodeToolName("deck.edit_page") == "deck.edit_page",
+        "原生工具名：点号编码为 __ 下发、响应 / 历史还原");
+    var encReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(encReg);
+    var encBad = encReg.Definitions().OfType<JsonObject>()
+        .Select(d => d["function"]?["name"]?.GetValue<string>() ?? "")
+        .Where(n => n.Length == 0 || !System.Text.RegularExpressions.Regex.IsMatch(n, "^[A-Za-z0-9_-]+$"))
+        .ToList();
+    Check(encBad.Count == 0,
+        "原生工具名：下发 definitions 全部符合 [A-Za-z0-9_-]（DeepSeek 等严格校验不再 400）" + (encBad.Count > 0 ? "（" + encBad[0] + "）" : ""));
+}
+
+// 工具参数剥壳覆盖 XML / DSML 单参数 arguments 包裹（DeepSeek 等模型偶发）
+{
+    var xmlWrap = AgentLoop.ParseTextToolCalls(
+        "<tool_call><function=deck.edit_page><parameter=arguments>{\"page\":3,\"slideYaml\":\"title: x\"}</parameter></function></tool_call>");
+    Check(xmlWrap.Calls.Count == 1 && xmlWrap.Calls[0].Arguments.Contains("\"page\":3") && !xmlWrap.Calls[0].Arguments.Contains("\"arguments\""),
+        "工具参数：XML 单参数 arguments 包裹被剥掉");
+    var dsmlWrap = AgentLoop.ParseTextToolCalls(
+        "<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"deck.edit_page\">\n" +
+        "<｜｜DSML｜｜ parameter name=\"arguments\" string=\"false\">{\"page\":3,\"slideYaml\":\"title: x\"}</｜｜DSML｜｜ parameter>\n" +
+        "</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>");
+    Check(dsmlWrap.Calls.Count == 1 && dsmlWrap.Calls[0].Arguments.Contains("\"page\":3") && !dsmlWrap.Calls[0].Arguments.Contains("\"arguments\""),
+        "工具参数：DSML 单参数 arguments 包裹被剥掉");
+}
+
+// 单页修改：原课件本来就有的 Check 质量提示不挡住本次无辜修改（只拦新引入的错误）
+{
+    var epYaml = "meta: {title: \"校验测试\", grade: \"七年级\", subject: \"数学\", minutes: 30}\n" +
+                 "slides:\n" +
+                 "  - title: \"封面\"\n    type: cover\n    cycle: \"导入\"\n    minutes: 2\n    do: \"看课题，猜一猜今天要解决什么问题。\"\n    core: true\n" +
+                 "  - title: \"定义误用页\"\n    type: define\n    cycle: \"导入\"\n    minutes: 10\n    do: \"读一读，说一说\"\n    stem: \"什么是一次方程？\"\n    reveals:\n      - \"只含有一个未知数，并且未知数的次数都是 1 的方程叫做一元一次方程。\"\n" +
+                 "  - title: \"表格页\"\n    type: practice\n    cycle: \"练习\"\n    minutes: 18\n    do: \"填表\"\n    stem: \"把表格填完整，并说说你的理由。\"\n    tableScale: 1.1\n    table:\n      head:\n        - [\"概念\", \"说明\"]\n      rows:\n        - [\"进价\", \"买进花的钱\"]\n";
+    var epHost = new RegFakeHost { CoursewareTitle = "校验测试", CurrentYaml = epYaml, CoursewarePath = "D:\\x\\edit-test.html" };
+    var epCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = epHost, Session = new AgentSession(), Gate = new AgentGate(_ => { }), Emit = _ => { }, Model = new AgentModelConfig(),
+    };
+    var epReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(epReg);
+    var epEdit = "title: \"表格页\"\ntype: practice\ncycle: \"练习\"\nminutes: 18\ndo: \"填表\"\nstem: \"把表格填完整，并说说你的理由。\"\ntableScale: 0.95\ntable:\n  head:\n    - [\"概念\", \"说明\"]\n  rows:\n    - [\"进价\", \"买进花的钱\"]\n";
+    var epArgs = System.Text.Json.JsonDocument.Parse("{\"page\": 3, \"slideYaml\": " + System.Text.Json.JsonSerializer.Serialize(epEdit) + "}").RootElement;
+    var epRes = epReg.Find("deck.edit_page")!.Handler(epCtx, epArgs, CancellationToken.None).GetAwaiter().GetResult();
+    Check(epRes.Ok && epHost.AppliedYaml.Contains("tableScale: 0.95"),
+        "单页修改：原课件已有的定义卡提示不挡住改表格字号" + (epRes.Ok ? "" : "（" + epRes.Summary + "）"));
+    var epBad = epEdit.Replace("title: \"表格页\"", "title: \"封面\"");
+    var epBadArgs = System.Text.Json.JsonDocument.Parse("{\"page\": 3, \"slideYaml\": " + System.Text.Json.JsonSerializer.Serialize(epBad) + "}").RootElement;
+    var epBadRes = epReg.Find("deck.edit_page")!.Handler(epCtx, epBadArgs, CancellationToken.None).GetAwaiter().GetResult();
+    Check(!epBadRes.Ok, "单页修改：本次新引入的问题（标题重复）仍然拦住保存" + (epBadRes.Ok ? "" : ""));
+}
+
+// 记住老师选择的模型：跨窗口 / 重启沿用；端点被删掉时回退默认本地模型
+{
+    var mp = AgentUiPrefs.Load();
+    var savedBase = mp.SelectedModelBaseUrl;
+    var savedId = mp.SelectedModelId;
+    var savedLabel = mp.SelectedModelLabel;
+    try
+    {
+        var localBase = (AppSettings.LlmBaseUrl ?? "").Trim().TrimEnd('/');
+        var cloudBase = "https://api.example.test/v1";
+        var cloudEp = new LlmEndpoint { Name = "Test Cloud", BaseUrl = cloudBase, Model = "test-cloud-model" };
+        AppSettings.LlmEndpoints.Add(cloudEp);
+        try
+        {
+            mp.SelectedModelBaseUrl = cloudBase;
+            mp.SelectedModelId = "deepseek-chat";
+            mp.SelectedModelLabel = "DeepSeek V4";
+            AgentUiPrefs.Save();
+            var mpCloud = AgentModelConfig.FromSettings();
+            Check(mpCloud.BaseUrl == cloudBase && mpCloud.Model == "deepseek-chat" && mpCloud.Label == "DeepSeek V4",
+                "模型记忆：选中的云端模型重启后直接沿用");
+        }
+        finally
+        {
+            AppSettings.LlmEndpoints.Remove(cloudEp);
+        }
+        mp.SelectedModelBaseUrl = localBase;
+        mp.SelectedModelId = "custom-local-model";
+        mp.SelectedModelLabel = "本地定制";
+        AgentUiPrefs.Save();
+        var mpLocal = AgentModelConfig.FromSettings();
+        Check(mpLocal.BaseUrl == localBase && mpLocal.Model == "custom-local-model" && mpLocal.Label == "本地定制",
+            "模型记忆：选中的本地模型重启后直接沿用");
+        mp.SelectedModelBaseUrl = "https://removed.invalid/v1";
+        mp.SelectedModelId = "gone";
+        mp.SelectedModelLabel = "已删除端点";
+        AgentUiPrefs.Save();
+        var mpFallback = AgentModelConfig.FromSettings();
+        Check(mpFallback.BaseUrl == localBase && mpFallback.Model == (AppSettings.LlmModel ?? "").Trim(),
+            "模型记忆：选中的端点被删掉时回退默认本地模型");
+    }
+    finally
+    {
+        mp.SelectedModelBaseUrl = savedBase;
+        mp.SelectedModelId = savedId;
+        mp.SelectedModelLabel = savedLabel;
+        AgentUiPrefs.Save();
+    }
+}
+
+// 教材索引：章名 / 完整课题匹配
+{
+    Check(TextbookIndex.ChapterMatches("第1章 有理数", "第1章") &&
+          TextbookIndex.ChapterMatches("第1章 有理数", "有理数") &&
+          !TextbookIndex.ChapterMatches("第1章 有理数", "第2章"),
+        "教材索引：章名 / 章号匹配");
+    Check(TextbookIndex.MatchScore("第1章 第1课时 1.1 正数和负数", "1.1", "1.1 正数和负数", "七年级数学", "七年级", "数学") > 0,
+        "教材索引：完整课题能匹配到对应小节");
+    Check(TextbookIndex.MatchScore("第1章 有理数", "1.1", "1.1 正数和负数", "七年级数学", "七年级", "数学") == 0,
+        "教材索引：只传章名不会误配到具体节");
+    Check(TextbookIndex.MatchScore("26.1 二次函数的概念", "26.1", "26.1 二次函数的概念", "九年级数学上册", "九年级", "数学") >
+          TextbookIndex.MatchScore("26.1 二次函数的概念", "26.1", "26.1 反比例函数", "九年级数学下册", "九年级", "数学"),
+        "教材索引：同章号不同节名（九上二次函数 vs 旧九下反比例函数）按节名区分");
+    Check(TextbookIndex.TextbookPreference("人教版（2024）", "人教版（2024）") > 0 &&
+          TextbookIndex.TextbookPreference("人教版（2024）", "人教版") < 0 &&
+          TextbookIndex.TextbookPreference("人教版", "人教版（2024）") < 0 &&
+          TextbookIndex.TextbookPreference("", "人教版（2024）") == 0,
+        "教材索引：新旧教材版本（人教版 vs 人教版（2024））匹配加权 / 错位降权");
+}
+
+// 审批策略（对标 Trae 的四种模式）
+{
+    var apPrefs = AgentUiPrefs.Load();
+    var apSaved = (apPrefs.ApprovalMode, apPrefs.AskDelete, apPrefs.AskConflict, apPrefs.AskCloud, apPrefs.AskRawFile, apPrefs.AskRename, apPrefs.Concurrency);
+    try
+    {
+        apPrefs.ApprovalMode = AgentApproval.Manual;
+        Check(AgentApproval.ShouldAsk("courseware.rename") && AgentApproval.ShouldAsk("deck.apply.delete") && AgentApproval.ShouldAsk("cloud.model"),
+            "审批策略：手动审批所有受控操作都询问");
+        apPrefs.ApprovalMode = AgentApproval.Auto;
+        Check(!AgentApproval.ShouldAsk("courseware.rename") && AgentApproval.ShouldAsk("deck.apply.delete") &&
+              AgentApproval.ShouldAsk("cloud.model") && AgentApproval.ShouldAsk("file.write") &&
+              AgentApproval.ShouldAsk("deck.conflict") && AgentApproval.ShouldAsk("file.delete"),
+            "审批策略：自动审批只问删除 / 覆盖 / 上云 / 直接写课件文件，重命名自动放行");
+        apPrefs.ApprovalMode = AgentApproval.Full;
+        Check(!AgentApproval.ShouldAsk("deck.apply.delete") && !AgentApproval.ShouldAsk("cloud.model") && !AgentApproval.ShouldAsk("file.write"),
+            "审批策略：完全访问全部自动放行");
+        apPrefs.ApprovalMode = AgentApproval.Custom;
+        apPrefs.AskDelete = false;
+        apPrefs.AskConflict = true;
+        Check(!AgentApproval.ShouldAsk("deck.apply.delete") && AgentApproval.ShouldAsk("deck.conflict"),
+            "审批策略：自定义按勾选规则决定");
+        apPrefs.Concurrency = 99;
+        Check(AgentApproval.Concurrency == 12, "审批策略：并发数上限钳制到 12");
+    }
+    finally
+    {
+        apPrefs.ApprovalMode = apSaved.ApprovalMode;
+        apPrefs.AskDelete = apSaved.AskDelete;
+        apPrefs.AskConflict = apSaved.AskConflict;
+        apPrefs.AskCloud = apSaved.AskCloud;
+        apPrefs.AskRawFile = apSaved.AskRawFile;
+        apPrefs.AskRename = apSaved.AskRename;
+        apPrefs.Concurrency = apSaved.Concurrency;
+        AgentUiPrefs.Save();
+    }
+}
+
+// 重命名：整课课件原地改名（保留整课-前缀、不留旧文件、当前目标切换到新路径）
+{
+    var rnDir = Path.Combine(CoursewareStore.Root, "__reg_rename__");
+    Directory.CreateDirectory(rnDir);
+    var rnOld = Path.Combine(rnDir, "整课-回归旧名.html");
+    var rnOldSide = Path.ChangeExtension(rnOld, ".json");
+    try
+    {
+        File.WriteAllText(rnOld, "<html><head><title>回归旧名</title></head><body>reg</body></html>");
+        File.WriteAllText(rnOldSide, "{\"title\":\"回归旧名\",\"kind\":\"whole\",\"grade\":\"七年级\",\"subject\":\"数学\"}");
+        AgentGate? rnGate = null;
+        rnGate = new AgentGate(ev =>
+        {
+            if (ev["type"]?.GetValue<string>() == "gate_pending")
+                rnGate!.Resolve(ev["permitId"]!.GetValue<string>(), "allow");
+        });
+        var rnHost = new RegFakeHost { CoursewarePath = rnOld, CoursewareTitle = "回归旧名" };
+        var rnCtx = new Nova.Browser.Agent.AgentToolContext
+        {
+            Host = rnHost,
+            Session = new AgentSession(),
+            Gate = rnGate,
+            Emit = _ => { },
+            Model = new AgentModelConfig(),
+        };
+        var rnReg = new ToolRegistry();
+        Nova.Browser.Agent.Tools.DeckTools.Register(rnReg);
+        var rnArgs = System.Text.Json.JsonDocument.Parse($"{{\"path\":\"{rnOld.Replace("\\", "\\\\")}\",\"newTitle\":\"回归新名\"}}").RootElement;
+        var rnRes = await rnReg.Find("courseware.rename")!.Handler(rnCtx, rnArgs, CancellationToken.None);
+        var rnNew = Path.Combine(rnDir, "整课-回归新名.html");
+        var rnNewSide = Path.ChangeExtension(rnNew, ".json");
+        Check(rnRes.Ok && rnNewSide is not null && File.Exists(rnNew) && !File.Exists(rnOld) && !File.Exists(rnOldSide),
+            "重命名：整课课件原地改名保留「整课-」前缀，旧文件与旧 sidecar 不留");
+        var rnSideText = File.Exists(rnNewSide) ? File.ReadAllText(rnNewSide) : "";
+        Check(rnSideText.Contains("\"title\": \"回归新名\"", StringComparison.Ordinal) ||
+              rnSideText.Contains("\"title\":\"回归新名\"", StringComparison.Ordinal),
+            "重命名：sidecar 标题同步更新");
+        Check(rnHost.Opened.Any(x => string.Equals(x, rnNew, StringComparison.OrdinalIgnoreCase)),
+            "重命名：当前课件的修改目标自动切到新路径");
+    }
+    finally
+    {
+        try { Directory.Delete(rnDir, true); } catch { /* 清理失败不影响结论 */ }
+    }
+}
+
+// 任务清单（task.set）：建清单 / 更新状态 / 清空 / 系统提示常驻块 / task_update 事件
+{
+    var tkReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(tkReg);
+    Check(tkReg.Find("task.set") is not null, "工具注册：task.set 任务清单已注册");
+    var tkSession = new AgentSession();
+    var tkEmits = new List<JsonObject>();
+    var tkCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = new RegFakeHost(),
+        Session = tkSession,
+        Gate = new AgentGate(_ => { }),
+        Emit = ev => tkEmits.Add(ev),
+        Model = new AgentModelConfig(),
+    };
+    var tkTool = tkReg.Find("task.set")!;
+    var tkArgs1 = System.Text.Json.JsonDocument.Parse("{\"items\":[{\"title\":\"1.2.1 有理数的概念\"},{\"title\":\"1.2.2 数轴\",\"status\":\"doing\"}]}").RootElement;
+    var tkRes1 = tkTool.Handler(tkCtx, tkArgs1, CancellationToken.None).GetAwaiter().GetResult();
+    Check(tkRes1.Ok && tkSession.Tasks.Count == 2 && tkSession.Tasks[0].Status == "todo" && tkSession.Tasks[1].Status == "doing" &&
+          tkEmits.Any(e => e["type"]?.GetValue<string>() == "task_update" && (e["tasks"] as JsonArray)?.Count == 2),
+        "任务清单：task.set 建立清单并发出 task_update");
+    var tkBlock = AgentLoop.TaskPromptBlock(tkSession);
+    Check(tkBlock.Contains("- [ ] 1.2.1 有理数的概念") && tkBlock.Contains("已完成 0/2"),
+        "任务清单：未完成时注入系统提示常驻块");
+    var tkArgs2 = System.Text.Json.JsonDocument.Parse("{\"items\":[{\"title\":\"1.2.1 有理数的概念\",\"status\":\"done\",\"note\":\"已保存\"},{\"title\":\"1.2.2 数轴\",\"status\":\"doing\"}]}").RootElement;
+    var tkRes2 = tkTool.Handler(tkCtx, tkArgs2, CancellationToken.None).GetAwaiter().GetResult();
+    Check(tkRes2.Ok && tkSession.Tasks[0].Status == "done" && tkSession.Tasks[0].Note == "已保存" &&
+          (tkRes2.Data?["done"]?.GetValue<int>() ?? -1) == 1 &&
+          (tkRes2.Data?["next"]?.GetValue<string>() ?? "") == "1.2.2 数轴",
+        "任务清单：更新状态后返回完成数与下一项");
+    var tkArgs3 = System.Text.Json.JsonDocument.Parse("{\"items\":[{\"title\":\"1.2.1 有理数的概念\",\"status\":\"finished\"},{\"title\":\"1.2.2 数轴\",\"status\":\"done\"}]}").RootElement;
+    var tkRes3 = tkTool.Handler(tkCtx, tkArgs3, CancellationToken.None).GetAwaiter().GetResult();
+    Check(tkRes3.Ok && tkSession.Tasks.All(t => t.Status == "done") && AgentLoop.TaskPromptBlock(tkSession).Length == 0,
+        "任务清单：全部完成后（含 finished 别名）不再注入提醒");
+    var tkArgs4 = System.Text.Json.JsonDocument.Parse("{\"items\":[]}").RootElement;
+    var tkRes4 = tkTool.Handler(tkCtx, tkArgs4, CancellationToken.None).GetAwaiter().GetResult();
+    Check(tkRes4.Ok && tkSession.Tasks.Count == 0, "任务清单：传空数组清空清单");
+}
+
+// 上下文管理：不按条数/字数裁剪 + 80% 自动压缩 + 摘要拼接
+{
+    Check(AgentContextBudget.DefaultMaxTokens >= 1000000, "ContextBudget：默认窗口 1M（不人为卡小窗口）");
+    Check(!AgentContextBudget.ShouldCompress(799_000, 1_000_000) && AgentContextBudget.ShouldCompress(800_000, 1_000_000),
+        "ContextBudget：达到窗口 80% 触发自动压缩");
+    var basHealth = "{\"success\":true,\"data\":{\"message\":\"{\\\"status\\\":\\\"ok\\\",\\\"max_context\\\":921600,\\\"service\\\":\\\"basalt\\\"}\"}}";
+    Check(AgentContextBudget.ParseService(basHealth) == "basalt" &&
+          AgentContextBudget.ParseMaxContext(basHealth) == 921600 &&
+          AgentContextBudget.ClampForService(921600, AgentContextBudget.ParseService(basHealth)) == AgentContextBudget.BasaltSafeMaxTokens &&
+          AgentContextBudget.ClampForService(921600, "vllm") == 921600,
+        "ContextBudget：本地 Basalt 按实际可用预算（120k）钳制，其他引擎按配置窗口");
+    var apiModelsRaw = "{\"success\":true,\"data\":{\"ok\":true,\"payload\":{\"object\":\"list\",\"data\":[{\"id\":\"qwen4-35b-a3b\",\"owned_by\":\"sglang\",\"max_model_len\":524288}]}}}";
+    var cat = AgentContextBudget.ParseModelCatalog(apiModelsRaw);
+    var oaiModelsRaw = "{\"object\":\"list\",\"data\":[{\"id\":\"qwen4-35b-a3b\",\"aliases\":[\"qwen4-35b-a3b\",\"Qwen4 35B A3B NVFP4 (SGLang )\",\"qwen4-256k\"]}]}";
+    var cat2 = AgentContextBudget.ParseModelCatalog(oaiModelsRaw);
+    Check(cat.Count == 1 && cat[0].Id == "qwen4-35b-a3b" && cat[0].MaxContext == 524288 && cat[0].Service == "sglang" &&
+          cat2.Count == 1 && cat2[0].DisplayName == "Qwen4 35B A3B NVFP4 (SGLang)",
+        "ContextBudget：解析 /api/models（max_model_len=512K）与 /v1/models 别名显示名");
+    var mBase = "http://test.local/v1";
+    const string mModel = "ctx-model";
+    AgentContextBudget.SetManualLimit(mBase, mModel, 524288);
+    Check(AgentContextBudget.ManualLimit(mBase, mModel) == 524288 &&
+          AgentContextBudget.CachedMaxTokens(mBase, mModel) == 524288 &&
+          AgentContextBudget.PeekResolution(mBase, mModel).Manual,
+        "ContextBudget：手动设置的上下文长度优先于自动探测");
+    AgentContextBudget.SetManualLimit(mBase, mModel, 0);
+    Check(AgentContextBudget.ManualLimit(mBase, mModel) == 0,
+        "ContextBudget：手动上下文清零后恢复自动探测");
+
+    // 60 条消息 / 超过 3.2 万字都不再被裁剪
+    var cmSession = new AgentSession();
+    for (var i = 0; i < 60; i++)
+    {
+        cmSession.Messages.Add(new AgentMessage { Role = i % 2 == 0 ? "user" : "assistant", Content = new string('字', 800) + i });
+    }
+    var cmDecl = AgentLoop.BuildModelMessages("SYS", cmSession);
+    Check(cmDecl.Count == 61, "上下文：不再按 40 条 / 3.2 万字裁剪，所有消息都发给模型");
+
+    cmSession.ContextSummary = "之前已完成 1.2.1 并保存。";
+    cmSession.ContextCompactedCount = 10;
+    var cmDecl2 = AgentLoop.BuildModelMessages("SYS", cmSession);
+    Check(cmDecl2.Count == 52 &&
+          cmDecl2[1].Role == "system" && cmDecl2[1].Content.Contains("之前已完成 1.2.1") &&
+          !cmDecl2.Any(m => m.Content == new string('字', 800) + "0"),
+        "上下文：摘要 + 未压缩消息拼接，已压缩消息不再发给模型");
+
+    // 切点对齐到 user / assistant，不把 tool 结果与其调用拆散，且至少保留 4 条原文
+    var pcSession = new AgentSession();
+    pcSession.Messages.Add(new AgentMessage { Role = "user", Content = "任务：补齐 1.2.1～1.2.5" });
+    for (var i = 0; i < 20; i++)
+    {
+        pcSession.Messages.Add(new AgentMessage
+        {
+            Role = "assistant", Content = "",
+            ToolCalls = [new AgentToolCall { Id = "c" + i, Name = "deck.read", Arguments = "{}" }],
+        });
+        pcSession.Messages.Add(new AgentMessage { Role = "tool", Name = "deck.read", ToolCallId = "c" + i, Content = new string('结', 600) });
+    }
+    var cut = AgentContextCompressor.PickCutIndex(pcSession, 1000);
+    Check(cut > 0 && cut < pcSession.Messages.Count &&
+          (pcSession.Messages[cut].Role == "user" || pcSession.Messages[cut].Role == "assistant") &&
+          pcSession.Messages.Skip(cut).Count(m => !m.Hidden) >= 4,
+        "上下文压缩：切点对齐到 user/assistant，保留最近至少 4 条原文");
+
+    var cpEmits = new List<JsonObject>();
+    var cpOutcome = await AgentContextCompressor.CompressAsync(pcSession, new AgentModelConfig(), 1000,
+        ev => cpEmits.Add(ev), CancellationToken.None,
+        (msgs, _) => Task.FromResult(new AgentLlmClient.Result
+        {
+            Text = "摘要：老师要求补齐 1.2.1～1.2.5；已调用 deck.read 若干次；下一步继续读取教材。",
+        }));
+    Check(cpOutcome.Compressed && cpOutcome.Removed == cut && pcSession.ContextCompactedCount == cut &&
+          pcSession.ContextSummary.Contains("补齐 1.2.1～1.2.5") &&
+          cpEmits.Any(e => e["type"]?.GetValue<string>() == "context_compressed"),
+        "上下文压缩：调用模型生成摘要并写回会话、发出 context_compressed");
+    var cpBuilt = AgentLoop.BuildModelMessages("SYS", pcSession);
+    Check(cpBuilt.Any(m => m.Role == "system" && m.Content.Contains("之前对话的压缩摘要")) &&
+          cpBuilt.Any(m => m.Content == "任务：补齐 1.2.1～1.2.5") == false &&
+          cpBuilt.Any(m => m.Role == "tool"),
+        "上下文压缩：压缩后请求里带摘要、不再带旧消息，剩余消息结构完整");
+
+    // 摘要模型失败时退化为确定性摘录，不卡死任务
+    var fbSession = new AgentSession();
+    fbSession.Messages.Add(new AgentMessage { Role = "user", Content = "把第1章补齐" });
+    for (var i = 0; i < 8; i++)
+    {
+        fbSession.Messages.Add(new AgentMessage
+        {
+            Role = "assistant", Content = "",
+            ToolCalls = [new AgentToolCall { Id = "f" + i, Name = "deck.read", Arguments = "{}" }],
+        });
+        fbSession.Messages.Add(new AgentMessage { Role = "tool", Name = "deck.read", ToolCallId = "f" + i, Content = new string('结', 600) });
+    }
+    var fbOutcome = await AgentContextCompressor.CompressAsync(fbSession, new AgentModelConfig(), 1000, null,
+        CancellationToken.None, (_, _) => Task.FromResult(new AgentLlmClient.Result { Error = "模型不可用" }));
+    Check(fbOutcome.Compressed && fbSession.ContextSummary.Contains("自动摘要请求失败") &&
+          fbSession.ContextSummary.Contains("把第1章补齐"),
+        "上下文压缩：摘要模型失败时退化为确定性摘录，不卡死任务");
+    Check(AgentContextCompressor.IsOverflowError("HTTP 400：This model's maximum context length is 32768 tokens") &&
+          AgentContextCompressor.IsOverflowError("prompt is too long") &&
+          AgentContextCompressor.IsOverflowError("模型返回错误：{\"type\":\"server_error\",\"message\":\"mistral5: no room on the card for the prompt path (96 MiB short)\"}") &&
+          !AgentContextCompressor.IsOverflowError("HTTP 500：internal error"),
+        "上下文压缩：识别上下文超限 / 显存不足错误");
+
+    // 系统提示必须与动态上下文解耦：课件 / 选中页 / 任务清单变化不能改写系统提示（否则 KV 前缀缓存整段失效）
+    var psReg = new ToolRegistry();
+    Nova.Browser.Agent.Tools.DeckTools.Register(psReg);
+    var psGate = new AgentGate(_ => { });
+    var psLoop = new AgentLoop(psReg, psGate, new AgentSessionStore(), () => new AgentModelConfig());
+    var psSession = new AgentSession();
+    var psHostA = new RegFakeHost { CoursewareTitle = "课件甲", CoursewarePath = "D:\\x\\a.html", SelectedPage = "第 1 页" };
+    var psHostB = new RegFakeHost { CoursewareTitle = "课件乙", CoursewarePath = "D:\\x\\b.html", SelectedPage = "第 9 页" };
+    var psCtxA = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = psHostA, Session = psSession, Gate = psGate, Emit = _ => { }, Model = new AgentModelConfig(),
+    };
+    var psSysA = psLoop.BuildSystemPrompt(psCtxA, true);
+    var psDynA = AgentLoop.BuildDynamicContextBlock(psCtxA);
+    psSession.Tasks.Add(new AgentTaskItem { Title = "1.2.1 有理数的概念", Status = "todo" });
+    var psCtxB = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = psHostB, Session = psSession, Gate = psGate, Emit = _ => { }, Model = new AgentModelConfig(),
+    };
+    var psSysB = psLoop.BuildSystemPrompt(psCtxB, true);
+    var psDynB = AgentLoop.BuildDynamicContextBlock(psCtxB);
+    Check(psSysA == psSysB && !psSysA.Contains("课件甲") && !psSysA.Contains("1.2.1 有理数的概念"),
+        "上下文缓存：系统提示不含课件 / 选中页 / 任务清单等动态信息（保持稳定，利于 KV 前缀缓存）");
+    Check(psDynA.Contains("课件甲") && psDynB.Contains("课件乙") &&
+          psDynB.Contains("1.2.1 有理数的概念") && psDynB.Contains("当前选中的页：第 9 页"),
+        "上下文缓存：动态上下文块放在消息末尾，实时反映课件与任务清单");
+
+    // 全局侧栏也能自主产出课件：提示词不再禁止操作课件，而是要求直接调用工具完成
+    var gpCtx = new Nova.Browser.Agent.AgentToolContext
+    {
+        Host = new RegFakeHost { Scope = "global" }, Session = new AgentSession(),
+        Gate = psGate, Emit = _ => { }, Model = new AgentModelConfig(),
+    };
+    var gpSys = psLoop.BuildSystemPrompt(gpCtx, true);
+    Check(gpSys.Contains("deck.draft") && gpSys.Contains("deck.save_draft") &&
+          !gpSys.Contains("不要操作课件数据") && !gpSys.Contains("请引导到「整课课件」") &&
+          gpSys.Contains("不要要求老师打开别的窗口"),
+        "系统提示：全局侧栏允许并鼓励直接调用课件工具完成产出，不再把老师推去切窗口");
+
+    // 未打开课件 / 新建教学任务时也必须给一个可用会话，聊天不能静默卡住
+    var gaNoDeckHost = new RegFakeHost { Scope = "courseware", CoursewarePath = "" };
+    var gaNoDeckSvc = new Nova.Browser.Agent.CoursewareAgentService(gaNoDeckHost, _ => { });
+    gaNoDeckSvc.EnsureSession();
+    Check(gaNoDeckSvc.CurrentSession is not null,
+        "会话：课件窗口没有当前课件 / 教学任务时仍会建立可用会话（不再静默卡住）");
+
+    // 识图结果缓存：同一页面截图命中，内容 / 页码变化则失效
+    var vkA = Nova.Browser.Agent.Tools.DeckTools.VisionPageCacheKey("m", 3, "标题", [1, 2, 3]);
+    var vkB = Nova.Browser.Agent.Tools.DeckTools.VisionPageCacheKey("m", 3, "标题", [1, 2, 3]);
+    var vkC = Nova.Browser.Agent.Tools.DeckTools.VisionPageCacheKey("m", 3, "标题", [1, 2, 4]);
+    var vkD = Nova.Browser.Agent.Tools.DeckTools.VisionPageCacheKey("m", 4, "标题", [1, 2, 3]);
+    Check(vkA == vkB && vkA != vkC && vkA != vkD, "识图缓存：同一张页面截图命中，内容或页码变化则失效");
+}
+
+// 桌面引导 P1：提示词 / 编号 / 坐标解析（纯逻辑，不联网）
+{
+    var p1Id = Nova.Browser.Desktop.DesktopPlanner.ParseId("```json\n{\"id\": 7}\n```");
+    Check(p1Id.Ok && p1Id.Id == 7, "桌面引导：编号解析（代码块包裹）");
+    var p1Null = Nova.Browser.Desktop.DesktopPlanner.ParseId("{\"id\": null}");
+    Check(!p1Null.Ok, "桌面引导：id=null 视为未确定");
+    var p1Coord = Nova.Browser.Desktop.DesktopPlanner.ParseCoordinate("{\"x\": 320, \"y\": 640}");
+    Check(p1Coord.Ok && Math.Abs(p1Coord.X - 320) < 0.01 && Math.Abs(p1Coord.Y - 640) < 0.01,
+        "桌面引导：归一化坐标解析");
+    var p1Prompt = Nova.Browser.Desktop.DesktopPlanner.BuildNumberedPrompt(18, "点击「开始计算」");
+    Check(p1Prompt.Contains("1~18") && p1Prompt.Contains("点击「开始计算」") && p1Prompt.Contains("\"id\""),
+        "桌面引导：编号提示词包含候选数与目标");
+    var p1CandPrompt = Nova.Browser.Desktop.DesktopPlanner.BuildNumberedPrompt(1, "点击「刷新」", new List<Nova.Browser.Desktop.DesktopCandidate>
+    {
+        new() { Id = 1, Name = "刷新 (F5)", Type = "Button" },
+    });
+    Check(p1CandPrompt.Contains("刷新 (F5)") && p1CandPrompt.Contains("候选控件列表"),
+        "桌面引导：编号提示词附带候选控件名称（图标按钮 HelpText 名称可被匹配）");
+}
+
 Console.WriteLine();
 if (failures.Count == 0)
 {
@@ -3233,4 +5637,70 @@ if (failures.Count == 0)
 Console.WriteLine($"失败 {failures.Count} 项：");
 foreach (var f in failures) Console.WriteLine("  - " + f);
 return failures.Count;
+
+/// <summary>不实现 IAgentReviewHost 的普通宿主（验证课堂讲评工具在非播放器里明确报错）。</summary>
+internal sealed class RegNoReviewHost : IAgentHost
+{
+    public string Scope => "courseware";
+    public string? CoursewarePath => "";
+    public string CoursewareTitle => "";
+    public string SelectedPage => "";
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct) => Task.FromResult("");
+    public Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = true });
+    public Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = true });
+    public Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = true });
+    public Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = true });
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => Task.FromResult("allow");
+    public Task<string> PlayAsync(int page, CancellationToken ct) => Task.FromResult("");
+}
+
+internal sealed class RegFakeHost : IAgentHost, IAgentPageContextHost, IAgentReviewHost, IAgentPlaybackHost
+{
+    public string Scope { get; init; } = "courseware";
+    public string? CoursewarePath { get; set; }
+    public string CoursewareTitle { get; init; } = "";
+    public string SelectedPage { get; init; } = "";
+    public List<string> Opened { get; } = [];
+    public AgentPageInfo? PageInfo { get; init; }
+    public List<string> ReviewPlayed { get; } = [];
+    public List<string> PlaybackCalls { get; } = [];
+    public AgentPageInfo CurrentPageInfo => PageInfo ?? new AgentPageInfo();
+    public Task<string> PlayReviewFileAsync(string htmlPath, string title, CancellationToken ct)
+    {
+        ReviewPlayed.Add(htmlPath);
+        return Task.FromResult("");
+    }
+    public Task<string> PlaybackAsync(string action, int page, CancellationToken ct)
+    {
+        PlaybackCalls.Add(action + ":" + page);
+        return Task.FromResult(action == "next" ? "已翻到下一页（第 2 页 / 共 5 页）" : "已定位到第 " + page + " 页");
+    }
+
+    public string CurrentYaml { get; init; } = "";
+    public string AppliedYaml { get; private set; } = "";
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct) => Task.FromResult(CurrentYaml);
+    public Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        AppliedYaml = yaml;
+        return Task.FromResult(new AgentApplyOutcome { Ok = true });
+    }
+    public Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = true });
+    public Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = true });
+    public Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+    {
+        Opened.Add(path);
+        CoursewarePath = path;
+        return Task.FromResult(new AgentApplyOutcome { Ok = true, Path = path });
+    }
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => Task.FromResult("allow");
+    public Task<string> PlayAsync(int page, CancellationToken ct) => Task.FromResult("");
+}
 

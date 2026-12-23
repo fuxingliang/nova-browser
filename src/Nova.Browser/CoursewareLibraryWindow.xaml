@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:local="clr-namespace:Nova.Browser"
-        Title="课件库" Width="1160" Height="760" MinWidth="960" MinHeight="620"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
+        Title="课件库" Width="1320" Height="800" MinWidth="1024" MinHeight="640"
         WindowStartupLocation="CenterOwner" WindowStyle="None"
         AllowDrop="True" PreviewDragOver="Window_PreviewDragOver"
         PreviewDragLeave="Window_PreviewDragLeave"
@@ -169,6 +170,11 @@
                                Foreground="{DynamicResource Theme.TextFaint}" VerticalAlignment="Center"
                                ToolTip="云端是唯一标准，本机只保留一份缓存；点「与云端同步」可立刻对齐"/>
                 </StackPanel>
+                <Button x:Name="AgentToggleButton" Content="AI 助手" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Margin="0,0,148,0" Padding="10,4" Style="{StaticResource MiniBtn}" MinHeight="26" FontSize="12"
+                        Click="AgentToggle_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        ToolTip="展开 / 收起右侧课件助手"/>
+                <controls:WindowButtons HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,0,46,0"/>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
                         Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                         Background="Transparent" BorderThickness="0"
@@ -215,12 +221,14 @@
             </Grid>
         </Border>
 
-        <!-- 主体：左目录树，右资料列表 -->
+        <!-- 主体：左目录树，中资料列表，右课件助手 -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="248"/>
                 <ColumnDefinition Width="1"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition x:Name="AgentCol" Width="380"/>
             </Grid.ColumnDefinitions>
 
             <Grid Grid.Column="0" Background="{DynamicResource Theme.PanelAlt}">
@@ -248,11 +256,12 @@
                             <ContextMenu Background="{DynamicResource Theme.Panel}"
                                          Foreground="{DynamicResource Theme.TextPrimary}"
                                          BorderBrush="{DynamicResource Theme.Border}">
-                                <MenuItem Header="共享本文件夹" Click="MenuFolderShare_Click"/>
-                                <MenuItem Header="导出本文件夹…" Click="MenuFolderExport_Click"/>
+                                <MenuItem x:Name="ShareFolderMenuItem" Header="共享本文件夹" Click="MenuFolderShare_Click"/>
+                                <MenuItem x:Name="ParentShareFolderMenuItem" Header="分享本文件夹给家长…" Click="MenuFolderParentShare_Click"/>
+                                <MenuItem x:Name="ExportFolderMenuItem" Header="导出本文件夹…" Click="MenuFolderExport_Click"/>
                                 <Separator/>
-                                <MenuItem Header="重命名…" Click="MenuFolderRename_Click"/>
-                                <MenuItem Header="删除文件夹…" Click="MenuFolderDelete_Click"/>
+                                <MenuItem x:Name="RenameFolderMenuItem" Header="重命名…" Click="MenuFolderRename_Click"/>
+                                <MenuItem x:Name="DeleteFolderMenuItem" Header="删除文件夹…" Click="MenuFolderDelete_Click"/>
                                 <MenuItem Header="在资源管理器中打开本机缓存" Click="MenuFolderOpen_Click"/>
                             </ContextMenu>
                         </TreeView.ContextMenu>
@@ -448,10 +457,10 @@
                         BorderThickness="0,0,0,1">
                     <Grid Height="34">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="210"/>
-                            <ColumnDefinition Width="128"/>
-                            <ColumnDefinition Width="86"/>
+                            <ColumnDefinition Width="2*" MinWidth="120"/>
+                            <ColumnDefinition Width="1.1*" MinWidth="70"/>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="78"/>
                         </Grid.ColumnDefinitions>
                         <Button x:Name="SortNameButton" Grid.Column="0" Content="课件名" Style="{StaticResource SortBtn}"
                                 Click="Sort_Click" Tag="name"/>
@@ -508,6 +517,7 @@
                                 <MenuItem Header="共享到备课组" Click="MenuShareGroup_Click"/>
                                 <MenuItem Header="共享到本年级" Click="MenuShareGrade_Click"/>
                                 <MenuItem Header="共享到全校" Click="MenuShareSchool_Click"/>
+                                <MenuItem Header="分享给班级家长…（家长可看/下载）" Click="MenuParentShare_Click"/>
                                 <MenuItem Header="共享库…" Click="MenuSharedLibrary_Click"/>
                                 <Separator/>
                                 <MenuItem Header="归到当前进度" Click="MenuTag_Click"/>
@@ -523,10 +533,10 @@
                             <DataTemplate>
                                 <Grid Margin="14,10">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="210"/>
-                                        <ColumnDefinition Width="128"/>
-                                        <ColumnDefinition Width="86"/>
+                                        <ColumnDefinition Width="2*" MinWidth="120"/>
+                                        <ColumnDefinition Width="1.1*" MinWidth="70"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="78"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid Grid.Column="0" Margin="0,0,12,0">
                                         <Grid.ColumnDefinitions>
@@ -588,6 +598,23 @@
                     </Grid>
                 </Border>
             </Grid>
+            <GridSplitter Grid.Column="3" Width="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="Transparent" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext" ShowsPreview="False" Cursor="SizeWE"
+                          ToolTip="拖动调整助手宽度（也可点助手右上角 ⇔ 选宽度）">
+                <GridSplitter.Template>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Grid Background="Transparent">
+                            <Border Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                    Background="{DynamicResource Theme.Border}" CornerRadius="2"/>
+                        </Grid>
+                    </ControlTemplate>
+                </GridSplitter.Template>
+            </GridSplitter>
+            <Border Grid.Column="4" Background="{DynamicResource Theme.Panel}"
+                    BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1,0,0,0">
+                <controls:AgentChatPanel x:Name="AgentPanel"/>
+            </Border>
         </Grid>
 
         <!-- 底栏 -->

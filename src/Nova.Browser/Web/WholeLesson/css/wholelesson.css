@@ -82,8 +82,14 @@
   /* 内容逐条登场：未登场的节拍收起，版面重新排，不留空档；登场时轻微上浮 */
   .rv{display:none}
   .rv.in{display:revert;animation:rvIn .24s ease both}
+  /* 带步号的插图 / 外部教具「先占位置，再显示」：未到步时只隐藏不收起，下面的揭示卡不会被挤下去 */
+  .fig.rv{display:flex;visibility:hidden;opacity:0}
+  .embedbox.rv{display:block;visibility:hidden;opacity:0}
+  .fig.rv.in{display:flex;visibility:visible;opacity:1;animation:rvIn .24s ease both}
+  .embedbox.rv.in{display:block;visibility:visible;opacity:1;animation:rvIn .24s ease both}
   /* 量字号时临时把整页内容摊开（不显示给用户，只在同一帧里量高度） */
   .pagewrap.measure-all .rv{display:revert !important}
+  .pagewrap.measure-all .fig.rv{display:flex !important}
   .pagewrap.measure-all .bullets{display:flex !important}
   /* 量「终态高度」时，揭示框即使还没到步也要参与排版（applyStep 收起了它也行） */
   .pagewrap.measure-all .revbox{display:flex !important}
@@ -118,6 +124,23 @@
   /* 外部教具要能拖转 / 点击：和视频一样抬到批注层之上，交还指针事件 */
   body.annot-on #pagewrap .embedbox,
   body.annot-on #pagewrap .embedbox *{pointer-events:auto}
+  /* 包间的「操作 / 批注」切换：批注态把教具压回墨迹层下面（笔迹才能盖在教具上），
+     右上角切换条始终高于墨迹层，随时能切回操作。 */
+  .embedbox{position:relative}
+  .embed-mode{position:absolute;top:8px;right:8px;z-index:45;display:flex;gap:2px;padding:2px;
+              border-radius:999px;background:rgba(18,24,32,.72);box-shadow:0 2px 10px rgba(0,0,0,.28)}
+  .embed-mode button{border:0;background:transparent;color:#cfd8e3;font-size:12px;line-height:1.2;
+                     padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit}
+  .embed-mode button.on{background:var(--accent);color:#fff}
+  body.annot-on #pagewrap .embedbox.emb-write,
+  body.annot-on #pagewrap .embedbox.emb-write *{pointer-events:none}
+  /* emb-write 时还要清掉 rvIn 动画残留（animation-fill-mode:both 会让 transform 长期保持
+     matrix(1,0,0,1,0,0)，在 .embedbox 上形成层叠上下文，把切换条 z-index:45 困在 #annot
+     （z-index:20）下面，导致点「批注」后「操作」按钮被墨迹画布挡住点不到）。 */
+  body.annot-on #pagewrap .embedbox.emb-write{position:relative;z-index:auto;
+      animation:none!important;transform:none!important;opacity:1!important}
+  body.annot-on #pagewrap .embedbox.emb-write .embed-mode,
+  body.annot-on #pagewrap .embedbox.emb-write .embed-mode *{pointer-events:auto}
   /* 参考层：讲解 / 归纳 / 提醒默认收起，主区只留题，给老师留出批注空间；按「参考」或 H 才显示 */
   #body .refblk{display:none}
   body.showrefs #body .refblk{display:block}
@@ -336,6 +359,9 @@
   .covergoals .cg{padding-left:1.1em;text-indent:-1.1em}
   .covergoals .cg::before{content:"· ";color:var(--accent);font-weight:800}
   body.proj.is-cover #body .task{display:none!important}
+  /* 旧式封面自由排版（body-canvas）：标题 / 教材定位 / 目标卡按百分比自由定位，去掉原来的居中留白 */
+  body.is-cover.body-canvas #body{display:block!important;padding:0!important;gap:0!important;justify-content:flex-start}
+  body.is-cover.body-canvas #title{margin:0}
   /* ── 封面（灵犀《封面规范》）：新式封面整屏独立排版，不复用内容页骨架 ──
      meta 里有 brand / lesson_no / lesson_name / period 时启用（body.cover-on），老课件继续走上面那套 is-cover */
   body.cover-on #kick,body.cover-on #title,body.cover-on #annot{display:none!important}
@@ -396,6 +422,13 @@
   body.theme-dark #stage .cover-rule{opacity:1}
   /* 长课题自动降字号（> 10 字），并允许换行 */
   #stage .cover-long .cover-lesson{font-size:clamp(56px,9vw,94px);word-break:break-word}
+  /* 封面自由排版（编辑器「封面自由排版」）：padding 归零、.cover-top 取消绝对定位，
+     各行按 cv:<data-cf> 的百分比位置绝对定位（相对整页），老师可直接拖动封面每一行 */
+  #stage .cover.cover-canvas{display:block!important;padding:0!important}
+  #stage .cover.cover-canvas .cover-top{position:static!important;display:block!important}
+  #stage .cover.cover-canvas .cover-brand,
+  #stage .cover.cover-canvas .cover-edition,
+  #stage .cover.cover-canvas .cover-sep{display:inline-block}
 
   /* 正文纵向节奏统一：块与块之间等距（16px），块内自己的 margin 不再叠加。
      flex:1 1 auto 撑满标题下的剩余空间，顶边由 vCenter() 按「终态高度」算（光学居中，上:下 ≈ 1:1.3）；
@@ -409,6 +442,11 @@
   #body{--content-pad:16px;--t2:36px;--t3:34px;--t4:38px;--t5:24px;--t6:22px;
         --sp-1:8px;--sp-2:16px;--sp-3:24px;--sp-4:40px;
         display:flex;flex-direction:column;gap:var(--sp-2);flex:1 1 auto;min-height:0;line-break:strict}
+  /* 自由画布实验：正文块改为页面百分比绝对定位（与 .freelayer 同一坐标系） */
+  #body.body-canvas{display:block}
+  /* 自由画布：元素可旋转；rvIn 结束帧的 transform:none 会盖掉旋转，改走只淡入的 freeRvIn */
+  #body.body-canvas .rv.in{animation:freeRvIn .24s ease both}
+  #body .canvas-locked{cursor:not-allowed}
   #body > *{margin-top:0;margin-bottom:0}
   /* 纯文字段落也站在同一条左基线上（卡片里的文字由卡片 15px 内边距 + 1px 边框落到 16px） */
   #body > .para,#body > .lead,#body > .hint2{padding-left:var(--content-pad)}
@@ -470,14 +508,21 @@
   .problem .q{font-size:calc(var(--t2) * var(--scale));line-height:1.62;white-space:pre-wrap}
 
   /* ── 页级插图（figures）：与题干并排（左右）或上下；图注居中，object-fit 不拉伸 ── */
-  .q-grid{display:grid;gap:24px;align-items:start}
+  .q-grid{display:grid;gap:24px;align-items:start;grid-template-columns:var(--qcols,1fr)}
+  /* 量字号时按终态（插图已出现）的两栏宽度测，避免满行测出偏高的高度 */
+  .pagewrap.measure-all .q-grid{grid-template-columns:var(--qcols,1fr) !important}
   .fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
   .fig img{width:100%;max-height:320px;object-fit:contain;border-radius:8px}
   .fig figcaption{font-size:calc(clamp(18px,1.8vmin,22px) * var(--scale));color:var(--muted);text-align:center}
   body.proj .fig img{max-height:56vh}
+  /* 自由画布里的插图：图片随外框一起缩放（取消 320px / 56vh 高度上限，contain 保持比例不拉伸） */
+  #body.body-canvas .fig{justify-content:center}
+  #body.body-canvas .fig > img{width:100%;height:100%;max-height:none !important;min-height:0;flex:1 1 auto;object-fit:contain}
+  body.proj #body.body-canvas .fig > img{max-height:none !important}
   /* ── 外部教具（包间）：自包含 HTML 装进 sandbox iframe，高度由脚本按剩余内容区算 ── */
-  .embedbox{margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-  .embedbox iframe{display:block;width:100%;min-height:220px;border:0;background:#fff}
+  .embedbox{margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);
+            flex:0 0 auto}   /* 不参与 #body 纵向 flex 的压缩：否则内容溢出时教具会被压成一条细栏（iframe 被 overflow:hidden 裁掉） */
+  .embedbox iframe{display:block;width:100%;min-height:140px;border:0;background:#fff}
   .embed-cap{font-size:calc(clamp(15px,1.5vmin,19px) * var(--scale));color:var(--muted);text-align:center;padding:6px 10px}
   .embed-missing{padding:34px 16px;text-align:center;color:var(--muted);font-size:calc(var(--t3) * var(--scale));
                  background:rgba(127,127,127,.08)}
@@ -785,6 +830,9 @@
   .task > b{flex:none;color:var(--muted);font-weight:700;letter-spacing:.06em;
             font-size:calc(var(--t6) * var(--scale) * .82)}
   .revbox{margin:14px 0 6px;display:flex;flex-direction:column;gap:var(--sp-1)}
+  /* 单张揭示卡独立包装（可与其它元素任意上下调换）：相邻两张仍保持 --sp-1 间距 */
+  .revbox.rev-one{margin:0;display:block}
+  #body > .revbox.rev-one + .revbox.rev-one{margin-top:calc(var(--sp-1) - var(--sp-2))}
   .reveal-chip{position:fixed;right:18px;bottom:156px;z-index:64;min-height:44px;padding:0 18px;border-radius:12px;
                border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink);font-weight:800;cursor:pointer;
                font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
@@ -863,6 +911,88 @@
   body.annot-on #pagewrap .widget.wslide *{pointer-events:auto}
   body.annot-on #pagewrap .widget.wslide{position:relative;z-index:30}
 
+  /* ── 分栏容器（cols，编辑器「插入 → 分栏容器」）：一页里左右分栏的卡片容器 ──
+     每栏 = 小标题 + 正文（多行富文本）+ 可选图片 + 四种语义配色；与整页同主题变量随亮暗切换 ── */
+  #body .cols{display:grid;gap:clamp(12px,1.4vmin,18px);margin:12px 0 14px;align-items:stretch}
+  #body .cols-n1{grid-template-columns:1fr}
+  #body .cols-n2{grid-template-columns:repeat(2,1fr)}
+  #body .cols-n3{grid-template-columns:repeat(3,1fr)}
+  #body .cols-n4{grid-template-columns:repeat(4,1fr)}
+  #body .cols > .col{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;
+    padding:clamp(10px,1.4vmin,16px) clamp(12px,1.6vmin,18px);border:2px solid var(--line);
+    border-radius:14px;background:var(--card)}
+  #body .cols .col-t{font-size:calc(clamp(21px,2.15vmin,27px) * var(--scale));font-weight:900;
+    color:var(--ink);line-height:1.35}
+  #body .cols .col-b{font-size:calc(clamp(18px,1.85vmin,23px) * var(--scale));line-height:1.6;color:var(--ink2)}
+  #body .cols .col-fig{margin:2px 0 4px;text-align:center}
+  #body .cols .col-fig img{max-width:100%;max-height:26vh;border-radius:10px;border:1px solid var(--line);background:#fff}
+  #body .cols .col-fig figcaption{font-size:15px;color:var(--muted);margin-top:4px}
+  #body .cols > .col.tone-blue{background:var(--accent-soft);border-color:var(--accent)}
+  #body .cols > .col.tone-blue .col-t{color:var(--accent)}
+  #body .cols > .col.tone-green{background:var(--ok-bg);border-color:var(--ok)}
+  #body .cols > .col.tone-green .col-t{color:var(--ok-ink)}
+  #body .cols > .col.tone-red{background:var(--warm-bg);border-color:var(--hot)}
+  #body .cols > .col.tone-red .col-t{color:var(--hot)}
+  #body .cols > .col.tone-amber{background:var(--box-bg);border-color:var(--box-ink)}
+  #body .cols > .col.tone-amber .col-t{color:var(--box-ink)}
+  /* 编辑器专用：每栏右上角的 加图 / 换色 / 删栏 小按钮（只在 __novaEdMark 页面输出） */
+  #body .col-ed{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:6;opacity:.55;transition:opacity .15s}
+  #body .cols > .col:hover .col-ed{opacity:1}
+  #body .col-ed button{width:26px;height:26px;padding:0;border-radius:8px;border:1px solid #2d4053;
+    background:rgba(17,22,29,.92);color:#e8eef7;cursor:pointer;text-align:center;
+    font:13px/24px "Microsoft YaHei",system-ui,sans-serif}
+  #body .col-ed button:hover{background:#3d7d55;color:#fff;border-color:#478f62}
+  /* 编辑器里双击栏内文字就地修改：悬停提示一下 */
+  body.ed-on #body .cols .col-t,body.ed-on #body .cols .col-b{cursor:text;border-radius:5px}
+  body.ed-on #body .cols .col-t:hover,body.ed-on #body .cols .col-b:hover{outline:1px dashed #ffd279}
+  /* ── 自由画布元素（自由图形 / 文本框）：绝对定位叠层，叠在正文流之上，不影响正文排版 ── */
+  #body .freelayer{position:absolute;inset:0;pointer-events:none;z-index:4}
+  .free-item{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:6px 10px;border-radius:10px;pointer-events:none;
+    font-size:calc(clamp(18px,1.9vmin,24px) * var(--fscale,1));line-height:1.35;color:var(--ink);
+    transform-origin:center center;border:0 solid var(--ink2)}
+  .free-item .free-txt{white-space:pre-wrap;max-width:100%}
+  .free-item.free-round{border-radius:18px}
+  .free-item.free-ellipse{border-radius:50%}
+  .free-item.free-text{background:transparent;border:0;padding:2px 4px;justify-content:flex-start;text-align:left}
+  .free-item.free-image{padding:0;overflow:hidden;border-radius:10px;background:transparent}
+  .free-item.free-image img{width:100%;height:100%;display:block;pointer-events:none;object-fit:cover}
+  .free-item.free-image.free-fit-contain img{object-fit:contain}
+  .free-item.free-image .free-img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    border:2px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}
+  .free-item.free-line,.free-item.free-arrow{background:transparent!important;border:0!important;padding:0;color:var(--accent)}
+  .free-item.free-line .free-shape,.free-item.free-arrow .free-shape{position:absolute;left:0;right:0;top:50%;
+    height:var(--free-sw,3px);margin-top:calc(var(--free-sw,3px) / -2);background:currentColor;border-radius:99px}
+  .free-item.free-arrow .free-shape::after{content:"";position:absolute;right:-1px;top:50%;
+    border-left:calc(var(--free-sw,3px) * 2.6) solid currentColor;
+    border-top:calc(var(--free-sw,3px) * 1.6) solid transparent;
+    border-bottom:calc(var(--free-sw,3px) * 1.6) solid transparent;transform:translateY(-50%)}
+  .free-item.rv{display:none}
+  /* 自由图形有自己的旋转 transform：不能用 rvIn（结束帧 transform:none 会永久盖掉旋转） */
+  @keyframes freeRvIn{from{opacity:0}to{opacity:1}}
+  .free-item.rv.in{display:flex;visibility:visible;opacity:1;animation:freeRvIn .24s ease both}
+  /* 填充色（随亮暗主题自动换） */
+  .free-item.free-fill-white{background:var(--card);color:var(--ink);border-color:var(--line)}
+  .free-item.free-fill-blue{background:var(--accent);color:var(--paper)}
+  .free-item.free-fill-green{background:var(--ok);color:var(--paper)}
+  .free-item.free-fill-red{background:var(--hot);color:var(--paper)}
+  .free-item.free-fill-amber{background:var(--box-ink);color:var(--paper)}
+  .free-item.free-fill-ink{background:var(--ink);color:var(--paper)}
+  .free-item.free-fill-soft{background:var(--accent-soft);color:var(--ink)}
+  /* 线条颜色（line / arrow） */
+  .free-item.free-stroke-blue{color:var(--accent)}
+  .free-item.free-stroke-green{color:var(--ok)}
+  .free-item.free-stroke-red{color:var(--hot)}
+  .free-item.free-stroke-amber{color:var(--box-ink)}
+  .free-item.free-stroke-ink{color:var(--ink)}
+  .free-item.free-stroke-white{color:#fff}
+  /* 文字色（覆盖填充自带的文字色） */
+  .free-item.free-color-hot{color:var(--hot)}
+  .free-item.free-color-ok{color:var(--ok-ink)}
+  .free-item.free-color-accent{color:var(--accent)}
+  .free-item.free-color-kw{color:var(--kw)}
+  .free-item.free-color-box{color:var(--box-ink)}
+  .free-item.free-color-ink{color:var(--ink)}
   /* 几何图（静图 / 动图）：画布按内容等比缩放，投影放大不糊 */
   .figbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;
           padding:8px 10px 6px;margin:8px 0 12px;text-align:center}
@@ -921,9 +1051,15 @@
   body.board-full aside.board{display:flex;position:fixed;inset:0;z-index:60;width:auto;min-width:0;
                               padding:10px 12px;background:var(--board)}
   body.board-full .board-card{border-radius:10px;padding:16px 20px}
+  /* 离屏预览（画布缩略图 / 大图）：只留课件本体——隐藏教师板书和两侧工具条，避免板书白占三分之一宽度 */
+  body.render-preview aside.board,
+  body.render-preview .edge{display:none!important}
+  body.render-preview .stage{flex:1 1 auto}
+  body.render-preview main{max-width:none}
   /* 投影模式（P）：收起教师层——板书、底栏、两侧按钮、学生做、时钟、环节分钟，只留课件本体 */
   body.proj #boardBox,body.proj .console,body.proj .edge,body.proj .task,
-  body.proj #clockBox,body.proj #kick .min,body.proj #revealChip,body.proj #overChip{display:none!important}
+  body.proj #clockBox,body.proj #kick .min,body.proj #revealChip,body.proj #overChip,
+  body.proj .embed-mode{display:none!important}
   #overChip{position:fixed;left:16px;bottom:16px;z-index:66;max-width:60vw;padding:6px 12px;border-radius:9px;
             background:rgba(192,57,43,.92);color:#fff;font-size:14px;font-weight:700;
             box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:none}

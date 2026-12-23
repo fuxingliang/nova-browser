@@ -60,8 +60,21 @@ public static class SmallExamInfoReader
         }
 
         var b64 = Convert.ToBase64String(jpeg);
+        var prompt = BuildPrompt(session);
+        // 本地 Qwen 一类思考模型：加 /no_think 软开关，少花几百 token 在“思考”上（云端模型不受影响）。
+        if (IsThinkingLocalModel(endpoint, visionModel)) prompt += "\n/no_think";
+
+        // 识别只是一段短 JSON，但思考型模型会把预算花在 reasoning_content 上：
+        // 给它留足 2 万 token；仍为空（极少数会陷入长思考）就再加一档重试。
         var (text, err) = await LlmClient.ChatWithImageAsync(
-            BuildPrompt(session), "image/jpeg", b64, visionModel, ct, endpoint).ConfigureAwait(false);
+            prompt, "image/jpeg", b64, visionModel, ct, endpoint, maxTokens: 20000).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SmallExamServer.LogUi($"[识别] 首次无结果（{err}），加大预算重试一次");
+            (text, err) = await LlmClient.ChatWithImageAsync(
+                prompt + "\n不要输出思考过程，直接给出 JSON。", "image/jpeg", b64, visionModel, ct, endpoint,
+                maxTokens: 24000).ConfigureAwait(false);
+        }
         if (string.IsNullOrWhiteSpace(text))
         {
             paper.InfoConfidence = 0;
@@ -85,7 +98,10 @@ public static class SmallExamInfoReader
         var clsName = Clean(guess.ClassName);
         var no = DigitsOnly(guess.StudentNo);
         var name = CleanName(guess.StudentName);
-        var conf = Math.Clamp(guess.Confidence, 0, 1);
+        // 模型经常不返回 confidence：有值才用它，没有则按“中等可信”处理。
+        // 不能把 0 当成真实置信度——否则会被判成“没识别过”，每次重切都再调一次模型。
+        var given = Math.Clamp(guess.Confidence, 0, 1);
+        var conf = given > 0 ? given : 0.8;
 
         if (name.Length == 0 && no.Length == 0)
         {
@@ -94,10 +110,10 @@ public static class SmallExamInfoReader
         }
 
         var candidates = Candidates(session, clsName);
-        var match = Find(candidates, no, name);
+        var match = MatchOne(candidates, no, name);
         // 班级可能被看错：收窄后没找到，再到全名册里按姓名/学号找一遍
         if (match is null && clsName.Length > 0)
-            match = Find(AllCandidates(session), no, name);
+            match = MatchOne(AllCandidates(session), no, name);
         var shown = Join(clsName, no, name);
 
         if (match is null)
@@ -127,16 +143,19 @@ public static class SmallExamInfoReader
                 conf = Math.Min(conf, 0.5);
             }
 
-            if (conf < 0.75) note += $"（置信度 {conf:0%}）";
+            if (given > 0 && given < 0.75) note += $"（置信度 {given:0%}）";
             Set(paper, conf, note);
             return note;
         }
 
-        var st = match.Value.Student;
+        var m = match.Value;
+        var st = m.Candidate.Student;
         var targetName = st.Name.Length > 0 ? st.Name : name;
         var targetNo = st.No.Length > 0 ? st.No : no;
-        var targetCls = match.Value.ClassName;
-        var score = Math.Max(conf, 0.9);
+        var targetCls = m.Candidate.ClassName;
+        // 模糊认名（手写常错一个字）只给 0.6~0.74：仍按名册回填，但会让这一行标「待确认」，
+        // 避免把卷子悄悄判给同班同音/近名的另一名学生。
+        var score = m.Weak ? m.Confidence : Math.Max(conf, m.Confidence);
         var sb = new StringBuilder();
 
         if (IsPlaceholder(paper.StudentName))
@@ -149,7 +168,7 @@ public static class SmallExamInfoReader
                     p.StudentNo = targetNo;
                     if (p.ClassName.Length == 0)
                     {
-                        p.ClassId = match.Value.ClassId;
+                        p.ClassId = m.Candidate.ClassId;
                         p.ClassName = targetCls;
                     }
                 }
@@ -163,7 +182,14 @@ public static class SmallExamInfoReader
         else if (paper.StudentName == targetName)
         {
             // 姓名一致、学号有出入（常见：卷面写校级学号）→ 只提示，不降置信度、也不标待确认
-            sb.Append($"卷面学号 {targetNo} 与所选 {paper.StudentNo} 不同，已按所选");
+            if (paper.StudentNo.Length > 0)
+                sb.Append($"卷面学号 {targetNo} 与所选 {paper.StudentNo} 不同，已按所选");
+            else if (targetNo.Length > 0)
+            {
+                paper.StudentNo = targetNo;
+                sb.Append($"已按名册补齐学号 {targetNo}");
+            }
+            else sb.Append("卷面与所选一致");
         }
         else
         {
@@ -171,7 +197,7 @@ public static class SmallExamInfoReader
             score = 0.5;
         }
 
-        if (conf < 0.75) sb.Append($"（置信度 {conf:0%}）");
+        if (given > 0 && given < 0.75) sb.Append($"（置信度 {given:0%}）");
         Set(paper, score, sb.ToString());
         return paper.InfoNote;
     }
@@ -331,16 +357,24 @@ public static class SmallExamInfoReader
         return narrowed.Count > 0 ? narrowed : all;
     }
 
-    private static Candidate? Find(List<Candidate> candidates, string no, string name)
+    /// <summary>候选 + 这一匹配有多可信（<see cref="Weak"/> = 只靠字形相近，界面要标「待确认」）。</summary>
+    private readonly record struct Match(Candidate Candidate, double Confidence, bool Weak = false);
+
+    /// <summary>
+    /// 在候选名册里找这个人。姓名的优先级高于学号（手写学号常写错/写校级学号）；
+    /// 但「同名多人且学号对不上」「学号明确指向另一个名字」时不猜，交给老师确认。
+    /// </summary>
+    private static Match? MatchOne(List<Candidate> candidates, string no, string name)
     {
         if (name.Length > 0)
         {
             var exact = candidates.Where(c => c.Student.Name == name).ToList();
-            if (exact.Count == 1) return exact[0];
+            if (exact.Count == 1) return new Match(exact[0], 0.95);
             if (exact.Count > 1)
             {
+                // 同名多人：只有学号能唯一确定时才用，否则宁可返回“没找到”让老师选。
                 var byNo = exact.FirstOrDefault(c => SameNo(c.Student.No, no));
-                return byNo.Student is not null ? byNo : exact[0];
+                return byNo.Student is not null ? new Match(byNo, 0.92) : null;
             }
 
             // 手写偶尔错一个字：按字符重合度找最接近的（3 字错 1 字 = 0.67，仍能对上）
@@ -351,15 +385,53 @@ public static class SmallExamInfoReader
                 var sim = Similarity(c.Student.Name, name);
                 if (sim > bestSim) { bestSim = sim; best = c; }
             }
-            if (best is { } b && bestSim >= 0.6) return b;
+            if (best is { } b && bestSim >= 0.6)
+            {
+                // 卷面学号明确指向另一个名字：这是冲突，不能按“长得像”硬猜。
+                if (no.Length > 0)
+                {
+                    var byNo = candidates.Where(c => SameNo(c.Student.No, no)).ToList();
+                    if (byNo.Count == 1 && Similarity(byNo[0].Student.Name, name) < 0.6) return null;
+                }
+                // 模糊匹配给低分（<0.75），界面会标「待确认」，老师扫一眼即可。
+                return new Match(b, Math.Clamp(0.55 + bestSim * 0.2, 0, 0.74), Weak: true);
+            }
         }
 
         if (no.Length > 0)
         {
             var byNo = candidates.Where(c => SameNo(c.Student.No, no)).ToList();
-            if (byNo.Count == 1) return byNo[0];
+            if (byNo.Count == 1) return new Match(byNo[0], 0.9);
         }
         return null;
+    }
+
+    /// <summary>
+    /// 第 2 页起上传得比第 1 页识别更晚时，从同一摞里已认出身份的页补齐，
+    /// 避免「按图片」视图/批改图里这一页一直显示“考生N”。返回是否有改动。
+    /// </summary>
+    public static bool InheritFromStack(SmallExamSession session, ReceivedPaper paper)
+    {
+        if (!IsPlaceholder(paper.StudentName)) return false;
+
+        List<ReceivedPaper> snapshot;
+        lock (session.Papers) snapshot = session.Papers.ToList();
+        var named = snapshot.FirstOrDefault(p =>
+            !ReferenceEquals(p, paper) &&
+            p.StudentName.Length > 0 && !IsPlaceholder(p.StudentName) &&
+            (paper.StackId.Length > 0
+                ? string.Equals(p.StackId, paper.StackId, StringComparison.Ordinal)
+                : SmallExamStudentRow.KeyOf(session, p) == SmallExamStudentRow.KeyOf(session, paper)));
+        if (named is null) return false;
+
+        paper.StudentName = named.StudentName;
+        paper.StudentNo = named.StudentNo;
+        if (paper.ClassName.Length == 0)
+        {
+            paper.ClassName = named.ClassName;
+            paper.ClassId = named.ClassId;
+        }
+        return true;
     }
 
     /// <summary>同一摞（或老数据同一身份）的所有页，用于把识别结果连带填到其它页。</summary>
@@ -424,6 +496,18 @@ public static class SmallExamInfoReader
     }
 
     // ==================== 小工具 ====================
+
+    /// <summary>
+    /// 是否是“会先思考”的本地模型（Qwen 等）：给提示词加 /no_think 能少花几百 token 在思考上。
+    /// 云端模型保持原提示词，避免把软开关当正文。
+    /// </summary>
+    private static bool IsThinkingLocalModel(LlmEndpoint? endpoint, string model)
+    {
+        var baseUrl = (endpoint?.BaseUrl ?? AppSettings.LlmBaseUrl).Trim().ToLowerInvariant();
+        var local = baseUrl.Contains("127.0.0.1") || baseUrl.Contains("localhost") || baseUrl.Contains("0.0.0.0");
+        var name = model.Length > 0 ? model : AppSettings.LlmModel;
+        return local || name.Contains("qwen", StringComparison.OrdinalIgnoreCase);
+    }
 
     private static void Set(ReceivedPaper p, double confidence, string note)
     {

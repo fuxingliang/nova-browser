@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,6 +18,9 @@ namespace Nova.Browser;
 internal sealed class LessonRelay
 {
     private readonly SmallExamServer _server;
+    private readonly Func<byte[], string, LessonPhoto> _deliver;
+    private readonly Action<string>? _deliverText;
+    private readonly string _snapshotKind;
     private CancellationTokenSource? _cts;
     private string _key = "";
     private readonly object _gate = new();
@@ -24,7 +28,14 @@ internal sealed class LessonRelay
     public string Url { get; private set; } = "";
     public string Status { get; private set; } = "";
 
-    public LessonRelay(SmallExamServer server) => _server = server;
+    public LessonRelay(SmallExamServer server, Func<byte[], string, LessonPhoto>? deliver = null,
+        Action<string>? deliverText = null, string snapshotKind = "lesson")
+    {
+        _server = server;
+        _deliver = deliver ?? server.DeliverLessonPhoto;
+        _deliverText = deliverText;
+        _snapshotKind = string.IsNullOrWhiteSpace(snapshotKind) ? "lesson" : snapshotKind.Trim();
+    }
 
     /// <summary>开启（或复用）拍题中继；失败时返回空串并写 <see cref="Status"/>。</summary>
     public async Task<string> EnsureStartedAsync(string lanUrl, CancellationToken ct = default)
@@ -44,7 +55,7 @@ internal sealed class LessonRelay
         {
             var (ok, err, data) = await CampusAuth.Shared.PostJsonAsync(
                 "/relay/open",
-                new { snapshot = new { kind = "lesson" }, lan = lanUrl ?? "" },
+                new { snapshot = new { kind = _snapshotKind }, lan = lanUrl ?? "" },
                 ct);
             if (!ok || !data.TryGetProperty("key", out var kEl))
             {
@@ -144,7 +155,21 @@ internal sealed class LessonRelay
             {
                 var b64 = it.TryGetProperty("data_b64", out var bEl) ? (bEl.GetString() ?? "") : "";
                 var bytes = Convert.FromBase64String(b64);
-                var photo = _server.DeliverLessonPhoto(bytes, ".jpg");
+                var kind = it.TryGetProperty("kind", out var kEl) ? (kEl.GetString() ?? "") : "";
+                if (string.Equals(kind, "text", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (_deliverText is null)
+                    {
+                        results.Add(new { id, seq = 0, error = "当前窗口不支持手机打字" });
+                        continue;
+                    }
+                    var text = Encoding.UTF8.GetString(bytes);
+                    _deliverText(text);
+                    results.Add(new { id, seq = 1 });
+                    SmallExamServer.LogUi($"[拍题中继] 收到手机文字（{text.Length} 字）");
+                    continue;
+                }
+                var photo = _deliver(bytes, ".jpg");
                 results.Add(new { id, seq = photo.Seq });
                 SmallExamServer.LogUi($"[拍题中继] 收到照片 #{photo.Seq}（{bytes.Length / 1024}KB）");
             }

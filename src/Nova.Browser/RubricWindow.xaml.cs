@@ -105,7 +105,7 @@ public partial class RubricWindow : Window
         var items = RubricFormat.ParseItems(RItemsBox.Text);
         if (items.Count == 0)
         {
-            RPreview.Text = "尚未识别到得分点。每行示例：18(1) 4分 正确结果为 0";
+            RPreview.Text = "尚未识别到得分点。每行示例：18(1) 4分 正确结果为 0；也可以把整段参考答案原文粘进来，点右边「AI 整理」让大模型拆成得分点。";
             return;
         }
         var total = items.Sum(i => i.Max);
@@ -113,6 +113,62 @@ public partial class RubricWindow : Window
         var msg = $"识别到 {items.Count} 个得分点，合计 {total} 分。";
         if (zero > 0) msg += $"（有 {zero} 个未填满分）";
         RPreview.Text = msg;
+    }
+
+    /// <summary>把「得分点」文本框里粘贴的整段参考答案原文交给大模型拆成得分点（规则解析认不出的自由格式）。</summary>
+    private async void AiParseButton_Click(object sender, RoutedEventArgs e)
+    {
+        var text = (RItemsBox.Text ?? "").Trim();
+        if (text.Length == 0)
+        {
+            StatusText.Text = "先把参考答案 / 评分标准文本粘贴到下面的得分点文本框里，再点「AI 整理」。";
+            return;
+        }
+        var quick = RubricFormat.ParseItems(text);
+        if (quick.Count > 0)
+        {
+            RPreview.Text = $"已经是可识别的得分点格式（{quick.Count} 个），无需 AI 整理。";
+            return;
+        }
+        if (!AnswerKeyAi.IsAvailable)
+        {
+            StatusText.Text = "还没配置判分模型：先在「自动阅卷 → 管理模型…」加一个模型，再回来点 AI 整理。";
+            return;
+        }
+        AiParseButton.IsEnabled = false;
+        try
+        {
+            StatusText.Text = "正在用大模型把文本整理成得分点…";
+            var ai = await AnswerKeyAi.ParseItemsAsync(text, RNameBox.Text.Trim(), CancellationToken.None);
+            if (!ai.Ok || ai.Rubric is not { Items.Count: > 0 })
+            {
+                StatusText.Text = "AI 整理失败：" + ai.Error + "。可继续手工按「18(1) 4分 要点」每行一条录入。";
+                return;
+            }
+            var items = ai.Rubric.Items;
+            if (_current is not null)
+            {
+                _current.Items = items;
+                if ((_current.Requirements ?? "").Trim().Length == 0 && ai.Rubric.Requirements.Trim().Length > 0)
+                {
+                    _current.Requirements = ai.Rubric.Requirements;
+                    RReqBox.Text = ai.Rubric.Requirements;
+                }
+                _persist();
+            }
+            RItemsBox.Text = RubricFormat.RenderItems(items);
+            UpdatePreview();
+            StatusText.Text = $"已由大模型整理：{items.Count} 个得分点，合计 {_current?.TotalMax ?? items.Sum(i => i.Max)} 分。可直接在文本框核对 / 微调。"
+                + (ai.Warnings.Count > 0 ? "\n请核对：\n· " + string.Join("\n· ", ai.Warnings.Take(10)) : "");
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "AI 整理失败：" + ex.Message;
+        }
+        finally
+        {
+            AiParseButton.IsEnabled = true;
+        }
     }
 
     private void NewButton_Click(object sender, RoutedEventArgs e)

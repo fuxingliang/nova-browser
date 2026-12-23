@@ -195,18 +195,31 @@ public sealed class SmallExamStudentRow : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// StackId 是否与当前考生信息一致。顺序拍（st...）的摞解析不出身份，仍按摞归组；
+    /// StackId 是否与当前考生信息一致。顺序拍（st...）的摞在识别出身份后按身份归组
+    /// （同一位考生被重拍成两摞时会合并，不再多出一行）；还没认出身份时才按摞归组。
     /// 手动选人（班级|学号|姓名）时以学号为准，学号为空才比姓名。
     /// </summary>
     private static bool StackMatchesIdentity(ReceivedPaper p)
     {
         var parts = p.StackId.Split('|');
-        if (parts.Length < 3) return true;   // 顺序拍的 st*：没有可解析的身份
+        // 顺序拍的 st*：没有可解析的身份；一旦识别出学号/姓名，就改用身份键，
+        // 否则重拍会产生两摞同一考生：已收人数偏大，缺交人数却按名册算，数字对不上。
+        if (parts.Length < 3) return p.StudentNo.Length == 0 && p.StudentName.Length == 0;
         var stackNo = parts[1];
         var stackName = string.Join("|", parts.Skip(2));
         if (p.StudentNo.Length > 0) return string.Equals(p.StudentNo, stackNo, StringComparison.Ordinal);
         return p.StudentName.Length == 0 || string.Equals(p.StudentName, stackName, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// 同一学生可能被重拍成两摞：每页只保留最后一次上传的那份（按 Seq 取最新），
+    /// 避免列表显示 4 页、总分翻倍。正常多页（页号互不相同）不受影响。
+    /// </summary>
+    public static List<ReceivedPaper> DedupeByPage(IEnumerable<ReceivedPaper> papers) =>
+        papers.GroupBy(p => p.PageNo)
+              .Select(g => g.OrderBy(p => p.Seq).Last())
+              .OrderBy(p => p.PageNo)
+              .ToList();
 
     /// <summary>把一个场次的答卷按学生聚合成行。</summary>
     public static List<SmallExamStudentRow> Build(SmallExamSession session)
@@ -215,7 +228,7 @@ public sealed class SmallExamStudentRow : INotifyPropertyChanged
         var rows = new List<SmallExamStudentRow>();
         foreach (var group in session.Papers.GroupBy(p => KeyOf(session, p)))
         {
-            var pages = group.OrderBy(p => p.PageNo).ThenBy(p => p.Seq).ToList();
+            var pages = DedupeByPage(group);
             var first = pages[0];
             var cls = first.ClassName.Length > 0 ? first.ClassName : session.ClassOf(first);
 

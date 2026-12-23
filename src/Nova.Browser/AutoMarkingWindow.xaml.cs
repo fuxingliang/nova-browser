@@ -11,7 +11,7 @@ using Nova.Browser.Controls;
 namespace Nova.Browser;
 
 /// <summary>
-/// 自动阅卷窗口：对当前智学网阅卷页循环调用本地大模型判分并（可选）提交。
+/// 自动阅卷窗口：对当前阅卷页（智学网 / 好阅卷）循环调用本地大模型判分并（可选）提交。
 /// 顶部可从已保存的多套评分标准里选用一套（也可直接改文本框，点「开始」即保存回该套），
 /// 默认「逐份确认」模式，核对后再提交。
 /// </summary>
@@ -96,6 +96,11 @@ public partial class AutoMarkingWindow : Window
             _service.Stop();
             ReturnFocusToBrowser(_tab);
         };
+        Closing += (_, _) =>
+        {
+            _service.Stop();
+            AutoSaveRecordsOnClose();   // 关闭前自动把阅卷记录存到安装目录，免得老师忘了点导出
+        };
         UpdateWindowIdentity(); // 标题 / 账号颜色点 / 收缩条前缀
         Loaded += OnLoadedMaybeTour;
     }
@@ -108,7 +113,7 @@ public partial class AutoMarkingWindow : Window
         if (TourStore.HasSeen(ToolTours.AutoMarkKey)) return;
         var r = MessageBox.Show(this,
             "第一次用自动阅卷？\n\n"
-            + "花 2 分钟带你按顺序走一遍：登录智学网 → 配判分模型 → 选评分标准 → 开始 → 导出对账。\n"
+            + "花 2 分钟带你按顺序走一遍：登录智学网 / 好阅卷 → 配判分模型 → 选评分标准 → 开始 → 导出对账。\n"
             + "中途随时可以「跳过」，以后也能点上面的「上手引导」重看。",
             "上手引导", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r == MessageBoxResult.Yes) StartTour();
@@ -411,18 +416,69 @@ public partial class AutoMarkingWindow : Window
         if (dlg.ShowDialog(this) != true) return;
         try
         {
-            var sb = new StringBuilder();
-            sb.AppendLine("序号,已阅量(抓图时),本份序号,分数,得分点,已提交,时间,耗时,判分依据,失败原因,图片指纹");
-            foreach (var r in _rows)
-                sb.AppendLine(string.Join(",",
-                    Csv(r.Index.ToString()), Csv(r.PaperNo), Csv(r.PaperSeq), Csv(r.Score.ToString()), Csv(r.ItemsText),
-                    Csv(r.SubmitText), Csv(r.TimeText), Csv(r.ElapsedText), Csv(r.Reason), Csv(r.Error), Csv(r.PaperId)));
-            File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true)); // 带 BOM，Excel 打开不乱码
+            SaveRecordsCsv(dlg.FileName);
             StatusText.Text = $"已导出 {_rows.Count} 条：" + dlg.FileName;
         }
         catch (Exception ex)
         {
             StatusText.Text = "导出失败：" + ex.Message;
+        }
+    }
+
+    /// <summary>把当前阅卷记录写成 CSV（带 BOM，Excel 打开不乱码）。</summary>
+    private void SaveRecordsCsv(string path)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("序号,已阅量(抓图时),本份序号,分数,得分点,已提交,时间,耗时,判分依据,失败原因,图片指纹");
+        foreach (var r in _rows)
+            sb.AppendLine(string.Join(",",
+                Csv(r.Index.ToString()), Csv(r.PaperNo), Csv(r.PaperSeq), Csv(r.Score.ToString()), Csv(r.ItemsText),
+                Csv(r.SubmitText), Csv(r.TimeText), Csv(r.ElapsedText), Csv(r.Reason), Csv(r.Error), Csv(r.PaperId)));
+        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
+    }
+
+    private bool _closeSaved;
+
+    /// <summary>窗口关闭时自动把本次阅卷记录另存到安装目录下的「阅卷记录」文件夹，并弹窗告知保存位置（可一键打开文件夹）。
+    /// 安装目录不可写时退到数据目录，保证记录不丢。</summary>
+    private void AutoSaveRecordsOnClose()
+    {
+        if (_closeSaved || _rows.Count == 0) return;
+        _closeSaved = true;
+        var savedPath = "";
+        var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+
+        bool TrySaveTo(string dir)
+        {
+            try
+            {
+                Directory.CreateDirectory(dir);
+                var path = Path.Combine(dir, $"阅卷记录_{stamp}.csv");
+                for (var k = 2; File.Exists(path); k++)
+                    path = Path.Combine(dir, $"阅卷记录_{stamp}_{k}.csv");
+                SaveRecordsCsv(path);
+                savedPath = path;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        var installDir = Path.Combine(AppContext.BaseDirectory, "阅卷记录");
+        if (!TrySaveTo(installDir) && !TrySaveTo(Path.Combine(App.DataRoot, "阅卷记录")))
+        {
+            MessageBox.Show(this,
+                "关闭时自动保存阅卷记录失败（安装目录和数据目录都不可写）。\n如需留存，请重新打开后点「导出CSV」备份。",
+                "自动阅卷", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var open = MessageBox.Show(this,
+            $"本次阅卷的 {_rows.Count} 条记录已自动保存到：\n{savedPath}\n\n是否打开所在文件夹？",
+            "阅卷记录已自动保存", MessageBoxButton.YesNo, MessageBoxImage.Information);
+        if (open == MessageBoxResult.Yes)
+        {
+            try { System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{savedPath}\""); }
+            catch { /* 打开资源管理器失败不影响关闭 */ }
         }
     }
 

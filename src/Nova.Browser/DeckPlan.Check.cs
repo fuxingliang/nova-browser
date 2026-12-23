@@ -31,6 +31,13 @@ public static partial class DeckPlan
             s.Table = WholeLessonHtml.NormalizeTable(s.Table);
         }
 
+        // 0.0 定义卡防滥用：define 页只放教材原话的定义 / 法则 / 结论（陈述句）
+        var (defAsPractice, defRecap) = FixDefineMisuse(lesson);
+        if (defAsPractice.Count > 0)
+            issues.Add($"定义卡被误用为提问：{defAsPractice.Count} 页已改为练习页（{string.Join("、", defAsPractice.Take(3))}）；define 只放教材原话定义");
+        if (defRecap.Count > 0)
+            issues.Add($"定义卡内容不是定义：{defRecap.Count} 页框题已改为提示/要点等（{string.Join("、", defRecap.Take(3))}）；define 只放教材原话定义");
+
         // 0. 定义页必须有可见定义（只在揭示里学生看不到）
         var fixedDef = EnsureDefineVisible(lesson);
         if (fixedDef > 0) issues.Add($"定义页缺少可见定义：{fixedDef} 页，已把定义补进正文主区");

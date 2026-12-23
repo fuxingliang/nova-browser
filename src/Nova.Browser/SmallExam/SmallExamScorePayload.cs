@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -33,7 +34,6 @@ public static class SmallExamScorePayload
     public static List<StudentScore> Build(SmallExamSession session)
     {
         var questions = session.Plan.AllQuestions.ToList();
-        var full = questions.Sum(q => (double)q.MaxScore);
         var rows = new List<StudentScore>();
 
         // 分组口径与「按学生」列表完全一致：一摞（StackId）优先。
@@ -44,7 +44,7 @@ public static class SmallExamScorePayload
             .GroupBy(p => SmallExamStudentRow.KeyOf(session, p))
             .Select(g =>
             {
-                var pages = g.OrderBy(x => x.PageNo).ThenBy(x => x.Seq).ToList();
+                var pages = SmallExamStudentRow.DedupeByPage(g);
                 return new
                 {
                     No = pages.Select(x => x.StudentNo).FirstOrDefault(x => x.Length > 0) ?? "",
@@ -52,21 +52,69 @@ public static class SmallExamScorePayload
                     Pages = pages,
                 };
             })
+            // 自动识别失败时的占位名（“考生N”）不算认得出是谁：不上云，避免家长端出现“考生12”。
+            // 老师回电脑上点「待确认」选对考生后，下次同步自然就带上了。
+            .Where(g => Identified(g.No, g.Name))
             .OrderBy(g => g.Pages[0].Seq)
             .ToList();
 
+        // 云端导入新建的场次没有切割方案（Plan 为空）：用答卷上带回来的逐题（题号 / 满分）
+        // 拼出题表。否则满分 = 0，所有分数都会落进「60 分以下」，统计页全错。
+        var byNoOnly = false;
+        if (questions.Count == 0)
+        {
+            var order = new List<string>();
+            var maxOf = new Dictionary<string, double>(StringComparer.Ordinal);
+            foreach (var p in groups.SelectMany(g => g.Pages))
+                foreach (var gr in p.QuestionGrades)
+                {
+                    var no = (gr.No ?? "").Trim();
+                    if (no.Length == 0 || no == "合计") continue;
+                    if (!maxOf.ContainsKey(no)) { order.Add(no); maxOf[no] = 0; }
+                    maxOf[no] = Math.Max(maxOf[no], gr.MaxScore);
+                }
+            if (order.Count > 0)
+            {
+                questions = order
+                    .Select(no => new ExamQuestion { No = no, MaxScore = (int)Math.Round(maxOf[no]) })
+                    .ToList();
+                byNoOnly = true;
+            }
+        }
+        var full = questions.Sum(q => (double)q.MaxScore);
+
         foreach (var g in groups)
         {
-            var byQid = new Dictionary<string, int>();
-            foreach (var p in g.Pages)
-                foreach (var kv in p.ScoresByQuestion) byQid[kv.Key] = kv.Value;
-
-            var detail = questions
-                .Select(q => new QuestionScore(
-                    q.No, q.Kind,
-                    byQid.TryGetValue(q.Qid, out var sc) ? sc : 0,
-                    q.MaxScore))
-                .ToList();
+            List<QuestionScore> detail;
+            if (byNoOnly)
+            {
+                var scoreByNo = new Dictionary<string, double>(StringComparer.Ordinal);
+                foreach (var p in g.Pages)
+                    foreach (var gr in p.QuestionGrades)
+                    {
+                        var no = (gr.No ?? "").Trim();
+                        if (no.Length == 0 || no == "合计" || gr.Score is not int sc) continue;
+                        scoreByNo[no] = sc;
+                    }
+                detail = questions
+                    .Select(q => new QuestionScore(
+                        q.No, q.Kind,
+                        scoreByNo.TryGetValue(q.No, out var sc) ? sc : 0,
+                        q.MaxScore))
+                    .ToList();
+            }
+            else
+            {
+                var byQid = new Dictionary<string, int>();
+                foreach (var p in g.Pages)
+                    foreach (var kv in p.ScoresByQuestion) byQid[kv.Key] = kv.Value;
+                detail = questions
+                    .Select(q => new QuestionScore(
+                        q.No, q.Kind,
+                        byQid.TryGetValue(q.Qid, out var sc) ? sc : 0,
+                        q.MaxScore))
+                    .ToList();
+            }
 
             var (classId, className) = ClassOf(session, g.Pages);
             rows.Add(new StudentScore(classId, className, g.No, g.Name, g.Pages.Sum(p => (double)p.Score), full, detail));
@@ -76,6 +124,14 @@ public static class SmallExamScorePayload
 
     /// <summary>学号/姓名都空白的答卷跳过（传上去家长也认不出是谁）。</summary>
     public static int CountGraded(SmallExamSession session) => session.Papers.Count(Uploadable);
+
+    /// <summary>学号/姓名是否足以认出这个人（自动识别失败时的“考生N”占位名不算）。</summary>
+    public static bool Identified(string no, string name) =>
+        no.Trim().Length > 0 ||
+        (name.Trim().Length > 0 && !name.Trim().StartsWith("考生", StringComparison.Ordinal));
+
+    /// <summary>有没有“认得出是谁”的已判分答卷（自动同步前用它，避免把“考生N”推到云端）。</summary>
+    public static bool HasIdentified(SmallExamSession session) => Build(session).Count > 0;
 
     /// <summary>这份答卷该不该上云：判分完成，且认得出是谁。</summary>
     private static bool Uploadable(ReceivedPaper p) =>

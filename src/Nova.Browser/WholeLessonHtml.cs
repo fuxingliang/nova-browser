@@ -3,6 +3,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Nova.Browser;
@@ -13,7 +14,26 @@ public static partial class WholeLessonHtml
     public const int SchemaVersion = 5;
 
     /// <summary>模板版本：样式和交互都编译进 HTML，升版本后旧课件在播放时按当前模板重编译。</summary>
-    public const int TemplateVersion = 138;
+    public const int TemplateVersion = 162;
+
+    private static readonly JsonSerializerOptions SidecarJsonOpts = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    /// <summary>取出 HTML 内嵌的课件数据（`const D = …;` 的 JSON 部分），用于判断 HTML 与 sidecar 是否同一版内容。</summary>
+    private static string ExtractDataJson(string html)
+    {
+        const string marker = "const D = ";
+        var at = html.IndexOf(marker, StringComparison.Ordinal);
+        if (at < 0) return "";
+        var start = at + marker.Length;
+        var lf = html.IndexOf(";\n(function", start, StringComparison.Ordinal);
+        var crlf = html.IndexOf(";\r\n(function", start, StringComparison.Ordinal);
+        var end = lf >= 0 && (crlf < 0 || lf < crlf) ? lf : crlf;
+        return end > start ? html[start..end] : "";
+    }
 
     /// <summary>页型白名单：不在表里的一律降级为空（按普通内容页播放），不阻断老师上课。</summary>
     private static readonly string[] PageTypes =
@@ -76,6 +96,7 @@ public static partial class WholeLessonHtml
                     core = s.Core,
                     cut = s.Cut,
                     stepCount = s.StepCount,
+                    layout = s.Layout ?? [],
                     widgetStep = s.WidgetStep,
                     reveal = s.Reveal.Select(r => new { content = r.Content, step = r.Step, scale = r.Scale, font = r.Font, color = r.Color, on = r.On }).ToList(),
                     // 并列条目（题组 / 多问 / 分层题）：`标签｜正文`，渲染成悬挂缩进列表
@@ -199,12 +220,14 @@ public static partial class WholeLessonHtml
                     {
                         id = f.Id, src = f.Src, data = f.Data, caption = f.Caption,
                         anchor = f.Anchor, layout = f.Layout, width = f.Width, alt = f.Alt,
+                        step = f.Step, afterBlock = f.AfterBlock,
                     }).ToList(),
                     // 外部教具：html 是构建期内联的正文，播放端 iframe.srcdoc 赋值（未内联时给 alt 兜底）
                     embed = s.Embed is null ? null : new
                     {
                         src = s.Embed.Src, html = s.Embed.Html, caption = s.Embed.Caption,
                         layout = s.Embed.Layout, height = s.Embed.Height, alt = s.Embed.Alt,
+                        step = s.Embed.Step, afterBlock = s.Embed.AfterBlock,
                     },
                     widget = s.Widget is null ? null : new
                     {
@@ -216,7 +239,23 @@ public static partial class WholeLessonHtml
                         foot = s.Widget.Foot,
                         readouts = s.Widget.Readouts.Select(r => new { label = r.Label, expr = r.Expr }).ToList(),
                     },
+                    layoutMode = s.LayoutMode,
+                    canvasPos = s.CanvasPos.ToDictionary(kv => kv.Key, kv => new
+                    {
+                        x = kv.Value.X, y = kv.Value.Y, w = kv.Value.W, h = kv.Value.H,
+                        rot = kv.Value.Rot, z = kv.Value.Z, locked = kv.Value.Locked,
+                    }),
                     blocks = s.Blocks.Select(BlockData).ToList(),
+                    // 自由画布元素（自由图形 / 文本框）：百分比定位，叠在页面内容之上
+                    free = (s.Free ?? []).Select(f => new
+                    {
+                        kind = f.Kind, x = f.X, y = f.Y, w = f.W, h = f.H, rot = f.Rot,
+                        fill = f.Fill, stroke = f.Stroke, strokeW = f.StrokeW,
+                        text = f.Text, color = f.Color, scale = f.Scale, step = f.Step,
+                        img = f.Img, fit = f.Fit,
+                        cropX = f.CropX, cropY = f.CropY, cropW = f.CropW, cropH = f.CropH,
+                        group = f.Group, locked = f.Locked,
+                    }).ToList(),
                 }).ToList(),
             }).ToList(),
         };
@@ -315,38 +354,109 @@ public static partial class WholeLessonHtml
     /// 两份（一份刚生成的、一份被刷新过的），同步后就成了重复文件，清理时又不知道该留哪份。
     /// </para>
     /// </summary>
-    public static string PlayablePath(string htmlPath)
+    public static string PlayablePath(string htmlPath, System.Windows.Window? owner = null)
     {
         try
         {
             if (!File.Exists(htmlPath)) return htmlPath;
             var current = File.ReadAllText(htmlPath, Encoding.UTF8);
             if (!current.Contains("nova.wholelesson/", StringComparison.Ordinal)) return htmlPath;
-            if (current.Contains($"nova-whole-template\" content=\"{TemplateVersion}\"", StringComparison.Ordinal))
-                return htmlPath;
 
+            var templateFresh = current.Contains($"nova-whole-template\" content=\"{TemplateVersion}\"", StringComparison.Ordinal);
             var sidecar = Path.ChangeExtension(htmlPath, ".json");
-            if (!File.Exists(sidecar)) return htmlPath;
+            var deckDir = Path.GetDirectoryName(Path.GetFullPath(htmlPath)) ?? "";
 
-            using var doc = JsonDocument.Parse(File.ReadAllText(sidecar, Encoding.UTF8));
-            if (!doc.RootElement.TryGetProperty("lesson", out var raw) || raw.ValueKind != JsonValueKind.Object)
-                return htmlPath;
+            WholeLesson? lesson = null;
+            JsonObject? sideObj = null;
+            if (File.Exists(sidecar))
+            {
+                try
+                {
+                    sideObj = JsonNode.Parse(File.ReadAllText(sidecar, Encoding.UTF8)) as JsonObject;
+                    if (sideObj?["lesson"] is JsonObject rawLesson)
+                        lesson = JsonSerializer.Deserialize<WholeLesson>(rawLesson.ToJsonString(),
+                            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                }
+                catch { /* sidecar 损坏就按原文件播放 */ }
+            }
 
-            var lesson = JsonSerializer.Deserialize<WholeLesson>(raw.GetRawText(),
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            // 外部 lesson.yaml / 教案 MD 版本升级：弹确认框（附变化摘要），确认后按新版本重编并覆盖课件
+            var sourceAsked = false;
+            if (lesson is not null && sideObj is not null &&
+                TryUpgradeFromSources(htmlPath, sidecar, sideObj, ref lesson, owner, out sourceAsked) && File.Exists(htmlPath))
+            {
+                current = File.ReadAllText(htmlPath, Encoding.UTF8);
+                templateFresh = current.Contains($"nova-whole-template\" content=\"{TemplateVersion}\"", StringComparison.Ordinal);
+            }
+
+            // 外部教具被改过（assets/教具 里的 HTML 更新了）：播放前把最新正文换进来，课件自动跟着变
+            var embedChanged = false;
+            var embedStamp = new StringBuilder();
+            if (lesson is not null)
+            {
+                foreach (var e in lesson.Cycles.SelectMany(c => c.Slides).Select(s => s.Embed))
+                {
+                    if (e is null || e.Src.Length == 0) continue;
+                    var latest = DeckPlan.ReadEmbedHtml(e.Src, e.BaseDir, deckDir);
+                    if (latest is null) continue;
+                    if (!string.Equals(latest, e.Html, StringComparison.Ordinal)) { e.Html = latest; embedChanged = true; }
+                    embedStamp.Append('|').Append(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(latest)))[..12]);
+                }
+            }
+
+            // sidecar 的结构化内容比播放用 HTML 新（外部工具更新了课件、或重新生成后 HTML 未落盘）：
+            // 否则会一直按旧 HTML 静默播放，老师改过的 yaml / md / 教具变化像“检测不到”一样。
+            if (!sourceAsked && lesson is not null && sideObj is not null && templateFresh && File.Exists(sidecar)
+                && File.GetLastWriteTimeUtc(sidecar) > File.GetLastWriteTimeUtc(htmlPath).AddSeconds(2))
+            {
+                var builtHtml = Build(lesson);
+                var wantD = ExtractDataJson(builtHtml);
+                var haveD = ExtractDataJson(current);
+                if (wantD.Length > 0 && haveD.Length > 0 && !string.Equals(wantD, haveD, StringComparison.Ordinal))
+                {
+                    var sig = DeckSources.Hash(wantD);
+                    var skippedSig = sideObj["htmlSkippedData"] is JsonValue hv && hv.TryGetValue<string>(out var hs) ? hs ?? "" : "";
+                    if (string.Equals(sig, skippedSig, StringComparison.Ordinal))
+                        return htmlPath;   // 老师上次选了「暂不更新」，按旧版播放，不反复打扰
+                    var askOwner = owner ?? System.Windows.Application.Current?.Windows
+                        .OfType<System.Windows.Window>().FirstOrDefault(w => w.IsVisible && w.IsActive);
+                    var okHtml = ConfirmDialog.Ask(askOwner, "课件内容有更新",
+                        "检测到这份课件的内容已更新（配套的 lesson.yaml / 教案 / 教具或结构化内容有变化），但当前播放用的 HTML 还是旧版。\n\n" +
+                        "确认：按最新内容重新生成并播放（会覆盖库里的课件）；取消：本次仍按旧版播放（此版本不再提醒）。",
+                        "立即更新", "暂不更新");
+                    if (!okHtml)
+                    {
+                        sideObj["htmlSkippedData"] = sig;
+                        try { File.WriteAllText(sidecar, sideObj.ToJsonString(SidecarJsonOpts), new UTF8Encoding(false)); } catch { /* 记不住只是下次再问 */ }
+                        return htmlPath;
+                    }
+                    try
+                    {
+                        File.WriteAllText(htmlPath, builtHtml, new UTF8Encoding(false));
+                        current = builtHtml;
+                        sideObj.Remove("htmlSkippedData");
+                        try { File.WriteAllText(sidecar, sideObj.ToJsonString(SidecarJsonOpts), new UTF8Encoding(false)); } catch { /* 课件已更新 */ }
+                        CoursewareStore.Forget(htmlPath);
+                        embedChanged = false;
+                        return htmlPath;
+                    }
+                    catch { /* 写不进去就继续走缓存重编 */ }
+                }
+            }
+
+            if (templateFresh && !embedChanged) return htmlPath;
             if (lesson is null || lesson.Cycles.Count == 0) return htmlPath;
 
-            var html = Build(lesson);
-            if (html.Length < 10_000) return htmlPath;
-
-            // 缓存键 = 原路径 + 修改时间 + 模板版本：文件一改或模板一升就换一份，不会读到旧的
-            var stamp = $"{Path.GetFullPath(htmlPath)}|{File.GetLastWriteTimeUtc(htmlPath).Ticks}|{TemplateVersion}";
+            // 缓存键 = 原路径 + 修改时间 + 模板版本 + 教具正文指纹：教具一改就换一份，不会读到旧的
+            var stamp = $"{Path.GetFullPath(htmlPath)}|{File.GetLastWriteTimeUtc(htmlPath).Ticks}|{TemplateVersion}{embedStamp}";
             var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(stamp)))[..16].ToLowerInvariant();
             var dir = Path.Combine(App.DataRoot, "playcache");
             Directory.CreateDirectory(dir);
             var cached = Path.Combine(dir, key + ".html");
             if (!File.Exists(cached))
             {
+                var html = Build(lesson);
+                if (html.Length < 10_000) return htmlPath;
                 File.WriteAllText(cached, html, new UTF8Encoding(false));
                 // 缓存只留最近 30 份：一节课一份，几十份足够，不会越攒越多
                 try
@@ -375,6 +485,158 @@ public static partial class WholeLessonHtml
         {
             return htmlPath;   // 重编译失败就按原文件播放，不阻断上课
         }
+    }
+
+    /// <summary>
+    /// 播放前检查 sidecar 里记录的配套 lesson.yaml / 教案 MD 是否有新版本：
+    /// 有变化就弹确认框并附简要差异；确认后按新 YAML 重编并覆盖库里的课件与 sidecar，
+    /// 选「暂不升级」则记住该版本哈希、本次按原课件播放。返回 true 表示课件已升级重写。
+    /// </summary>
+    private static bool TryUpgradeFromSources(string htmlPath, string sidecar, JsonObject sideObj, ref WholeLesson lesson,
+        System.Windows.Window? owner, out bool asked)
+    {
+        asked = false;
+        var src = DeckSources.FromJson(sideObj["sources"]);
+        if (!src.HasAny) return false;
+
+        var yamlNow = "";
+        var yamlChanged = false;
+        if (src.YamlPath.Length > 0 && File.Exists(src.YamlPath))
+        {
+            try { yamlNow = File.ReadAllText(src.YamlPath, Encoding.UTF8); } catch { /* 读不到按没变 */ }
+            if (yamlNow.Length > 0)
+            {
+                var h = DeckSources.Hash(yamlNow);
+                if (h != src.YamlHash && h != src.YamlSkipped) yamlChanged = true;
+            }
+        }
+        var mdNow = "";
+        var mdChanged = false;
+        if (src.MdPath.Length > 0 && File.Exists(src.MdPath))
+        {
+            try { mdNow = File.ReadAllText(src.MdPath, Encoding.UTF8); } catch { /* 读不到按没变 */ }
+            if (mdNow.Length > 0)
+            {
+                var h = DeckSources.Hash(mdNow);
+                if (h != src.MdHash && h != src.MdSkipped) mdChanged = true;
+            }
+        }
+        if (!yamlChanged && !mdChanged) return false;
+        asked = true;
+
+        var canRebuild = yamlNow.Length > 0;
+        var sb = new StringBuilder("检测到这份课件配套的外部文件已升级：\n");
+        if (yamlChanged)
+        {
+            var oldYaml = src.YamlText.Length > 0 ? src.YamlText : DeckYaml.Write(lesson);
+            string diff;
+            try { diff = (DeckRevisions.Diff(oldYaml, yamlNow) ?? "").Trim(); }
+            catch { diff = ""; }
+            sb.Append("\n【lesson.yaml】").Append(Path.GetFileName(src.YamlPath)).Append('\n');
+            sb.Append(diff.Length > 0 && diff != "+0 −0 改0"
+                ? DeckSources.LimitLines(diff, 5)
+                : "（内容有调整）");
+            sb.Append('\n');
+        }
+        if (mdChanged)
+        {
+            sb.Append("\n【教案 MD】").Append(Path.GetFileName(src.MdPath)).Append('\n');
+            sb.Append(DeckSources.LimitLines(DeckSources.MdDiffSummary(src.MdText, mdNow), 4)).Append('\n');
+        }
+        sb.Append('\n');
+        if (canRebuild)
+        {
+            if (mdChanged && !yamlChanged)
+                sb.Append("注意：课件页面由 lesson.yaml 装配，本次只更新了教案 MD；确认后会记录最新教案，页面如需跟着变请同步更新 lesson.yaml。\n");
+            sb.Append("升级会自动保留你在课件编辑器里的修改（自由图形 / 图片 / 排版 / 文字等）并合并新内容。\n");
+            sb.Append("确认：立即按新版本升级这份课件；取消：暂不升级（本次按旧版播放，此版本不再提醒）。");
+        }
+        else
+        {
+            sb.Append("本课件没有可装配的 lesson.yaml，教案 MD 更新不会自动改变已生成页面；确认后记录最新教案，可用右键「重新生成本课件」按新教案重做。");
+        }
+
+        var askOwner = owner ?? System.Windows.Application.Current?.Windows
+            .OfType<System.Windows.Window>().FirstOrDefault(w => w.IsVisible && w.IsActive);
+        var ok = ConfirmDialog.Ask(askOwner, yamlChanged ? "外部课件源已升级" : "教案 MD 已升级",
+            sb.ToString(), canRebuild ? "立即升级" : "知道了", "暂不升级");
+        if (!ok)
+        {
+            if (yamlChanged) src.YamlSkipped = DeckSources.Hash(yamlNow);
+            if (mdChanged) src.MdSkipped = DeckSources.Hash(mdNow);
+            DeckSources.PatchSidecar(sidecar, src);
+            return false;
+        }
+
+        if (!canRebuild)
+        {
+            if (mdChanged) { src.MdHash = DeckSources.Hash(mdNow); src.MdText = mdNow; src.MdSkipped = ""; }
+            DeckSources.PatchSidecar(sidecar, src);
+            return false;
+        }
+
+        var yamlDir = Path.GetDirectoryName(src.YamlPath) ?? "";
+        WholeLesson? renewed;
+        try { renewed = DeckPlan.BuildLessonFromYaml(yamlNow, lesson.Title, yamlDir); }
+        catch { renewed = null; }
+        if (renewed is null || renewed.Cycles.Count == 0)
+        {
+            System.Windows.MessageBox.Show(
+                "新的 lesson.yaml 解析不出可用页面，已继续使用原课件。\n请检查文件格式后再播放。",
+                "外部升级失败", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            return false;
+        }
+        if (renewed.LessonType.Length == 0) renewed.LessonType = lesson.LessonType;
+        // 老师可能在课件编辑器里改过这份课件：三方合并（旧 yaml 基线 / 当前 sidecar / 新 yaml），
+        // 保留编辑器修改（自由图形 / 图片 / 排版 / 文字等），同时应用新 yaml 的内容更新；
+        // 双方都改过的冲突页交给老师选择以谁为准
+        var mergeConflicts = LessonMerge.FindConflicts(lesson, renewed, src.YamlText, yamlDir);
+        MergeChoice? mergeChoice = null;
+        if (mergeConflicts.Count > 0)
+        {
+            mergeChoice = MergeConflictWindow.Ask(askOwner, mergeConflicts);
+            if (mergeChoice is null)
+            {
+                // 取消升级：记住这个版本暂不提醒，本次按旧课件播放
+                if (yamlChanged) src.YamlSkipped = DeckSources.Hash(yamlNow);
+                if (mdChanged) src.MdSkipped = DeckSources.Hash(mdNow);
+                DeckSources.PatchSidecar(sidecar, src);
+                return false;
+            }
+        }
+        renewed = LessonMerge.MergeWithExisting(lesson, renewed, src.YamlText, yamlDir, out _, mergeChoice);
+        var html = Build(renewed);
+        if (html.Length < 10_000) return false;
+
+        // 确认升级后写回库里的课件与 sidecar：课件永久是新版，下次播放不再重复询问
+        File.WriteAllText(htmlPath, html, new UTF8Encoding(false));
+        if (mdNow.Length > 0)
+        {
+            src.MdHash = DeckSources.Hash(mdNow);
+            src.MdText = mdNow;
+        }
+        src.YamlHash = DeckSources.Hash(yamlNow);
+        src.YamlText = yamlNow;
+        src.YamlSkipped = "";
+        src.MdSkipped = "";
+        sideObj["lesson"] = JsonSerializer.SerializeToNode(renewed);
+        sideObj["title"] = renewed.Title;
+        sideObj["slides"] = renewed.Cycles.Sum(c => c.Slides.Count);
+        sideObj["cycles"] = renewed.Cycles.Count;
+        sideObj["duration"] = renewed.Duration;
+        sideObj["sources"] = src.ToJson();
+        // 冲突中保留老师的部分 = 仍跳过的 yaml 更新；全按 yaml 或没有冲突则清掉旧标记
+        var pendingNode = LessonMerge.PendingNode(mergeConflicts, mergeChoice);
+        if (pendingNode is not null) sideObj["mergePending"] = pendingNode;
+        else sideObj.Remove("mergePending");
+        try
+        {
+            File.WriteAllText(sidecar, sideObj.ToJsonString(SidecarJsonOpts), new UTF8Encoding(false));
+        }
+        catch { /* sidecar 写失败不影响已升级的课件 */ }
+        lesson = renewed;
+        CoursewareStore.Forget(htmlPath);
+        return true;
     }
 
     /// <summary>

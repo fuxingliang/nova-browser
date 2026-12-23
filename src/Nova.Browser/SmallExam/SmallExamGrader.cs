@@ -21,6 +21,35 @@ public static class SmallExamGrader
     /// <summary>逐题并发的默认路数（同一份卷内）。</summary>
     public const int DefaultConcurrency = 4;
 
+    /// <summary>
+    /// 单题判分的输出预算（思考 + 正文共用）。复杂解答题可能需要很长的推理，
+    /// 固定给足 32768；还不够时 AskAsync 会自动加倍到 65536。
+    /// 不复用设置里的「最大输出 token」——那是给文本任务的，可能被调得很小。
+    /// </summary>
+    private const int GradeMaxTokens = 32768;
+
+    /// <summary>
+    /// 判分调用（带一次“思考吃光预算”的重试）：空正文且确认是思考导致时，加倍预算再要一次。
+    /// 正常题目只会调用一次，不影响速度；判分允许模型充分思考，不加 /no_think。
+    /// </summary>
+    private static async Task<(string? Text, string Error)> AskAsync(
+        string prompt, string b64, string visionModel, CancellationToken ct, LlmEndpoint? endpoint)
+    {
+        var max = GradeMaxTokens;
+        // 判分用流式：本地推理服务能一边生成一边交回 token，部署窗口里能看到实时速度；
+        // 不支持流式的端点会自动退回非流式，结果不变。
+        var (text, err) = await LlmClient.ChatWithImageAsync(
+            prompt, "image/jpeg", b64, visionModel, ct, endpoint,
+            maxTokens: max, stream: true).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(text) && err.Contains("思考", StringComparison.Ordinal) && max < 65536)
+        {
+            (text, err) = await LlmClient.ChatWithImageAsync(
+                prompt, "image/jpeg", b64, visionModel, ct, endpoint,
+                maxTokens: Math.Min(max * 2, 65536), stream: true).ConfigureAwait(false);
+        }
+        return (text, err);
+    }
+
     /// <summary>判一份卷（逐题并发）。返回是否全部题目都判分成功。</summary>
     /// <param name="waitWhilePaused">
     /// 可选的「暂停闸门」：每道题真正开始前都会 await 它；暂停时挂起，继续时放行。
@@ -34,7 +63,9 @@ public static class SmallExamGrader
         Action<string>? progress,
         CancellationToken ct,
         int concurrency = DefaultConcurrency,
-        Func<Task>? waitWhilePaused = null)
+        Func<Task>? waitWhilePaused = null,
+        Action<int>? questionStarted = null,
+        Action<int, int?, int>? questionDone = null)
     {
         var plan = session.Plan;
         if (!plan.IsReady) throw new InvalidOperationException("尚未制作切割方案。");
@@ -71,11 +102,15 @@ public static class SmallExamGrader
                 {
                     if (waitWhilePaused is not null)
                         await waitWhilePaused().ConfigureAwait(false);
+                    // 逐题“开始”回调（下标 0 起）：界面据此把这一题的题框变成红色扫描。
+                    questionStarted?.Invoke(i);
                     var (line, reason, score) = await GradeOneAsync(
                         session, paper, questions[i], i + 1, endpoint, visionModel, ct).ConfigureAwait(false);
                     lines[i] = line;
                     reasons[i] = reason;
                     results[i] = score;
+                    // 逐题回调（下标 0 起、得分、满分）：界面据此把题号方块点亮。
+                    questionDone?.Invoke(i, score, questions[i].MaxScore);
                 }
                 finally
                 {
@@ -220,8 +255,8 @@ public static class SmallExamGrader
                 var want = ChoiceLettersOfAnswer(q.Answer);
                 if (want.Length > 0)
                 {
-                    var (rtext, _) = await LlmClient.ChatWithImageAsync(
-                        BuildChoiceReadPrompt(no), "image/jpeg", b64, visionModel, ct, endpoint).ConfigureAwait(false);
+                    var (rtext, _) = await AskAsync(
+                        BuildChoiceReadPrompt(no), b64, visionModel, ct, endpoint).ConfigureAwait(false);
                     var gotLetters = ChoiceLettersRead(rtext);
                     if (gotLetters.Length > 0)
                     {
@@ -235,8 +270,8 @@ public static class SmallExamGrader
                 // 读不出字母时退回「看图判分」的通用流程
             }
 
-            var (otext, oerr) = await LlmClient.ChatWithImageAsync(
-                BuildObjectivePrompt(no, q.Kind, q.Answer, q.MaxScore), "image/jpeg", b64, visionModel, ct, endpoint).ConfigureAwait(false);
+            var (otext, oerr) = await AskAsync(
+                BuildObjectivePrompt(no, q.Kind, q.Answer, q.MaxScore), b64, visionModel, ct, endpoint).ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(otext))
                 return ($"{no} ?/{q.MaxScore}", $"{no}：{(oerr.Length > 0 ? oerr : "模型无返回")}", null);
 
@@ -253,7 +288,7 @@ public static class SmallExamGrader
         var rubric = EffectiveRubric(session.Plan, q);
         var prompt = BuildQuestionPrompt(no, q.MaxScore, rubric);
 
-        var (text, err) = await LlmClient.ChatWithImageAsync(prompt, "image/jpeg", b64, visionModel, ct, endpoint).ConfigureAwait(false);
+        var (text, err) = await AskAsync(prompt, b64, visionModel, ct, endpoint).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(text))
             return ($"{no} ?/{q.MaxScore}", $"{no}：{(err.Length > 0 ? err : "模型无返回")}", null);
 

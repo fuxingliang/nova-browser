@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using Nova.Browser.Agent;
 
 namespace Nova.Browser;
 
@@ -49,7 +50,7 @@ public sealed class LibraryNode : INotifyPropertyChanged
 /// 左边目录树选位置，右边列表多选后批量共享、移动、归类、改名、删除；
 /// 顶部显示教学工作台的教学上下文，一份资料从生成到共享都带着同一套标签。
 /// </summary>
-public partial class CoursewareLibraryWindow : Window
+public partial class CoursewareLibraryWindow : Window, IAgentHost
 {
     /// <summary>章节筛选下拉项（Id 为 * 表示不限，__none 表示未归类）。</summary>
     private sealed class ChapterChoice
@@ -62,6 +63,9 @@ public partial class CoursewareLibraryWindow : Window
     private LibraryNode? _root;
     private LibraryNode? _selectedNode;
     private string _selectedKey = "|*";
+    /// <summary>当前选中的课件路径：列表刷新 / 重扫后按路径恢复选中，避免 AI 助手上下文丢失。</summary>
+    private string _selectedPath = "";
+    private bool _suppressSelectionSync;
     private bool _filling;
     private bool _filtersInitialized;
     /// <summary>只有点过「按当前进度筛选」才用教学工作台的标签预置四个下拉；默认全部。</summary>
@@ -75,10 +79,13 @@ public partial class CoursewareLibraryWindow : Window
     public CoursewareLibraryWindow(Window owner)
     {
         InitializeComponent();
+        try { _agentWidth = AgentUiPrefs.GetPanelWidth("library", 380); } catch { /* 用默认宽度 */ }
+        AgentPanel.WidthRequested += AgentWidth_Requested;
         Owner = owner;
         TeachingCloud.StatusChanged += OnCloudStatus;
         Loaded += async (_, _) =>
         {
+            AgentPanel.Attach(this);
             Reload();
             UpdateCloudChip();
             // 打开课件库先跟云端对一次：别的电脑 / 一体机刚保存的资料，几秒内就能在这里看到
@@ -350,7 +357,27 @@ public partial class CoursewareLibraryWindow : Window
             MatchChapter(i, chapter)).ToList();
 
         SortItems(items);
-        ItemList.ItemsSource = items;
+        var keepPath = (_selectedPath ?? "").Trim();
+        if (keepPath.Length == 0)
+        {
+            var curSel = SelectedItems();
+            if (curSel.Count > 0) keepPath = curSel[0].Path;
+        }
+        _suppressSelectionSync = true;
+        try
+        {
+            ItemList.ItemsSource = items;
+            if (keepPath.Length > 0)
+            {
+                var hit = items.FirstOrDefault(x => string.Equals(x.Path, keepPath, StringComparison.OrdinalIgnoreCase));
+                if (hit is not null)
+                {
+                    ItemList.SelectedItem = hit;
+                    try { ItemList.ScrollIntoView(hit); } catch { /* 列表未布局时忽略 */ }
+                }
+            }
+        }
+        finally { _suppressSelectionSync = false; }
         var unique = scope.Count(i => !i.IsDuplicate);
         CountText.Text = items.Count == unique ? $"{unique} 份" : $"{items.Count} / {unique} 份";
         EmptyHint.Text = _all.Count == 0
@@ -506,7 +533,13 @@ public partial class CoursewareLibraryWindow : Window
     private List<CoursewareItem> SelectedItems()
         => ItemList.SelectedItems.OfType<CoursewareItem>().ToList();
 
-    private void ItemList_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelectionState();
+    private void ItemList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressSelectionSync) return;
+        var selected = SelectedItems();
+        _selectedPath = selected.Count > 0 ? selected[0].Path : "";
+        UpdateSelectionState();
+    }
 
     private void UpdateSelectionState()
     {
@@ -521,6 +554,8 @@ public partial class CoursewareLibraryWindow : Window
         PlaySelectedButton.IsEnabled = selected.Any(x => x.IsSlide);
         ShareButton.IsEnabled = selected.Count > 0;
         TagSelectedButton.IsEnabled = selected.Count > 0;
+        // 选中项变化 → 助手上下文跟着换（选中整课课件时按课件路径共享会话）
+        try { AgentPanel?.RefreshContext(); } catch { /* 面板未就绪 */ }
     }
 
     private void ClearSelection_Click(object sender, RoutedEventArgs e) => ItemList.UnselectAll();
@@ -777,6 +812,9 @@ public partial class CoursewareLibraryWindow : Window
         menu.Items.Add(ShareItem($"共享到备课组（同年级同科目）· {items.Count} 份", items, "group"));
         menu.Items.Add(ShareItem($"共享到本年级 · {items.Count} 份", items, "grade"));
         menu.Items.Add(ShareItem($"共享到全校 · {items.Count} 份", items, "school"));
+        var parentItem = new MenuItem { Header = $"分享给班级家长… · {items.Count} 份" };
+        parentItem.Click += async (_, _) => await ShareToParentsAsync(items);
+        menu.Items.Add(parentItem);
         menu.IsOpen = true;
     }
 
@@ -790,6 +828,77 @@ public partial class CoursewareLibraryWindow : Window
     private void MenuShareGroup_Click(object sender, RoutedEventArgs e) => _ = ShareAllAsync(SelectedItems(), "group");
     private void MenuShareGrade_Click(object sender, RoutedEventArgs e) => _ = ShareAllAsync(SelectedItems(), "grade");
     private void MenuShareSchool_Click(object sender, RoutedEventArgs e) => _ = ShareAllAsync(SelectedItems(), "school");
+
+    // ══════════════════ 分享给班级家长 ══════════════════
+
+    private void MenuParentShare_Click(object sender, RoutedEventArgs e) => _ = ShareToParentsAsync(SelectedItems());
+
+    /// <summary>把选中的课件分享给指定班级的家长（取消勾选并确定 = 取消分享）。</summary>
+    private async Task ShareToParentsAsync(List<CoursewareItem> items, bool prefill = true)
+    {
+        if (items.Count == 0)
+        {
+            Say("先在列表里选资料，再「分享给班级家长」。");
+            return;
+        }
+        if (!CampusAuth.Shared.IsLoggedIn)
+        {
+            Say("先登录校园账号，才能把课件分享给家长。");
+            return;
+        }
+        // 单份直接回显；多份 / 整个文件夹取「已分享班级的并集」预勾选，避免默认把已有的分享冲掉
+        List<string> pre = [];
+        if (prefill)
+        {
+            if (items.Count == 1)
+            {
+                var (sok, _, classes) = await TeachingCloud.ParentShareStatusAsync(items[0].Path);
+                if (sok) pre = classes;
+            }
+            else
+            {
+                var results = await Task.WhenAll(items.Take(100)
+                    .Select(i => TeachingCloud.ParentShareStatusAsync(i.Path)));
+                pre = results.Where(r => r.Ok).SelectMany(r => r.Classes)
+                    .Distinct(StringComparer.Ordinal).ToList();
+            }
+        }
+
+        var dlg = new ParentShareWindow(this, items.Select(x => x.Title).ToList(), pre);
+        if (dlg.ShowDialog() != true || !dlg.Confirmed) return;
+        var chosen = dlg.SelectedClasses;
+
+        int ok = 0, fail = 0;
+        var firstError = "";
+        var ctx = CoursewareTags.FromContext();
+        ShareButton.IsEnabled = false;
+        try
+        {
+            foreach (var item in items)
+            {
+                var tags = item.Tags;
+                if (!tags.HasGradeSubject && ctx.HasGradeSubject) tags = ctx;
+                Say($"正在分享给家长（{ok + fail + 1}/{items.Count}）：{item.Title}");
+                var (good, error, _) = await TeachingCloud.SetParentShareAsync(
+                    item.Path, chosen, item.Kind, tags);
+                if (good) ok++;
+                else
+                {
+                    fail++;
+                    if (firstError.Length == 0) firstError = error;
+                }
+            }
+        }
+        finally
+        {
+            ShareButton.IsEnabled = SelectedItems().Count > 0;
+        }
+
+        Say(chosen.Count == 0
+            ? $"已取消这些课件的家长分享（{ok} 份）"
+            : $"已分享 {ok} 份给 {chosen.Count} 个班的家长"
+              + (fail > 0 ? $"，{fail} 份失败：{firstError}" : "（家长页「老师分享的课件」里可见）"));
+    }
 
     private async Task ShareAllAsync(List<CoursewareItem> items, string scope)
     {
@@ -1239,14 +1348,13 @@ public partial class CoursewareLibraryWindow : Window
             return;
         }
         if (!node.IsSelected) node.IsSelected = true;   // 右键先选中，跟资源管理器一致
-        var menu = FolderTree.ContextMenu!;
         var count = _all.Count(i => InFolder(i, node.Rel ?? ""));
-        var share = (MenuItem)menu.Items[0];
-        share.Header = count > 0 ? $"共享本文件夹（{count} 份）" : "共享本文件夹（暂无课件）";
-        share.IsEnabled = count > 0;
-        ((MenuItem)menu.Items[1]).IsEnabled = count > 0;
-        ((MenuItem)menu.Items[3]).IsEnabled = node.IsFolder;
-        ((MenuItem)menu.Items[4]).IsEnabled = node.IsFolder;
+        ShareFolderMenuItem.Header = count > 0 ? $"共享本文件夹（{count} 份）" : "共享本文件夹（暂无课件）";
+        ShareFolderMenuItem.IsEnabled = count > 0;
+        ParentShareFolderMenuItem.IsEnabled = count > 0;
+        ExportFolderMenuItem.IsEnabled = count > 0;
+        RenameFolderMenuItem.IsEnabled = node.IsFolder;
+        DeleteFolderMenuItem.IsEnabled = node.IsFolder;
     }
 
     private void MenuFolderShare_Click(object sender, RoutedEventArgs e)
@@ -1262,6 +1370,18 @@ public partial class CoursewareLibraryWindow : Window
         menu.Items.Add(ShareItem($"共享到本年级（{items.Count} 份）", items, "grade"));
         menu.Items.Add(ShareItem($"共享到全校（{items.Count} 份）", items, "school"));
         menu.IsOpen = true;
+    }
+
+    /// <summary>整个文件夹分享给班级家长（逐份设置所选班级；取消勾选即取消这些课件的家长分享）。</summary>
+    private void MenuFolderParentShare_Click(object sender, RoutedEventArgs e)
+    {
+        var items = FolderItems();
+        if (items.Count == 0)
+        {
+            Say("这个文件夹里还没有课件。");
+            return;
+        }
+        _ = ShareToParentsAsync(items);
     }
 
     private void MenuFolderExport_Click(object sender, RoutedEventArgs e) => ExportItems(FolderItems());
@@ -1495,4 +1615,200 @@ public partial class CoursewareLibraryWindow : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    // ==================== 课件助手（IAgentHost，课件库只读上下文） ====================
+
+    private bool _agentCollapsed;
+
+    public string Scope => "library";
+    public string? CoursewarePath
+    {
+        get
+        {
+            var sel = SelectedWholeItem()?.Path;
+            if (!string.IsNullOrWhiteSpace(sel)) return sel;
+            // 列表刷新 / 筛选后选中项可能被清掉：用记住的路径兜底，保持 AI 上下文不丢
+            var p = (_selectedPath ?? "").Trim();
+            if (p.Length == 0 || !File.Exists(p)) return null;
+            var item = _all.FirstOrDefault(x => string.Equals(x.Path, p, StringComparison.OrdinalIgnoreCase));
+            if (item is not null)
+                return item.Kind == "whole" || IsWholeCourseware(item.Path) ? item.Path : null;
+            return IsWholeCourseware(p) ? p : null;
+        }
+    }
+    public string CoursewareTitle
+    {
+        get
+        {
+            var sel = SelectedWholeItem();
+            if (sel is not null && !string.IsNullOrWhiteSpace(sel.Title)) return sel.Title;
+            var p = CoursewarePath;
+            if (string.IsNullOrWhiteSpace(p)) return "课件库";
+            var item = _all.FirstOrDefault(x => string.Equals(x.Path, p, StringComparison.OrdinalIgnoreCase));
+            if (item is not null && !string.IsNullOrWhiteSpace(item.Title)) return item.Title;
+            try { var title = LoadLesson(p)?.Title ?? ""; if (title.Length > 0) return title; } catch { /* 用文件名 */ }
+            return Path.GetFileNameWithoutExtension(p);
+        }
+    }
+    public string SelectedPage => "";
+
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            var path = CoursewarePath;
+            if (string.IsNullOrWhiteSpace(path)) return Task.FromResult("");
+            var lesson = LoadLesson(path);
+            return Task.FromResult(lesson is null ? "" : DeckYaml.Write(lesson));
+        });
+    }
+
+    public async Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        var path = (CoursewarePath ?? "").Trim();
+        if (path.Length == 0)
+            return new AgentApplyOutcome { Ok = false, Error = "当前没有选中的课件；请先选中一份整课课件，或用 deck.draft + deck.save_draft 新建" };
+        var outcome = await AgentDeckBridge.ApplyAsync(this, path, yaml, source, note, ct);
+        if (outcome.Ok)
+        {
+            var saved = outcome.Path.Length > 0 ? outcome.Path : path;
+            _selectedPath = saved;
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, saved, CoursewareTitle);
+            _ = Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try { Reload(); AgentPanel.RefreshContext(); } catch { /* 列表刷新失败不影响保存 */ }
+            }));
+        }
+        return outcome;
+    }
+
+    public Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                return Task.FromResult(new AgentApplyOutcome { Ok = false, Error = "找不到这份课件：" + path });
+            if (!HasSidecar(path) && !IsWholeCourseware(path))
+                return Task.FromResult(new AgentApplyOutcome { Ok = false, Error = "这份资料不是整课课件，不能可视化编辑" });
+            var full = path;
+            try { full = Path.GetFullPath(path); } catch { /* 非法路径按原样 */ }
+            var item = _all.FirstOrDefault(x => string.Equals(x.Path, full, StringComparison.OrdinalIgnoreCase)
+                                                || string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase));
+            _selectedPath = item?.Path ?? full;
+            if (item is not null)
+            {
+                _suppressSelectionSync = true;
+                try
+                {
+                    ItemList.SelectedItems.Clear();
+                    ItemList.SelectedItem = item;
+                    ItemList.ScrollIntoView(item);
+                }
+                catch { /* 列表过滤后看不见也没关系 */ }
+                finally { _suppressSelectionSync = false; }
+            }
+            OpenEditor(full);
+            try { UpdateSelectionState(); AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+            return Task.FromResult(new AgentApplyOutcome { Ok = true, Path = full });
+        });
+    }
+
+    public async Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.GenerateAsync(this, yaml, source, note, ct);
+        if (outcome.Ok)
+        {
+            _ = Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try { Reload(); } catch { /* 列表刷新失败不影响保存 */ }
+            }));
+        }
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+    {
+        var path = (CoursewarePath ?? "").Trim();
+        if (path.Length == 0)
+            return new AgentApplyOutcome { Ok = false, Error = "当前没有选中的课件，无法回退" };
+        var outcome = await AgentDeckBridge.RevertAsync(this, path, checkpointId, ct);
+        if (outcome.Ok)
+        {
+            _ = Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try { Reload(); AgentPanel.RefreshContext(); } catch { /* 列表刷新失败不影响回退 */ }
+            }));
+        }
+        return outcome;
+    }
+
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => OnUiAsync(() => AgentPanel.ConfirmAsync(tool, action, summary, risk, ct));
+
+    public Task<string> PlayAsync(int page, CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            var item = SelectedWholeItem() ?? SelectedItems().FirstOrDefault(x => x.IsSlide);
+            var playPath = item?.Path ?? CoursewarePath ?? "";
+            if (playPath.Length == 0 || !File.Exists(playPath))
+                return Task.FromResult("没有选中的可播放课件");
+            try
+            {
+                try { _player?.Close(); } catch { /* 已关闭 */ }
+                _player = new LessonPlayerWindow(playPath, onEdit: p => OpenEditor(p), startPage: page);
+                _player.Closed += (_, _) => _player = null;
+                _player.Show();
+                return Task.FromResult("");
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult("打开播放器失败：" + ex.GetBaseException().Message);
+            }
+        });
+    }
+
+    private CoursewareItem? SelectedWholeItem()
+    {
+        var one = SelectedItems().FirstOrDefault();
+        return one is not null && (one.Kind == "whole" || IsWholeCourseware(one.Path)) ? one : null;
+    }
+
+    private Task<T> OnUiAsync<T>(Func<Task<T>> fn)
+    {
+        if (Dispatcher.CheckAccess()) return fn();
+        return Dispatcher.InvokeAsync(fn).Task.Unwrap();
+    }
+
+    private void AgentToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _agentCollapsed = !_agentCollapsed;
+        var w = Controls.AgentPanelLayout.ClampWidth(_agentWidth, ActualWidth > 0 ? ActualWidth : Width);
+        AgentCol.Width = _agentCollapsed ? new GridLength(0) : new GridLength(w);
+        AgentPanel.Visibility = _agentCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        AgentToggleButton.Content = _agentCollapsed ? "展开 AI 助手" : "AI 助手";
+    }
+
+    private double _agentWidth = 380;
+
+    /// <summary>面板顶栏「⇔」预设宽度（一体机触屏不用拖分隔条）。</summary>
+    private void AgentWidth_Requested(string action)
+    {
+        if (string.Equals(action, "collapse", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_agentCollapsed) AgentToggle_Click(this, new RoutedEventArgs());
+            return;
+        }
+        var w = Controls.AgentPanelLayout.ResolveWidth(action, ActualWidth > 0 ? ActualWidth : Width);
+        if (w <= 0) return;
+        _agentWidth = w;
+        if (_agentCollapsed)
+        {
+            _agentCollapsed = false;
+            AgentPanel.Visibility = Visibility.Visible;
+            AgentToggleButton.Content = "AI 助手";
+        }
+        AgentCol.Width = new GridLength(w);
+        try { AgentUiPrefs.SetPanelWidth("library", w); } catch { /* 忽略 */ }
+    }
 }

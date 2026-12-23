@@ -28,7 +28,7 @@ public static class LlmClient
 {
     /// <summary>
     /// 各服务/模型「能接受的最大 max_tokens」（键 = 服务地址|模型名）。
-    /// 默认按 65536 给足；厂商报 400/422 时折半并记住，之后的请求直接从这里起步。
+    /// 用户明确填写 max_tokens 时：厂商报 400/422 就折半并记住，之后的请求直接从这里起步。
     /// </summary>
     private static readonly ConcurrentDictionary<string, int> TokenCeiling = new();
 
@@ -296,9 +296,13 @@ public static class LlmClient
     /// 每次调用都是全新对话（一份卷一次判断，不带前一份的上下文，避免串味）。
     /// 注意：不要把网页翻译的模型名（如 Hy-MT 系）用在这里——翻译模型不具备识图能力，网关会直接 404。
     /// </summary>
+    /// <param name="stream">
+    /// true 时用 SSE 流式接收：本地推理服务（llama.cpp / vLLM 等）能一边生成一边把 token 交回来，
+    /// 部署窗口里能看到实时 token 速度；服务端不认流式时自动退回非流式重试一次。
+    /// </param>
     public static async Task<(string? Text, string Error)> ChatWithImageAsync(
         string prompt, string imageMime, string imageBase64, string model, CancellationToken ct,
-        LlmEndpoint? endpoint = null)
+        LlmEndpoint? endpoint = null, int maxTokens = 10000, bool stream = false)
     {
         var configured = (endpoint?.BaseUrl ?? "").Trim();
         var baseUrl = NormalizeLoopback(configured.Length > 0 ? configured : AppSettings.LlmBaseUrl);
@@ -319,40 +323,53 @@ public static class LlmClient
 
         var messages = new List<object>();
         messages.Add(BuildMessage(new ChatTurn { Role = "user", Text = prompt, ImageMime = imageMime, ImageBase64 = imageBase64 }));
-        var body = new
-        {
-            model = useModel,
-            stream = false,
-            temperature = 0,
-            max_tokens = 10000, // 识图模型多为带思考的推理模型，思考与正文共用此预算；给小了会出现空 content 或 JSON 被截断
-            messages = messages.ToArray(),
-        };
-        var jsonBody = JsonSerializer.Serialize(body);
+        var useStream = stream;   // 服务端不认流式时退回非流式
         var lastErr = "未收到模型响应";
-        for (var attempt = 0; attempt < 2; attempt++)
+        for (var attempt = 0; attempt < 3; attempt++)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
+                var body = new Dictionary<string, object?>
+                {
+                    ["model"] = useModel,
+                    ["stream"] = useStream,
+                    ["stream_options"] = useStream ? new { include_usage = true } : null,
+                    ["temperature"] = 0,
+                    ["max_tokens"] = maxTokens, // 识图模型多为带思考的推理模型，思考与正文共用此预算；给小了会出现空 content 或 JSON 被截断
+                    ["messages"] = messages.ToArray(),
+                };
+                var jsonBody = JsonSerializer.Serialize(body, NoNulls);
+
                 using var req = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/chat/completions");
                 AttachAuth(req, apiKey);
                 req.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
                 using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-                var resJson = await resp.Content.ReadAsStringAsync(ct);
                 if (!resp.IsSuccessStatusCode)
                 {
+                    var resJson = await resp.Content.ReadAsStringAsync(ct);
                     lastErr = $"模型「{useModel}」返回 HTTP {(int)resp.StatusCode}：{Snippet(resJson)}";
+                    // 老端点 / 网关不认流式参数：退回非流式重试（不影响判分结果）
+                    if ((int)resp.StatusCode is 400 or 422 && useStream && attempt < 2)
+                    {
+                        useStream = false;
+                        lastErr = $"模型「{useModel}」不支持流式（HTTP {(int)resp.StatusCode}），已改为非流式重试";
+                        continue;
+                    }
                     if (attempt == 0) { await Task.Delay(400, ct); continue; }
                     return (null, lastErr);
                 }
-                using var doc = JsonDocument.Parse(resJson);
-                if (doc.RootElement.TryGetProperty("choices", out var choices) &&
-                    choices.GetArrayLength() > 0 &&
-                    choices[0].TryGetProperty("message", out var msg) &&
-                    msg.TryGetProperty("content", out var content) &&
-                    content.GetString() is { Length: > 0 } text)
-                    return (text.Trim(), "");
-                lastErr = $"模型「{useModel}」未返回 content：{Snippet(resJson)}";
+
+                // SSE 逐块拼接与非流式 JSON 一次性解析走同一入口（按 Content-Type 自动区分）
+                var reply = await ReadChatResponseAsync(resp, ct, null);
+                if (reply.Text.Trim().Length > 0)
+                    return (reply.Text.Trim(), "");
+
+                // 推理型模型（如本地 Qwen 思考模式）偶尔把预算全花在思考上，正文为空、finish_reason=length。
+                var onlyThinking = reply.ReasoningTokens > 0 || reply.FinishReason == "length";
+                lastErr = onlyThinking
+                    ? $"模型「{useModel}」只输出了思考过程、没有给出结果（思考用尽 token 预算），请重试或调大输出上限"
+                    : $"模型「{useModel}」未返回 content：{Snippet(reply.Raw)}";
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
@@ -468,8 +485,8 @@ public static class LlmClient
     /// </summary>
     public static async Task<(string? Text, string Error)> ChatAsync(
         string prompt, string model, CancellationToken ct, LlmEndpoint? endpoint = null, string? system = null,
-        int maxTokens = 65536, Action<LlmUsage>? onUsage = null, bool completeOutput = false,
-        bool enableThinking = false, Action<int>? onProgress = null)
+        int maxTokens = 0, Action<LlmUsage>? onUsage = null, bool completeOutput = false,
+        bool enableThinking = false, Action<int>? onProgress = null, Action<string>? onDelta = null)
     {
         var configured = (endpoint?.BaseUrl ?? "").Trim();
         var baseUrl = NormalizeLoopback(configured.Length > 0 ? configured : AppSettings.LlmBaseUrl);
@@ -508,17 +525,12 @@ public static class LlmClient
         // 推理类模型（deepseek-flash 等）的思考 token 与正文共用 max_tokens：
         // 预算被思考吃光时内容会是空的，且 finish_reason=length——这种情况自动加倍预算重试
         //
-        // 预算策略：默认按模型上限给足（65536），不猜厂商留了多少。
-        // 厂商嫌大（HTTP 400/422）就折半重试，并把「这家能接受多少」记下来，
-        // 之后所有请求直接从这个值起步，不再每次都撞一遍。
+        // 预算策略：默认（maxTokens <= 0）不发送 max_tokens，完全跟随模型 / 厂商默认输出上限。
+        // 用户明确填写 maxTokens 时才发送；厂商嫌大（HTTP 400/422）就折半重试并记住该模型上限。
         var cacheKey = baseUrl + "|" + useModel;
-        var budget = Math.Max(1, maxTokens);
-        var ceiling = 65536;
-        if (TokenCeiling.TryGetValue(cacheKey, out var known))
-        {
-            budget = Math.Min(budget, known);
-            ceiling = known;
-        }
+        var budget = Math.Max(0, maxTokens);   // 0 = 不发送 max_tokens
+        if (budget > 0 && TokenCeiling.TryGetValue(cacheKey, out var known))
+            budget = Math.Min(budget, Math.Max(1024, known));
         var lastErr = "未收到模型响应";
         // 被截断但已有部分正文时的兜底：重试也失败的话至少把已写好的部分交回去（上层能救回 JSON）
         string? partial = null;
@@ -549,23 +561,23 @@ public static class LlmClient
             ct.ThrowIfCancellationRequested();
             try
             {
-                var body = new
+                var body = new Dictionary<string, object?>
                 {
-                    model = useModel,
+                    ["model"] = useModel,
                     // 流式：网关/本地模型一边算一边把 token 交回来，界面能显示进度；
                     // 非流式时网关要等整份输出写完才收到第一个字节，悬浮窗会一直显示「处理 prompt…」。
-                    stream = streamMode,
-                    stream_options = streamMode ? new { include_usage = true } : null,
-                    temperature = 0.3,
-                    max_tokens = budget,
-                    messages = Messages(direct).ToArray(),
-                    // DeepSeek V4 系列默认开思考：提纲 / 页面这类「只要 JSON」的调用必须关掉，
-                    // 否则思考会把 8K 输出预算吃光，正文为空、finish_reason=length。
-                    thinking = thinkingMode is null
-                        ? null
-                        : (thinkingMode.Value ? new { type = "enabled" } : new { type = "disabled" }),
-                    reasoning_effort = thinkingMode == true && effort is "low" or "high" or "max" ? effort : null,
+                    ["stream"] = streamMode,
+                    ["temperature"] = 0.3,
+                    ["messages"] = Messages(direct).ToArray(),
                 };
+                if (streamMode) body["stream_options"] = new { include_usage = true };
+                if (budget > 0) body["max_tokens"] = budget;
+                // DeepSeek V4 系列默认开思考：提纲 / 页面这类「只要 JSON」的调用必须关掉，
+                // 否则思考会把输出预算吃光，正文为空、finish_reason=length。
+                if (thinkingMode is not null)
+                    body["thinking"] = thinkingMode.Value ? new { type = "enabled" } : new { type = "disabled" };
+                if (thinkingMode == true && effort is "low" or "high" or "max")
+                    body["reasoning_effort"] = effort;
                 var jsonBody = JsonSerializer.Serialize(body, NoNulls);
 
                 using var req = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/chat/completions");
@@ -594,7 +606,6 @@ public static class LlmClient
                     {
                         var sent = budget;
                         budget = Math.Max(budget / 2, 2048);
-                        ceiling = budget;
                         TokenCeiling[cacheKey] = budget;
                         lastErr = $"模型「{useModel}」不接受 max_tokens={sent}（HTTP {(int)resp.StatusCode}），已降到 {budget} 重试";
                         continue;
@@ -607,63 +618,39 @@ public static class LlmClient
                     }
                     return (partial?.Trim(), lastErr);
                 }
-                var reply = await ReadChatResponseAsync(resp, ct, onProgress);
+                var reply = await ReadChatResponseAsync(resp, ct, onProgress, onDelta);
                 lastPromptTokens = reply.PromptTokens;
                 lastCompletion = reply.CompletionTokens;
                 lastReasoning = reply.ReasoningTokens;
                 if (onUsage is not null && (reply.PromptTokens > 0 || reply.CompletionTokens > 0))
                     onUsage(new LlmUsage(reply.PromptTokens, reply.CompletionTokens,
                         reply.PromptTokens + reply.CompletionTokens));
+                var budgetText = budget > 0 ? $"/{budget}" : "";
                 if (reply.Text.Length > 0)
                 {
                     if (reply.FinishReason == "length")
-                    {
-                        // 需要完整输出（整课课件这类 JSON）时，截断的结果不能直接交差：
-                        // 先留作兜底，再加大预算重写一遍
-                        partial ??= reply.Text;
-                        // 本次只用了 lastCompletion 就停了（< budget），说明是厂商在偷偷限流，
-                        // 再往上要也没用，直接用这份截断结果（上层能逐页补写）
-                        var capped = lastCompletion > 0 && lastCompletion < budget;
-                        if (completeOutput && !capped && budget < ceiling && attempt < 3)
-                        {
-                            var before = budget;
-                            budget = Math.Min(budget * 2, ceiling);
-                            lastErr = $"输出写到一半就被截断（上限 {before}），已加大到 {budget} 重写";
-                            continue;
-                        }
-                    }
-                    TokenCeiling.AddOrUpdate(cacheKey, budget, (_, old) => Math.Max(old, budget));
+                        partial ??= reply.Text;   // 截断时先留作兜底（上层能逐页补写）
+                    if (budget > 0) TokenCeiling.AddOrUpdate(cacheKey, budget, (_, old) => Math.Max(old, budget));
                     #region debug-point llm-prefill
                     if (dbgId.Length > 0)
                         DbgPrefill($"{{\"ev\":\"ok\",\"id\":\"{dbgId}\",\"attempt\":{attempt},\"totalMs\":{dbgSw.Elapsed.TotalMilliseconds:F0},\"ttftMs\":{reply.FirstTokenMs},\"promptTokens\":{lastPromptTokens},\"completionTokens\":{lastCompletion},\"outChars\":{reply.Text.Length}}}");
                     #endregion
                     return (reply.Text.Trim(), "");
                 }
-                // 推理类模型（deepseek-flash 等）思考 token 与正文共用 max_tokens：
-                // 预算被思考吃光时 content 是空的、finish_reason=length——先加大预算，
-                // 预算已经顶到这家上限时，再要求它「直接输出、不许写思考」重试一轮。
-                // 用了不到我们给的预算就停了 → 厂商在偷偷限流，再加预算没用，直接换「直接输出」重试
-                var providerCapped = lastCompletion > 0 && lastCompletion < budget;
-                if (reply.FinishReason == "length" && !providerCapped && budget < ceiling && attempt < 3)
-                {
-                    var before = budget;
-                    budget = Math.Min(budget * 2, ceiling);
-                    lastErr = $"模型「{useModel}」把 {before} tokens 全用在思考上了（没有正文），已加大到 {budget} 重试";
-                    continue;
-                }
+                // 推理类模型思考占满输出上限时 content 为空、finish_reason=length：
+                // 不再人为改大 max_tokens（默认不发送，完全跟随厂商默认），要求它「直接输出、不许写思考」重试一轮。
                 if (reply.FinishReason == "length" && !direct && attempt < 3)
                 {
-                    if (providerCapped) ceiling = Math.Min(ceiling, lastCompletion);
                     direct = true;
-                    lastErr = "模型的思考占满了输出预算（没有正文），已要求它直接输出结果重试";
+                    lastErr = "模型的思考占满了输出上限（没有正文），已要求它直接输出结果重试";
                     continue;
                 }
                 LogLlmFailure(useModel, budget, lastCompletion, lastReasoning, reply.Raw);
                 lastErr = "模型「" + useModel + "」没有返回正文" +
                           (lastReasoning > 0
-                              ? $"：思考用了 {lastReasoning} tokens（本次输出 {lastCompletion}/{budget}）"
-                              : $"（finish_reason={reply.FinishReason}，本次输出 {lastCompletion}/{budget}）") +
-                          "。这多半是这个模型单次输出上限较小、被思考吃光了；请在「管理模型」里换一个直答模型（如 deepseek-chat / glm-4-flash）。原始响应已记录到 logs。";
+                              ? $"：思考用了 {lastReasoning} tokens（本次输出 {lastCompletion}{budgetText}）"
+                              : $"（finish_reason={reply.FinishReason}，本次输出 {lastCompletion}{budgetText}）") +
+                          "。这多半是模型把输出上限都用在了思考上；可换一个更直接的模型，或在设置 → 本地 AI 把「DeepSeek 思考强度」设为关闭后重试。原始响应已记录到 logs。";
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
@@ -694,21 +681,23 @@ public static class LlmClient
     /// onProgress 收到已累计的字符数（渲染进度用，内部按 200 字符节流）。
     /// </summary>
     private static async Task<ChatReply> ReadChatResponseAsync(
-        HttpResponseMessage resp, CancellationToken ct, Action<int>? onProgress)
+        HttpResponseMessage resp, CancellationToken ct, Action<int>? onProgress, Action<string>? onDelta = null)
     {
         var media = resp.Content.Headers.ContentType?.MediaType ?? "";
         if (media.Contains("event-stream", StringComparison.OrdinalIgnoreCase))
         {
             using var stream = await resp.Content.ReadAsStreamAsync(ct);
             using var reader = new StreamReader(stream, Encoding.UTF8);
-            return await ReadSseAsync(reader, ct, onProgress);
+            return await ReadSseAsync(reader, ct, onProgress, onDelta);
         }
         var json = await resp.Content.ReadAsStringAsync(ct);
-        return ParseChatJson(json);
+        var parsed = ParseChatJson(json);
+        if (onDelta is not null && parsed.Text.Length > 0) onDelta(parsed.Text);
+        return parsed;
     }
 
     private static async Task<ChatReply> ReadSseAsync(
-        TextReader reader, CancellationToken ct, Action<int>? onProgress)
+        TextReader reader, CancellationToken ct, Action<int>? onProgress, Action<string>? onDelta = null)
     {
         var sb = new StringBuilder();
         var sw = Stopwatch.StartNew();
@@ -751,6 +740,7 @@ public static class LlmClient
                 {
                     if (firstMs == 0) firstMs = (int)sw.Elapsed.TotalMilliseconds;
                     sb.Append(piece);
+                    try { onDelta?.Invoke(piece); } catch { /* 流式回调失败不影响请求 */ }
                     if (onProgress is not null && sb.Length - reported >= 200)
                     {
                         reported = sb.Length;

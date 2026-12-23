@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Nova.Browser.Agent;
 
 namespace Nova.Browser;
 
@@ -13,7 +14,7 @@ namespace Nova.Browser;
 /// 页面本身由 <see cref="WholeLessonHtml.Build"/> 生成，再叠加 <see cref="DeckEditorHtml"/> 的编辑层，
 /// 所以编辑时的排版与上课播放完全一致；保存时把编辑后的数据写回 sidecar 并重生成 HTML。
 /// </summary>
-public partial class CoursewareEditorWindow : Window
+public partial class CoursewareEditorWindow : Window, IAgentHost
 {
     private static readonly JsonSerializerOptions ReadOpts = new()
     {
@@ -25,19 +26,33 @@ public partial class CoursewareEditorWindow : Window
 
     private static readonly JsonSerializerOptions WriteOpts = new() { WriteIndented = true };
 
-    private readonly string _htmlPath;
+    private string _htmlPath;
     private readonly WebView2 _webView = new();
     private CoreWebView2? _core;
+    private string _agentTitle = "";
+    private string _agentSelectedPage = "";
+    private bool _agentCollapsed;
+    private double _agentWidth = 380;
+    private LessonPlayerWindow? _player;
 
     public CoursewareEditorWindow(string htmlPath)
     {
         InitializeComponent();
+        try { _agentWidth = AgentUiPrefs.GetPanelWidth("editor", 380); } catch { /* 用默认宽度 */ }
+        AgentPanel.WidthRequested += AgentWidth_Requested;
         _htmlPath = htmlPath;
         Title = "课件编辑 · " + Path.GetFileNameWithoutExtension(htmlPath);
+        try { _agentTitle = LoadLessonFromDisk()?.Title ?? ""; } catch { /* 读不到就用文件名 */ }
+        if (_agentTitle.Length == 0) _agentTitle = Path.GetFileNameWithoutExtension(htmlPath);
         WebViewHost.Child = _webView;
-        Loaded += async (_, _) => await InitAsync();
+        Loaded += async (_, _) =>
+        {
+            AgentPanel.Attach(this);
+            await InitAsync();
+        };
         Closed += (_, _) =>
         {
+            try { _player?.Close(); } catch { /* 已关闭 */ }
             try { _webView.Dispose(); } catch { /* 已释放 */ }
         };
     }
@@ -71,10 +86,12 @@ public partial class CoursewareEditorWindow : Window
         }
     }
 
-    /// <summary>按 sidecar 里的结构化原文重编译一份编辑页（带编辑层），放在播放缓存目录。</summary>
-    private string BuildEditorPage()
+    /// <summary>读取磁盘上的课件（优先 sidecar 结构化原文，退回 HTML 内嵌数据）。</summary>
+    private WholeLesson? LoadLessonFromDisk() => LoadLessonFromPath(_htmlPath);
+
+    private static WholeLesson? LoadLessonFromPath(string htmlPath)
     {
-        var sidecar = Path.ChangeExtension(_htmlPath, ".json");
+        var sidecar = Path.ChangeExtension(htmlPath, ".json");
         WholeLesson? lesson = null;
         if (File.Exists(sidecar))
         {
@@ -88,7 +105,18 @@ public partial class CoursewareEditorWindow : Window
         }
         // 没有 sidecar（复制 / 改名 / 测试脚本生成的副本，或从网页另存的文件）：
         // 退回读 HTML 里内嵌的课件数据，照样能编辑——保存时会补写一份 sidecar
-        lesson ??= WholeLessonHtml.LessonFromEmbeddedHtml(File.ReadAllText(_htmlPath, Encoding.UTF8));
+        if (lesson is null && File.Exists(htmlPath))
+        {
+            try { lesson = WholeLessonHtml.LessonFromEmbeddedHtml(File.ReadAllText(htmlPath, Encoding.UTF8)); }
+            catch { /* 读不出就返回 null */ }
+        }
+        return lesson;
+    }
+
+    /// <summary>按 sidecar 里的结构化原文重编译一份编辑页（带编辑层），放在播放缓存目录。</summary>
+    private string BuildEditorPage()
+    {
+        var lesson = LoadLessonFromDisk();
         if (lesson is null || lesson.Cycles.Count == 0)
             throw new InvalidDataException("读不出课件数据：既没有 .json 数据文件，HTML 里也没有内嵌的课件数据。");
 
@@ -124,13 +152,29 @@ public partial class CoursewareEditorWindow : Window
             _ = PickEmbedHtmlAsync();
     }
 
-    /// <summary>「换图」：选一张本地图片，转成 data URI 后交给编辑页写进 figures[i].data（课件仍是单文件）。</summary>
-    private async Task PickFigureImageAsync(string indexText)
+    /// <summary>
+    /// 「换图」：选一张本地图片，转成 data URI 后交给编辑页写进 figures[i].data（课件仍是单文件）。
+    /// spec 支持两种：`i`（页级插图下标）或 `col|块下标|栏下标`（分栏容器里的栏内图片）。
+    /// </summary>
+    private async Task PickFigureImageAsync(string spec)
     {
-        if (_core is null || !int.TryParse(indexText, out var idx)) return;
+        if (_core is null) return;
+        var parts = (spec ?? "").Split('|');
+        var isCol = parts.Length >= 3 && parts[0] == "col";
+        var isFree = parts.Length >= 2 && parts[0] == "free";
+        var idx = -1; var colBi = -1; var colCi = -1;
+        if (isCol)
+        {
+            if (!int.TryParse(parts[1], out colBi) || !int.TryParse(parts[2], out colCi)) return;
+        }
+        else if (isFree)
+        {
+            if (!int.TryParse(parts[1], out idx)) return;
+        }
+        else if (!int.TryParse(parts[0], out idx)) return;
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "选择插图",
+            Title = isCol ? "选择栏内图片" : (isFree ? "选择自由图片" : "选择插图"),
             Filter = "图片|*.png;*.jpg;*.jpeg;*.gif;*.webp;*.bmp;*.svg",
             CheckFileExists = true,
         };
@@ -155,8 +199,11 @@ public partial class CoursewareEditorWindow : Window
             };
             var data = JsonSerializer.Serialize($"data:{mime};base64,{Convert.ToBase64String(bytes)}");
             var name = JsonSerializer.Serialize(Path.GetFileName(dlg.FileName));
-            await _core.ExecuteScriptAsync(
-                $"window.__novaEdApplyFig && window.__novaEdApplyFig({idx}, {data}, {name});");
+            await _core.ExecuteScriptAsync(isCol
+                ? $"window.__novaEdApplyColImg && window.__novaEdApplyColImg({colBi}, {colCi}, {data}, {name});"
+                : isFree
+                    ? $"window.__novaEdApplyFreeImg && window.__novaEdApplyFreeImg({idx}, {data}, {name});"
+                    : $"window.__novaEdApplyFig && window.__novaEdApplyFig({idx}, {data}, {name});");
         }
         catch (Exception ex)
         {
@@ -233,30 +280,8 @@ public partial class CoursewareEditorWindow : Window
                 await Toast("保存失败：页面数据为空");
                 return;
             }
-
-            // 编辑可能增删 / 移动 / 粘贴了块与页，步号会失效：先按当前内容重编步骤时间线，
-            // 再生成 HTML，保证保存后「下一步」的顺序与编辑结果一致。
-            // Normalize 必须在 CompileSteps 之前：编辑器「转换」会把 compare / cardGrid / footer 置 null，
-            // 直接编步号会在 Beats 里空引用，整次保存失败。
-            WholeLessonHtml.Normalize(lesson);
-            DeckPlan.CompileSteps(lesson);
-
-            var html = WholeLessonHtml.Build(lesson);
-            var bak = _htmlPath + ".bak";
-            if (!File.Exists(bak)) File.Copy(_htmlPath, bak);
-            File.WriteAllText(_htmlPath, html, new UTF8Encoding(false));
-
-            var sidecar = Path.ChangeExtension(_htmlPath, ".json");
-            // 没有 sidecar 的课件（复制 / 另存 / 测试副本）：保存时补写一份，之后就走正常链路
-            JsonObject obj = new() { ["kind"] = "整课" };
-            if (File.Exists(sidecar) && JsonNode.Parse(File.ReadAllText(sidecar, Encoding.UTF8)) is JsonObject existing)
-                obj = existing;
-            obj["lesson"] = JsonSerializer.SerializeToNode(lesson, ReadOpts);
-            obj["slides"] = lesson.Cycles.Sum(c => c.Slides.Count);
-            obj["cycles"] = lesson.Cycles.Count;
-            obj["title"] = lesson.Title;
-            File.WriteAllText(sidecar, obj.ToJsonString(WriteOpts), new UTF8Encoding(false));
-
+            PersistLesson(lesson);
+            _agentTitle = lesson.Title;
             await Toast($"已保存 · {lesson.Cycles.Sum(c => c.Slides.Count)} 页");
             try { if (_core is not null) await _core.ExecuteScriptAsync("window.__novaEdSaved && window.__novaEdSaved();"); }
             catch { /* 页面已关 */ }
@@ -265,6 +290,38 @@ public partial class CoursewareEditorWindow : Window
         {
             await Toast("保存失败：" + ex.GetBaseException().Message);
         }
+    }
+
+    /// <summary>把结构化课件写回 HTML + sidecar（编辑保存与 Agent 落盘共用）。</summary>
+    private void PersistLesson(WholeLesson lesson)
+    {
+        // 编辑可能增删 / 移动 / 粘贴了块与页，步号会失效：先按当前内容重编步骤时间线，
+        // 再生成 HTML，保证保存后「下一步」的顺序与编辑结果一致。
+        // Normalize 必须在 CompileSteps 之前：编辑器「转换」会把 compare / cardGrid / footer 置 null，
+        // 直接编步号会在 Beats 里空引用，整次保存失败。
+        WholeLessonHtml.Normalize(lesson);
+        DeckPlan.CompileSteps(lesson);
+        // 外部教具记下所在目录：之后课件被移动 / 重新产出，播放时仍能按它读回最新正文
+        var deckDir = Path.GetDirectoryName(_htmlPath) ?? "";
+        foreach (var s in lesson.Cycles.SelectMany(c => c.Slides))
+            if (s.Embed is { Src.Length: > 0, BaseDir.Length: 0 } e)
+                e.BaseDir = deckDir;
+
+        var html = WholeLessonHtml.Build(lesson);
+        var bak = _htmlPath + ".bak";
+        if (!File.Exists(bak)) File.Copy(_htmlPath, bak);
+        File.WriteAllText(_htmlPath, html, new UTF8Encoding(false));
+
+        var sidecar = Path.ChangeExtension(_htmlPath, ".json");
+        // 没有 sidecar 的课件（复制 / 另存 / 测试副本）：保存时补写一份，之后就走正常链路
+        JsonObject obj = new() { ["kind"] = "整课" };
+        if (File.Exists(sidecar) && JsonNode.Parse(File.ReadAllText(sidecar, Encoding.UTF8)) is JsonObject existing)
+            obj = existing;
+        obj["lesson"] = JsonSerializer.SerializeToNode(lesson, ReadOpts);
+        obj["slides"] = lesson.Cycles.Sum(c => c.Slides.Count);
+        obj["cycles"] = lesson.Cycles.Count;
+        obj["title"] = lesson.Title;
+        File.WriteAllText(sidecar, obj.ToJsonString(WriteOpts), new UTF8Encoding(false));
     }
 
     private async Task Toast(string text)
@@ -276,5 +333,203 @@ public partial class CoursewareEditorWindow : Window
             await _core.ExecuteScriptAsync($"window.__novaEd && window.__novaEd.toast({arg});");
         }
         catch { /* 页面已关 */ }
+    }
+
+    // ==================== 课件助手（IAgentHost） ====================
+
+    public string Scope => "courseware";
+    public string? CoursewarePath => _htmlPath;
+    public string CoursewareTitle => _agentTitle;
+    public string SelectedPage => _agentSelectedPage;
+
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            // 编辑区里可能有未保存的修改：优先从 WebView 里读当前编辑态（含未保存内容）
+            if (_core is not null)
+            {
+                try
+                {
+                    var raw = await _core.ExecuteScriptAsync(
+                        "(function(){try{if(!window.__novaEd||!window.__novaEd.D)return null;" +
+                        "var f=window.__novaEd.flat&&window.__novaEd.flat[window.__novaEd.pageIndex()];" +
+                        "return JSON.stringify({d:window.__novaEd.D,page:f&&f.s?(f.s.title||''):''});}catch(e){return null;}})()");
+                    if (!string.IsNullOrEmpty(raw) && raw != "null")
+                    {
+                        var payload = JsonSerializer.Deserialize<string>(raw) ?? "";
+                        if (payload.Length > 0)
+                        {
+                            using var doc = JsonDocument.Parse(payload);
+                            if (doc.RootElement.TryGetProperty("page", out var pv) && pv.ValueKind == JsonValueKind.String)
+                                _agentSelectedPage = pv.GetString() ?? "";
+                            if (doc.RootElement.TryGetProperty("d", out var dv) && dv.ValueKind == JsonValueKind.Object)
+                            {
+                                var live = JsonSerializer.Deserialize<WholeLesson>(dv.GetRawText(), ReadOpts);
+                                if (live is not null && live.Cycles.Count > 0)
+                                {
+                                    if (!string.IsNullOrWhiteSpace(live.Title)) _agentTitle = live.Title;
+                                    return DeckYaml.Write(live);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch { /* 页面尚未就绪：退回磁盘数据 */ }
+            }
+            var disk = LoadLessonFromDisk();
+            if (disk is null) return "";
+            if (!string.IsNullOrWhiteSpace(disk.Title)) _agentTitle = disk.Title;
+            return DeckYaml.Write(disk);
+        });
+    }
+
+    public Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            var full = "";
+            try { full = Path.GetFullPath(path ?? ""); } catch { /* 非法路径 */ }
+            if (full.Length == 0 || !File.Exists(full))
+                return new AgentApplyOutcome { Ok = false, Error = "找不到这份课件：" + path };
+            if (string.Equals(full, Path.GetFullPath(_htmlPath), StringComparison.OrdinalIgnoreCase))
+                return new AgentApplyOutcome { Ok = true, Path = _htmlPath };
+            var lesson = LoadLessonFromPath(full);
+            if (lesson is null || lesson.Cycles.Count == 0)
+                return new AgentApplyOutcome { Ok = false, Error = "这份资料不是可编辑的整课课件" };
+            _htmlPath = full;
+            _agentTitle = lesson.Title.Length > 0 ? lesson.Title : Path.GetFileNameWithoutExtension(full);
+            _agentSelectedPage = "";
+            Title = "课件编辑 · " + Path.GetFileNameWithoutExtension(full);
+            try { await ReloadEditorPageAsync(ct); } catch { /* 页面刷新失败仍切目标 */ }
+            try { AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+            return new AgentApplyOutcome { Ok = true, Path = full };
+        });
+    }
+
+    public Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            if (string.IsNullOrWhiteSpace(yaml))
+                return new AgentApplyOutcome { Ok = false, Error = "没有收到可应用的 lesson.yaml" };
+            try
+            {
+                var deckDir = Path.GetDirectoryName(_htmlPath) ?? "";
+                var lesson = DeckPlan.BuildLessonFromYaml(yaml, _agentTitle, deckDir);
+                if (lesson is null || lesson.Cycles.Count == 0)
+                    return new AgentApplyOutcome { Ok = false, Error = "yaml 里没有读出可用的页面" };
+                PersistLesson(lesson);
+                if (!string.IsNullOrWhiteSpace(lesson.Title)) _agentTitle = lesson.Title;
+                await ReloadEditorPageAsync(ct);
+                AgentPanel.RefreshContext();
+                return new AgentApplyOutcome { Ok = true, Path = _htmlPath };
+            }
+            catch (Exception ex)
+            {
+                return new AgentApplyOutcome { Ok = false, Error = "保存失败：" + ex.GetBaseException().Message };
+            }
+        });
+    }
+
+    public Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+        => AgentDeckBridge.GenerateAsync(this, yaml, source, note, ct);
+
+    public Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            var res = AgentCheckpointStore.Revert(_htmlPath, checkpointId);
+            if (!res.Ok)
+                return new AgentApplyOutcome { Ok = false, Error = res.Error };
+            try
+            {
+                var lesson = LoadLessonFromDisk();
+                if (lesson is not null && !string.IsNullOrWhiteSpace(lesson.Title)) _agentTitle = lesson.Title;
+                await ReloadEditorPageAsync(ct);
+                AgentPanel.RefreshContext();
+            }
+            catch { /* 界面刷新失败不影响文件回退 */ }
+            return new AgentApplyOutcome { Ok = true, Path = _htmlPath };
+        });
+    }
+
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => OnUiAsync(() => AgentPanel.ConfirmAsync(tool, action, summary, risk, ct));
+
+    public Task<string> PlayAsync(int page, CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            if (!File.Exists(_htmlPath)) return Task.FromResult("当前没有可播放的课件");
+            try
+            {
+                try { _player?.Close(); } catch { /* 已关闭 */ }
+                _player = new LessonPlayerWindow(_htmlPath, startPage: page);
+                _player.Closed += (_, _) => _player = null;
+                _player.Show();
+                return Task.FromResult("");
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult("打开播放器失败：" + ex.GetBaseException().Message);
+            }
+        });
+    }
+
+    private async Task ReloadEditorPageAsync(CancellationToken ct)
+    {
+        if (_core is null) return;
+        var page = BuildEditorPage();
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnNav(object? sender, CoreWebView2NavigationCompletedEventArgs e) => tcs.TrySetResult(e.IsSuccess);
+        _core.NavigationCompleted += OnNav;
+        try
+        {
+            _core.Navigate(new Uri(page).AbsoluteUri + "?r=" + DateTime.UtcNow.Ticks);
+            await Task.WhenAny(tcs.Task, Task.Delay(8000, ct));
+        }
+        finally
+        {
+            _core.NavigationCompleted -= OnNav;
+        }
+        // 等编辑页脚本首屏渲染（window.__novaEd 可用）
+        await Task.Delay(350, ct);
+    }
+
+    private Task<T> OnUiAsync<T>(Func<Task<T>> fn)
+    {
+        if (Dispatcher.CheckAccess()) return fn();
+        return Dispatcher.InvokeAsync(fn).Task.Unwrap();
+    }
+
+    private void AgentToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _agentCollapsed = !_agentCollapsed;
+        var w = Controls.AgentPanelLayout.ClampWidth(_agentWidth, ActualWidth > 0 ? ActualWidth : Width);
+        AgentCol.Width = _agentCollapsed ? new GridLength(0) : new GridLength(w);
+        AgentPanel.Visibility = _agentCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        AgentToggleButton.Content = _agentCollapsed ? "展开 AI 助手" : "AI 助手";
+    }
+
+    /// <summary>面板顶栏「⇔」预设宽度：narrow / normal / wide / half / collapse（一体机触屏不用拖分隔条）。</summary>
+    private void AgentWidth_Requested(string action)
+    {
+        if (string.Equals(action, "collapse", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_agentCollapsed) AgentToggle_Click(this, new RoutedEventArgs());
+            return;
+        }
+        var w = Controls.AgentPanelLayout.ResolveWidth(action, ActualWidth > 0 ? ActualWidth : Width);
+        if (w <= 0) return;
+        _agentWidth = w;
+        if (_agentCollapsed)
+        {
+            _agentCollapsed = false;
+            AgentPanel.Visibility = Visibility.Visible;
+            AgentToggleButton.Content = "AI 助手";
+        }
+        AgentCol.Width = new GridLength(w);
+        try { AgentUiPrefs.SetPanelWidth("editor", w); } catch { /* 忽略 */ }
     }
 }

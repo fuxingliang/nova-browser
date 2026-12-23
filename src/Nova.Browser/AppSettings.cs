@@ -735,9 +735,15 @@ public static class AppSettings
     /// <summary>自动阅卷单份卷内的逐题并发数（1–20，默认 4）。建议与推理服务的并行槽位数一致。</summary>
     public static int LlmMarkingConcurrency { get; set; } = 4;
 
-    /// <summary>单次请求的输出上限（max_tokens，默认 65536 = 按模型上限给足）。上下文窗口再大，输出也常被厂商单独限死，
-    /// 所以整课课件等长文生成按环节拆开；厂商不接受这么大的值时会自动折半并记住实际上限。</summary>
-    public static int LlmMaxOutputTokens { get; set; } = 65536;
+    /// <summary>单次请求的输出上限（max_tokens）。0 = 默认不发送 max_tokens，完全跟随模型 / 厂商默认输出；
+    /// 用户明确填写时才发送该值（厂商不接受时自动折半并记住实际上限）。</summary>
+    public static int LlmMaxOutputTokens { get; set; } = 0;
+
+    /// <summary>用户是否明确设置过单次输出上限（旧版自动保存的旧默认值升级后一次性回退为「不发送」）。</summary>
+    public static bool LlmMaxOutputTokensConfigured { get; set; }
+
+    /// <summary>规整输出上限：0 = 不发送；正数夹取到 512–4,000,000。</summary>
+    public static int NormalizeMaxOutputTokens(int v) => v <= 0 ? 0 : Math.Clamp(v, 512, 4_000_000);
 
     /// <summary>DeepSeek 思考强度：auto（默认，结构化 JSON 关思考、其他跟随模型默认）/ none / low / high / max。
     /// 只对 DeepSeek 端点生效，其他厂商不会收到这些参数。</summary>
@@ -975,7 +981,8 @@ public static class AppSettings
         public bool AnnotateShowAnswers { get; set; } = true;
         public bool ScoreAutoUpload { get; set; } = true;
         public int LlmMarkingConcurrency { get; set; } = 4;
-        public int LlmMaxOutputTokens { get; set; } = 65536;
+        public int LlmMaxOutputTokens { get; set; } = 0;
+        public bool LlmMaxOutputTokensConfigured { get; set; }
         public string LlmReasoningEffort { get; set; } = "auto";
         public string SkippedUpdateVersion { get; set; } = "";
         public Dictionary<string, string> LlmModelByBase { get; set; } = [];
@@ -1072,7 +1079,10 @@ public static class AppSettings
             AnnotateShowAnswers = dto.AnnotateShowAnswers;
             ScoreAutoUpload = dto.ScoreAutoUpload;
             LlmMarkingConcurrency = Math.Clamp(dto.LlmMarkingConcurrency, 1, 20);
-            LlmMaxOutputTokens = Math.Clamp(dto.LlmMaxOutputTokens, 512, 65536);
+            // 旧版会自动把默认值 65536（或手填的旧值）写进 settings.json：没有新标记就视为没设置过，
+            // 升级后默认不发送 max_tokens，跟随模型 / 厂商默认（用户可在设置里重新明确填写）
+            LlmMaxOutputTokensConfigured = dto.LlmMaxOutputTokensConfigured && dto.LlmMaxOutputTokens > 0;
+            LlmMaxOutputTokens = LlmMaxOutputTokensConfigured ? NormalizeMaxOutputTokens(dto.LlmMaxOutputTokens) : 0;
             LlmReasoningEffort = NormalizeReasoningEffort(dto.LlmReasoningEffort);
             SkippedUpdateVersion = dto.SkippedUpdateVersion ?? "";
             EnsureRubrics();
@@ -1166,6 +1176,7 @@ public static class AppSettings
                     ScoreAutoUpload = ScoreAutoUpload,
                     LlmMarkingConcurrency = LlmMarkingConcurrency,
                     LlmMaxOutputTokens = LlmMaxOutputTokens,
+                    LlmMaxOutputTokensConfigured = LlmMaxOutputTokensConfigured,
                     LlmReasoningEffort = LlmReasoningEffort,
                     SkippedUpdateVersion = SkippedUpdateVersion,
                     LlmModelByBase = LlmModelByBase,

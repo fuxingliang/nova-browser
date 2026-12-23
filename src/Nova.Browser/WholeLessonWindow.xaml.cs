@@ -1,16 +1,22 @@
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Nova.Browser.Agent;
+using Nova.Browser.Agent.Render;
 
 namespace Nova.Browser;
 
@@ -18,7 +24,7 @@ namespace Nova.Browser;
 /// 整课课件工作台：老师写课题与要求，文本模型产出整堂课结构，本地编译成单文件 HTML。
 /// 答案与 AI 讲解默认隐藏，课堂上由老师按键显示；老师要求“不出答案”时直接不生成。
 /// </summary>
-public partial class WholeLessonWindow : Window
+public partial class WholeLessonWindow : Window, IAgentHost, IAgentLiveHost
 {
     private sealed class ModelChoice
     {
@@ -41,6 +47,8 @@ public partial class WholeLessonWindow : Window
     /// <summary>批量导入的同名取舍：0=还没问，1=覆盖，2=另存副本，3=跳过。第一次冲突问一次，其余沿用。</summary>
     private int _batchSameName;
     private bool _libraryLoading;
+    private bool _stateRestored;
+    private bool _restoringState;
     private bool _tagFilling;
     private CancellationTokenSource? _cts;
 
@@ -68,6 +76,9 @@ public partial class WholeLessonWindow : Window
     private string _planDocPath = "";   // 导入的页级规划（可选）：生成时跳过页面动作规划
     private string _planAssetDir = "";  // 规格所在目录（资源基准）：修订接受后会清 _planDocPath，但图片 / 包间仍要按它找
     private string _planDocText = "";   // 从剪贴板导入的规划原文（优先于文件）
+    /// <summary>这次装配实际读入的 lesson.yaml（路径 + 正文）：存进 sidecar，播放时据此发现外部升级。</summary>
+    private string _planDocUsedPath = "";
+    private string _planDocUsedText = "";
     private string _sourceDocTitle = "";
     private string _sourceDocText = "";
     /// <summary>课题框当前值的来源：""=空 / doc=导入教案自动填 / plan=规格 meta 覆盖 / manual=老师手写。
@@ -96,12 +107,15 @@ public partial class WholeLessonWindow : Window
         public LessonPack? Pack { get; init; }
     }
 
-    public WholeLessonWindow(Window owner, LessonPack? pack = null)
+    public WholeLessonWindow(Window owner, LessonPack? pack = null, bool skipRestoreUi = false)
     {
         InitializeComponent();
+        AgentPanel.WidthRequested += AgentWidth_Requested;
         Owner = owner;
         _pack = pack;
+        if (skipRestoreUi) _stateRestored = true;
         _genTimer.Tick += (_, _) => UpdateElapsed();
+        SourceInitialized += OnSourceInitialized;
         Loaded += (_, _) =>
         {
             BuildModelChoices();
@@ -109,6 +123,7 @@ public partial class WholeLessonWindow : Window
             ApplyPackContext();
             ApplyRegenSeed();
             ReloadPlanPicker();
+            if (_pack is not null || _regenItem is not null || _revSeedPath.Length > 0) _stateRestored = true;
             LoadLibrary();
             SyncRevModelBoxes();
             ModelBox.SelectionChanged += ModelBox_Changed;
@@ -119,9 +134,13 @@ public partial class WholeLessonWindow : Window
                 RevToggle.IsChecked = true;
                 RevPanel.Visibility = Visibility.Visible;
             }
+            // 右侧课件助手：恢复上次分栏宽度 / 折叠状态，并绑定宿主上下文
+            RestoreAgentLayout();
+            AgentPanel.Attach(this);
         };
         Closed += (_, _) =>
         {
+            SaveLessonUiState();
             try { _cts?.Cancel(); } catch { /* 已释放 */ }
             try { _player?.Close(); } catch { /* 已关闭 */ }
         };
@@ -286,6 +305,8 @@ public partial class WholeLessonWindow : Window
         }
         _planDocPath = "";
         _planDocText = yaml;
+        // 修订接受后覆盖原课件（同时三方合并保留老师编辑；不另存副本）
+        _replacePath = htmlPath;
         _lastLesson = full ?? DeckPlan.BuildLessonFromYaml(yaml, "载入修订");
         AssembleCheck.IsChecked = true;
         if (_lastLesson is not null) SetTopic(_lastLesson.Title, "doc");
@@ -354,8 +375,57 @@ public partial class WholeLessonWindow : Window
             if (hit is not null) ModelBox.SelectedItem = hit;
         }
         UpdateSettingsSummary();
+
+        // 自动带入上次产出时配套的 lesson.yaml / 教案 MD（读最新文件）：外部升级后点「重新生成」直接按新版装配
+        var deckDir = Path.GetDirectoryName(_regenItem.Path) ?? "";
+        var src = DeckSources.FromJson(root?["sources"]);
+        var yamlFile = ResolvePrevSource(src.YamlPath, gen, "planDoc", deckDir, ".yaml", ".yml");
+        if (yamlFile.Length == 0)
+            yamlFile = ResolvePrevSource(src.YamlPath, gen, "sourceDoc", deckDir, ".yaml", ".yml");
+        var mdFile = ResolvePrevSource(src.MdPath, gen, "sourceDoc", deckDir, ".md", ".markdown");
+        if (mdFile.Length == 0)
+            mdFile = ResolvePrevSource(src.MdPath, gen, "planDoc", deckDir, ".md", ".markdown");
+        if (yamlFile.Length == 0 && mdFile.Length > 0) yamlFile = DeckPair.FindPlanForDoc(mdFile);
+        if (mdFile.Length == 0 && yamlFile.Length > 0) mdFile = DeckPair.FindDocForPlan(yamlFile);
+        var attached = new List<string>();
+        // 先教案后规格：规格 meta.title 是权威，最后覆盖课题
+        if (mdFile.Length > 0 && ApplySourceDoc(mdFile)) attached.Add(Path.GetFileName(mdFile));
+        if (yamlFile.Length > 0 && ApplyPlanFile(yamlFile, auto: true)) attached.Add(Path.GetFileName(yamlFile));
+        UpdateSettingsSummary();
+        if (attached.Count > 0)
+            ShowPairBanner("✅ 已自动带入上次配套的：" + string.Join("、", attached),
+                "均按外部文件最新内容载入；点「生成整课」会按新版覆盖同一个课件。");
         StatusText.Text = "按原课件重新生成「" + Path.GetFileNameWithoutExtension(_regenItem.Path) +
-                          "」：课题、要求、开关与模型已照原记录填好，点「生成整课」会覆盖同一个文件。";
+                          "」：课题、要求、开关与模型已照原记录填好" +
+                          (attached.Count > 0 ? "，并自动带入上次配套的 " + string.Join("、", attached) + "（取最新内容）" : "") +
+                          "，点「生成整课」会覆盖同一个文件。";
+    }
+
+    /// <summary>找上次配套的外部文件：优先 sidecar 记的完整路径，其次旧记录的 gen 文件名（在课件目录兜底）。</summary>
+    private static string ResolvePrevSource(string recordedPath, JsonObject? gen, string genKey,
+        string deckDir, params string[] exts)
+    {
+        static bool ExtOk(string p, string[] allowed)
+        {
+            var e = Path.GetExtension(p).ToLowerInvariant();
+            return allowed.Any(x => string.Equals(e, x, StringComparison.OrdinalIgnoreCase));
+        }
+        if (recordedPath.Length > 0)
+        {
+            if (File.Exists(recordedPath)) return recordedPath;
+            var beside = Path.Combine(deckDir, Path.GetFileName(recordedPath));
+            if (File.Exists(beside)) return beside;
+        }
+        if (gen?[genKey] is JsonValue v && v.TryGetValue<string>(out var raw))
+        {
+            var name = (raw ?? "").Trim();
+            if (name.Length > 0 && name != "剪贴板" && ExtOk(name, exts))
+            {
+                var direct = Path.IsPathRooted(name) ? name : Path.Combine(deckDir, name);
+                if (File.Exists(direct)) return direct;
+            }
+        }
+        return "";
     }
 
     // ==================== 同课教案 ====================
@@ -623,6 +693,8 @@ public partial class WholeLessonWindow : Window
         _planDocPath = path;
         _planAssetDir = Path.GetDirectoryName(path) ?? "";
         _planDocText = "";   // 文件优先于之前从剪贴板导入的内容
+        _planDocUsedPath = "";
+        _planDocUsedText = "";
         var isSpec = PlanLooksLikeSpec();
         if (isSpec) AssembleCheck.IsChecked = true;   // 规格就是源码：自动打开「按规格装配」，不再让模型重写正文
         PlanDocHint.Text = (auto ? "自动匹配：" : "已导入：") + Path.GetFileName(path) + (isSpec
@@ -687,6 +759,8 @@ public partial class WholeLessonWindow : Window
     {
         _planDocPath = "";
         _planDocText = "";
+        _planDocUsedPath = "";
+        _planDocUsedText = "";
         // 课题是这份规格带进来的就一起清掉（教案还在时由教案标题接管下一次导入）
         ClearTopicIfFrom("plan");
         PlanDocHint.Text = "可选：已有页级规格（如灵犀产出的页面清单）时导入";
@@ -769,7 +843,7 @@ public partial class WholeLessonWindow : Window
                 try
                 {
                     var (saved, message) = await BatchAssembleOneAsync(plans[i]);
-                    if (saved.Length > 0) ok.Add(Path.GetFileName(saved));
+                    if (saved.Length > 0) ok.Add(saved);
                     else if (message.StartsWith("同名已存在")) skip.Add(Path.GetFileName(plans[i]) + "：" + message);
                     else bad.Add(Path.GetFileName(plans[i]) + "：" + message);
                 }
@@ -787,7 +861,7 @@ public partial class WholeLessonWindow : Window
                 $"批量装配完成：成功 {ok.Count} 份" +
                 (skip.Count > 0 ? $"，跳过 {skip.Count} 份" : "") +
                 (bad.Count > 0 ? $"，失败 {bad.Count} 份" : "") +
-                "\n\n成功：\n" + (ok.Count > 0 ? string.Join("\n", ok.Take(12)) : "无") +
+                "\n\n成功：\n" + (ok.Count > 0 ? string.Join("\n", ok.Take(12).Select(x => Path.GetFileName(x))) : "无") +
                 (ok.Count > 12 ? "\n…" : "") +
                 (skip.Count > 0 ? "\n\n跳过（同名按选择跳过）：\n" + string.Join("\n", skip.Take(8)) + (skip.Count > 8 ? "\n…" : "") : "") +
                 (bad.Count > 0 ? "\n\n失败：\n" + string.Join("\n", bad.Take(8)) + (bad.Count > 8 ? "\n…" : "") : ""),
@@ -796,7 +870,7 @@ public partial class WholeLessonWindow : Window
             if (ok.Count > 0)
             {
                 // 打开最后一份，方便老师立刻核对
-                var last = Path.Combine(WholeFolder(), ok[^1]);
+                var last = ok[^1];
                 if (File.Exists(last)) { SelectLesson(last); OpenPlayer(last); }
             }
         }
@@ -835,7 +909,9 @@ public partial class WholeLessonWindow : Window
             Step(Path.GetFileName(planPath) + "：" + issue);
 
         // 同名取舍：第一次冲突时弹一次三选，本次批量其余同名沿用同一选择，然后继续往下走
-        var target = Path.Combine(WholeFolder(), "整课-" + SafeName(lesson.Title) + ".html");
+        var tags = TagsForLesson(lesson, CurrentTags());
+        var baseName = SafeName(lesson.Title);
+        var target = Path.Combine(TargetFolder(tags, baseName, lesson.Title), "整课-" + baseName + ".html");
         var exists = File.Exists(target);
         if (exists && _batchSameName == 0)
         {
@@ -856,13 +932,14 @@ public partial class WholeLessonWindow : Window
         _genUsageReported = false;
         _genExpectedCalls = 0;
 
-        var tags = TagsForLesson(lesson, CurrentTags());
         var gen = BuildGenInfo(lesson.Title, "", false, false, false, "", Path.GetFileName(planPath));
         // 每份课件用自己课题的备课包（不能沿用窗口里上一节课的包）
         var prevReplace = _replacePath;
         if (exists && _batchSameName == 1) _replacePath = target;   // 覆盖：写回原文件（云端同一条记录）
-        var saved = SaveLesson(lesson, tags, gen, LessonPack.FromContext(lesson.Title, tags),
-            forceFresh: exists && _batchSameName == 2);
+        var pairedDoc = DeckPair.FindDocForPlan(planPath);
+        var sources = DeckSources.Build(planPath, text, pairedDoc, "");
+        var saved = await SaveLesson(lesson, tags, gen, LessonPack.FromContext(lesson.Title, tags),
+            forceFresh: exists && _batchSameName == 2, sources: sources);
         _replacePath = prevReplace;
         Step("已保存：" + Path.GetFileName(saved));
         await Task.CompletedTask;
@@ -874,15 +951,19 @@ public partial class WholeLessonWindow : Window
     {
         if (lesson.Grade.Length == 0 && lesson.Subject.Length == 0 && lesson.Chapter.Length == 0)
             return fallback;
+        // 规格里的章节与当前工作台上下文不同（例如工作台停在第4章、这次做第1章）：
+        // 不能沿用旧章节的 Id/Path，否则课件归到新章节目录却带着旧章节标签；目录仍按 lesson.Chapter 建。
+        var chapterChanged = lesson.Chapter.Length > 0 &&
+                             !string.Equals(lesson.Chapter.Trim(), (fallback.ChapterName ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
         return new CoursewareTags
         {
             Term = fallback.Term,
             Grade = lesson.Grade.Length > 0 ? lesson.Grade : fallback.Grade,
             Subject = lesson.Subject.Length > 0 ? lesson.Subject : fallback.Subject,
             Textbook = lesson.Textbook.Length > 0 ? lesson.Textbook : fallback.Textbook,
-            ChapterId = fallback.ChapterId,
+            ChapterId = chapterChanged ? "" : fallback.ChapterId,
             ChapterName = lesson.Chapter.Length > 0 ? lesson.Chapter : fallback.ChapterName,
-            ChapterPath = fallback.ChapterPath,
+            ChapterPath = chapterChanged ? "" : fallback.ChapterPath,
         };
     }
 
@@ -1214,7 +1295,7 @@ public partial class WholeLessonWindow : Window
             }
 
             // 第 1 步：提纲。单独一次请求，让它先把"几个环节、每环节几页"定下来
-            var maxOut = Math.Clamp(AppSettings.LlmMaxOutputTokens, 512, 65536);
+            var maxOut = AppSettings.NormalizeMaxOutputTokens(AppSettings.LlmMaxOutputTokens);
             var outlinePrompt = BuildOutlinePrompt(grade, subject, lessonType, duration, topic, requirements,
                 withChecks, progressiveUsed, methodSpec, sourceBrief, sourceItems);
             if (sourceItems.Count > 0)
@@ -1245,7 +1326,7 @@ public partial class WholeLessonWindow : Window
                 Step($"已带入导入的教案《{_sourceDocTitle}》原文 {planFull.Length} 字");
 
             // 教材索引：本地有本章索引时，把例题原文 / 习题取来当硬依据（没有就照旧）
-            var textbook = TextbookIndex.Find(grade, subject, packTags.ChapterName);
+            var textbook = TextbookIndex.Find(grade, subject, packTags.ChapterName, "", packTags.Textbook);
             var textbookSection = "";
             _textbookBrief = textbook?.Brief ?? "";
             if (textbook is not null)
@@ -1314,8 +1395,8 @@ public partial class WholeLessonWindow : Window
                     Step("联网参考未成功，按教材生成：" + reason);
                 }
             }
-            // 提纲本身不大，但推理类模型要留思考预算：按「最大输出」给足，别卡在 4000
-            var outlineMax = Math.Max(maxOut, 8000);
+            // 提纲本身不大：默认不发送 max_tokens，交给模型 / 厂商默认上限（用户也可在设置里明确填写）
+            var outlineMax = maxOut;
             var (text, error) = await LlmClient.ChatAsync(
                 outlinePrompt + textbookSection + researchSection, model, _cts.Token, endpoint, system, outlineMax, OnUsage, completeOutput: true);
             var lesson = text is null ? null : ParseOutline(text, out error);
@@ -1333,7 +1414,7 @@ public partial class WholeLessonWindow : Window
                     : "课堂结构没写完整，正在压缩后重试…";
                 Step(sourceItems.Count > 0 ? "提纲没写完整，减少环节后重试（原稿条目照旧全保留）" : "提纲没写完整，压缩后重试");
                 (text, error) = await LlmClient.ChatAsync(retry, model, _cts.Token, endpoint, system,
-                    Math.Max(outlineMax, 32768), OnUsage, completeOutput: true, enableThinking: true);
+                    outlineMax, OnUsage, completeOutput: true, enableThinking: true);
                 lesson = text is null ? null : ParseOutline(text, out error);
             }
             if (lesson is null)
@@ -1376,7 +1457,7 @@ public partial class WholeLessonWindow : Window
                     var planPrompt = BuildPagePlanPrompt(lesson, methodSpec,
                         planFull.Length > 0 || sourceBrief.Length > 0);
                     var (planText, planErr) = await LlmClient.ChatAsync(
-                        planPrompt, model, _cts.Token, endpoint, system, Math.Max(maxOut, 6000), OnUsage, completeOutput: true);
+                        planPrompt, model, _cts.Token, endpoint, system, maxOut, OnUsage, completeOutput: true);
                     pagePlans = DeckPlan.Parse(planText, lesson.Cycles.Count);
                     Step(pagePlans.Count > 0
                         ? $"页面动作已规划：{pagePlans.Values.Sum(p => p.Count)} 页（{pagePlans.Count}/{lesson.Cycles.Count} 环节）"
@@ -1429,7 +1510,7 @@ public partial class WholeLessonWindow : Window
                 {
                     Step($"「{label}」第一次没写出页面，开着思考再试一次");
                     var (retryText, retryErr) = await LlmClient.ChatAsync(
-                        prompt, model, _cts.Token, endpoint, system, Math.Max(maxOut, 32768), OnUsage,
+                        prompt, model, _cts.Token, endpoint, system, maxOut, OnUsage,
                         completeOutput: true, enableThinking: true);
                     if (retryText is not null && ParseCycleSlides(retryText, out retryErr) is { Count: > 0 } retried)
                     {
@@ -1682,7 +1763,7 @@ public partial class WholeLessonWindow : Window
             var gen = BuildGenInfo(topic, requirements, withChecks, progressiveUsed,
                 selfCheck, methodSpec?.Name ?? "", _sourceDocPath.Length > 0 ? Path.GetFileName(_sourceDocPath) : "",
                 _planDocPath.Length > 0 ? Path.GetFileName(_planDocPath) : (_planDocText.Length > 0 ? "剪贴板" : ""));
-            var path = SaveLesson(lesson, tags, gen);
+            var path = await SaveLesson(lesson, tags, gen);
             _lastPath = path;
             _lastTags = tags;
             Step("已保存：" + Path.GetFileName(path));
@@ -1735,6 +1816,9 @@ public partial class WholeLessonWindow : Window
         sb.AppendLine($"任务：为「{topic}」写一份完整 lesson.yaml（{grade} · {subject} · {lessonType} · {duration} 分钟）。");
         sb.AppendLine("要求：页型/元素/字段一律按下面契约；题干＝条件+明确问句+答案；reveals＝规范解答（解：开头、一行一步、末条结论）；");
         sb.AppendLine("几何/函数/数轴课至少 1–2 页 geo；角随滑块变的页用 widget slider + orbit；分钟合计≈课时；每环节至少 1 页 core。");
+        sb.AppendLine("范围与顺序：只讲本课题（本节）内容，不得提前引入后续小节的知识点；新授课按「情境导入 → 探究新知（先概念/定义）→ 例题精讲 → 当堂练习 → 小结作业」组织，例题放在对应概念讲解之后。");
+        sb.AppendLine("版面控制：每页 reveals 最多 3 条、每条不超过 40 字；题干与答案精炼，避免 4 条以上长解答在最小缩放（0.76）下纵向溢出。");
+        sb.AppendLine("定义卡规则：type: define 的黄色框只放教材原话的定义 / 法则 / 结论（陈述句，数学定义不得改写、不得自编）；提问 / 辨析 / 练习用 predict / practice / demo 页，不要用 define；提示 / 方法 / 情境 / 类比等重点框写 boxCaption（提示 / 方法 / 情境 / 类比…），不要沿用「定义」标题。");
         if (requirements.Length > 0) sb.AppendLine("老师要求：" + requirements);
         if (sourcePlan.Length > 0)
         {
@@ -1816,7 +1900,7 @@ public partial class WholeLessonWindow : Window
             for (var round = 1; round <= 3; round++)
             {
                 var (text, error) = await LlmClient.ChatAsync(prompt, model, _cts.Token, endpoint, system,
-                    16000, Usage, completeOutput: true);
+                    AppSettings.NormalizeMaxOutputTokens(AppSettings.LlmMaxOutputTokens), Usage, completeOutput: true);
                 if (text is null) { Step("模型调用失败：" + error); errs = new List<string> { "模型调用失败：" + error }; break; }
                 yaml = StripYamlFences(text);
                 errs = ContractPack.ValidateYaml(yaml);
@@ -2031,7 +2115,7 @@ public partial class WholeLessonWindow : Window
             {
                 var reported = 0;
                 var (text, error) = await LlmClient.ChatAsync(prompt, model, _cts?.Token ?? CancellationToken.None,
-                    endpoint, system, 16000, null, completeOutput: true,
+                    endpoint, system, AppSettings.NormalizeMaxOutputTokens(AppSettings.LlmMaxOutputTokens), null, completeOutput: true,
                     onProgress: n =>
                     {
                         if (n - reported < 400) return;
@@ -2181,7 +2265,7 @@ public partial class WholeLessonWindow : Window
     }
 
     private async Task<bool> AssembleFromPlanAsync(string grade, string subject, int duration,
-        string topic, string requirements, string lessonType)
+        string topic, string requirements, string lessonType, bool openPlayer = true, CancellationToken ct = default)
     {
         var text = _planDocText;
         if (text.Length == 0 && _planDocPath.Length > 0)
@@ -2259,6 +2343,10 @@ public partial class WholeLessonWindow : Window
         if (cognitive.Count > 0)
             Step($"认知提示：{cognitive.Count} 条（{string.Join("；", cognitive.Take(3))}）");
 
+        // 记下这次装配实际读入的 lesson.yaml：SaveLesson 写进 sidecar，播放时据此发现外部 yaml 升级
+        _planDocUsedPath = _planDocPath;
+        _planDocUsedText = text;
+
         var slides = lesson.Cycles.SelectMany(c => c.Slides).ToList();
         var figs = slides.SelectMany(x => x.Figures).ToList();
         if (figs.Count > 0)
@@ -2273,7 +2361,7 @@ public partial class WholeLessonWindow : Window
         // 标签以规格 meta 优先（与批量导入同一条规则）：沿用工作台上下文会把上一节课的章节挂到这份课件上
         var tags = TagsForLesson(lesson, CurrentTags());
         var gen = BuildGenInfo(topic, requirements, false, false, false, "", planName);
-        var path = SaveLesson(lesson, tags, gen);
+        var path = await SaveLesson(lesson, tags, gen, ct: ct);
         _lastPath = path;
         _lastTags = tags;
         Step("已保存：" + Path.GetFileName(path));
@@ -2289,7 +2377,8 @@ public partial class WholeLessonWindow : Window
             : $"已按规格装配并保存：{Path.GetFileName(path)}";
         LoadLibrary();
         SelectLesson(path);
-        OpenPlayer(path);
+        if (_canvasMode) _ = ShowCanvasAsync(path);
+        if (openPlayer) OpenPlayer(path);
         await Task.CompletedTask;
         return true;
     }
@@ -2499,6 +2588,9 @@ public partial class WholeLessonWindow : Window
             "定义 / 结论 / 答案一律写进 reveal（一条一行），页面初始不得出现结论与答案；\n" +
             "例外：type=define 的定义页，定义本身必须写成 box（重点框），不能只藏在 reveal 里——" +
             "Do 写「齐读定义」时，学生必须能在页面上读到这段定义。\n" +
+            "type=define 只放教材原话的定义 / 法则 / 结论（陈述句，数学定义必须与教材一致、不得改写或加戏）；" +
+            "提问 / 辨析 / 练习（如「请问…吗？」「判断…」「试一试」）不要用 define，改用 predict / practice / demo；" +
+            "只是提示 / 方法 / 情境 / 类比的重点框，box 的 caption 写提示 / 方法 / 情境 / 类比，不要写「定义」。\n" +
             "需要学生动手分类的页（最多 2 页）必须带 widget：" +
             "{\"kind\":\"drag-sort\",\"bins\":[\"是方程\",\"不是方程\"],\"items\":[{\"text\":\"3x+5=8\",\"bin\":0}]}，" +
             "bins 2–3 个，items 3–8 个，bin 写正确筐的下标（0 起）；blocks 里只放题干，不要再重复卡片文字；" +
@@ -2729,6 +2821,7 @@ public partial class WholeLessonWindow : Window
             6. minutes 之和接近 {{lesson.Duration}} 分钟（误差 15% 以内）。
             7. 标题沿用提纲，不要另起炉灶；不要写题干、答案、公式，也不要写备课说明。
             另：几何 / 函数 / 数轴类的课，至少 1–2 页要放几何图（geo），不要只排文字页；需要演示作图过程的页在 do 里写明「逐档作图」。
+            define 只用于承载教材原话定义 / 法则 / 结论的页（陈述句）；提问 / 辨析 / 练习排 predict / practice / demo，不要排 define。
             {{mustRule}}
             {{typeRule}}
             """;
@@ -3126,11 +3219,46 @@ public partial class WholeLessonWindow : Window
                || name.StartsWith($"整课-{baseName} (", StringComparison.OrdinalIgnoreCase);
     }
 
-    private string SaveLesson(WholeLesson lesson, CoursewareTags tags, object? gen = null, LessonPack? forcePack = null, bool forceFresh = false)
+    /// <summary>冲突摘要（给对话区确认卡用）：列出前几处冲突并说明允许 / 拒绝各代表什么。</summary>
+    private static string BuildConflictSummary(IReadOnlyList<MergeConflict> conflicts)
     {
-        var folder = WholeFolder();
-        Directory.CreateDirectory(folder);
+        var pages = conflicts.Select(c => c.PageKey).Distinct().Count();
+        var sb = new StringBuilder();
+        sb.Append($"检测到 {conflicts.Count} 处冲突（涉及 {pages} 页）：这些字段本次 yaml 和你在课件编辑器里的修改都改过。\n");
+        foreach (var c in conflicts.Take(6))
+        {
+            var where = c.PageKey == "全局" ? c.PageTitle : $"《{c.PageTitle}》";
+            sb.Append($"· {where} · {c.Field}：你的修改「{ClipConflictPreview(c.OldPreview)}」→ 新内容「{ClipConflictPreview(c.NewPreview)}」\n");
+        }
+        if (conflicts.Count > 6) sb.Append($"……还有 {conflicts.Count - 6} 处冲突\n");
+        sb.Append("允许：冲突字段以本次 yaml 为准（覆盖你的修改，其余内容照常合并）。\n");
+        sb.Append("拒绝：冲突字段保留你的修改，其余内容照常合并。");
+        return sb.ToString();
+    }
+
+    private static string ClipConflictPreview(string text)
+    {
+        var one = (text ?? "").Replace("\r", "").Replace("\n", " ").Trim();
+        return one.Length <= 30 ? one : one[..30] + "…";
+    }
+
+    private async Task<string> SaveLesson(WholeLesson lesson, CoursewareTags tags, object? gen = null, LessonPack? forcePack = null, bool forceFresh = false, DeckSources? sources = null, CancellationToken ct = default)
+    {
+        var src = sources ?? BuildSources();
         var baseName = SafeName(lesson.Title);
+        // 默认落到章节目录（第6章 几何图形）；旧版还躺在「整课课件」根目录的，顺带搬过去再覆盖
+        var folder = CoursewareStore.WholeLessonFolder(tags);
+        var legacy = Path.Combine(WholeFolder(), $"整课-{baseName}.html");
+        // 正在编辑的那份已经在目标目录里时，不用再去动根目录的同名旧版
+        var editingSame = _replacePath.Length > 0 && IsSameLesson(_replacePath, baseName, lesson.Title)
+            && string.Equals(Path.GetDirectoryName(_replacePath), folder, StringComparison.OrdinalIgnoreCase);
+        if (!editingSame && File.Exists(legacy) && IsSameLesson(legacy, baseName, lesson.Title))
+        {
+            var adopted = CoursewareStore.AdoptIntoFolder(legacy, folder);
+            if (string.Equals(_replacePath, legacy, StringComparison.OrdinalIgnoreCase)) _replacePath = adopted;
+            folder = Path.GetDirectoryName(adopted) ?? folder;
+        }
+        Directory.CreateDirectory(folder);
         var html = WholeLessonHtml.Build(lesson);
         var packTopic = TopicBox.Text.Trim();
         var pack = forcePack ?? _linkedPlan ?? _pack ?? LessonPack.FromContext(packTopic.Length > 0 ? packTopic : lesson.Title, tags);
@@ -3140,6 +3268,8 @@ public partial class WholeLessonWindow : Window
             _lastSavedReused = true;
             // 复用旧文件时也把它挂到当前备课包，避免同课资料对不上
             try { LessonPack.Attach(same, pack); } catch { /* 挂不上不影响课件 */ }
+            // 复用的是旧文件：把这次配套的外部 yaml / md 快照补进它的 sidecar，下次播放 / 重新生成才认得出
+            if (src.HasAny) DeckSources.PatchSidecar(Path.ChangeExtension(same, ".json"), src);
             return same;
         }
         _lastSavedReused = false;
@@ -3157,20 +3287,99 @@ public partial class WholeLessonWindow : Window
         // 同名课件已存在且这次不是「重新生成同一份」：不做静默覆盖。
         // 标题来自 lesson.yaml 的 meta.title，很容易撞上同一节课；悄悄覆盖会丢掉老师改过的版本。
         var fresh = false;
-        if (replace.Length == 0 && File.Exists(Path.Combine(folder, $"整课-{baseName}.html")))
+        var sameNamePath = Path.Combine(folder, $"整课-{baseName}.html");
+        if (replace.Length == 0 && File.Exists(sameNamePath))
         {
             if (forceFresh)
             {
                 fresh = true;
                 Step("同名课件已存在，按批量选择另存为新文件（原文件保留）");
             }
+            else if (_agentSaveMode)
+            {
+                fresh = true;
+                Step("同名课件已存在，助手自动另存为新文件（原文件保留）");
+            }
             else
             {
                 var ans = MessageBox.Show(
-                    $"已存在同名课件：\n整课-{baseName}.html\n\n是：覆盖它（原内容不保留）\n否：另存为 整课-{baseName} (2).html",
+                    $"已存在同名课件：\n整课-{baseName}.html\n\n是：覆盖它（保留你在课件编辑器里的修改并合并新内容）\n否：另存为 整课-{baseName} (2).html",
                     "同名课件", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
                 fresh = ans != MessageBoxResult.Yes;
                 Step(fresh ? "同名课件已存在，另存为新文件（原文件保留）" : "同名课件已存在，按选择覆盖");
+            }
+        }
+        // 要覆盖的旧课件：sidecar 里的 lesson JSON 是唯一真源，用三方合并保留老师在编辑器里的修改
+        var overwriteTarget = replace.Length > 0
+            ? replace
+            : (!fresh && File.Exists(sameNamePath) ? sameNamePath : "");
+        var preservedEdits = false;
+        var resolvedConflicts = 0;
+        JsonNode? oldSourcesJson = null;
+        JsonNode? mergePending = null;
+        if (overwriteTarget.Length > 0 && File.Exists(overwriteTarget))
+        {
+            oldSourcesJson = LessonMerge.ReadSidecarSources(overwriteTarget);
+            var oldLesson = LessonMerge.LoadFromSidecar(overwriteTarget);
+            if (oldLesson is not null)
+            {
+                var oldYaml = LessonMerge.ReadSidecarYaml(overwriteTarget, out var oldYamlPath);
+                var baseDir = oldYamlPath.Length > 0
+                    ? Path.GetDirectoryName(oldYamlPath) ?? ""
+                    : Path.GetDirectoryName(overwriteTarget) ?? "";
+                var conflicts = LessonMerge.FindConflicts(oldLesson, lesson, oldYaml, baseDir);
+                MergeChoice? choice = null;
+                if (conflicts.Count > 0)
+                {
+                    if (_agentSaveMode)
+                    {
+                        // 助手修订：改走对话区确认卡（不弹模态窗）；拒绝 = 保留编辑器里的修改，其余照常合并
+                        var decision = await AgentPanel.ConfirmAsync(
+                            "deck.conflict",
+                            "覆盖课件编辑器里的修改",
+                            BuildConflictSummary(conflicts),
+                            "本次 yaml 与课件编辑器里的修改冲突；覆盖老师编辑属于高风险操作，需要老师确认。选择「本会话总是允许」后本次会话的冲突不再询问",
+                            ct);
+                        if (decision == "deny")
+                        {
+                            choice = new MergeChoice();
+                            Step("冲突字段按确认卡保留课件编辑器里的修改，其余内容照常合并");
+                        }
+                        else
+                        {
+                            choice = new MergeChoice { AllUseYaml = true };
+                            Step("冲突字段按确认卡采用本次 yaml 更新");
+                        }
+                        resolvedConflicts = conflicts.Count;
+                    }
+                    else
+                    {
+                        var dlgOwner = IsVisible
+                            ? this
+                            : System.Windows.Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsVisible && w.IsActive);
+                        choice = MergeConflictWindow.Ask(dlgOwner, conflicts);
+                        if (choice is null)
+                        {
+                            // 取消覆盖：原课件保持不动，本次另存为新文件
+                            replace = "";
+                            fresh = true;
+                            _replacePath = "";
+                            Step("已取消合并：原课件保持不动，本次另存为新文件");
+                        }
+                        else resolvedConflicts = conflicts.Count;
+                    }
+                }
+                if (choice is not null || conflicts.Count == 0)
+                {
+                    mergePending = LessonMerge.PendingNode(conflicts, choice);
+                    var mergedLesson = LessonMerge.MergeWithExisting(oldLesson, lesson, oldYaml, baseDir, out var changed, choice);
+                    if (changed)
+                    {
+                        lesson = mergedLesson;
+                        html = WholeLessonHtml.Build(lesson);
+                        preservedEdits = true;
+                    }
+                }
             }
         }
         var path = replace.Length > 0
@@ -3203,12 +3412,34 @@ public partial class WholeLessonWindow : Window
                 gen,
                 // 结构化原文：以后逐页编辑时按它重建 HTML，而不是让模型整份重来
                 lesson,
+                // 配套外部源文件（lesson.yaml / 教案 MD）的快照与哈希：播放时据此发现外部升级。
+                // 修订 / 模型重写没有新的外部 yaml 时沿用旧快照（作为后续升级合并的基线）
+                sources = src.HasAny ? src.ToJson() : oldSourcesJson ?? src.ToJson(),
+                // 冲突选择保留老师后仍跳过的 yaml 更新（课件库显示角标提醒）
+                mergePending,
             };
             LessonPack.SaveManifest(pack);
             TeachingContext.WriteSidecar(path, sidecar, "whole");
         }
         catch { /* 元数据失败不影响课件 */ }
+        if (preservedEdits)
+        {
+            _lastLesson = lesson;
+            Step(resolvedConflicts > 0
+                ? $"已合并保留课件编辑器里的修改（{resolvedConflicts} 处冲突按你的选择处理）"
+                : "已合并保留课件编辑器里的修改（自由图形 / 图片 / 排版 / 文字等）");
+        }
         return path;
+    }
+
+    /// <summary>本次产出用到的外部 lesson.yaml / 教案 MD 快照（没有外部文件时为空）。</summary>
+    private DeckSources BuildSources()
+    {
+        var yamlPath = _planDocPath.Length > 0 && File.Exists(_planDocPath) &&
+                       string.Equals(_planDocUsedPath, _planDocPath, StringComparison.OrdinalIgnoreCase)
+            ? _planDocPath : "";
+        var yamlText = yamlPath.Length > 0 ? _planDocUsedText : "";
+        return DeckSources.Build(yamlPath, yamlText, _sourceDocPath, _sourceDocText);
     }
 
     // ==================== 课件库 ====================
@@ -3218,6 +3449,16 @@ public partial class WholeLessonWindow : Window
         var dir = Path.Combine(AppSettings.GetLessonFolder(), "整课课件");
         try { Directory.CreateDirectory(dir); } catch { /* 目录不可用时由保存提示 */ }
         return dir;
+    }
+
+    /// <summary>这份整课课件会写到哪个目录：默认章节目录；旧版还在「整课课件」根目录的就顺带搬进章节目录。</summary>
+    private static string TargetFolder(CoursewareTags tags, string baseName, string title)
+    {
+        var folder = CoursewareStore.WholeLessonFolder(tags);
+        var legacy = Path.Combine(WholeFolder(), $"整课-{baseName}.html");
+        if (!File.Exists(legacy) || !IsSameLesson(legacy, baseName, title)) return folder;
+        var adopted = CoursewareStore.AdoptIntoFolder(legacy, folder);
+        return Path.GetDirectoryName(adopted) ?? folder;
     }
 
     private static string SafeName(string name)
@@ -3231,7 +3472,9 @@ public partial class WholeLessonWindow : Window
         return text.Length > 32 ? text[..32] : text;
     }
 
-    private async void LoadLibrary()
+    private async void LoadLibrary() => await LoadLibraryCoreAsync();
+
+    private async Task LoadLibraryCoreAsync()
     {
         if (_libraryLoading) return;
         _libraryLoading = true;
@@ -3244,8 +3487,62 @@ public partial class WholeLessonWindow : Window
             items.Sort((a, b) => b.Modified.CompareTo(a.Modified));
             _items = items;
             ApplyFilter();
+            if (!_stateRestored)
+            {
+                _stateRestored = true;
+                RestoreLessonUiState();
+            }
         }
         finally { _libraryLoading = false; }
+    }
+
+    /// <summary>恢复上次离开整课窗口时的状态：选中的课件与页面（关闭窗口 / 重启 Nova 后接着看）。</summary>
+    private void RestoreLessonUiState()
+    {
+        try
+        {
+            var prefs = AgentUiPrefs.Load();
+            var savedPath = (prefs.WholeLessonPath ?? "").Trim();
+            if (savedPath.Length == 0) return;
+            var hit = _items.FirstOrDefault(x => string.Equals(x.Path, savedPath, StringComparison.OrdinalIgnoreCase));
+            if (hit is null)
+            {
+                // 课件被移动 / 改名：按文件名兜底找一下
+                var name = Path.GetFileName(savedPath);
+                hit = _items.FirstOrDefault(x => string.Equals(Path.GetFileName(x.Path), name, StringComparison.OrdinalIgnoreCase));
+            }
+            if (hit is null || !File.Exists(hit.Path)) return;
+            _restoringState = true;
+            try
+            {
+                _agentSelectedPage = (prefs.WholeLessonPage ?? "").Trim();
+                SelectLesson(hit.Path);
+            }
+            finally { _restoringState = false; }
+            if (!_canvasMode) _ = ShowCanvasAsync(hit.Path);
+        }
+        catch { /* 恢复失败按默认空状态启动 */ }
+    }
+
+    /// <summary>保存整课窗口离开时的课件与页面选中状态（每次切换课件 / 页面都保存，防止异常退出丢状态）。</summary>
+    private void SaveLessonUiState()
+    {
+        if (_restoringState) return;
+        try
+        {
+            var prefs = AgentUiPrefs.Load();
+            var path = !string.IsNullOrWhiteSpace(_canvasPath) && File.Exists(_canvasPath) ? _canvasPath : "";
+            if (path.Length == 0 && !string.IsNullOrWhiteSpace(_lastPath) && File.Exists(_lastPath)) path = _lastPath;
+            if (path.Length > 0) prefs.WholeLessonPath = path;
+            var page = path.Length > 0 &&
+                       string.Equals(_canvasItemsPath, path, StringComparison.OrdinalIgnoreCase) &&
+                       CanvasPageList.SelectedItem is CanvasPageItem selected
+                ? selected.Title
+                : _agentSelectedPage;
+            if (!string.IsNullOrWhiteSpace(page)) prefs.WholeLessonPage = page;
+            AgentUiPrefs.Save();
+        }
+        catch { /* 记不住状态不影响使用 */ }
     }
 
     private void ApplyFilter()
@@ -3289,6 +3586,28 @@ public partial class WholeLessonWindow : Window
         if (LessonList.SelectedItem is not CoursewareItem item) return;
         var info = ReadGenSummary(item.Path);
         if (info.Length > 0) StatusText.Text = info;
+        // 选中即切换助手的「当前课件」目标：老师点哪份，大模型就改哪份
+        TrySyncAgentTarget(item);
+        // 选中一份课件 → 中间切到画布（页缩略图 + 大图预览）；生成过程中不打断
+        TryShowCanvasForSelection();
+    }
+
+    private void TrySyncAgentTarget(CoursewareItem item)
+    {
+        if (_busy || string.IsNullOrWhiteSpace(item.Path) || !File.Exists(item.Path)) return;
+        if (string.Equals(_lastPath, item.Path, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(_replacePath, item.Path, StringComparison.OrdinalIgnoreCase))
+            return;
+        var lesson = CoursewareLibraryWindow.LoadLesson(item.Path);
+        if (lesson is null || lesson.Cycles.Count == 0) return;
+        _lastPath = item.Path;
+        _replacePath = item.Path;
+        _lastLesson = lesson;
+        _planDocPath = "";
+        _planDocText = DeckYaml.Write(lesson);
+        if (!_restoringState) _agentSelectedPage = "";
+        try { AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+        SaveLessonUiState();
     }
 
     private static string ReadGenSummary(string htmlPath)
@@ -3436,6 +3755,7 @@ public partial class WholeLessonWindow : Window
         _lastPath = null;
         _lastTags = null;
         LoadLibrary();
+        if (_canvasMode) ShowForm();
         StatusText.Text = message;
     }
 
@@ -3502,6 +3822,1113 @@ public partial class WholeLessonWindow : Window
     };
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    // ==================== 中间画布（页缩略图 + 选中页大图预览） ====================
+
+    private sealed class CanvasPageItem
+    {
+        public int Index { get; init; }
+        public string Title { get; init; } = "";
+        public string ImagePath { get; init; } = "";
+        public BitmapImage? Thumb { get; init; }
+        public string Label => $"{Index}. {Title}";
+    }
+
+    private bool _canvasMode;
+    private bool _canvasBinding;
+    private string _canvasPath = "";
+    private string _canvasLessonKey = "";
+    private string _canvasRenderingKey = "";
+    private string _canvasItemsPath = "";
+    private List<CanvasPageItem> _canvasItems = [];
+    private CancellationTokenSource? _canvasCts;
+    private readonly Dictionary<string, List<CanvasPageItem>> _canvasCache = new(StringComparer.OrdinalIgnoreCase);
+    private WholeLesson? _canvasLesson;
+    private readonly Dictionary<string, BitmapImage> _canvasPreviewCache = new(StringComparer.OrdinalIgnoreCase);
+    private CancellationTokenSource? _canvasPreviewCts;
+    private string _canvasPreviewRenderingKey = "";
+
+    private string CanvasPath()
+    {
+        if (LessonList.SelectedItem is CoursewareItem item && File.Exists(item.Path)) return item.Path;
+        if (_lastPath is { Length: > 0 } p && File.Exists(p)) return p;
+        return "";
+    }
+
+    private void TryShowCanvasForSelection()
+    {
+        if (_busy) return;
+        var path = CanvasPath();
+        if (path.Length == 0) return;
+        _ = ShowCanvasAsync(path);
+    }
+
+    private void ShowForm()
+    {
+        _canvasMode = false;
+        try { _canvasPreviewCts?.Cancel(); } catch { /* 忽略 */ }
+        _canvasPreviewRenderingKey = "";
+        CanvasLoading.Visibility = Visibility.Collapsed;
+        CanvasLayer.Visibility = Visibility.Collapsed;
+        FormLayer.Visibility = Visibility.Visible;
+        try { TopicBox.Focus(); } catch { /* 焦点失败不影响 */ }
+    }
+
+    private void FormCanvasButton_Click(object sender, RoutedEventArgs e)
+    {
+        var path = CanvasPath();
+        if (path.Length == 0)
+        {
+            StatusText.Text = "先从左边选一份课件，或先生成一份。";
+            return;
+        }
+        _ = ShowCanvasAsync(path);
+    }
+
+    private void CanvasNewLesson_Click(object sender, RoutedEventArgs e) => ShowForm();
+
+    private void CanvasPlay_Click(object sender, RoutedEventArgs e)
+    {
+        if (_canvasPath.Length > 0 && File.Exists(_canvasPath)) OpenPlayer(_canvasPath);
+    }
+
+    private void CanvasEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if (_canvasPath.Length == 0 || !File.Exists(_canvasPath)) return;
+        OpenEditorForPath(_canvasPath);
+    }
+
+    private void OpenEditorForPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+        try { _editor?.Close(); } catch { /* 已关闭 */ }
+        _editor = new CoursewareEditorWindow(path);
+        _editor.Closed += (_, _) => _editor = null;
+        _editor.Show();
+    }
+
+    private async Task ShowCanvasAsync(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+        if (!string.Equals(_canvasPath, path, StringComparison.OrdinalIgnoreCase))
+        {
+            try { _canvasPreviewCts?.Cancel(); } catch { /* 忽略 */ }
+            _canvasPreviewRenderingKey = "";
+        }
+        _canvasMode = true;
+        _canvasPath = path;
+        CanvasLayer.Visibility = Visibility.Visible;
+        FormLayer.Visibility = Visibility.Collapsed;
+
+        WholeLesson? lesson = null;
+        try { lesson = CoursewareLibraryWindow.LoadLesson(path); } catch { /* 读不出再用内存里的 */ }
+        if (lesson is null || lesson.Cycles.Count == 0)
+        {
+            if (_lastLesson is not null && string.Equals(_lastPath, path, StringComparison.OrdinalIgnoreCase))
+                lesson = _lastLesson;
+        }
+        if (lesson is null || lesson.Cycles.Count == 0)
+        {
+            _canvasLesson = null;
+            CanvasLoading.Visibility = Visibility.Collapsed;
+            CanvasTitle.Text = "课件画布";
+            CanvasMeta.Text = "";
+            CanvasPageList.ItemsSource = null;
+            CanvasPreview.Source = null;
+            CanvasHint.Text = "读不出这份课件的数据";
+            CanvasHint.Visibility = Visibility.Visible;
+            return;
+        }
+
+        _canvasLesson = lesson;
+        var pages = lesson.Cycles.Sum(c => c.Slides.Count);
+        CanvasTitle.Text = lesson.Title;
+        CanvasMeta.Text = $"{lesson.Grade} · {lesson.Subject} · {lesson.Cycles.Count} 个环节 · {pages} 页 · {Path.GetFileName(path)}";
+
+        var ticks = File.GetLastWriteTimeUtc(path).Ticks;
+        var key = path + "|" + ticks;
+        if (_canvasCache.TryGetValue(key, out var cached) && cached.Count > 0)
+        {
+            _canvasItems = cached;
+            _canvasItemsPath = path;
+            BindCanvasPages(cached);
+            return;
+        }
+        if (string.Equals(_canvasLessonKey, key, StringComparison.OrdinalIgnoreCase) && _canvasItems.Count > 0)
+        {
+            BindCanvasPages(_canvasItems);
+            return;
+        }
+        if (string.Equals(_canvasRenderingKey, key, StringComparison.OrdinalIgnoreCase))
+            return; // 同一版正在渲染
+
+        try { _canvasCts?.Cancel(); } catch { /* 忽略 */ }
+        _canvasCts = new CancellationTokenSource();
+        var ct = _canvasCts.Token;
+        _canvasRenderingKey = key;
+        CanvasHint.Visibility = Visibility.Collapsed;
+        var baseMeta = CanvasMeta.Text;
+
+        // 同一份课件之前显示过的缩略图：模型修改后多数页没变，先留着当占位，不整屏清空等重渲染
+        var stale = _canvasItems.Count > 0 &&
+                    string.Equals(_canvasItemsPath, path, StringComparison.OrdinalIgnoreCase)
+            ? _canvasItems : null;
+        var plan = DeckRenderService.PlanCanvasThumbs(lesson, 960, 540);
+        if (plan.Count == 0)
+        {
+            CanvasPageList.ItemsSource = null;
+            CanvasPreview.Source = null;
+            CanvasLoading.Visibility = Visibility.Collapsed;
+            CanvasHint.Text = "页面预览生成失败：没有页面";
+            CanvasHint.Visibility = Visibility.Visible;
+            _canvasRenderingKey = "";
+            return;
+        }
+        var missingCount = plan.Count(p => !p.Cached);
+        var instant = missingCount == 0 || stale is not null;
+        if (instant)
+        {
+            // 已缓存页 + 旧画面占位立即上屏；缺的页在后台只补渲染内容有变化的页
+            var initial = BuildCanvasItems(plan, stale);
+            _canvasItems = initial;
+            _canvasItemsPath = path;
+            if (missingCount == 0)
+            {
+                _canvasLessonKey = key;
+                _canvasCache[key] = initial;
+                TrimCanvasCache(key);
+                _canvasRenderingKey = "";
+                BindCanvasPages(initial);
+                return;
+            }
+            BindCanvasPages(initial, renderHi: false);
+        }
+        else
+        {
+            CanvasPageList.ItemsSource = null;
+            CanvasPreview.Source = null;
+            // 分析 / 预览进度盖在画布内容区正中，而不是只在角落显示一小行字
+            CanvasLoadingTitle.Text = "正在分析课件";
+            CanvasLoadingText.Text = $"正在生成页面预览（共 {pages} 页，首次打开会稍慢）…";
+            CanvasLoadingBar.IsIndeterminate = true;
+            CanvasLoading.Visibility = Visibility.Visible;
+        }
+
+        try
+        {
+            // 只渲染缓存未命中的页（960×540 缩略图；画布只看外观，不做版面量测）
+            var renderPath = path;
+            var (slots, err) = await DeckRenderService.RenderCanvasThumbsAsync(
+                lesson, renderPath, 960, 540, null, ct,
+                onProgress: (done, total) =>
+                {
+                    if (!_canvasMode || !string.Equals(_canvasPath, renderPath, StringComparison.OrdinalIgnoreCase)) return;
+                    if (instant) CanvasMeta.Text = $"{baseMeta} · 正在更新预览 {done}/{total}…";
+                    else CanvasLoadingText.Text = $"正在分析课件页面 {done}/{total}…";
+                });
+            if (ct.IsCancellationRequested || !_canvasMode ||
+                !string.Equals(_canvasPath, path, StringComparison.OrdinalIgnoreCase)) return;
+            CanvasMeta.Text = baseMeta;
+            if (slots is null || slots.Count == 0)
+            {
+                if (!instant)
+                {
+                    CanvasLoading.Visibility = Visibility.Collapsed;
+                    CanvasHint.Text = "页面预览生成失败：" + (err.Length > 0 ? err : "没有页面");
+                    CanvasHint.Visibility = Visibility.Visible;
+                }
+                else if (err.Length > 0)
+                {
+                    StatusText.Text = "页面预览更新失败：" + err;
+                }
+                return;
+            }
+            var items = BuildCanvasItems(slots, stale);
+            if (items.Count == 0 || (!instant && items.All(x => x.Thumb is null)))
+            {
+                CanvasLoading.Visibility = Visibility.Collapsed;
+                CanvasHint.Text = "页面预览生成失败";
+                CanvasHint.Visibility = Visibility.Visible;
+                return;
+            }
+            _canvasLessonKey = key;
+            _canvasItems = items;
+            _canvasItemsPath = path;
+            _canvasCache[key] = items;
+            TrimCanvasCache(key);
+            _canvasRenderingKey = "";
+            BindCanvasPages(items);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            CanvasMeta.Text = baseMeta;
+            if (_canvasMode && string.Equals(_canvasPath, path, StringComparison.OrdinalIgnoreCase))
+            {
+                if (instant)
+                {
+                    StatusText.Text = "页面预览更新失败：" + ex.GetBaseException().Message;
+                }
+                else
+                {
+                    CanvasLoading.Visibility = Visibility.Collapsed;
+                    CanvasHint.Text = "页面预览生成失败：" + ex.GetBaseException().Message;
+                    CanvasHint.Visibility = Visibility.Visible;
+                }
+            }
+        }
+        finally
+        {
+            if (string.Equals(_canvasRenderingKey, key, StringComparison.OrdinalIgnoreCase))
+                _canvasRenderingKey = "";
+        }
+    }
+
+    /// <summary>用缓存槽 + 旧画面占位拼出缩略图列表：缓存命中的页用新图，未命中的先用同一份课件的旧缩略图顶上。</summary>
+    private static List<CanvasPageItem> BuildCanvasItems(IReadOnlyList<DeckCanvasSlot> slots, IReadOnlyList<CanvasPageItem>? stale)
+    {
+        var items = new List<CanvasPageItem>();
+        var sameCount = stale is not null && stale.Count == slots.Count;
+        foreach (var slot in slots)
+        {
+            BitmapImage? thumb = null;
+            var imagePath = slot.ImagePath;
+            if (slot.Cached && File.Exists(slot.ImagePath))
+            {
+                thumb = LoadBitmap(slot.ImagePath, 320);
+            }
+            else if (stale is not null)
+            {
+                var old = stale.FirstOrDefault(x => string.Equals(x.Title, slot.Title, StringComparison.OrdinalIgnoreCase))
+                          ?? (sameCount && slot.Index >= 1 && slot.Index <= stale.Count ? stale[slot.Index - 1] : null);
+                if (old is not null)
+                {
+                    thumb = old.Thumb;
+                    if (old.ImagePath.Length > 0) imagePath = old.ImagePath;
+                }
+            }
+            items.Add(new CanvasPageItem
+            {
+                Index = slot.Index,
+                Title = slot.Title,
+                ImagePath = imagePath,
+                Thumb = thumb,
+            });
+        }
+        return items;
+    }
+
+    private void TrimCanvasCache(string keepKey)
+    {
+        if (_canvasCache.Count <= 6) return;
+        var drop = _canvasCache.Keys
+            .Where(k => !string.Equals(k, keepKey, StringComparison.OrdinalIgnoreCase))
+            .Take(_canvasCache.Count - 6)
+            .ToList();
+        foreach (var d in drop) _canvasCache.Remove(d);
+    }
+
+    private void BindCanvasPages(List<CanvasPageItem> items, bool renderHi = true)
+    {
+        _canvasBinding = true;
+        try
+        {
+            CanvasPageList.ItemsSource = null;
+            CanvasPageList.ItemsSource = items;
+            var want = _agentSelectedPage;
+            var pick = items.FirstOrDefault(x => string.Equals(x.Title, want, StringComparison.OrdinalIgnoreCase)) ?? items[0];
+            CanvasPageList.SelectedItem = pick;
+            ShowCanvasPreview(pick, renderHi);
+            if (pick is not null && !string.Equals(_agentSelectedPage, pick.Title, StringComparison.Ordinal))
+            {
+                _agentSelectedPage = pick.Title;
+                AgentPanel.RefreshContext();
+            }
+        }
+        finally
+        {
+            _canvasBinding = false;
+            CanvasLoading.Visibility = Visibility.Collapsed;
+            CanvasHint.Visibility = Visibility.Collapsed;
+        }
+        SaveLessonUiState();
+    }
+
+    private void CanvasPageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_canvasBinding) return;
+        if (CanvasPageList.SelectedItem is not CanvasPageItem item) return;
+        ShowCanvasPreview(item);
+        _agentSelectedPage = item.Title;
+        AgentPanel.RefreshContext();
+        SaveLessonUiState();
+    }
+
+    private void ShowCanvasPreview(CanvasPageItem? item, bool renderHi = true)
+    {
+        if (item is null)
+        {
+            CanvasPreview.Source = null;
+            return;
+        }
+        var key = CanvasPreviewKey(item.Index);
+        if (key.Length > 0 && _canvasPreviewCache.TryGetValue(key, out var cached))
+        {
+            CanvasPreview.Source = cached;
+            CanvasHint.Visibility = Visibility.Collapsed;
+            return;
+        }
+        // 先拿缩略图放大占位（立即有画面），再在后台按大窗口比例渲染一张高清页替换
+        CanvasPreview.Source = LoadBitmap(item.ImagePath, 1600);
+        if (CanvasPreview.Source is null)
+        {
+            CanvasHint.Text = "预览图读取失败";
+            CanvasHint.Visibility = Visibility.Visible;
+        }
+        else CanvasHint.Visibility = Visibility.Collapsed;
+        // 缩略图还在后台更新时先不排队渲染大图，等更新完重新绑定时再触发
+        if (renderHi) _ = RenderCanvasPreviewHiAsync(item);
+    }
+
+    private string CanvasPreviewKey(int pageIndex)
+    {
+        if (_canvasLesson is null || string.IsNullOrWhiteSpace(_canvasPath) || !File.Exists(_canvasPath)) return "";
+        try
+        {
+            var ticks = File.GetLastWriteTimeUtc(_canvasPath).Ticks;
+            return $"{_canvasPath}|{ticks}|{pageIndex}";
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>
+    /// 中间大图按 1600×900 视口重新渲染：960×540 时模板里的 CSS 最小字号会把字相对放大得很大，
+    /// 换到大窗口比例后字号/版式自动按全屏课件的样子适配。
+    /// </summary>
+    private async Task RenderCanvasPreviewHiAsync(CanvasPageItem item)
+    {
+        var lesson = _canvasLesson;
+        var path = _canvasPath;
+        var key = CanvasPreviewKey(item.Index);
+        if (lesson is null || string.IsNullOrWhiteSpace(path) || key.Length == 0) return;
+        if (_canvasPreviewCache.TryGetValue(key, out var cached))
+        {
+            if (StillShowingCanvasPage(path, item.Index)) CanvasPreview.Source = cached;
+            return;
+        }
+        if (string.Equals(_canvasPreviewRenderingKey, key, StringComparison.OrdinalIgnoreCase)) return;
+        try { _canvasPreviewCts?.Cancel(); } catch { /* 忽略 */ }
+        _canvasPreviewCts = new CancellationTokenSource();
+        var ct = _canvasPreviewCts.Token;
+        _canvasPreviewRenderingKey = key;
+        try
+        {
+            // 同样按页内容寻址缓存：未改动的页直接复用上次的高清图，改过的页才渲染
+            var plan = DeckRenderService.PlanCanvasThumbs(lesson, 1600, 900);
+            var slot = plan.FirstOrDefault(p => p.Index == item.Index);
+            var imgPath = slot is not null && slot.Cached && File.Exists(slot.ImagePath) ? slot.ImagePath : "";
+            if (imgPath.Length == 0)
+            {
+                var (pages, _) = await DeckRenderService.RenderCanvasThumbsAsync(
+                    lesson, path + "#big", 1600, 900, [item.Index], ct);
+                var pg = pages?.FirstOrDefault(p => p.Index == item.Index);
+                if (pg is not null && pg.ImagePath.Length > 0 && File.Exists(pg.ImagePath)) imgPath = pg.ImagePath;
+            }
+            if (ct.IsCancellationRequested || !_canvasMode ||
+                !string.Equals(_canvasPath, path, StringComparison.OrdinalIgnoreCase)) return;
+            if (imgPath.Length == 0) return;
+            var bmp = LoadBitmap(imgPath, 1920);
+            if (bmp is null) return;
+            _canvasPreviewCache[key] = bmp;
+            if (_canvasPreviewCache.Count > 6)
+            {
+                foreach (var k in _canvasPreviewCache.Keys
+                             .Where(k => !string.Equals(k, key, StringComparison.OrdinalIgnoreCase))
+                             .Take(_canvasPreviewCache.Count - 6).ToList())
+                    _canvasPreviewCache.Remove(k);
+            }
+            if (StillShowingCanvasPage(path, item.Index))
+            {
+                CanvasPreview.Source = bmp;
+                CanvasHint.Visibility = Visibility.Collapsed;
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch { /* 高清渲染失败就保留缩略图放大画面 */ }
+        finally
+        {
+            if (string.Equals(_canvasPreviewRenderingKey, key, StringComparison.OrdinalIgnoreCase))
+                _canvasPreviewRenderingKey = "";
+        }
+    }
+
+    private bool StillShowingCanvasPage(string path, int pageIndex)
+        => _canvasMode && string.Equals(_canvasPath, path, StringComparison.OrdinalIgnoreCase)
+           && CanvasPageList.SelectedItem is CanvasPageItem sel && sel.Index == pageIndex;
+
+    private static BitmapImage? LoadBitmap(string path, int decodeWidth)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+            var bytes = File.ReadAllBytes(path);
+            using var ms = new MemoryStream(bytes);
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = Math.Max(64, decodeWidth);
+            bmp.StreamSource = ms;
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch { return null; }
+    }
+
+    // ==================== 课件助手（IAgentHost） ====================
+
+    private string _agentSelectedPage = "";
+    private bool _agentCollapsed;
+
+    public string Scope => "courseware";
+    public string? CoursewarePath =>
+        !string.IsNullOrWhiteSpace(_replacePath) ? _replacePath :
+        (!string.IsNullOrWhiteSpace(_lastPath) ? _lastPath : "");
+    public string CoursewareTitle =>
+        !string.IsNullOrWhiteSpace(_lastLesson?.Title) ? _lastLesson!.Title : TopicBox.Text.Trim();
+    public string SelectedPage => _agentSelectedPage;
+
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct)
+    {
+        return OnUiAsync(() => Task.FromResult(CurrentYaml()));
+    }
+
+    public Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        return OnUiAsync(() => ApplyAgentYamlCoreAsync(yaml, source, note, ct, clearReplace: false));
+    }
+
+    public Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            if (_busy)
+                return new AgentApplyOutcome { Ok = false, Error = "当前有生成/修改任务在运行，稍后再切换课件" };
+            var full = "";
+            try { full = Path.GetFullPath(path ?? ""); } catch { /* 非法路径 */ }
+            if (full.Length == 0 || !File.Exists(full))
+                return new AgentApplyOutcome { Ok = false, Error = "找不到这份课件：" + path };
+            var lesson = CoursewareLibraryWindow.LoadLesson(full);
+            if (lesson is null || lesson.Cycles.Count == 0)
+                return new AgentApplyOutcome { Ok = false, Error = "这份资料不是可编辑的整课课件" };
+            _replacePath = full;
+            _lastPath = full;
+            _lastLesson = lesson;
+            _planDocPath = "";
+            _planDocText = DeckYaml.Write(lesson);
+            _agentSelectedPage = "";
+            SetTopic(lesson.Title, "doc");
+            SyncFormTagsFromLesson(full, lesson);
+            LoadLibrary();
+            SelectLesson(full);
+            _ = ShowCanvasAsync(full);
+            try { AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+            await Task.CompletedTask;
+            return new AgentApplyOutcome { Ok = true, Path = full };
+        });
+    }
+
+    /// <summary>把表单里的年级/学科/章节同步成指定课件的 sidecar 标签，避免给打开的课件保存时换错目录或丢章节 id。</summary>
+    private void SyncFormTagsFromLesson(string path, WholeLesson lesson)
+    {
+        try
+        {
+            var grade = lesson.Grade;
+            var subject = lesson.Subject;
+            var chapterId = "";
+            try
+            {
+                var side = Path.ChangeExtension(path, ".json");
+                if (File.Exists(side) && JsonNode.Parse(File.ReadAllText(side)) is JsonObject o)
+                {
+                    if (o["grade"] is JsonValue gv && gv.TryGetValue<string>(out var gs) && gs.Length > 0) grade = gs;
+                    if (o["subject"] is JsonValue sv && sv.TryGetValue<string>(out var ss) && ss.Length > 0) subject = ss;
+                    if (o["chapter"] is JsonValue cv && cv.TryGetValue<string>(out var cs)) chapterId = cs;
+                }
+            }
+            catch { /* sidecar 坏了就用 lesson 自带字段 */ }
+            _tagFilling = true;
+            try
+            {
+                if (grade.Length > 0 && GradeBox.Items.Contains(grade)) GradeBox.SelectedItem = grade;
+                if (subject.Length > 0 && SubjectBox.Items.Contains(subject)) SubjectBox.SelectedItem = subject;
+                CoursewareActions.FillChapters(ChapterBox, ComboText(GradeBox), ComboText(SubjectBox), chapterId);
+            }
+            finally { _tagFilling = false; }
+            UpdateTagHint();
+        }
+        catch { /* 表单同步失败不影响切换目标 */ }
+    }
+
+    public Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        return OnUiAsync(() => ApplyAgentYamlCoreAsync(yaml, source, note, ct, clearReplace: true));
+    }
+
+    /// <summary>让整课窗口的 AI 面板切到另一段会话（如浏览器全局侧栏刚产出课件的对话），上下文接着用。</summary>
+    public void AdoptAgentSession(string sessionId)
+    {
+        if (string.IsNullOrWhiteSpace(sessionId)) return;
+        _ = OnUiAsync(() =>
+        {
+            AgentPanel.AdoptExternalSession(sessionId);
+            return Task.FromResult(true);
+        });
+    }
+
+    public Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            var path = CoursewarePath ?? "";
+            var res = AgentCheckpointStore.Revert(path, checkpointId);
+            if (!res.Ok)
+                return Task.FromResult(new AgentApplyOutcome { Ok = false, Error = res.Error });
+            try
+            {
+                var lesson = CoursewareLibraryWindow.LoadLesson(path);
+                if (lesson is not null)
+                {
+                    _lastLesson = lesson;
+                    _planDocPath = "";
+                    _planDocText = DeckYaml.Write(lesson);
+                    SetTopic(lesson.Title, "doc");
+                }
+                LoadLibrary();
+                SelectLesson(path);
+                if (_canvasMode) _ = ShowCanvasAsync(path);
+            }
+            catch { /* 界面刷新失败不影响文件回退 */ }
+            return Task.FromResult(new AgentApplyOutcome { Ok = true, Path = path });
+        });
+    }
+
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => OnUiAsync(() => AgentPanel.ConfirmAsync(tool, action, summary, risk, ct));
+
+    public Task<string> PlayAsync(int page, CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            var path = CoursewarePath ?? "";
+            if (path.Length == 0 || !File.Exists(path))
+                return Task.FromResult("当前没有可播放的课件");
+            try
+            {
+                try { _player?.Close(); } catch { /* 已关闭 */ }
+                _player = new LessonPlayerWindow(path, startPage: page);
+                _player.Closed += (_, _) => _player = null;
+                _player.Show();
+                return Task.FromResult("");
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult("打开播放器失败：" + ex.GetBaseException().Message);
+            }
+        });
+    }
+
+    // ==================== Agent 实时直播（草稿流式 / 正在改哪一页） ====================
+
+    private readonly StringBuilder _liveDraftText = new();
+    private readonly List<string> _liveDraftPages = [];
+    private DispatcherTimer? _liveHideTimer;
+    private DispatcherTimer? _bannerHideTimer;
+
+    private static string LiveStr(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
+    private static int LiveInt(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : 0;
+    private static bool LiveBool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    public void OnAgentLive(JsonObject ev)
+    {
+        if (Dispatcher.CheckAccess()) HandleAgentLive(ev);
+        else Dispatcher.BeginInvoke(new Action(() => HandleAgentLive(ev)));
+    }
+
+    private void HandleAgentLive(JsonObject ev)
+    {
+        var type = LiveStr(ev["type"]);
+        if (type == "run_end")
+        {
+            HideAgentLiveBannerSoon(0);
+            if (AgentLiveLayer.Visibility == Visibility.Visible) HideAgentLiveLayerSoon(500);
+            return;
+        }
+        if (type != "live") return;
+        var kind = LiveStr(ev["kind"]);
+        switch (kind)
+        {
+            case "draft_start":
+                _liveHideTimer?.Stop();
+                _liveDraftText.Clear();
+                _liveDraftPages.Clear();
+                var topic = LiveStr(ev["topic"]);
+                if (topic.Length == 0) topic = "课件草稿";
+                AgentLiveTitle.Text = $"正在起草《{topic}》";
+                AgentLiveMeta.Text = "模型正在写 lesson.yaml，页面会边写边出现…";
+                AgentLiveBar.IsIndeterminate = true;
+                AgentLiveText.Text = "";
+                AgentLivePages.Children.Clear();
+                AgentLiveLayer.Visibility = Visibility.Visible;
+                break;
+            case "draft_delta":
+            {
+                var chunk = LiveStr(ev["chunk"]);
+                if (chunk.Length == 0) return;
+                _liveDraftText.Append(chunk);
+                var all = _liveDraftText.ToString();
+                UpdateLiveDraftPages(all);
+                AgentLiveMeta.Text = $"已接收 {all.Length} 字 · 已成形 {_liveDraftPages.Count} 页";
+                AgentLiveText.Text = all.Length > 1800 ? "…\n" + all[^1800..] : all;
+                AgentLiveScroll.ScrollToEnd();
+                break;
+            }
+            case "draft_done":
+            {
+                var ok = LiveBool(ev["ok"]);
+                if (ok)
+                {
+                    var title = LiveStr(ev["title"]);
+                    var pages = LiveInt(ev["pages"]);
+                    var chars = LiveInt(ev["chars"]);
+                    AgentLiveTitle.Text = title.Length > 0 ? $"草稿已生成：{title}" : "草稿已生成";
+                    AgentLiveMeta.Text = $"{pages} 页 · {chars} 字 · 接下来进入评审与修改";
+                    AgentLiveBar.IsIndeterminate = false;
+                    AgentLiveBar.Value = 100;
+                }
+                else
+                {
+                    AgentLiveTitle.Text = "起草未完成";
+                    AgentLiveMeta.Text = LiveStr(ev["error"]);
+                    AgentLiveBar.IsIndeterminate = false;
+                }
+                HideAgentLiveLayerSoon(1600);
+                break;
+            }
+            case "page_editing":
+            {
+                var page = LiveInt(ev["page"]);
+                var title = LiveStr(ev["title"]);
+                if (page > 0 && title.Length > 0) _agentSelectedPage = title;
+                CanvasEditBannerText.Text = page > 0 ? $"正在修改第 {page} 页《{title}》…" : $"正在应用修改：{title}";
+                CanvasEditBanner.Visibility = Visibility.Visible;
+                _bannerHideTimer?.Stop();
+                break;
+            }
+            case "page_edited":
+            {
+                var page = LiveInt(ev["page"]);
+                var title = LiveStr(ev["title"]);
+                var ok = LiveBool(ev["ok"]);
+                CanvasEditBannerText.Text = ok
+                    ? (page > 0 ? $"第 {page} 页《{title}》已更新" : "修改已应用")
+                    : (page > 0 ? $"第 {page} 页《{title}》未保存" : "修改未保存");
+                CanvasEditBanner.Visibility = Visibility.Visible;
+                HideAgentLiveBannerSoon(1500);
+                break;
+            }
+        }
+    }
+
+    /// <summary>从流式 YAML 里认出已写出的页面标题，在直播区做成逐渐出现的页面标签。</summary>
+    private void UpdateLiveDraftPages(string yaml)
+    {
+        var titles = new List<string>();
+        try
+        {
+            foreach (Match m in Regex.Matches(yaml, @"-\s*title:\s*(?:""([^""]*)""|'([^']*)'|([^\r\n]+))"))
+            {
+                var t = (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value).Trim();
+                if (t.Length > 0 && !titles.Contains(t)) titles.Add(t);
+            }
+        }
+        catch { return; }
+        if (titles.Count == _liveDraftPages.Count) return;
+        _liveDraftPages.Clear();
+        _liveDraftPages.AddRange(titles);
+        AgentLivePages.Children.Clear();
+        for (var i = 0; i < titles.Count && i < 60; i++)
+        {
+            var border = new Border
+            {
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(999),
+                Padding = new Thickness(10, 4, 10, 4),
+                Margin = new Thickness(0, 0, 6, 6),
+            };
+            border.SetResourceReference(Border.BackgroundProperty, "Theme.Panel");
+            border.SetResourceReference(Border.BorderBrushProperty, "Theme.Border");
+            var tb = new TextBlock { Text = $"{i + 1}. {titles[i]}", FontSize = 11.5 };
+            tb.SetResourceReference(TextBlock.ForegroundProperty, "Theme.TextSecondary");
+            border.Child = tb;
+            AgentLivePages.Children.Add(border);
+        }
+    }
+
+    private void HideAgentLiveLayerSoon(int delayMs)
+    {
+        _liveHideTimer?.Stop();
+        _liveHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(0, delayMs)) };
+        _liveHideTimer.Tick += (_, _) =>
+        {
+            _liveHideTimer?.Stop();
+            AgentLiveLayer.Visibility = Visibility.Collapsed;
+            AgentLiveText.Text = "";
+        };
+        _liveHideTimer.Start();
+    }
+
+    private void HideAgentLiveBannerSoon(int delayMs)
+    {
+        _bannerHideTimer?.Stop();
+        _bannerHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(0, delayMs)) };
+        _bannerHideTimer.Tick += (_, _) =>
+        {
+            _bannerHideTimer?.Stop();
+            CanvasEditBanner.Visibility = Visibility.Collapsed;
+        };
+        _bannerHideTimer.Start();
+    }
+
+    private bool _agentSaveMode;
+
+    private async Task<AgentApplyOutcome> ApplyAgentYamlCoreAsync(string yaml, string source, string note, CancellationToken ct, bool clearReplace)
+    {
+        if (_busy)
+            return new AgentApplyOutcome { Ok = false, Error = "当前有生成/修订任务在运行，请稍后再试" };
+        if (string.IsNullOrWhiteSpace(yaml))
+            return new AgentApplyOutcome { Ok = false, Error = "没有收到可应用的 lesson.yaml" };
+        _planDocPath = "";
+        _planDocText = yaml;
+        AssembleCheck.IsChecked = true;
+        SyncTopicFromPlan(yaml);
+        var (yamlTitle, _, _, _) = DeckPlan.ReadYamlMeta(yaml);
+        if (clearReplace)
+        {
+            // 新课件：不覆盖当前打开的旧课件
+            _replacePath = "";
+        }
+        else
+        {
+            // 修订当前课件本身（而不是触发同名覆盖确认框）：三方合并仍由 SaveLesson 负责
+            var targetPath = CoursewarePath;
+            if (!string.IsNullOrWhiteSpace(targetPath) && File.Exists(targetPath))
+            {
+                var targetLesson = CoursewareLibraryWindow.LoadLesson(targetPath);
+                var oldTitle = targetLesson?.Title ?? "";
+                var wantTitle = yamlTitle.Length > 0 ? yamlTitle : TopicBox.Text.Trim();
+                if (wantTitle.Length > 0 && oldTitle.Length > 0 &&
+                    !string.Equals(wantTitle.Trim(), oldTitle.Trim(), StringComparison.Ordinal))
+                {
+                    // 改标题 = 原地改名当前课件（移动 HTML + sidecar），避免另存一份把旧文件留在库里
+                    var item = new CoursewareItem { Path = targetPath, Title = oldTitle, Kind = "whole" };
+                    var renamed = await CoursewareStore.RenameAsync(item, wantTitle);
+                    if (!renamed.Ok || renamed.Path.Length == 0)
+                        return new AgentApplyOutcome
+                        {
+                            Ok = false,
+                            Error = "改文件名失败：" + (renamed.Error.Length > 0 ? renamed.Error : "未知错误"),
+                        };
+                    targetPath = renamed.Path;
+                    _lastPath = targetPath;
+                    targetLesson = CoursewareLibraryWindow.LoadLesson(targetPath) ?? targetLesson;
+                    _lastLesson = targetLesson ?? _lastLesson;
+                }
+                _replacePath = targetPath;
+                // 给已有课件应用 yaml 时，按它的 sidecar 标签同步表单（避免章节 id 丢失 / 目录跑偏）
+                if (targetLesson is not null) SyncFormTagsFromLesson(targetPath, targetLesson);
+            }
+        }
+        var grade = ComboText(GradeBox);
+        var subject = ComboText(SubjectBox);
+        var lessonType = ComboText(TypeBox);
+        var duration = int.TryParse(DurationBox.Text.Trim(), out var d) && d >= 20 && d <= 120 ? d : 45;
+        _busy = true;
+        _agentSaveMode = true;
+        try
+        {
+            var ok = await AssembleFromPlanAsync(grade, subject, duration, TopicBox.Text.Trim(),
+                RequirementBox.Text.Trim(), lessonType, openPlayer: false, ct: ct);
+            if (!ok)
+                return new AgentApplyOutcome
+                {
+                    Ok = false,
+                    Error = "装配/保存失败：" + (StatusText.Text ?? "").Trim(),
+                };
+            var savedPath = _lastPath ?? CoursewarePath ?? "";
+            if (savedPath.Length > 0)
+            {
+                _replacePath = savedPath;
+                _lastPath = savedPath;
+                await LoadLibraryCoreAsync();
+                SelectLesson(savedPath);
+            }
+            AgentPanel.RefreshContext();
+            if (_canvasMode) _ = ShowCanvasAsync(CanvasPath());
+            return new AgentApplyOutcome { Ok = true, Path = savedPath };
+        }
+        catch (OperationCanceledException)
+        {
+            return new AgentApplyOutcome { Ok = false, Error = "已取消：本次修改没有写入课件" };
+        }
+        catch (Exception ex)
+        {
+            return new AgentApplyOutcome { Ok = false, Error = "保存异常：" + ex.GetBaseException().Message };
+        }
+        finally
+        {
+            _agentSaveMode = false;
+            _busy = false;
+        }
+    }
+
+    private Task<T> OnUiAsync<T>(Func<Task<T>> fn)
+    {
+        if (Dispatcher.CheckAccess()) return fn();
+        return Dispatcher.InvokeAsync(fn).Task.Unwrap();
+    }
+
+    private const double DefaultAgentWidth = 400;
+
+    /// <summary>恢复上次记下的助手分栏宽度与折叠状态（首次用默认 400 / 展开）。</summary>
+    private void RestoreAgentLayout()
+    {
+        try
+        {
+            var prefs = AgentUiPrefs.Load();
+            var w = prefs.WholeAgentWidth;
+            if (double.IsNaN(w) || w < 300 || w > 1400) w = DefaultAgentWidth;
+            w = Controls.AgentPanelLayout.ClampWidth(w, ActualWidth > 0 ? ActualWidth : Width);
+            _agentCollapsed = prefs.WholeAgentCollapsed;
+            AgentCol.Width = _agentCollapsed ? new GridLength(0) : new GridLength(w);
+            AgentPanel.Visibility = _agentCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            AgentToggleButton.Content = _agentCollapsed ? "展开 AI 助手" : "AI 助手";
+        }
+        catch { /* 记不住就用默认布局 */ }
+    }
+
+    private void SaveAgentLayout()
+    {
+        try
+        {
+            var prefs = AgentUiPrefs.Load();
+            if (!_agentCollapsed && AgentCol.ActualWidth >= 280 && AgentCol.ActualWidth <= 1400)
+                prefs.WholeAgentWidth = Math.Round(AgentCol.ActualWidth);
+            prefs.WholeAgentCollapsed = _agentCollapsed;
+            AgentUiPrefs.Save();
+        }
+        catch { /* 忽略 */ }
+    }
+
+    private void AgentToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _agentCollapsed = !_agentCollapsed;
+        var w = DefaultAgentWidth;
+        try
+        {
+            var saved = AgentUiPrefs.Load().WholeAgentWidth;
+            if (!double.IsNaN(saved) && saved >= 300 && saved <= 1400) w = saved;
+        }
+        catch { /* 用默认宽度 */ }
+        w = Controls.AgentPanelLayout.ClampWidth(w, ActualWidth > 0 ? ActualWidth : Width);
+        AgentCol.Width = _agentCollapsed ? new GridLength(0) : new GridLength(w);
+        AgentPanel.Visibility = _agentCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        AgentToggleButton.Content = _agentCollapsed ? "展开 AI 助手" : "AI 助手";
+        SaveAgentLayout();
+    }
+
+    /// <summary>面板顶栏「⇔」预设宽度：narrow / normal / wide / half / collapse（一体机触屏不用拖分隔条）。</summary>
+    private void AgentWidth_Requested(string action)
+    {
+        if (string.Equals(action, "collapse", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_agentCollapsed) AgentToggle_Click(this, new RoutedEventArgs());
+            return;
+        }
+        var w = Controls.AgentPanelLayout.ResolveWidth(action, ActualWidth > 0 ? ActualWidth : Width);
+        if (w <= 0) return;
+        if (_agentCollapsed)
+        {
+            _agentCollapsed = false;
+            AgentPanel.Visibility = Visibility.Visible;
+            AgentToggleButton.Content = "AI 助手";
+        }
+        AgentCol.Width = new GridLength(w);
+        SaveAgentLayout();
+    }
+
+    private void AgentSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) => SaveAgentLayout();
+
+    private void AgentSplitter_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_agentCollapsed) return;
+        AgentCol.Width = new GridLength(DefaultAgentWidth);
+        SaveAgentLayout();
+    }
+
+    // ==================== F11 真全屏 ====================
+
+    private bool _isFullScreen;
+    private WindowState _fsPrevState;
+    private bool _fsPrevTopmost;
+    private double _fsPrevLeft, _fsPrevTop, _fsPrevWidth, _fsPrevHeight;
+
+    private void WholeWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F11)
+        {
+            ToggleFullScreen();
+            e.Handled = true;
+        }
+    }
+
+    private void ToggleFullScreen()
+    {
+        try
+        {
+            if (!_isFullScreen)
+            {
+                _fsPrevState = WindowState;
+                _fsPrevTopmost = Topmost;
+                _fsPrevLeft = Left;
+                _fsPrevTop = Top;
+                _fsPrevWidth = Width;
+                _fsPrevHeight = Height;
+                _isFullScreen = true;
+                WindowState = WindowState.Normal;
+                FitToMonitorFull();
+            }
+            else
+            {
+                _isFullScreen = false;
+                Topmost = _fsPrevTopmost;
+                WindowState = WindowState.Normal;
+                Left = _fsPrevLeft;
+                Top = _fsPrevTop;
+                Width = _fsPrevWidth;
+                Height = _fsPrevHeight;
+                if (_fsPrevState == WindowState.Maximized)
+                    WindowState = WindowState.Maximized;
+            }
+        }
+        catch { /* 全屏失败不影响使用 */ }
+    }
+
+    /// <summary>铺满所在显示器的完整边界（含任务栏区域）并置顶（与播放器同一套做法）。</summary>
+    private void FitToMonitorFull()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        var screen = hwnd != IntPtr.Zero ? System.Windows.Forms.Screen.FromHandle(hwnd) : null;
+        var source = PresentationSource.FromVisual(this);
+        if (screen is null || source?.CompositionTarget is null)
+        {
+            Left = 0;
+            Top = 0;
+            Width = SystemParameters.PrimaryScreenWidth;
+            Height = SystemParameters.PrimaryScreenHeight;
+            Topmost = true;
+            return;
+        }
+        var scale = source.CompositionTarget.TransformFromDevice;
+        var tl = scale.Transform(new Point(screen.Bounds.Left, screen.Bounds.Top));
+        var br = scale.Transform(new Point(screen.Bounds.Right, screen.Bounds.Bottom));
+        Left = tl.X;
+        Top = tl.Y;
+        Width = Math.Max(320, br.X - tl.X);
+        Height = Math.Max(240, br.Y - tl.Y);
+        Topmost = true;
+        if (hwnd != IntPtr.Zero)
+            SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0040);
+    }
+
+    // ==================== 无边框窗口最大化：不遮盖任务栏 ====================
+
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+        // 首帧 Maximized 时 WM_GETMINMAXINFO 可能尚未挂上钩子：再触发一次 Normal→Maximized，
+        // 让最大化矩形按工作区（屏幕 - 任务栏）重新计算。
+        if (WindowState == WindowState.Maximized)
+        {
+            WindowState = WindowState.Normal;
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_GETMINMAXINFO = 0x0024;
+        if (msg != WM_GETMINMAXINFO) return IntPtr.Zero;
+
+        var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+        var dpi = VisualTreeHelper.GetDpi(this);
+        mmi.ptMinTrackSize.X = (int)(MinWidth * dpi.DpiScaleX);
+        mmi.ptMinTrackSize.Y = (int)(MinHeight * dpi.DpiScaleY);
+        var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        if (monitor != IntPtr.Zero)
+        {
+            var mi = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+            if (GetMonitorInfo(monitor, ref mi))
+            {
+                // 最大化区域限制在当前显示器的「工作区」（屏幕 - 任务栏），任务栏保持可见
+                var r = mi.rcWork;
+                mmi.ptMaxSize.X = r.Right - r.Left;
+                mmi.ptMaxSize.Y = r.Bottom - r.Top;
+                mmi.ptMaxPosition.X = r.Left;
+                mmi.ptMaxPosition.Y = r.Top;
+            }
+        }
+        Marshal.StructureToPtr(mmi, lParam, true);
+        handled = true;
+        return IntPtr.Zero;
+    }
+
+    private const uint MONITOR_DEFAULTTONEAREST = 2;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MINMAXINFO
+    {
+        public POINT ptReserved;
+        public POINT ptMaxSize;
+        public POINT ptMaxPosition;
+        public POINT ptMinTrackSize;
+        public POINT ptMaxTrackSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MONITORINFO
+    {
+        public uint cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
 
     // ==================== 新授课型（课型 = 一组教学动作） ====================
 

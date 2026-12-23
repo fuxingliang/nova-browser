@@ -67,7 +67,7 @@ internal sealed class BoardCloudImagesWindow : Window
         var head = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
         head.Children.Add(new TextBlock
         {
-            Text = "云端题图（最近 30 张）",
+            Text = "云端题图（最近 100 张）",
             FontSize = 17,
             FontWeight = FontWeights.SemiBold,
             Margin = new Thickness(0, 0, 0, 6),

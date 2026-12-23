@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- 键鼠密度：与现有界面观感一致，作为默认。 -->
+    <sys:Double x:Key="Shell.ControlHeight">28</sys:Double>
+    <sys:Double x:Key="Shell.TouchTarget">32</sys:Double>
+    <sys:Double x:Key="Shell.IconSize">16</sys:Double>
+    <sys:Double x:Key="Shell.FontSize.Body">13</sys:Double>
+    <sys:Double x:Key="Shell.FontSize.Caption">11</sys:Double>
+    <Thickness x:Key="Shell.Padding.Control">8,3</Thickness>
+    <Thickness x:Key="Shell.Padding.Panel">12</Thickness>
+    <Thickness x:Key="Shell.Spacing.S">4</Thickness>
+    <Thickness x:Key="Shell.Spacing.M">8</Thickness>
+    <Thickness x:Key="Shell.Spacing.L">12</Thickness>
+    <CornerRadius x:Key="Shell.Radius">6</CornerRadius>
+    <CornerRadius x:Key="Shell.Radius.Card">10</CornerRadius>
+</ResourceDictionary>

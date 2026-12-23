@@ -45,7 +45,7 @@ public static class SmallExamExport
             .GroupBy(p => SmallExamStudentRow.KeyOf(session, p))
             .Select(g =>
             {
-                var pages = g.OrderBy(x => x.PageNo).ThenBy(x => x.Seq).ToList();
+                var pages = SmallExamStudentRow.DedupeByPage(g);
                 var cls = pages
                     .Select(p => p.ClassName.Length > 0 ? p.ClassName : session.ClassOf(p))
                     .FirstOrDefault(n => n.Length > 0) ?? "";

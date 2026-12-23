@@ -142,31 +142,38 @@
     wrap.classList.add("measure-all");
     wrap.style.zoom = String(uz);
     flowEqAlign();
+    // 先定教具高度再算居中 / 溢出：教具按终态版面吃剩余高度，它变了页面总高才准
+    if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
     vCenter();
     let z = 1;
     while (z < 1.2){
       const next = Math.round((z + 0.04) * 100) / 100;
       wrap.style.zoom = String(next * uz);
+      if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
       if (over()){ wrap.style.zoom = String(z * uz); break; }
       z = next;
     }
     while (over() && z > 0.76){
       z = Math.round((z - 0.04) * 100) / 100;
       wrap.style.zoom = String(z * uz);
+      if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
     }
     wrap.classList.remove("measure-all");
+    if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
     vCenter();
     // 摘掉 measure-all 后布局会变（揭示框收起、插件 SVG 定高）：再核一次，仍溢出就继续缩。
     // 少了这一步，编辑器里会稳定误报「本页超出 5 px，建议拆页」，而同一页在播放端明明放得下。
     while (over() && z > 0.76){
       z = Math.round((z - 0.02) * 100) / 100;
       wrap.style.zoom = String(z * uz);
+      if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
       vCenter();
     }
     // 缩放定稿后再画搬家图箭头（坐标要除以 zoom，才和 SVG 本地像素对齐）
     drawMoveVisuals();
     // 外部教具：按当前定稿版面把 iframe 拉到「剩余可见高度」（除以 zoom 才是 CSS 像素）
     if (window.__novaEmbedFitAll) window.__novaEmbedFitAll();
+    vCenter();
     // 课件缩放变了，批注层要跟着重算尺寸，否则写好的记号会错位
     if (window.__inkReady) refreshInk();
     // 逐步登场时会有一两帧「还没排完」的临时溢出，直接判会让「建议拆页」角标闪一下：延后 180ms 再判
@@ -201,6 +208,9 @@
     body.style.paddingTop = "";
     // 封面整屏独立排版（cover-a / cover-b），不参与正文居中
     if (document.body.classList.contains("cover-on") || document.body.classList.contains("is-cover")) return;
+    // 自由画布页：正文块已按百分比绝对定位，不再做流式垂直居中
+    const curItemV = (typeof flat !== "undefined" && flat[i]) ? flat[i] : null;
+    if (curItemV && String((curItemV.s && curItemV.s.layoutMode) || "").toLowerCase() === "canvas") return;
     // 可用高直接用 pagewrap 自己的坐标量（它带 zoom，clientHeight 与内容同一套像素）
     const kick = $("kick"), title = $("title");
     const used = (kick ? kick.offsetHeight : 0) + (title ? title.offsetHeight : 0);
@@ -384,6 +394,12 @@
     }
     // 交互件整件：占一步
     if (s.widget && (s.widgetStep | 0) === n) return false;
+    // 自由画布元素（自由图形 / 文本框）：设了步号的那一拍有新内容，别当空拍跳过
+    const frees = s.free || [];
+    for (let i = 0; i < frees.length; i++){
+      const fr = frees[i];
+      if (fr && (fr.step | 0) === n) return false;
+    }
     // 页级额外元素（并列条目 / 对比卡 / 结论条 / 流程条 / 分配律 / 易错卡 / 搬家图）：
     // 步号与占拍都由注册表（DeckExtras）编译进 s.extras，这里只按区间判「这一步有没有新元素」。
     // 以前每种元素在这里各写一段，漏一种就会被「空拍跳过」吞掉一步（对比卡 / 搬家图都踩过）。
@@ -1184,6 +1200,8 @@
   // 监听 window：手机遥控（RemoteControlHub）是把方向键派发到 window 上的
   window.addEventListener("keydown", function(e){
     if (e.target && (/INPUT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable)) return;
+    // 带 Ctrl / ⌘ / Alt 的组合键是编辑器快捷键（Ctrl+A 全选 / Ctrl+C 复制 / Ctrl+V 粘贴…），不要触发播放器快捷操作
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     // 图片全屏层开着：Esc 先关它（优先于其它面板）
     if (e.key === "Escape" && window.__novaImgFullClose && $("imgFull") && $("imgFull").classList.contains("open")){
       e.preventDefault(); window.__novaImgFullClose(); return;
@@ -1216,4 +1234,210 @@
 
   // 单指左右滑不再翻页：板书手写 / 拖动时容易误触（老师反馈）。
   // 翻页请用底部按钮、方向键或 PageUp / PageDown。
+
+  // ── 离屏渲染 / 版面量测钩子（Agent 的 deck.render / aid.render_matrix 用） ──
+  // ExecuteScriptAsync 不等 Promise：goto 只负责发起，完成后置 done() = true 由宿主轮询。
+  window.__novaRender = (function(){
+    let seq = 0, doneFlag = true;
+    function raf2(fn){ requestAnimationFrame(function(){ requestAnimationFrame(fn); }); }
+    function label(el){
+      if (!el) return "";
+      const tag = String(el.tagName || "").toLowerCase();
+      const id = el.id ? "#" + el.id : "";
+      let cls = "";
+      if (el.className && typeof el.className === "string"){
+        cls = el.className.split(/\s+/).filter(function(c){
+          return c && !/^(in|rv|on|open|hot|ok|flash|lit|pulse|ref|now|done)$/.test(c);
+        }).slice(0, 3).join(".");
+      }
+      const txt = String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 24);
+      return tag + id + (cls ? "." + cls : "") + (txt ? "「" + txt + "」" : "");
+    }
+    function isVisible(el){
+      if (!el || !el.getBoundingClientRect) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0.5 && r.height > 0.5;
+    }
+    function gotoPage(idx){
+      if (!(idx >= 0 && idx < flat.length)) return false;
+      const my = ++seq;
+      doneFlag = false;
+      const s = flat[idx] && flat[idx].s;
+      try {
+        // 终态：揭示全部展开、时间线推到最后一拍
+        if (s && isV3(s)) revealDone[idx] = gateCount(s);
+        if (s && (s.stepCount | 0) > 0) stepAt[idx] = s.stepCount | 0;
+        go(idx, true);
+      } catch(e){}
+      const markDone = function(){
+        if (seq !== my) return;
+        // fitStage 内部有 30ms 延时；再等一拍，保证滚动条判定稳定
+        raf2(function(){ setTimeout(function(){ if (seq === my) doneFlag = true; }, 80); });
+      };
+      const finish = function(){
+        if (seq !== my) return;
+        // 等图片解码 / 包间 iframe 载入（最多约 1.3 秒），避免截到半张图
+        try {
+          const waits = [];
+          const imgs = document.querySelectorAll("#body img, #title img");
+          Array.prototype.forEach.call(imgs, function(im){
+            if (!im.complete) waits.push(new Promise(function(res){
+              im.addEventListener("load", res, { once: true });
+              im.addEventListener("error", res, { once: true });
+              setTimeout(res, 1200);
+            }));
+            if (im.decode) waits.push(im.decode().catch(function(){}));
+          });
+          const frames = document.querySelectorAll(".embedbox iframe");
+          if (frames.length){
+            waits.push(new Promise(function(res){ setTimeout(res, 300); }));
+          }
+          if (waits.length){
+            Promise.race([Promise.all(waits), new Promise(function(res){ setTimeout(res, 1300); })]).then(markDone);
+            return;
+          }
+        } catch(e){}
+        markDone();
+      };
+      try {
+        if (window.MathJax && MathJax.startup && MathJax.startup.promise && MathJax.typesetPromise){
+          const guard = setTimeout(finish, 3000);
+          MathJax.startup.promise
+            .then(function(){ return MathJax.typesetPromise([document.getElementById("body")]); })
+            .then(function(){ clearTimeout(guard); raf2(function(){ setTimeout(finish, 120); }); })
+            .catch(function(){ clearTimeout(guard); finish(); });
+        } else {
+          setTimeout(finish, 160);
+        }
+      } catch(e){ finish(); }
+      return true;
+    }
+    function measure(){
+      const stage = document.getElementById("stage");
+      const wrap = document.getElementById("pagewrap");
+      const body = document.getElementById("body");
+      const out = {
+        ok: false, pageTitle: "", pageNo: 0,
+        overflowX: 0, overflowY: 0,
+        clipped: [], overlap: [], outOfView: [],
+        fontMinPx: 0, zoom: 1
+      };
+      if (!stage || !wrap || !body) return out;
+      out.ok = true;
+      const z = parseFloat(wrap.style.zoom) || 1;
+      out.zoom = Math.round(z * 100) / 100;
+      out.pageNo = i + 1;
+      const cur = (typeof i === "number" && flat[i]) ? flat[i] : null;
+      out.pageTitle = cur && cur.s ? (cur.s.title || "") : "";
+      out.overflowX = Math.max(0, Math.round(stage.scrollWidth - stage.clientWidth));
+      out.overflowY = Math.max(0, Math.round(stage.scrollHeight - stage.clientHeight));
+      const sr = stage.getBoundingClientRect();
+      const tol = 2;
+      const isCanvas = body.classList.contains("body-canvas") ||
+        String((cur && cur.s && cur.s.layoutMode) || "").toLowerCase() === "canvas";
+
+      // 内容候选：正文流的直接子项 + 标题区 + 分栏内子项
+      const elSet = [];
+      const push = function(el){
+        if (!el || el.nodeType !== 1 || !el.classList) return;
+        if (el.classList.contains("freelayer") || el.classList.contains("hint2") || el.classList.contains("task")) return;
+        if (el.closest && el.closest(".freelayer")) return;
+        if (!isVisible(el)) return;
+        if (elSet.indexOf(el) < 0) elSet.push(el);
+      };
+      Array.prototype.forEach.call(body.children, push);
+      ["kick", "title"].forEach(function(id){ push(document.getElementById(id)); });
+      Array.prototype.forEach.call(document.querySelectorAll(".q-grid > *, .pgL > *, .pgR > *"), push);
+
+      // 1) 超出 stage 可见区域
+      elSet.forEach(function(el){
+        if (out.outOfView.length >= 12) return;
+        const r = el.getBoundingClientRect();
+        const overPx = Math.max(
+          Math.round(sr.left - r.left), Math.round(r.right - sr.right),
+          Math.round(sr.top - r.top), Math.round(r.bottom - sr.bottom));
+        if (overPx > tol){
+          out.outOfView.push({ el: label(el), px: overPx });
+        }
+      });
+
+      // 2) 裁切：overflow hidden/clip 且内容比盒子大
+      const seenClip = [];
+      const clipCands = [body].concat(Array.prototype.slice.call(body.querySelectorAll("*")));
+      clipCands.forEach(function(el){
+        if (out.clipped.length >= 12) return;
+        if (!el || !el.getBoundingClientRect || !el.classList) return;
+        if (el.classList.contains("freelayer") || el.classList.contains("hint2")) return;
+        if (!isVisible(el)) return;
+        const txt = String(el.textContent || "").trim();
+        if (txt.length < 2) return;
+        const cs = getComputedStyle(el);
+        const hideX = (cs.overflowX === "hidden" || cs.overflowX === "clip");
+        const hideY = (cs.overflowY === "hidden" || cs.overflowY === "clip");
+        if (!hideX && !hideY) return;
+        const dw = hideX ? (el.scrollWidth - el.clientWidth) : 0;
+        const dh = hideY ? (el.scrollHeight - el.clientHeight) : 0;
+        if (dw <= 3 && dh <= 3) return;
+        const key = label(el);
+        if (seenClip.indexOf(key) >= 0) return;
+        seenClip.push(key);
+        out.clipped.push({ el: key, overflowX: Math.max(0, Math.round(dw)), overflowY: Math.max(0, Math.round(dh)) });
+      });
+
+      // 3) 重叠（非自由画布页）：正文流同级项两两相交超过较小面积 25%
+      if (!isCanvas){
+        const rects = elSet.map(function(el){ return { el: el, r: el.getBoundingClientRect() }; });
+        for (let a = 0; a < rects.length && out.overlap.length < 10; a++){
+          for (let b = a + 1; b < rects.length && out.overlap.length < 10; b++){
+            const A = rects[a], B = rects[b];
+            if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
+            const ix = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left);
+            const iy = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
+            if (ix <= 2 || iy <= 2) continue;
+            const inter = ix * iy;
+            const small = Math.min(A.r.width * A.r.height, B.r.width * B.r.height);
+            if (small <= 0) continue;
+            const ratio = inter / small;
+            if (ratio >= 0.25){
+              out.overlap.push({
+                a: label(A.el), b: label(B.el), ratio: Math.round(ratio * 100) / 100
+              });
+            }
+          }
+        }
+      }
+
+      // 4) 最小字号（按视觉像素 = 计算字号 × pagewrap zoom），只看正文内容承载文字的节点
+      // （#kick 是枚举手/环节标签，属于教师层小字，不计入内容最小字号）
+      let minFs = Infinity, minWho = "";
+      const fsCands = [document.getElementById("title")]
+        .concat(Array.prototype.slice.call(body.querySelectorAll("*")));
+      fsCands.forEach(function(el){
+        if (!el || !el.getBoundingClientRect) return;
+        if (!isVisible(el)) return;
+        let hasText = false;
+        for (let n = el.firstChild; n; n = n.nextSibling){
+          if (n.nodeType === 3 && String(n.nodeValue || "").trim().length > 0){ hasText = true; break; }
+        }
+        if (!hasText) return;
+        const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+        const eff = fs * z;
+        if (eff > 0 && eff < minFs){ minFs = eff; minWho = label(el); }
+      });
+      out.fontMinPx = isFinite(minFs) ? Math.round(minFs * 10) / 10 : 0;
+      if (minWho) out.fontMinEl = minWho;
+      return out;
+    }
+    return {
+      ready: function(){ return true; },
+      count: function(){ return flat.length; },
+      titles: function(){ return flat.map(function(x){ return (x.s && x.s.title) || ""; }); },
+      goto: gotoPage,
+      done: function(){ return !!doneFlag; },
+      measure: measure,
+      setProj: function(on){ try { prefs.proj = !!on; applyPrefs(); } catch(e){} }
+    };
+  })();
 

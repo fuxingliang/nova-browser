@@ -1,9 +1,10 @@
 <Window x:Class="Nova.Browser.ScoreCloudWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="成绩上云与家长绑定"
-        Width="820" Height="640" MinWidth="700" MinHeight="520"
+        Width="1040" Height="640" MinWidth="860" MinHeight="520"
         WindowStartupLocation="CenterOwner" WindowStyle="None"
         Background="{DynamicResource Theme.Bg}" Foreground="{DynamicResource Theme.TextSecondary}"
         FontFamily="Segoe UI">
@@ -60,6 +61,8 @@
             <Setter Property="Padding" Value="8,6"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <EventSetter Event="Click" Handler="Header_Click"/>
         </Style>
         <Style x:Key="RowItem" TargetType="ListViewItem">
             <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
@@ -125,6 +128,7 @@
             <Grid>
                 <TextBlock Text="成绩上云与家长绑定" Margin="14,0,0,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <controls:WindowButtons HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,0,46,0"/>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
                         Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                         Background="Transparent" BorderThickness="0"
@@ -197,8 +201,48 @@
 
             <!-- 学生与绑定情况 -->
             <DockPanel Grid.Row="2" Margin="0,14,0,0">
-                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Note}" Margin="0,0,0,6" TextWrapping="Wrap"
-                           Text="只有已经上传到云端的学生才能发码。勾选要打印的学生（默认全选）；已有的待用码会原样重打，不会换码。"/>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Style="{StaticResource Note}" Margin="0,0,0,4" TextWrapping="Wrap"
+                               Text="只有已经上传到云端的学生才能发码。勾选要打印的学生（默认全选）；已有的待用码会原样重打，不会换码。"/>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SearchBox" Grid.Column="0" Width="180" Height="26"
+                                 VerticalContentAlignment="Center" FontSize="12"
+                                 Background="{DynamicResource Theme.Bg}"
+                                 Foreground="{DynamicResource Theme.TextPrimary}"
+                                 BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
+                                 ToolTip="按姓名 / 学号 / 班级 / 绑定码搜索"
+                                 TextChanged="SearchBox_TextChanged"/>
+                        <ComboBox x:Name="FilterBox" Grid.Column="1" Width="128" Height="26" Margin="8,0,0,0"
+                                  FontSize="12" VerticalContentAlignment="Center"
+                                  SelectionChanged="FilterBox_SelectionChanged">
+                            <ComboBoxItem Content="全部学生" IsSelected="True"/>
+                            <ComboBoxItem Content="未绑定家长"/>
+                            <ComboBoxItem Content="已发码待绑定"/>
+                            <ComboBoxItem Content="已绑定家长"/>
+                            <ComboBoxItem Content="未看成绩"/>
+                            <ComboBoxItem Content="已看成绩"/>
+                        </ComboBox>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                            <Button Content="全选" Style="{StaticResource ActBtn}" Padding="9,3" FontSize="11.5"
+                                    Click="SelectAll_Click"/>
+                            <Button Content="反选" Style="{StaticResource ActBtn}" Padding="9,3" FontSize="11.5"
+                                    Margin="6,0,0,0" Click="InvertSelect_Click"/>
+                            <Button Content="清空" Style="{StaticResource ActBtn}" Padding="9,3" FontSize="11.5"
+                                    Margin="6,0,0,0" Click="SelectNone_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="CountText" Grid.Column="4" Style="{StaticResource Note}"
+                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </Grid>
+                    <TextBlock x:Name="ViewStatText" Style="{StaticResource Note}" Margin="0,0,0,6" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                </StackPanel>
                 <ListView x:Name="StudentList"
                           Background="{DynamicResource Theme.PanelAlt}"
                           Foreground="{DynamicResource Theme.TextSecondary}"
@@ -220,6 +264,13 @@
                             <GridViewColumn Header="姓名" Width="100" DisplayMemberBinding="{Binding Name}"/>
                             <GridViewColumn Header="班级" Width="90" DisplayMemberBinding="{Binding ClassName}"/>
                             <GridViewColumn Header="家长绑定情况" Width="168" DisplayMemberBinding="{Binding BindText}"/>
+                            <GridViewColumn Header="家长查看" Width="128">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ViewText}" FontSize="12"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
                             <GridViewColumn Header="绑定码" Width="96">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
@@ -252,7 +303,13 @@
                             ToolTip="整班一键生成绑定码，排成 A4 一页（一人一条：姓名 + 二维码 + 短码），打印后裁开一对一发给家长"/>
                     <Button x:Name="CodeButton" Content="生成绑定码" Style="{StaticResource ActBtn}"
                             Margin="8,0,0,0" Click="CodeButton_Click"
-                            ToolTip="给选中的这一个学生生成绑定码（补发用）"/>
+                            ToolTip="给选中的这一个学生生成/查看绑定码（手上还有未用的码会原样复用，不换码）"/>
+                    <Button x:Name="RegenCodeButton" Content="重新发码" Style="{StaticResource ActBtn}"
+                            Margin="8,0,0,0" Click="RegenCodeButton_Click"
+                            ToolTip="作废这个学生手上没用过的旧码，生成一张新码（家长丢了条子、怀疑泄露、绑错人时用）"/>
+                    <Button Content="复制未看名单" Style="{StaticResource ActBtn}"
+                            Margin="8,0,0,0" Click="CopyUnviewed_Click"
+                            ToolTip="把「已绑定家长但还没看本次成绩」的学生复制成文本，方便在企业微信里提醒家长"/>
                     <Button x:Name="FamilyButton" Content="家长…" Style="{StaticResource ActBtn}"
                             Margin="8,0,0,0" Click="FamilyButton_Click"
                             ToolTip="查看/移除这个学生已绑定的家长（每生最多 3 个账号：老师发码 + 家长邀请合计）"/>

@@ -270,6 +270,10 @@ public partial class CloudExamImportWindow : Window
     private static async Task<MergeStats> MergeIntoAsync(
         SmallExamSession session, SmallExamCloud.ExamDetail detail)
     {
+        // 新建场次还没有切割方案：先把云端逐题（题号 / 题型 / 满分）补进方案，
+        // 否则成绩统计算不出满分（= 0），所有人都会落进「60 分以下」。
+        EnsurePlanFromCloud(session, detail);
+
         // 题号 → 本机题目 / 页码（有切割方案时才能准确拆到每页）
         var qByNo = new Dictionary<string, ExamQuestion>(StringComparer.Ordinal);
         var pageOfNo = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -388,6 +392,52 @@ public partial class CloudExamImportWindow : Window
             }
         }
         return new MergeStats(added, updated, images, failed);
+    }
+
+    /// <summary>
+    /// 云端导入的场次本机可能还没有切割方案（新建的场次）：把云端逐题（题号 / 题型 / 满分）
+    /// 补进方案，成绩统计才能算出满分、得分率与逐题得分率。已有方案不动，只补缺的题与缺的满分。
+    /// </summary>
+    private static void EnsurePlanFromCloud(SmallExamSession session, SmallExamCloud.ExamDetail detail)
+    {
+        var cloud = new List<(string No, string Label, double Max)>();
+        foreach (var q in detail.Questions)
+        {
+            var no = (q.No ?? "").Trim();
+            if (no.Length > 0) cloud.Add((no, (q.Label ?? "").Trim(), q.Max));
+        }
+        if (cloud.Count == 0)
+        {
+            // 云端没有题目汇总时，从任意一名学生的逐题明细里取题表
+            var stu = detail.Students.FirstOrDefault(s => s.Detail.Count > 0);
+            if (stu is not null)
+                foreach (var q in stu.Detail)
+                {
+                    var no = (q.No ?? "").Trim();
+                    if (no.Length > 0) cloud.Add((no, (q.Label ?? "").Trim(), q.Max));
+                }
+        }
+        if (cloud.Count == 0) return;
+        if (session.Plan.Pages.Count == 0)
+            session.Plan.Pages.Add(new ExamPage { Index = 1, Name = "第1页" });
+        var existing = new Dictionary<string, ExamQuestion>(StringComparer.Ordinal);
+        foreach (var q in session.Plan.AllQuestions)
+            if ((q.No ?? "").Trim().Length > 0) existing[q.No.Trim()] = q;
+        var page1 = session.Plan.PageAt(1) ?? session.Plan.Pages[0];
+        foreach (var (no, label, max) in cloud)
+        {
+            if (existing.TryGetValue(no, out var q))
+            {
+                if (q.MaxScore <= 0 && max > 0) q.MaxScore = (int)Math.Round(max);
+                continue;
+            }
+            page1.Questions.Add(new ExamQuestion
+            {
+                No = no,
+                Kind = QuestionKinds.All.Contains(label) ? label : QuestionKinds.Solve,
+                MaxScore = (int)Math.Round(max),
+            });
+        }
     }
 
     /// <summary>把某一页的云端分数写进本地答卷（同时重算逐题得分索引，导出成绩表才对得上）。</summary>

@@ -24,7 +24,12 @@ public partial class ConfirmDialog : Window
         string okText = "确定", string cancelText = "取消", string? note = null)
     {
         var dlg = new ConfirmDialog();
-        if (owner is not null && owner.IsVisible) dlg.Owner = owner;
+        if (owner is not null && owner.IsVisible)
+        {
+            dlg.Owner = owner;
+            // 全屏播放器等置顶窗口：确认框也要置顶，否则可能被压在置顶窗口后面看不见
+            if (owner.Topmost) dlg.Topmost = true;
+        }
         else dlg.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         dlg.Title = title;
         dlg.TitleText.Text = title;

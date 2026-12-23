@@ -88,8 +88,19 @@ public sealed class CoursewareItem
     public int Duplicates { get; set; }
     public List<string> DuplicatePaths { get; init; } = [];
 
-    /// <summary>列表标题：同内容副本存在时，直接告诉老师"另有 N 份"，不用自己去找。</summary>
-    public string TitleDisplay => Duplicates > 0 ? $"{Title}　· 另有 {Duplicates} 份相同" : Title;
+    /// <summary>与 yaml 更新冲突时老师选了保留自己的修改，仍有几处 yaml 更新被跳过（0 = 无）。</summary>
+    public int MergePending { get; init; }
+
+    /// <summary>列表标题：同内容副本 / 未合并的 yaml 更新都直接告诉老师。</summary>
+    public string TitleDisplay
+    {
+        get
+        {
+            var t = Duplicates > 0 ? $"{Title}　· 另有 {Duplicates} 份相同" : Title;
+            if (MergePending > 0) t += $"　⚠ {MergePending} 处 yaml 更新未合并";
+            return t;
+        }
+    }
 
     public string Meta
     {
@@ -158,6 +169,47 @@ public static class CoursewareStore
         };
 
     public static string Root => AppSettings.GetLessonFolder();
+
+    /// <summary>整课课件默认落盘目录：选了章节就直接落到「第6章 几何图形」这样的章节目录，省得生成后再手工移动；没选章节仍落到内置的「整课课件」。</summary>
+    public static string WholeLessonFolder(CoursewareTags tags)
+    {
+        var chapter = ChapterFolderName(tags.ChapterName);
+        return chapter.Length == 0
+            ? Path.Combine(Root, "整课课件")
+            : Path.Combine(Root, chapter);
+    }
+
+    /// <summary>章节名 → 目录名：「第六章 几何图形」统一成「第6章 几何图形」，与内置教材目录同名，避免一章两个文件夹。</summary>
+    public static string ChapterFolderName(string name)
+    {
+        var text = SafeFileName(name);
+        if (text.Length == 0) return "";
+        var m = System.Text.RegularExpressions.Regex.Match(text, @"^第([一二三四五六七八九十百零〇\d]+)(章|单元|专题|讲|节)(.*)$");
+        if (!m.Success) return text;
+        var no = ChineseNumber(m.Groups[1].Value);
+        return no > 0 ? $"第{no}{m.Groups[2].Value}{m.Groups[3].Value}" : text;
+    }
+
+    /// <summary>「六」「十二」「二十一」这类章节序号转数字；本来就是数字的原样返回。</summary>
+    private static int ChineseNumber(string text)
+    {
+        if (int.TryParse(text, out var plain)) return plain;
+        var digits = new Dictionary<char, int>
+        {
+            ['零'] = 0, ['〇'] = 0, ['一'] = 1, ['二'] = 2, ['三'] = 3, ['四'] = 4,
+            ['五'] = 5, ['六'] = 6, ['七'] = 7, ['八'] = 8, ['九'] = 9,
+        };
+        var total = 0;
+        var current = 0;
+        foreach (var ch in text)
+        {
+            if (digits.TryGetValue(ch, out var d)) { current = d; continue; }
+            if (ch != '十') return 0;
+            total += (current == 0 ? 1 : current) * 10;
+            current = 0;
+        }
+        return total + current;
+    }
 
     /// <summary>回收站目录（不进云盘、不进列表）。</summary>
     public static string TrashDir => Path.Combine(Root, ".trash");
@@ -328,6 +380,7 @@ public static class CoursewareStore
         public string ChapterName { get; set; } = "";
         public string Kind { get; set; } = "";
         public double Duration { get; set; }
+        public int MergePending { get; set; }
         public string[] ChapterPath { get; set; } = [];
     }
 
@@ -370,6 +423,7 @@ public static class CoursewareStore
             Size = length,
             Modified = info.Exists ? info.LastWriteTime : DateTime.MinValue,
             Duration = meta.Duration,
+            MergePending = meta.MergePending,
             Sha256 = sha,
         };
     }
@@ -393,6 +447,9 @@ public static class CoursewareStore
             meta.Kind = Str(root, "kind");
             if (root.TryGetProperty("duration", out var du) && du.TryGetDouble(out var seconds) && seconds > 0)
                 meta.Duration = seconds;
+            if (root.TryGetProperty("mergePending", out var mp) && mp.ValueKind == JsonValueKind.Object &&
+                mp.TryGetProperty("count", out var mc) && mc.TryGetInt32(out var mcount) && mcount > 0)
+                meta.MergePending = mcount;
             if (root.TryGetProperty("chapter_path", out var cp) && cp.ValueKind == JsonValueKind.Array)
             {
                 var ids = new List<string>();
@@ -492,6 +549,42 @@ public static class CoursewareStore
         catch (Exception ex) { return (false, ex.GetBaseException().Message, item.Path); }
     }
 
+    /// <summary>
+    /// 把「整课课件」根目录里的旧课件挪进章节目录（重新生成时顺带搬家，省得老师再手工移动）。
+    /// 本地移动 + 云端按 file_id 改名，分享给家长的那条记录也跟着走；失败就留在原处。
+    /// </summary>
+    public static string AdoptIntoFolder(string sourceHtml, string targetFolder)
+    {
+        try
+        {
+            var srcDir = (Path.GetDirectoryName(sourceHtml) ?? "").TrimEnd(Path.DirectorySeparatorChar);
+            var dstDir = targetFolder.TrimEnd(Path.DirectorySeparatorChar);
+            if (string.Equals(srcDir, dstDir, StringComparison.OrdinalIgnoreCase)) return sourceHtml;
+            Directory.CreateDirectory(dstDir);
+            var dst = UniquePath(dstDir, Path.GetFileNameWithoutExtension(sourceHtml), Path.GetExtension(sourceHtml));
+            var side = Path.ChangeExtension(sourceHtml, ".json");
+            var dstSide = Path.ChangeExtension(dst, ".json");
+            var fromRel = TeachingCloud.CloudPathOf(sourceHtml);
+            File.Move(sourceHtml, dst);
+            if (File.Exists(side)) File.Move(side, dstSide);
+            Forget(sourceHtml);
+            Forget(dst);
+            var toRel = TeachingCloud.CloudPathOf(dst);
+            if (fromRel.Length > 0 && toRel.Length > 0)
+            {
+                _ = Task.Run(async () =>
+                {
+                    await TeachingCloud.MoveCloudAsync(fromRel, toRel);
+                    await TeachingCloud.MoveCloudAsync(
+                        Path.ChangeExtension(fromRel, ".json").Replace('\\', '/'),
+                        Path.ChangeExtension(toRel, ".json").Replace('\\', '/'));
+                });
+            }
+            return dst;
+        }
+        catch { return sourceHtml; }
+    }
+
     /// <summary>目录里有没有和这份课件内容完全相同的另一份（先比大小，再比摘要）。</summary>
     private static string? SameContentFileIn(string dir, string path)
     {
@@ -511,23 +604,33 @@ public static class CoursewareStore
         return null;
     }
 
-    /// <summary>原地改名（标题同时写回 sidecar）。</summary>
+    /// <summary>原地改名（标题同时写回 sidecar）。整课课件保留「整课-」文件名前缀。</summary>
     public static async Task<(bool Ok, string Error, string Path)> RenameAsync(CoursewareItem item, string newTitle)
     {
-        var name = SafeFileName(newTitle);
+        var clean = (newTitle ?? "").Trim();
+        if (clean.Length == 0) return (false, "名称不能为空", item.Path);
+        var isWhole = string.Equals(item.Kind, "whole", StringComparison.OrdinalIgnoreCase) ||
+                      Path.GetFileName(item.Path).StartsWith("整课-", StringComparison.OrdinalIgnoreCase);
+        var name = SafeFileName(clean);
         if (name.Length == 0) return (false, "名称不能为空", item.Path);
+        if (isWhole && !name.StartsWith("整课-", StringComparison.OrdinalIgnoreCase))
+            name = "整课-" + name;
         var dir = Path.GetDirectoryName(item.Path) ?? Root;
         if (string.Equals(Path.GetFileNameWithoutExtension(item.Path), name, StringComparison.Ordinal))
+        {
+            // 文件名没变（例如只改了整课-前缀或大小写）：标题仍要写回
+            try { WriteField(item.Path, "title", clean); RetitleDocument(item.Path, clean); } catch { /* 标题写失败不影响改名判定 */ }
             return (true, "", item.Path);
+        }
         try
         {
             var dst = UniquePath(dir, name, Path.GetExtension(item.Path));
             var (ok, error, path) = await ApplyFileMoveAsync(item, dst);
             if (ok)
             {
-                WriteField(path, "title", newTitle.Trim());
+                WriteField(path, "title", clean);
                 // 播放页页眉 / 导出用的是课件内部标题（sidecar 的 lesson.title + HTML 内嵌数据），一并改掉
-                RetitleDocument(path, newTitle.Trim());
+                RetitleDocument(path, clean);
             }
             return (ok, error, path);
         }
@@ -739,10 +842,12 @@ public static class CoursewareStore
     }
 
     /// <summary>
-    /// 彻底删除（云端一并清掉）：回收站里的文件删掉，云端同路径记录按 file_id 清掉。
-    /// 同时记删除墓碑，以后任何一次同步都不会再把它拉回来。
+    /// 彻底删除：只清理本机回收站里的文件与清单项。
+    /// 云端副本在「移进回收站」那一刻已经按 file_id 删掉（没删成功的由同步索引里的待删记录继续补删），
+    /// 这里绝不能再按路径去删云端：老回收站条目的原路径可能已经被重新生成的同名课件占用，
+    /// 按路径删会把现在正常使用的课件从云端删掉并留下墓碑，同步时还会把本机那份也拖进回收站。
     /// </summary>
-    public static async Task<(int Ok, int Failed)> PurgeAsync(IEnumerable<TrashEntry> entries)
+    public static Task<(int Ok, int Failed)> PurgeAsync(IEnumerable<TrashEntry> entries)
     {
         int ok = 0, failed = 0;
         var list = TrashList();
@@ -752,19 +857,18 @@ public static class CoursewareStore
             try
             {
                 var src = Path.Combine(TrashDir, entry.Id + ".html");
+                var srcJson = Path.Combine(TrashDir, entry.Id + ".json");
                 TryDelete(src);
-                TryDelete(Path.Combine(TrashDir, entry.Id + ".json"));
+                TryDelete(srcJson);
+                // 文件被占用没删掉时保留清单项，下次还能再清；不假装成功把索引抹掉留下孤儿文件
+                if (File.Exists(src) || File.Exists(srcJson)) { failed++; continue; }
                 ids.Add(entry.Id);
                 ok++;
-
-                var rel = entry.From.Length == 0 ? entry.Name : entry.From + "/" + entry.Name;
-                await TeachingCloud.DeleteCloudAsync(rel);
-                await TeachingCloud.DeleteCloudAsync(Path.ChangeExtension(rel, ".json").Replace('\\', '/'));
             }
             catch { failed++; }
         }
         SaveTrash(list.Where(x => !ids.Contains(x.Id)).ToList());
-        return (ok, failed);
+        return Task.FromResult((ok, failed));
     }
 
     public static Task<(int Ok, int Failed)> PurgeAllAsync() => PurgeAsync(TrashList());

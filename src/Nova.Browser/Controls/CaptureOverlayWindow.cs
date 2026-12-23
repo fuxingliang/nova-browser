@@ -11,10 +11,11 @@ namespace Nova.Browser.Controls;
 
 /// <summary>
 /// 截图覆盖窗口的背景：一张图 + 它在窗口（虚拟屏幕 DIP 坐标）中的位置与显示尺寸。
+/// Dim 是同一张图预先压暗 35% 的版本（显示用：遮罩烘焙进像素，一体机软件渲染下拖动选框不再每帧做全屏半透明叠加）。
 /// 全屏截图 = 抓屏图铺满整个窗口（0,0,窗口宽,窗口高）；网页视口模式 = 按网页坐标换算。
 /// 裁剪换算统一用"源像素宽 ÷ 显示 DIP 宽"的缩放比，两种模式通用。
 /// </summary>
-public sealed record CaptureBackground(BitmapSource Source, double X, double Y, double Width, double Height);
+public sealed record CaptureBackground(BitmapSource Source, BitmapSource Dim, double X, double Y, double Width, double Height);
 
 /// <summary>
 /// Snipaste 式截图覆盖窗口：全屏"暂停屏幕"（背景 = 全屏截图，1:1 铺满整个虚拟屏幕），
@@ -36,6 +37,8 @@ public sealed class CaptureOverlayWindow : Window
     public const string ToolSave = "save";
     public const string ToolCopy = "copy";
     public const string ToolOcr = "ocr";
+    /// <summary>送 AI：把选区贴进已打开的 AI 网页输入框（一体机没有键盘，由 Nova 代按 Ctrl+V）。</summary>
+    public const string ToolAi = "ai";
     public const string ToolDraw = "draw";
     public const string ToolCancel = "cancel";
     /// <summary>录屏模式：确认选区并开始录制（独立覆盖窗的"开始录制"按钮）。</summary>
@@ -50,11 +53,13 @@ public sealed class CaptureOverlayWindow : Window
     private readonly double _bgX, _bgY, _bgW, _bgH;      // 视口截图在窗口中的位置/尺寸（DIP）
     private readonly double _screenLeft, _screenTop;     // 虚拟屏幕原点（窗口坐标 → 屏幕坐标）
 
-    private readonly DrawLayer _drawLayer;        // 自绘层：遮罩/选区框/手柄/尺寸全用 DrawingContext 绘制
+    private readonly DrawLayer _drawLayer;        // 自绘层：选区框/手柄/尺寸全用 DrawingContext 绘制
     private readonly StackPanel _toolbar;
     private readonly Border _toolbarFrame;
     private readonly Border _hint;
     private readonly BitmapSource _bgSource; // 背景图（内存图，选工具时直接裁剪，免二次抓图）
+    private readonly ImageBrush _brightBrush; // 选区高亮：原图一块 Viewbox 盖在暗图上
+    private readonly Rectangle _brightImg;
 
     private Rect _sel;              // 当前选区（窗口坐标，规范化）
     private bool _selecting;        // 正在框选
@@ -104,25 +109,46 @@ public sealed class CaptureOverlayWindow : Window
         var canvas = new Canvas();
         Content = canvas;
 
-        // 1. 背景图——同时保留 BitmapSource 供选工具后直接裁剪（秒出，不二次抓图）
-        var bgImg = new Image
+        // 1. 背景图——用预先压暗 35% 的暗图铺满（静止不动，拖动选框时不再每帧整屏半透明混合）；
+        //    同时保留原图供选工具后直接裁剪（秒出，不二次抓图）。
+        var dimImg = new Image
         {
-            Source = _bgSource,
+            Source = bg.Dim ?? _bgSource,
             Width = _bgW,
             Height = _bgH,
-            Stretch = Stretch.Fill
+            Stretch = Stretch.Fill,
+            IsHitTestVisible = false
         };
-        Canvas.SetLeft(bgImg, _bgX);
-        Canvas.SetTop(bgImg, _bgY);
-        canvas.Children.Add(bgImg);
+        RenderOptions.SetBitmapScalingMode(dimImg, BitmapScalingMode.LowQuality);
+        Canvas.SetLeft(dimImg, _bgX);
+        Canvas.SetTop(dimImg, _bgY);
+        canvas.Children.Add(dimImg);
 
-        // 2. 自绘层（遮罩 / 选区框 / 手柄 / 尺寸标签）：全屏截图下 WPF 是软件渲染，
-        //    每次鼠标移动都让 UIElement 走布局管线（全屏矩形重绘开销大、拖拽卡顿）。
-        //    改 DrawingContext 自绘：拖拽中只 InvalidateVisual 重绘一张画布，丝滑。覆盖全窗、不拦截鼠标。
+        // 1b. 选区高亮：用原图的一块 Viewbox 覆盖在暗图上（只重绘选区这一小块）
+        _brightBrush = new ImageBrush(_bgSource)
+        {
+            Stretch = Stretch.Fill,
+            ViewboxUnits = BrushMappingMode.Absolute,
+            Viewbox = new Rect(0, 0, 0, 0),
+        };
+        _brightImg = new Rectangle
+        {
+            Fill = _brightBrush,
+            Width = 0,
+            Height = 0,
+            Visibility = Visibility.Collapsed,
+            IsHitTestVisible = false
+        };
+        RenderOptions.SetBitmapScalingMode(_brightImg, BitmapScalingMode.LowQuality);
+        canvas.Children.Add(_brightImg);
+
+        // 2. 自绘层（选区框 / 手柄 / 尺寸标签）：只占选区附近一块（见 RenderSelection），
+        //    重绘面积小，一体机软件渲染下拖拽也跟手。
         _drawLayer = new DrawLayer
         {
             Width = Width,
             Height = Height,
+            Visibility = Visibility.Collapsed,
             IsHitTestVisible = false
         };
         Canvas.SetLeft(_drawLayer, 0);
@@ -145,6 +171,7 @@ public sealed class CaptureOverlayWindow : Window
             _toolbar.Children.Add(MakeOverlayTool("\uE74E", "存盘", () => Complete(ToolSave)));
             _toolbar.Children.Add(MakeOverlayTool("\uE8C8", "复制", () => Complete(ToolCopy)));
             _toolbar.Children.Add(MakeOverlayTool("\uE943", "识别", () => Complete(ToolOcr))); // 文字识别（Windows OCR）
+            _toolbar.Children.Add(MakeOverlayTool("\uE8BD", "送 AI", () => Complete(ToolAi))); // 贴进已打开的 AI 网页输入框
             _toolbar.Children.Add(MakeOverlayTool("\uE70F", "写字", () => Complete(ToolDraw)));
             _toolbar.Children.Add(MakeOverlayTool("\uE711", "取消", () => Complete(ToolCancel)));
         }
@@ -458,7 +485,43 @@ public sealed class CaptureOverlayWindow : Window
         var s = _sel;
         var editable = s.Width >= MinSel && s.Height >= MinSel;
 
-        // 交给自绘层重绘：只 InvalidateVisual 一张画布，跳过 WPF 布局管线（软件渲染下拖拽更丝滑）
+        if (s.Width <= 0 || s.Height <= 0)
+        {
+            _drawLayer.Visibility = Visibility.Collapsed;
+            _brightImg.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            // 自绘层只占选区外扩一圈（手柄 + 尺寸标签），重绘面积小，一体机上也跟手
+            const double pad = 44;
+            var bx = Math.Max(0, s.X - pad);
+            var by = Math.Max(0, s.Y - pad);
+            var bx2 = Math.Min(Width, s.Right + pad);
+            var by2 = Math.Min(Height, s.Bottom + pad);
+            Canvas.SetLeft(_drawLayer, bx);
+            Canvas.SetTop(_drawLayer, by);
+            _drawLayer.Width = Math.Max(1, bx2 - bx);
+            _drawLayer.Height = Math.Max(1, by2 - by);
+            _drawLayer.OriginX = bx;
+            _drawLayer.OriginY = by;
+            _drawLayer.Visibility = Visibility.Visible;
+
+            // 选区高亮：按原图像素取一块 Viewbox 盖在暗图上（不透明、不混合，近似零成本）
+            var sx = _bgSource.PixelWidth / _bgW;
+            var sy = _bgSource.PixelHeight / _bgH;
+            var vx = Math.Max(0, (s.X - _bgX) * sx);
+            var vy = Math.Max(0, (s.Y - _bgY) * sy);
+            var vw = Math.Min(_bgSource.PixelWidth - vx, s.Width * sx);
+            var vh = Math.Min(_bgSource.PixelHeight - vy, s.Height * sy);
+            _brightBrush.Viewbox = new Rect(vx, vy, Math.Max(1, vw), Math.Max(1, vh));
+            Canvas.SetLeft(_brightImg, s.X);
+            Canvas.SetTop(_brightImg, s.Y);
+            _brightImg.Width = s.Width;
+            _brightImg.Height = s.Height;
+            _brightImg.Visibility = Visibility.Visible;
+        }
+
+        // 交给自绘层重绘：只 InvalidateVisual 一张小画布，跳过 WPF 布局管线
         _drawLayer.Selection = s;
         _drawLayer.ShowHandles = !_selecting && _toolbarShown && editable;
         _drawLayer.ShowSize = editable;
@@ -503,12 +566,21 @@ public sealed class CaptureOverlayWindow : Window
     private void PositionToolbar()
     {
         var size = MeasureToolbar();
+        const double gap = 8, edge = 4;
         var tx = _sel.X + _sel.Width / 2 - size.Width / 2;
-        var ty = _sel.Bottom + 8;
-        // 选区贴近屏幕底边时下方放不下 → 翻到选区上方，保证工具条始终可见可点
-        if (ty + size.Height > Height - 4) ty = _sel.Y - size.Height - 8;
-        Canvas.SetLeft(_toolbarFrame, Math.Max(4, Math.Min(tx, Width - size.Width - 4)));
-        Canvas.SetTop(_toolbarFrame, Math.Max(4, Math.Min(ty, Height - size.Height - 4)));
+        var ty = _sel.Bottom + gap;
+        // 选区贴屏幕底边时下方放不下 → 翻到选区上方；
+        // 整屏框选时上下都没地方 → 直接放进选区顶部居中（跟着选区所在的那块屏走，不会跑到别的显示器）。
+        if (ty + size.Height > Height - edge)
+        {
+            var above = _sel.Y - size.Height - gap;
+            ty = above >= edge ? above : _sel.Y + gap;
+        }
+        // 水平：选区够宽就贴着选区居中（保证和选区在同一块屏），否则退回窗口居中
+        if (_sel.Width >= size.Width + edge * 2)
+            tx = Math.Max(_sel.X + edge, Math.Min(tx, _sel.Right - size.Width - edge));
+        Canvas.SetLeft(_toolbarFrame, Math.Max(edge, Math.Min(tx, Width - size.Width - edge)));
+        Canvas.SetTop(_toolbarFrame, Math.Max(edge, Math.Min(ty, Height - size.Height - edge)));
     }
 
     /// <summary>截图工具条按钮：比贴图工具条大一档（42×38），一体机上手指也点得中。</summary>
@@ -596,8 +668,6 @@ public sealed class CaptureOverlayWindow : Window
 internal sealed class DrawLayer : Canvas
 {
     // 静态冻结画刷/笔：OnRender 每帧复用，避免软件渲染下的每帧 GC 分配
-    private static readonly SolidColorBrush MaskBrush = Freeze(
-        new SolidColorBrush(Color.FromArgb((byte)(CaptureOverlayWindow.MaskAlpha * 255), 0x0A, 0x0E, 0x12)));
     private static readonly SolidColorBrush FillBrush = Freeze(
         new SolidColorBrush(Color.FromArgb(0x20, 0x8A, 0xB4, 0xF8)));
     private static readonly Pen BorderPen = Freeze(new Pen(
@@ -612,6 +682,11 @@ internal sealed class DrawLayer : Canvas
         new SolidColorBrush(Color.FromRgb(0xC7, 0xD0, 0xDA)));
     private static readonly SolidColorBrush SizeBgBrush = Freeze(
         new SolidColorBrush(Color.FromArgb(0xE6, 0x17, 0x1D, 0x24)));
+    private readonly TranslateTransform _shift = new();
+
+    /// <summary>本画布在窗口中的位置（Selection 使用窗口坐标，OnRender 时整体平移回局部坐标）。</summary>
+    public double OriginX { get; set; }
+    public double OriginY { get; set; }
 
     public Rect Selection { get; set; }
     public bool ShowHandles { get; set; }
@@ -639,19 +714,13 @@ internal sealed class DrawLayer : Canvas
     {
         base.OnRender(dc);
         var s = Selection;
-        var w = ActualWidth;
-        var h = ActualHeight;
-
-        // 遮罩（选区外 4 块半透明；无选区 = 整窗遮罩）
-        if (s.Width <= 0 || s.Height <= 0)
-        {
-            dc.DrawRectangle(MaskBrush, null, new Rect(0, 0, w, h));
-            return;
-        }
-        if (s.Y > 0) dc.DrawRectangle(MaskBrush, null, new Rect(0, 0, w, s.Y));                           // 上
-        if (h - s.Bottom > 0) dc.DrawRectangle(MaskBrush, null, new Rect(0, s.Bottom, w, h - s.Bottom));   // 下
-        if (s.X > 0) dc.DrawRectangle(MaskBrush, null, new Rect(0, s.Y, s.X, s.Height));                   // 左
-        if (w - s.Right > 0) dc.DrawRectangle(MaskBrush, null, new Rect(s.Right, s.Y, w - s.Right, s.Height)); // 右
+        if (s.Width <= 0 || s.Height <= 0) return;
+        // 遮罩已烘焙进暗化底图（见 CaptureOverlayWindow），这里只画选区框 / 手柄 / 尺寸标签
+        var w = OriginX + ActualWidth;
+        var h = OriginY + ActualHeight;
+        _shift.X = -OriginX;
+        _shift.Y = -OriginY;
+        dc.PushTransform(_shift);
 
         // 选区虚线框 + 半透明填充
         dc.DrawRectangle(FillBrush, BorderPen, s);
@@ -678,6 +747,7 @@ internal sealed class DrawLayer : Canvas
             dc.DrawRoundedRectangle(SizeBgBrush, null, new Rect(lx, ly, lw, lh), 4, 4);
             dc.DrawText(ft, new Point(lx + 6, ly + 2));
         }
+        dc.Pop();
     }
 
     private static T Freeze<T>(T o) where T : Freezable

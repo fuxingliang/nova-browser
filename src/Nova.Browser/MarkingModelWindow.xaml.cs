@@ -7,7 +7,8 @@ using System.Windows.Controls;
 namespace Nova.Browser;
 
 /// <summary>
-/// 判分模型管理窗口：维护自动阅卷可独立选用的模型端点（显示名 + 服务地址 + 模型名 + Key）。
+/// 模型服务管理窗口：维护云端 / 本地大模型端点（显示名 + 服务地址 + 模型名 + Key）。
+/// 添加的模型同时供 AI 助手（课件生成/修改/问答）与自动阅卷使用，不再只藏在阅卷流程里。
 /// 保存即写入 AppSettings（settings.json）；Key 经 SecretStore（DPAPI）按服务地址加密保存。
 /// </summary>
 public partial class MarkingModelWindow : Window
@@ -170,7 +171,7 @@ public partial class MarkingModelWindow : Window
             StatusText.Text = "先在上方列表里选中要删除的模型。";
             return;
         }
-        if (MessageBox.Show(this, $"删除模型「{_current.Display}」？", "判分模型管理",
+        if (MessageBox.Show(this, $"删除模型「{_current.Display}」？", "模型服务管理",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _items.Remove(_current);
         AppSettings.LlmEndpoints = [.. _items];

@@ -1,0 +1,75 @@
+<Window x:Class="Nova.Browser.Shell.TeachShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
+        Title="Nova · 教学"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Theme.Bg}"
+        Foreground="{DynamicResource Theme.TextPrimary}"
+        FontSize="{DynamicResource Shell.FontSize.Body}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏：工作区切换 + 密度开关 + 返回浏览 -->
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Panel}" Padding="{DynamicResource Shell.Padding.Panel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Nova · 教学" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="WsPrep" Content="备课" Tag="prep" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="Workspace_Click"/>
+                    <Button x:Name="WsClass" Content="上课" Tag="class" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="Workspace_Click"/>
+                    <Button x:Name="WsMark" Content="阅卷" Tag="mark" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="Workspace_Click"/>
+                    <Button x:Name="WsRoster" Content="班级" Tag="roster" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="Workspace_Click"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="AiToggleButton" Content="AI 助手" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="AiToggle_Click"/>
+                    <Button x:Name="DensityToggle" Content="大按钮：关" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="DensityToggle_Click"/>
+                    <Button x:Name="BackToBrowse" Content="返回浏览" Margin="4,0" Padding="{DynamicResource Shell.Padding.Control}" Height="{DynamicResource Shell.ControlHeight}" Click="BackToBrowse_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主体：左导航（当前工作区的视图）+ 视图区（标签）+ 右 AI 助手栏（与全局侧栏共享同一运行时） -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="AiSplitterCol" Width="6"/>
+                <ColumnDefinition x:Name="AiCol" Width="400"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{DynamicResource Theme.PanelAlt}" Padding="{DynamicResource Shell.Padding.Panel}">
+                <DockPanel>
+                    <TextBlock x:Name="NavTitle" DockPanel.Dock="Top" Text="视图" Margin="0,0,0,8"
+                               Foreground="{DynamicResource Theme.TextSecondary}"/>
+                    <ListBox x:Name="NavList" DisplayMemberPath="Title" SelectionChanged="NavList_SelectionChanged"
+                             Background="Transparent" BorderThickness="0"/>
+                </DockPanel>
+            </Border>
+            <Grid Grid.Column="1">
+                <TabControl x:Name="ViewTabs" Background="{DynamicResource Theme.BgAlt}" BorderThickness="0"/>
+                <TextBlock x:Name="EmptyHint" Text="该工作区的视图尚未迁入（P1 进行中）"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.TextMuted}"/>
+            </Grid>
+            <GridSplitter Grid.Column="2" x:Name="AiSplitter" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Width="6" Background="{DynamicResource Theme.Border}"/>
+            <Border Grid.Column="3" x:Name="AgentPanelBorder" Background="{DynamicResource Theme.Panel}">
+                <controls:AgentChatPanel x:Name="AgentPanel"/>
+            </Border>
+        </Grid>
+
+        <!-- 状态栏：教学上下文 -->
+        <Border Grid.Row="2" Background="{DynamicResource Theme.Panel}" Padding="8,4">
+            <TextBlock x:Name="StatusText" Foreground="{DynamicResource Theme.TextMuted}"/>
+        </Border>
+    </Grid>
+</Window>

@@ -79,6 +79,7 @@ public partial class ClassRosterWindow : Window
             RosterCount.Text = "";
             DeleteClassButton.IsEnabled = false;
             SaveClassButton.IsEnabled = false;
+            ParentButton.IsEnabled = false;
             _canon = null;
             _canonRow = null;
             CanonText.Text = "全校名册：先在左边选一个班。";
@@ -93,8 +94,22 @@ public partial class ClassRosterWindow : Window
             RosterCount.Text = $"{row.Class.Students.Count} 人";
             DeleteClassButton.IsEnabled = true;
             SaveClassButton.IsEnabled = true;
+            ParentButton.IsEnabled = true;
             _ = LoadCanonAsync(row);
         }
+    }
+
+    /// <summary>按当前班的名册打开「班级家长管理」：缺考学生也能发码/解绑。</summary>
+    private void ParentButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ClassList.SelectedItem is not ClassRow row)
+        {
+            StatusText.Text = "先在左边选一个班。";
+            return;
+        }
+        var name = NameInput.Text.Trim();
+        new ClassParentWindow(this, name.Length > 0 ? name : row.Class.Name).ShowDialog();
+        _ = LoadCanonAsync(row);
     }
 
     private void NewClassButton_Click(object sender, RoutedEventArgs e)

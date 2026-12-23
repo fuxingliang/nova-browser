@@ -21,7 +21,7 @@
     <AssemblyName>Nova</AssemblyName>
     <Product>Nova Browser</Product>
     <!-- 单一版本源：关于页 / 更新检查 / 安装包 AppVersion 均由此派生（安装脚本用 /DAppVersion= 注入） -->
-    <Version>1.9.215</Version>
+    <Version>2.1.5</Version>
     <!-- 构建日期：编译时烘焙进 InformationalVersion，关于页显示为 “1.0.8 (build 2026-10-15)”。
          注意：仅用于展示，不参与版本比较（比较仍用 <Version>）。 -->
     <InformationalVersion>$(Version) (build $([System.DateTime]::Now.ToString('yyyy-MM-dd')))</InformationalVersion>
@@ -72,6 +72,12 @@
     <EmbeddedResource Include="$(IntermediateOutputPath)Changelog.json.gz" LogicalName="Nova.Browser.Changelog.json.gz" />
   </ItemGroup>
 
+  <!-- 大屏表彰背景音乐：V2 热血升级版 SVG（内嵌，运行时释放到数据目录交给隐藏 WebView2 播放） -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\experiments\svg-music\v2-hotblood-96.svg"
+                      LogicalName="Nova.Browser.ShowcaseMusicV2.svg" />
+  </ItemGroup>
+
   <!-- 渲染器插件（renderers/*.js + *.editor.json + _manifest.json）：构建时内联进课件单文件 HTML。
        新增插件只在 renderers/ 放文件 + 登记 _manifest.json，C# 侧不用改（见 docs/element-onboarding.zh-CN.md §6）。 -->
   <ItemGroup>
@@ -90,6 +96,7 @@
   <!-- 回归工程要断言提示词单源化（internal  builders），开 internals 可见 -->
   <ItemGroup>
     <InternalsVisibleTo Include="Nova.DeckRegression" />
+    <InternalsVisibleTo Include="Nova.Acceptance" />
   </ItemGroup>
 
   <!-- 整课播放模板（Web/WholeLesson/）：面积大、改动频繁，从 C# 原始字符串外置成资源文件。
@@ -102,6 +109,13 @@
                       LogicalName="Nova.WholeLesson.css.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Web\WholeLesson\js\*.js"
                       LogicalName="Nova.WholeLesson.js.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- 课件助手对话面板（Web/Agent/）：HTML/CSS/JS 嵌进程序集，运行时写到 DataRoot/agent-ui 再交给 WebView2 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Web\Agent\index.html" LogicalName="Nova.Agent.index.html" />
+    <EmbeddedResource Include="Web\Agent\style.css" LogicalName="Nova.Agent.style.css" />
+    <EmbeddedResource Include="Web\Agent\app.js" LogicalName="Nova.Agent.app.js" />
   </ItemGroup>
 
   <Target Name="NovaPackEmbeddedAssets" BeforeTargets="CoreCompile">
@@ -145,6 +159,8 @@
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
+    <!-- 教材 PDF 文字层提取（纯托管，Apache-2.0）：textbook.ensure_index 把教材 PDF 抽成 index.json -->
+    <PackageReference Include="PdfPig" Version="0.1.16" />
     <!-- DPAPI（ProtectedData）：密码库整库加密，本机当前用户可解密，无需主密码 -->
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
   </ItemGroup>

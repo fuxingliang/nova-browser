@@ -49,12 +49,16 @@ public static partial class DeckPlan
                 {
                     s.Widget = p.Slider;
                 }
-                // 导入的揭示（答案 / 规范解答）：原样使用，不采用模型写的解答；on 保留对象绑定
+                // 导入的揭示（答案 / 规范解答）：原样使用，不采用模型写的解答；on 保留对象绑定，
+                // 字号 / 字体 / 语义色按条带到页上（模型可用 reveals[].scale / font / color 调揭示卡）
                 if (p.Reveals.Count > 0 && (trustPlan || s.Reveal.Count == 0))
                     s.Reveal = p.Reveals.Select((x, i) => new WholeReveal
                     {
                         Content = x,
                         On = i < p.RevealOn.Count ? p.RevealOn[i] : "",
+                        Scale = i < p.RevealScales.Count && p.RevealScales[i] > 0 ? p.RevealScales[i] : 1.0,
+                        Font = i < p.RevealFonts.Count ? p.RevealFonts[i] : "",
+                        Color = i < p.RevealColors.Count ? p.RevealColors[i] : "",
                     }).ToList();
                 // 滑块的不变量结论走揭示闸门：先让学生拖、观察，再点出结论
                 if (s.Widget is { Kind: "slider", Foot.Length: > 0 } sw &&
@@ -65,14 +69,16 @@ public static partial class DeckPlan
                     s.Figures = p.Figures.Select(f => new WholeFigure
                     {
                         Id = f.Id, Src = f.Src, Data = f.Data, Caption = f.Caption,
-                        Anchor = f.Anchor, Layout = f.Layout, Width = f.Width, Alt = f.Alt,
+                        Anchor = f.Anchor, Layout = f.Layout, Width = f.Width, Alt = f.Alt, Step = f.Step,
+                        AfterBlock = f.AfterBlock,
                     }).ToList();
                 // 导入的外部教具（包间）：源路径落页，HTML 正文由装配阶段按规划目录内联
                 if (p.Embed is not null && (trustPlan || s.Embed is null))
                     s.Embed = new WholeEmbed
                     {
                         Src = p.Embed.Src, Html = p.Embed.Html, Caption = p.Embed.Caption,
-                        Layout = p.Embed.Layout, Height = p.Embed.Height, Alt = p.Embed.Alt,
+                        Layout = p.Embed.Layout, Height = p.Embed.Height, Alt = p.Embed.Alt, Step = p.Embed.Step,
+                        AfterBlock = p.Embed.AfterBlock,
                     };
                 // 导入的并列条目（题组 / 多问 / 分层题 / 作业清单）：原样落到页上，
                 // 一次性显示、不进揭示——丢了就是丢题，校验器会核对条数
@@ -175,6 +181,23 @@ public static partial class DeckPlan
                         Right = CopyErrorSide(p.ErrorPair.Right),
                         Wrong = CopyErrorSide(p.ErrorPair.Wrong),
                     };
+                // 元素级字号 / 字体（模型调版面用；scale=0 / font 空 = 没写，不覆盖已有设置）
+                if (p.ItemsScale > 0) s.ItemsScale = p.ItemsScale;
+                if (p.ItemsFont.Length > 0) s.ItemsFont = p.ItemsFont;
+                if (p.CompareScale > 0) s.CompareScale = p.CompareScale;
+                if (p.CompareFont.Length > 0) s.CompareFont = p.CompareFont;
+                if (p.CardGridScale > 0) s.CardGridScale = p.CardGridScale;
+                if (p.CardGridFont.Length > 0) s.CardGridFont = p.CardGridFont;
+                if (p.FooterScale > 0) s.FooterScale = p.FooterScale;
+                if (p.FooterFont.Length > 0) s.FooterFont = p.FooterFont;
+                if (p.StepsScale > 0) s.StepsScale = p.StepsScale;
+                if (p.StepsFont.Length > 0) s.StepsFont = p.StepsFont;
+                if (p.TableScale > 0) s.TableScale = p.TableScale;
+                if (p.TableFont.Length > 0) s.TableFont = p.TableFont;
+                if (p.DistributeScale > 0) s.DistributeScale = p.DistributeScale;
+                if (p.DistributeFont.Length > 0) s.DistributeFont = p.DistributeFont;
+                if (p.ErrorPairScale > 0) s.ErrorPairScale = p.ErrorPairScale;
+                if (p.ErrorPairFont.Length > 0) s.ErrorPairFont = p.ErrorPairFont;
             }
             Derive(s, isLast);
         }
@@ -192,6 +215,8 @@ public static partial class DeckPlan
         {
             // 框题：YAML `boxCaption`（引入 / 方法 / 情境 / 类比…）；没写才用「定义」
             var caption = s.BoxCaption.Length > 0 ? s.BoxCaption : "定义";
+            // 兼容模型把框题写进 stem 第一行（旧版 pageYaml 会把 caption 拼进 stem）：去掉重复的框题行
+            stem = StripLeadingBoxCaption(stem, caption);
             var box = s.Blocks.FirstOrDefault(b => b.Type == "box");
             if (box is not null)
             {
@@ -228,6 +253,26 @@ public static partial class DeckPlan
         var np = new WholeBlock { Type = "problem", Text = stem };
         s.Blocks.Insert(0, np);
         return np;
+    }
+
+    /// <summary>去掉 stem 开头重复的框题行（「定义」/ 自定义 boxCaption），避免定义卡渲染出两行标题。</summary>
+    private static string StripLeadingBoxCaption(string stem, string caption)
+    {
+        if (string.IsNullOrWhiteSpace(stem)) return "";
+        var lines = stem.Replace("\r", "").Split('\n').ToList();
+        var cap = (caption ?? "").Trim();
+        while (lines.Count > 1)
+        {
+            var first = lines[0].Trim();
+            if (first.Length == 0) { lines.RemoveAt(0); continue; }
+            if (first == "定义" || (cap.Length > 0 && string.Equals(first, cap, StringComparison.Ordinal)))
+            {
+                lines.RemoveAt(0);
+                continue;
+            }
+            break;
+        }
+        return string.Join("\n", lines).Trim();
     }
 
     /// <summary>

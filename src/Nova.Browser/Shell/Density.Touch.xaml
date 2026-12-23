@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- 一体机密度：触控目标 ≥ 48 DIP，字号与间距同步放大。 -->
+    <sys:Double x:Key="Shell.ControlHeight">44</sys:Double>
+    <sys:Double x:Key="Shell.TouchTarget">48</sys:Double>
+    <sys:Double x:Key="Shell.IconSize">22</sys:Double>
+    <sys:Double x:Key="Shell.FontSize.Body">15</sys:Double>
+    <sys:Double x:Key="Shell.FontSize.Caption">13</sys:Double>
+    <Thickness x:Key="Shell.Padding.Control">14,8</Thickness>
+    <Thickness x:Key="Shell.Padding.Panel">16</Thickness>
+    <Thickness x:Key="Shell.Spacing.S">8</Thickness>
+    <Thickness x:Key="Shell.Spacing.M">12</Thickness>
+    <Thickness x:Key="Shell.Spacing.L">16</Thickness>
+    <CornerRadius x:Key="Shell.Radius">10</CornerRadius>
+    <CornerRadius x:Key="Shell.Radius.Card">14</CornerRadius>
+</ResourceDictionary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -174,12 +175,14 @@ public sealed class AutoMarkingService
                 if (paper is null)
                 {
                     var why = _lastProbe.Length > 0 ? "（" + _lastProbe + "）" : "";
-                    StatusChanged?.Invoke($"未找到答题卡图片{why}：请确认已打开智学网阅卷页，并把答题卡滚到屏幕中间，已停止。");
+                    StatusChanged?.Invoke($"未找到答题卡图片{why}：请确认已打开智学网 / 好阅卷的阅卷页，并把答题卡滚到屏幕中间，已停止。");
                     break;
                 }
 
                 StatusChanged?.Invoke($"第 {done + 1} 份：正在调用大模型判分…");
+                await SetScanOverlayAsync(true);
                 var scored = await GradeAsync(paper, ct);
+                await SetScanOverlayAsync(false);
                 var elapsedMs = (int)sw.ElapsedMilliseconds;
                 if (scored is null)
                 {
@@ -218,8 +221,12 @@ public sealed class AutoMarkingService
                 var submit = await SubmitAsync(scored.Value.Total, ct);
                 if (submit != "OK")
                 {
-                    rec.Error = "提交失败：" + submit;
-                    StatusChanged?.Invoke($"第 {done + 1} 份：提交未成功（{submit}），已停止，请手动处理这一份。");
+                    var why = submit.StartsWith("MSG:", StringComparison.Ordinal) ? submit[4..]
+                        : submit.StartsWith("STEP:", StringComparison.Ordinal)
+                            ? $"当前题是分步骤给分（{submit[5..]} 个步骤输入框），暂不支持自动提交，请人工给分"
+                            : submit;
+                    rec.Error = "提交失败：" + why;
+                    StatusChanged?.Invoke($"第 {done + 1} 份：提交未成功（{why}），已停止，请手动处理这一份。");
                     break;
                 }
                 rec.Submitted = true;
@@ -243,8 +250,104 @@ public sealed class AutoMarkingService
         }
         catch (OperationCanceledException) { StatusChanged?.Invoke("已停止。"); }
         catch (Exception ex) { StatusChanged?.Invoke("出错停止：" + ex.Message); }
-        finally { RunningChanged?.Invoke(false); }
+        finally
+        {
+            await SetScanOverlayAsync(false);
+            RunningChanged?.Invoke(false);
+        }
     }
+
+    // ==================== 激光扫动可视化 ====================
+
+    /// <summary>
+    /// 在正在判分的答题卡区域上叠加青色发光框 + 上下扫动的激光线（纯 DOM 覆盖层，pointer-events:none 不挡操作；
+    /// 用 rAF 跟随元素滚动 / 缩放 / 换图）。抓图探针 ProbeJs 已给选中的元素打了 data-nova-scan="1"（同域 iframe 内也会找）。
+    /// </summary>
+    private async Task SetScanOverlayAsync(bool on)
+    {
+        try
+        {
+            var core = _tab.CurrentCore;
+            if (core is null) return;
+            await core.ExecuteScriptAsync(on ? ScanOverlayOnJs : ScanOverlayOffJs);
+        }
+        catch { /* 可视化失败不影响阅卷 */ }
+    }
+
+    private const string ScanOverlayOffJs = """
+(function(){
+  try{ if(window.__novaScan&&window.__novaScan.stop) window.__novaScan.stop(); }catch(e){}
+  try{ var o=document.getElementById('nova-scan-ov'); if(o) o.remove(); }catch(e){}
+  try{ var s=document.getElementById('nova-scan-style'); if(s) s.remove(); }catch(e){}
+  return 'OFF';
+})()
+""";
+
+    private const string ScanOverlayOnJs = """
+(function(){
+  try{
+    if(!document.getElementById('nova-scan-style')){
+      var style=document.createElement('style');
+      style.id='nova-scan-style';
+      style.textContent=
+        '#nova-scan-ov{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;display:none;box-sizing:border-box;border:2px solid rgba(0,255,240,.92);border-radius:6px;box-shadow:0 0 10px rgba(0,255,240,.85),0 0 26px rgba(0,255,240,.45),inset 0 0 18px rgba(0,255,240,.18);background:rgba(0,255,240,.04);overflow:hidden;}'+
+        '#nova-scan-ov .nova-glow{position:absolute;left:0;right:0;height:30px;top:-30px;background:linear-gradient(180deg,rgba(0,255,240,0),rgba(0,255,240,.16));animation:nova-scan-glow 1.35s ease-in-out infinite alternate;}'+
+        '#nova-scan-ov .nova-beam{position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,rgba(0,255,240,0),rgba(0,255,240,.35) 15%,#7dfff7 50%,rgba(0,255,240,.35) 85%,rgba(0,255,240,0));box-shadow:0 0 8px 1px rgba(0,255,240,.95),0 0 22px 4px rgba(0,255,240,.55);animation:nova-scan-beam 1.35s ease-in-out infinite alternate;}'+
+        '@keyframes nova-scan-beam{from{top:0;}to{top:calc(100% - 2px);}}'+
+        '@keyframes nova-scan-glow{from{top:-30px;}to{top:calc(100% - 0px);}}';
+      document.head.appendChild(style);
+    }
+    var ov=document.getElementById('nova-scan-ov');
+    if(!ov){
+      ov=document.createElement('div');
+      ov.id='nova-scan-ov';
+      var glow=document.createElement('div'); glow.className='nova-glow'; ov.appendChild(glow);
+      var beam=document.createElement('div'); beam.className='nova-beam'; ov.appendChild(beam);
+      document.documentElement.appendChild(ov);
+    }
+    function findScan(){
+      function search(doc,ox,oy){
+        try{
+          var el=doc.querySelector('[data-nova-scan="1"]');
+          if(el){
+            var r=el.getBoundingClientRect();
+            if(r.width>20&&r.height>20) return {x:r.left+ox,y:r.top+oy,w:r.width,h:r.height};
+          }
+          var fs=doc.querySelectorAll('iframe,frame');
+          for(var i=0;i<fs.length;i++){
+            var cd=null; try{ cd=fs[i].contentDocument; }catch(e){}
+            if(!cd) continue;
+            var rf=fs[i].getBoundingClientRect();
+            var got=search(cd,ox+rf.left,oy+rf.top);
+            if(got) return got;
+          }
+        }catch(e){}
+        return null;
+      }
+      return search(document,0,0);
+    }
+    var raf=0,alive=true;
+    function tick(){
+      if(!alive) return;
+      var r=findScan();
+      if(r){
+        ov.style.display='block';
+        ov.style.left=Math.max(-4,r.x)+'px';
+        ov.style.top=Math.max(-4,r.y)+'px';
+        ov.style.width=Math.round(r.w)+'px';
+        ov.style.height=Math.round(r.h)+'px';
+      }else{
+        ov.style.display='none';
+      }
+      raf=requestAnimationFrame(tick);
+    }
+    try{ if(window.__novaScan&&window.__novaScan.stop) window.__novaScan.stop(); }catch(e){}
+    window.__novaScan={stop:function(){ alive=false; try{ cancelAnimationFrame(raf); }catch(e){} }};
+    tick();
+    return 'ON';
+  }catch(e){ return 'ERR'; }
+})()
+""";
 
     // ==================== 抓图 ====================
 
@@ -258,6 +361,7 @@ public sealed class AutoMarkingService
     private const string ProbeJs =
         "(function(){" +
         "var vw=innerWidth,vh=innerHeight,imgN=0,maxW=0,maxH=0,cvN=0,bgN=0,ifN=0,t1=[],t2=[],t3=[];" +
+        "var isHyj=/haoyuejuan\\.com$/i.test(location.hostname)||!!document.getElementById('inputOne')||/正[在在][评回重试]卷/.test(document.body.innerText||'');" +
         "function cs(el){try{return (el.ownerDocument&&el.ownerDocument.defaultView||window).getComputedStyle(el);}catch(e){return null;}}" +
         "function vr(el,ox,oy){var s=cs(el);if(!s)return null;if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity||'1')<0.05)return null;" +
         "var r=el.getBoundingClientRect();if(r.width<160||r.height<220)return null;var x=r.left+ox,y=r.top+oy;" +
@@ -267,32 +371,39 @@ public sealed class AutoMarkingService
         "function best(list){var b=null;for(var i=0;i<list.length;i++){if(!b||ar(list[i].r)>ar(b.r))b=list[i];}return b;}" +
         "function scan(d,ox,oy){" +
         "var i,im=null;try{im=d.querySelectorAll('img');}catch(e){im=[];}" +
-        "for(i=0;i<im.length;i++){var e=im[i];if(!e.naturalWidth||e.naturalWidth<120)continue;imgN++;" +
+        "for(i=0;i<im.length;i++){var e=im[i];if(!e.naturalWidth||e.naturalWidth<120)continue;" +
+        "var es=e.currentSrc||e.src||'';if(/imgError\\.png/i.test(es)||(e.className&&String(e.className).indexOf('errorImg')>=0))continue;" +
+        "imgN++;" +
         "var r=vr(e,ox,oy);if(!r)continue;if(r.w>maxW){maxW=Math.round(r.w);maxH=Math.round(r.h);}" +
-        "t1.push({r:r,src:e.currentSrc||e.src||'',ready:!!(e.complete&&e.naturalWidth>0),tag:'img'});}" +
+        "t1.push({r:r,src:es,ready:!!(e.complete&&e.naturalWidth>0),tag:'img',el:e,inAns:isHyj&&!!(e.closest&&e.closest('.imageBox,.imageEdit,.imageSplitBox'))});}" +
         "var cv=[];try{cv=d.querySelectorAll('canvas');}catch(e){}" +
-        "for(i=0;i<cv.length;i++){var c=cv[i];cvN++;var rc=vr(c,ox,oy);if(!rc)continue;t2.push({r:rc,src:'',ready:true,tag:'canvas'});}" +
+        "for(i=0;i<cv.length;i++){var c=cv[i];cvN++;var rc=vr(c,ox,oy);if(!rc)continue;t2.push({r:rc,src:'',ready:true,tag:'canvas',el:c});}" +
         "var els=[];try{els=d.querySelectorAll('div,section,article,a,span');}catch(e){}" +
         "for(i=0;i<els.length;i++){var el=els[i];var s=cs(el);if(!s)continue;var bg=s.backgroundImage||'';" +
         "if(bg.indexOf('url(')!==0)continue;var m=bg.match(/url\\(\\s*[\"']?([^\"')]+)[\"']?\\s*\\)/);if(!m)continue;bgN++;" +
-        "var rb=vr(el,ox,oy);if(!rb)continue;t3.push({r:rb,src:m[1],ready:true,tag:'bg'});}" +
+        "var rb=vr(el,ox,oy);if(!rb)continue;t3.push({r:rb,src:m[1],ready:true,tag:'bg',el:el});}" +
         "var fr=[];try{fr=d.querySelectorAll('iframe,frame');}catch(e){}" +
         "for(i=0;i<fr.length;i++){var f=fr[i],cd=null;try{cd=f.contentDocument;}catch(e){}" +
         "if(cd){var rf=f.getBoundingClientRect();if(stack.length<12)stack.push({d:cd,ox:ox+rf.left,oy:oy+rf.top});}" +
-        "else{ifN++;var ri=vr(f,ox,oy);if(ri)t3.push({r:ri,src:'',ready:true,tag:'iframe'});}}" +
+        "else{ifN++;var ri=vr(f,ox,oy);if(ri)t3.push({r:ri,src:'',ready:true,tag:'iframe',el:f});}}" +
         "}" +
         "var stack=[{d:document,ox:0,oy:0}];while(stack.length){var it=stack.shift();try{scan(it.d,it.ox,it.oy);}catch(e){}}" +
-        "var hit=best(t1)||best(t2)||best(t3);" +
+        "var pick=function(list){if(!list.length)return null;if(isHyj){var q=[];for(var k=0;k<list.length;k++){if(list[k].inAns)q.push(list[k]);}if(q.length)return best(q);}return best(list);};" +
+        "var hit=pick(t1)||pick(t2)||pick(t3);" +
         "if(!hit){var el2=document.elementFromPoint(vw*0.5,vh*0.45),best2=null,n=0;" +
         "for(;el2&&el2!==document.body&&n<12;n++,el2=el2.parentElement){var r2=vr(el2,0,0);if(!r2)continue;" +
         "if(!best2||ar(r2)>ar(best2.r))best2={r:r2,src:'',ready:false,tag:'box'};" +
         "if(r2.w>=vw*0.5&&r2.h>=vh*0.4&&r2.w<=vw*0.99&&r2.h<=vh*0.99)break;}" +
         "hit=best2;}" +
-        "var m2=document.body.innerText.match(/量[：:\\s]*(\\d+)\\s*\\/\\s*(\\d+)/);var no=m2?(m2[1]+'/'+m2[2]):'';" +
-        "var dbg='imgs='+imgN+',max='+maxW+'x'+maxH+',canvas='+cvN+',bg='+bgN+',iframe='+ifN;" +
-        "if(!hit)return {ok:false,no:no,dbg:dbg};" +
+        "try{var olds=document.querySelectorAll('[data-nova-scan]');for(var q=0;q<olds.length;q++)olds[q].removeAttribute('data-nova-scan');if(hit&&hit.el&&hit.el.setAttribute)hit.el.setAttribute('data-nova-scan','1');}catch(e){}" +
+        "var txt=document.body.innerText||'';" +
+        "var m2=txt.match(/量[：:\\s]*(\\d+)\\s*\\/\\s*(\\d+)/);" +
+        "var m3=txt.match(/正[在在][评回重试]卷[：:\\s]*(\\d+)\\s*\\/\\s*(\\d+)/);" +
+        "var no=(isHyj&&m3)?(m3[1]+'/'+m3[2]):(m2?(m2[1]+'/'+m2[2]):(m3?(m3[1]+'/'+m3[2]):''));var ord=isHyj?!!m3:(!m2&&!!m3);" +
+        "var dbg='imgs='+imgN+',max='+maxW+'x'+maxH+',canvas='+cvN+',bg='+bgN+',iframe='+ifN+',hyj='+(isHyj?1:0);" +
+        "if(!hit)return {ok:false,no:no,ord:ord,hyj:isHyj,dbg:dbg};" +
         "var src=hit.src||'';if(src&&src.indexOf('data:')!==0&&src.indexOf('blob:')!==0){try{src=new URL(src,location.href).href;}catch(e){}}" +
-        "return {ok:true,src:src,key:(src.length>0?(src.length+'_'+src.slice(-30)):''),no:no," +
+        "return {ok:true,src:src,key:(src.length>0?(src.length+'_'+src.slice(-30)):''),no:no,ord:ord,hyj:isHyj," +
         "ready:hit.ready,rect:{x:hit.r.x,y:hit.r.y,w:hit.r.w,h:hit.r.h},dpr:(devicePixelRatio||1),tag:hit.tag,dbg:dbg};" +
         "})()";
 
@@ -325,9 +436,12 @@ public sealed class AutoMarkingService
         var key = root.GetProperty("key").GetString() ?? "";
         var no = root.TryGetProperty("no", out var noEl) ? noEl.GetString() ?? "" : "";
         var tag = root.TryGetProperty("tag", out var tagEl) ? tagEl.GetString() ?? "" : "";
+        var isHyj = root.TryGetProperty("hyj", out var hyjEl) && hyjEl.ValueKind == JsonValueKind.True;
+        // 好阅卷头部显示的是「正在评卷: 当前份/总份」（本身就是本份序号），智学网是「已阅量」需 +1
+        var ord = root.TryGetProperty("ord", out var ordEl) && ordEl.ValueKind == JsonValueKind.True;
         _lastProbe = root.TryGetProperty("dbg", out var dbgOk) ? dbgOk.GetString() ?? "" : "";
-        Log($"抓图：候选 {tag}，图源 {(src.Length == 0 ? "（无，改用截屏裁剪）" : src.Length + " 字符")}，已阅量 {no}，{_lastProbe}");
-        var paper = new Paper { Id = key, Key = key, No = no, Seq = FormatNo(no) };
+        Log($"抓图：候选 {tag}，站点 {(isHyj ? "好阅卷" : "智学网")}，图源 {(src.Length == 0 ? "（无，改用截屏裁剪）" : src.Length + " 字符")}，阅卷序号 {no}，{_lastProbe}");
+        var paper = new Paper { Id = key, Key = key, No = no, Seq = string.IsNullOrEmpty(no) ? "" : (ord ? no : FormatNo(no)) };
 
         // 1) data URI 直接解码
         if (src.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
@@ -388,7 +502,10 @@ public sealed class AutoMarkingService
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
             req.Headers.TryAddWithoutValidation("User-Agent", UA);
-            req.Headers.TryAddWithoutValidation("Referer", _tab.Url);
+            var referer = _tab.Url ?? "";
+            var hash = referer.IndexOf('#');   // 好阅卷是 hash 路由，Referer 去掉 # 段避免图床校验失败
+            if (hash >= 0) referer = referer[..hash];
+            req.Headers.TryAddWithoutValidation("Referer", referer);
             var cookie = await _tab.GetCookieHeaderAsync(url);
             if (cookie.Length > 0) req.Headers.TryAddWithoutValidation("Cookie", cookie);
             using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -661,11 +778,13 @@ public sealed class AutoMarkingService
 
     // ==================== 提交 / 等待 ====================
 
-    /// <summary>填分并点提交，返回页面回执：OK / NO_INPUT（找不到分数框）/ NO_BTN（找不到提交按钮）/ NO_CORE。</summary>
+    /// <summary>填分并点提交，返回页面回执：OK / NO_INPUT（找不到分数框）/ NO_BTN（找不到提交按钮）/ NO_CORE / STEP:N / MSG:页面提示。</summary>
     private async Task<string> SubmitAsync(int score, CancellationToken ct)
     {
         var core = _tab.CurrentCore;
         if (core is null) return "NO_CORE";
+        var isHyj = (_tab.Url ?? "").IndexOf("haoyuejuan.com", StringComparison.OrdinalIgnoreCase) >= 0;
+        if (isHyj) return await SubmitHyjAsync(core, score, ct);
         var js =
             "(function(){var i=document.querySelector('input.topictxt_input')||document.querySelector('input.scores');" +
             "if(!i)return 'NO_INPUT';var set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;" +
@@ -674,16 +793,123 @@ public sealed class AutoMarkingService
             "var b=document.querySelector('#bnt_save');if(!b)return 'NO_BTN';b.click();return 'OK';})()";
         var r = await core.ExecuteScriptAsync(js);
         ct.ThrowIfCancellationRequested();
-        return (r ?? "").Trim('"');
+        return Unquote(r);
     }
 
-    /// <summary>轻量探针：只看最大的可见 img + 「已阅量」；没有 img 时用已阅量变化判断换卷（截屏裁剪模式）。</summary>
+    /// <summary>WebView2 脚本返回的是 JSON 编码结果（字符串带引号），统一解成普通字符串。</summary>
+    private static string Unquote(string? raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return "";
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            return doc.RootElement.ValueKind == JsonValueKind.String
+                ? doc.RootElement.GetString() ?? ""
+                : doc.RootElement.ToString();
+        }
+        catch { return raw.Trim('"'); }
+    }
+
+    /// <summary>
+    /// 好阅卷（haoyuejuan.com）提交（关键：脚本必须同步执行 —— WebView2 的 ExecuteScriptAsync 不等 Promise，
+    /// 之前整段写成 async IIFE 会直接被当成“已返回”而丢结果，表现为点了「提交并继续」后流程中断、还得重新点「开始」）：
+    /// - 填分数框（inputOne / 含「满分」占位），点可见的「提交得分」；
+    /// - 若按钮在倒计时 (3.5s) 里，返回 WAIT:秒数，由 C# 等待后再重试；
+    /// - 点完等 900ms 由 C# 读页面提示，分数为空 / 超满分 / 与步长不符原样回报并停止。
+    /// </summary>
+    private async Task<string> SubmitHyjAsync(CoreWebView2 core, int score, CancellationToken ct)
+    {
+        var js = HjClickJs.Replace("__SCORE__", score.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        var deadline = DateTime.UtcNow.AddSeconds(25);
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            var r = Unquote(await core.ExecuteScriptAsync(js));
+            if (r == "CLICKED") break;
+            if (r.StartsWith("WAIT:", StringComparison.Ordinal))
+            {
+                if (DateTime.UtcNow >= deadline) return "NO_BTN";
+                var sec = 1.0;
+                if (double.TryParse(r[5..], NumberStyles.Float, CultureInfo.InvariantCulture, out var sv)) sec = sv;
+                var ms = (int)(Math.Clamp(sec, 0.1, 5.0) * 1000) + 200;
+                await Task.Delay(ms, ct);
+                continue;
+            }
+            return r;   // NO_INPUT / NO_BTN / STEP:N
+        }
+        await Task.Delay(900, ct);
+        var msg = Unquote(await core.ExecuteScriptAsync(HjErrorJs));
+        return msg.Length > 0 ? "MSG:" + msg : "OK";
+    }
+
+    private const string HjClickJs = """
+(function(){
+  function vis(el){ if(!el) return false; var s=getComputedStyle(el); if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity||'1')<0.05) return false; var r=el.getBoundingClientRect(); return r.width>0&&r.height>0; }
+  function pickInput(){
+    var one=document.getElementById('inputOne');
+    if(one){
+      var inner=one.tagName==='INPUT'?one:(one.querySelector?one.querySelector('input'):null);
+      if(inner&&vis(inner)) return {el:inner,step:false};
+    }
+    var arr=[].slice.call(document.querySelectorAll('input'));
+    var steps=[];
+    for(var i=0;i<arr.length;i++){
+      var e=arr[i],id=e.id||'';
+      if(!vis(e)) continue;
+      if(id==='inputOne') return {el:e,step:false};
+      if(/^input\d+$/.test(id)) steps.push(e);
+    }
+    if(steps.length>1) return {el:steps[0],step:true,n:steps.length};
+    if(steps.length===1) return {el:steps[0],step:false};
+    for(var j=0;j<arr.length;j++){
+      if(vis(arr[j])&&/满分/.test(arr[j].placeholder||'')) return {el:arr[j],step:false};
+    }
+    return null;
+  }
+  var picked=pickInput();
+  if(!picked) return 'NO_INPUT';
+  if(picked.step) return 'STEP:'+picked.n;
+  var inp=picked.el;
+  var setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+  setter.call(inp,'__SCORE__');
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  inp.dispatchEvent(new Event('change',{bubbles:true}));
+  try{ inp.focus(); }catch(e){}
+  var btns=[].slice.call(document.querySelectorAll('button,.simplifySub')).filter(function(b){ return vis(b)&&/提交得分/.test(b.textContent||''); });
+  if(!btns.length) return 'NO_BTN';
+  var ready=btns.filter(function(b){ return !/\(\s*\d+(\.\d+)?s\s*\)/.test(b.textContent||''); });
+  if(!ready.length){
+    var m=(btns[0].textContent||'').match(/\(\s*(\d+(?:\.\d+)?)s\s*\)/);
+    return 'WAIT:'+(m?m[1]:'1');
+  }
+  ready[0].click();
+  return 'CLICKED';
+})()
+""";
+
+    private const string HjErrorJs = """
+(function(){
+  function vis(el){ if(!el) return false; var s=getComputedStyle(el); if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity||'1')<0.05) return false; var r=el.getBoundingClientRect(); return r.width>0&&r.height>0; }
+  var msgs=[].slice.call(document.querySelectorAll('.el-message')).filter(vis).map(function(e){ return (e.textContent||'').trim(); }).filter(Boolean);
+  for(var k=msgs.length-1;k>=0;k--){
+    if(/(分数|步骤分).*(空|超过|不符|负)|不能为空|不能超过|不符|失败/.test(msgs[k])) return msgs[k];
+  }
+  return '';
+})()
+""";
+
+    /// <summary>轻量探针：只看最大的可见 img + 阅卷序号（智学网「已阅量」/ 好阅卷「正在评卷: N/M」）；
+    /// 没有 img 时用序号变化判断换卷（截屏裁剪模式）。</summary>
     private const string WaitNextJs =
-        "(function(){var im=[...document.querySelectorAll('img')].filter(function(x){" +
+        "(function(){var isHyj=/haoyuejuan\\.com$/i.test(location.hostname)||!!document.getElementById('inputOne')||/正[在在][评回重试]卷/.test(document.body.innerText||'');" +
+        "var im=[...document.querySelectorAll('img')].filter(function(x){" +
         "if(!x.naturalWidth||x.naturalWidth<120)return false;var r=x.getBoundingClientRect();return r.height>220;}),b=null;" +
+        "if(isHyj){var q=im.filter(function(x){return x.closest&&x.closest('.imageBox,.imageEdit,.imageSplitBox');});if(q.length)im=q;}" +
         "for(var i=0;i<im.length;i++){var r=im[i].getBoundingClientRect(),a=r.width*r.height;" +
         "if(!b||a>b.a)b={a:a,src:im[i].currentSrc||im[i].src||'',ready:!!(im[i].complete&&im[i].naturalWidth>0)};}" +
-        "var m=document.body.innerText.match(/量[：:\\s]*(\\d+)\\s*\\/\\s*(\\d+)/);var no=m?(m[1]+'/'+m[2]):'';" +
+        "var txt=document.body.innerText||'';" +
+        "var m2=txt.match(/量[：:\\s]*(\\d+)\\s*\\/\\s*(\\d+)/),m3=txt.match(/正[在在][评回重试]卷[：:\\s]*(\\d+)\\s*\\/\\s*(\\d+)/);" +
+        "var m=(isHyj&&m3)?m3:(m2||m3);var no=m?(m[1]+'/'+m[2]):'';" +
         "return {ok:true,key:(b&&b.src?(b.src.length+'_'+b.src.slice(-30)):''),ready:(b?b.ready:true),no:no};})()";
 
     private async Task<bool> WaitNextAsync(string prevKey, string prevNo, CancellationToken ct)
@@ -704,7 +930,9 @@ public sealed class AutoMarkingService
                 var no = root.TryGetProperty("no", out var n) ? n.GetString() ?? "" : "";
                 var keyChanged = key.Length > 0 && key != prevKey;
                 var noChanged = no.Length > 0 && prevNo.Length > 0 && no != prevNo;
-                if (ready && (keyChanged || noChanged))
+                // 好阅卷头部序号会比新图先变：必须等新图地址/内容也换掉，不能只凭序号提前放行，
+                // 否则会把上一份的旧图再判一遍；没有图片地址可比的截屏模式才退回靠序号变化。
+                if (ready && (keyChanged || (key.Length == 0 && noChanged)))
                 {
                     // 截屏裁剪 / canvas 模式没有图片地址可比：只能靠已阅量变化，等图重绘完再抓
                     if (!keyChanged) await Task.Delay(700, ct);

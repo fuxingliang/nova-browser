@@ -1,0 +1,49 @@
+<UserControl x:Class="Nova.Browser.Controls.WindowButtons"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+             Foreground="{DynamicResource Theme.TextMuted}"
+             Focusable="False">
+    <UserControl.Resources>
+        <!-- 自绘标题栏按钮（最小化 / 最大化 / 还原）。
+             标题栏在 WindowChrome 的 Caption 区域内：每个按钮都必须声明
+             shell:WindowChrome.IsHitTestVisibleInChrome=True，否则系统会把点击当成拖动标题栏，
+             表现就是「按钮看得见、点了没反应」——无边框 WPF 窗口最常见的坑。 -->
+        <Style x:Key="CaptionBtn" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Pressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch">
+        <Button x:Name="MinButton" Style="{StaticResource CaptionBtn}" Content="&#xE921;"
+                ToolTip="{DynamicResource Str.Minimize}" Click="MinButton_Click"/>
+        <Button x:Name="MaxButton" Style="{StaticResource CaptionBtn}" Content="&#xE922;"
+                ToolTip="{DynamicResource Str.Maximize}" Click="MaxButton_Click"/>
+    </StackPanel>
+</UserControl>

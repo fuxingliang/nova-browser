@@ -299,6 +299,45 @@
       return c;
     }
 
+    // 把折线磨成圆滑曲线：相邻采样点之间走「控制点 → 中点」的二次贝塞尔，
+    // 快速划动时不再一节一节出折角。笔画数据仍是原来的采样点，撤销/缩放/回放都不受影响。
+    function traceStroke(pts, H){
+      const n = pts.length;
+      if (!n) return;
+      if (n === 1){
+        // 单点：用一小段线让 round 线帽变成一个圆点
+        ctx.moveTo(pts[0][0] * H, pts[0][1] * H);
+        ctx.lineTo(pts[0][0] * H + 0.1, pts[0][1] * H);
+        return;
+      }
+      ctx.moveTo(pts[0][0] * H, pts[0][1] * H);
+      if (n === 2){
+        ctx.lineTo(pts[1][0] * H, pts[1][1] * H);
+        return;
+      }
+      for (let i = 1; i < n - 1; i++){
+        const mx = (pts[i][0] + pts[i + 1][0]) * 0.5 * H;
+        const my = (pts[i][1] + pts[i + 1][1]) * 0.5 * H;
+        ctx.quadraticCurveTo(pts[i][0] * H, pts[i][1] * H, mx, my);
+      }
+      ctx.lineTo(pts[n - 1][0] * H, pts[n - 1][1] * H);
+    }
+    // 一帧最多重画一次：pointermove 往往比屏幕刷新密，逐条重画整层会掉帧、笔迹发涩。
+    let paintQueued = false;
+    function schedulePaint(){
+      if (paintQueued) return;
+      paintQueued = true;
+      const raf = window.requestAnimationFrame || function(fn){ return setTimeout(fn, 16); };
+      raf(function(){ paintQueued = false; paint(); });
+    }
+    // 一次 pointermove 里浏览器可能压了多个原始采样点：全部取出来，笔迹才连贯
+    function pushSamples(p, e){
+      let evs = null;
+      try { evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null; } catch(err){ evs = null; }
+      if (!evs || !evs.length){ p.pts.push(norm(e)); return; }
+      for (let i = 0; i < evs.length; i++) p.pts.push(norm(evs[i]));
+    }
+
     function paint(){
       if (!ctx) return;
       const r = rect();
@@ -321,11 +360,7 @@
         ctx.strokeStyle = st.c || "#eef3ee";
         ctx.lineWidth = (st.pw || 4.2) * f;
         ctx.beginPath();
-        st.pts.forEach(function(p, idx){
-          const x = p[0] * r.height, y = p[1] * r.height;
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * r.height + 0.1, st.pts[0][1] * r.height);
+        traceStroke(st.pts, r.height);
         ctx.stroke();
       });
       if (sel && sel.box){
@@ -2487,16 +2522,16 @@
           return;
         }
         if (mode === "geo"){ e.preventDefault(); geoMove(norm(e)); return; }
-        // 多笔同时写：按 pointerId 找自己的那支笔
+        // 多笔同时写：按 pointerId 找自己的那支笔（一次取全部合并采样点，再按帧重画）
         const myPen = pens.get(e.pointerId);
-        if (myPen){ e.preventDefault(); myPen.pts.push(norm(e)); paint(); return; }
+        if (myPen){ e.preventDefault(); pushSamples(myPen, e); schedulePaint(); return; }
         if (palms.has(e.pointerId)){
           e.preventDefault();
           moveDot(e.clientX, e.clientY);
           eraseHit = eraseAt(norm(e)) || eraseHit;
           return;
         }
-        if (pen){ e.preventDefault(); pen.pts.push(norm(e)); paint(); return; }
+        if (pen){ e.preventDefault(); pushSamples(pen, e); schedulePaint(); return; }
         if (drag){ e.preventDefault(); moveDrag(norm(e)); return; }
         if (lasso){ e.preventDefault(); lasso.push(norm(e)); paint(); }
       });
@@ -2509,6 +2544,7 @@
           if (pens.has(e.pointerId)){
             pens.delete(e.pointerId);
             if (!pens.size) pen = null;
+            paint();
             commit();
             return;
           }
@@ -2519,7 +2555,7 @@
           }
           if (erasing){ erasing = false; if (eraseHit){ eraseHit = false; commit(); } return; }
           if (mode === "geo"){ geoUp(); return; }
-          if (pen){ pen = null; commit(); return; }
+          if (pen){ pen = null; paint(); commit(); return; }
           if (drag){ drag = null; commit(); return; }
           if (lasso){ finishLasso(); }
         });

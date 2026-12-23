@@ -81,6 +81,17 @@ public sealed class SmallExamServer
 
     private int _lessonSeq;
 
+    /// <summary>课件助手对话的拍照口令（输入框下方拍照二维码显示时生成；收起 / 关面板即清空）。</summary>
+    public string AgentPhotoToken { get; set; } = "";
+
+    /// <summary>课件助手对话收到一张手机照片（在后台线程触发；订阅方需自行切到 UI 线程）。</summary>
+    public event Action<LessonPhoto>? AgentPhotoReceived;
+
+    /// <summary>课件助手对话收到一条手机打字的文字（在后台线程触发；订阅方需自行切到 UI 线程）。</summary>
+    public event Action<string>? AgentPhotoTextReceived;
+
+    private int _agentPhotoSeq;
+
     /// <summary>手机端切换了「手动选人 / 全自动识别」方式（参数为 manual / auto）。</summary>
     public event Action<string>? InfoModeChanged;
 
@@ -202,7 +213,7 @@ public sealed class SmallExamServer
                     break;
                 case "/classroom" or "/classroom/":
                     // 课堂讲评：手机拍照 → 电脑分析 → 投屏讲解（极简页，不依赖小考场次）
-                    await SendText(ns, "text/html; charset=utf-8", ClassroomPage());
+                    await SendText(ns, "text/html; charset=utf-8", ClassroomPage().Replace("__PHONE__", PhoneInputHub.Token));
                     break;
                 case "/classroom/upload":
                     if (method != "POST")
@@ -238,6 +249,26 @@ public sealed class SmallExamServer
                         break;
                     }
                     await HandleLessonUpload(ns, headers, target, body);
+                    break;
+                case "/agentphoto" or "/agentphoto/":
+                    // 课件助手：手机扫码拍照 → 照片直接加到对话输入框
+                    await SendText(ns, "text/html; charset=utf-8", AgentPhotoPage());
+                    break;
+                case "/agentphoto/upload":
+                    if (method != "POST")
+                    {
+                        await SendJson(ns, 405, "{\"ok\":false,\"error\":\"请使用 POST\"}");
+                        break;
+                    }
+                    await HandleAgentPhotoUpload(ns, headers, target, body);
+                    break;
+                case "/agentphoto/text":
+                    if (method != "POST")
+                    {
+                        await SendJson(ns, 405, "{\"ok\":false,\"error\":\"请使用 POST\"}");
+                        break;
+                    }
+                    await HandleAgentPhotoText(ns, target, body);
                     break;
                 case "/remote" or "/remote/":
                     await HandleRemotePage(ns, target);
@@ -288,6 +319,9 @@ public sealed class SmallExamServer
                     break;
                 case "/progress":
                     await HandleProgress(ns, headers, target);
+                    break;
+                case "/stack":
+                    await HandleStackInfo(ns, headers, target);
                     break;
                 case "/paper":
                     await HandlePaper(ns, headers, target);
@@ -439,6 +473,46 @@ public sealed class SmallExamServer
         """;
 
     /// <summary>
+    /// 顺序拍的某一摞当前身份（手机拍照页轮询）：电脑识别出姓名后，手机把“考生N”换成真实姓名。
+    /// 只返回姓名/学号/班级，不涉及分数或其他学生。
+    /// </summary>
+    private async Task HandleStackInfo(NetworkStream ns, Dictionary<string, string> headers, string target)
+    {
+        var session = Session;
+        if (session is null)
+        {
+            await SendJson(ns, 409, "{\"ok\":false,\"error\":\"Nova 未开启接收：请先在小考窗口新建/选择一个场次\"}");
+            return;
+        }
+        if (session.Token.Length > 0 && !TokenOk(headers, session.Token))
+        {
+            await SendJson(ns, 401, "{\"ok\":false,\"error\":\"口令不正确\"}");
+            return;
+        }
+        var stackId = QueryParam(target, "stack_id").Trim();
+        if (stackId.Length == 0)
+        {
+            await SendJson(ns, 400, "{\"ok\":false,\"error\":\"缺少 stack_id\"}");
+            return;
+        }
+
+        ReceivedPaper? named;
+        lock (session.Papers)
+            named = session.Papers.FirstOrDefault(p => p.StackId == stackId && p.StudentName.Length > 0);
+
+        var name = named?.StudentName ?? "";
+        var recognized = name.Length > 0 && !name.StartsWith("考生", StringComparison.Ordinal);
+        await SendJson(ns, 200, JsonSerializer.Serialize(new
+        {
+            ok = true,
+            recognized,
+            name = recognized ? name : "",
+            no = named?.StudentNo ?? "",
+            class_name = named?.ClassName ?? "",
+        }));
+    }
+
+    /// <summary>
     /// 某个学生已上传的页（网页版“续拍”用）：关掉页面重新扫码后，手机据此恢复
     /// 「哪几页已上传、哪几页还没拍」，不必重拍已传的页。
     /// 只返回页码与序号，不暴露分数/其他学生。
@@ -458,13 +532,15 @@ public sealed class SmallExamServer
         }
 
         var classId = QueryParam(target, "class_id");
+        // 也收班名：老数据/自动识别的答卷可能没有班 Id，只有班名，靠它才能避免跨班串号。
+        var className = QueryParam(target, "class_name");
         var no = QueryParam(target, "no");
         var name = QueryParam(target, "name");
         List<object> pages;
         lock (session.Papers)
         {
             pages = session.Papers
-                .Where(p => SameStudent(p, no, name) && SameClass(p, classId, ""))
+                .Where(p => SameStudent(p, no, name) && SameClass(p, classId, className))
                 .OrderBy(p => p.PageNo)
                 .Select(p => (object)new
                 {
@@ -689,7 +765,7 @@ public sealed class SmallExamServer
 
         foreach (var g in groups)
         {
-            var list = g.OrderBy(p => p.PageNo).ToArray();
+            var list = SmallExamStudentRow.DedupeByPage(g).ToArray();
             // 姓名/学号/班级从整摞里取第一个非空值：第 2 页起常常只写了姓名
             var name = list.Select(p => p.StudentName).FirstOrDefault(x => x.Length > 0) ?? "";
             var no = list.Select(p => p.StudentNo).FirstOrDefault(x => x.Length > 0) ?? "";
@@ -1237,6 +1313,7 @@ public sealed class SmallExamServer
         .seg button{flex:1;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe;font-size:16px;font-weight:600;font-family:inherit;color:#334155}
         .seg button.on{border-color:var(--pri2);background:#eef4ff;color:var(--pri)}
         .stu{width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:#fbfcfe;color:var(--fg)}
+        .txt{width:100%;min-height:88px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:#fbfcfe;color:var(--fg);resize:vertical}
         .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
         .tip{display:flex;gap:8px;align-items:flex-start;background:#eef4ff;color:#1e40af;font-size:12.5px;padding:11px 13px;border-radius:11px;line-height:1.6;margin-top:12px}
         .msg{font-size:13.5px;padding:11px 13px;border-radius:11px;margin-top:12px;line-height:1.55}
@@ -1288,6 +1365,15 @@ public sealed class SmallExamServer
             <div class="msg info" id="msg">点上面的按钮，对准学生的解答过程拍一张。</div>
             <div class="pv" id="pv" style="display:none"><img id="img" alt="预览"></div>
             <div class="tip">可以连续拍多张：拍完一张直接接着拍下一张，电脑会按顺序识别。只拍题目和解答过程，尽量避开姓名、人脸。</div>
+          </div>
+          <div class="card">
+            <div class="lbl">手机打字 → 电脑对话框</div>
+            <textarea id="txt" class="txt" placeholder="用手机输入法打字，点「发送到电脑」（电脑上打开 DeepSeek 等网页即可）"></textarea>
+            <div class="seg" style="margin-top:10px">
+              <button type="button" id="sendTxt" style="background:var(--pri);border-color:var(--pri);color:#fff">发送到电脑</button>
+              <button type="button" id="clearTxt">清空</button>
+            </div>
+            <div class="msg info" id="txtMsg" style="display:none"></div>
           </div>
           <div class="card" id="ctrlCard" style="display:none">
             <div class="lbl">讲评正在电脑上播放</div>
@@ -1348,6 +1434,53 @@ public sealed class SmallExamServer
           mAnon.onclick=function(){ setMode("anonymous"); };
           mPraise.onclick=function(){ setMode("praise"); stuEl.focus(); };
           function say(t,k){ msg.textContent=t; msg.className="msg "+(k||"info"); }
+          // 手机打字 → 电脑对话框（和拍照同一个页面；跨网时由云端中转）
+          var PH="__PHONE__";
+          var txtEl=document.getElementById("txt");
+          var txtMsg=document.getElementById("txtMsg");
+          var sendTxtBtn=document.getElementById("sendTxt");
+          var txtBusy=false, txtId="";
+          function sayTxt(t,k){
+            txtMsg.textContent=t;
+            txtMsg.className="msg "+(k||"info");
+            txtMsg.style.display="block";
+          }
+          function pollTxt(){
+            if(!txtId) return;
+            fetch("/type/result?id="+encodeURIComponent(txtId))
+              .then(function(r){ return r.json().catch(function(){ return {}; }); })
+              .then(function(j){
+                if(!j||!j.ok) return;
+                if(j.status==="done"){ sayTxt("已填进电脑输入框，去电脑上点发送","ok"); txtId=""; }
+                else if(j.status==="failed"){
+                  sayTxt(j.detail==="没有可用输入框"
+                    ? "电脑上没找到输入框：先在电脑上点一下对话框，再发一次。"
+                    : ("发送失败："+(j.detail||"未知原因")),"err");
+                  txtId="";
+                } else { setTimeout(pollTxt,800); }
+              })
+              .catch(function(){ setTimeout(pollTxt,1200); });
+          }
+          function sendTxt(){
+            var t=(txtEl.value||"").trim();
+            if(!t){ sayTxt("先打几个字再发","err"); return; }
+            if(txtBusy||!PH) { if(!PH) sayTxt("页面已过期：请在电脑上重新扫码","err"); return; }
+            txtBusy=true; sendTxtBtn.disabled=true;
+            sayTxt("正在发送…","info");
+            fetch("/type/send?t="+encodeURIComponent(PH),{
+              method:"POST",
+              headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({text:t})
+            }).then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+              .then(function(j){
+                if(j&&j.ok){ txtId=String(j.id||""); txtEl.value=""; sayTxt("已发出，等电脑确认…","info"); pollTxt(); }
+                else sayTxt("发送失败：请刷新页面后重试","err");
+              })
+              .catch(function(){ sayTxt("发送失败：网络不通","err"); })
+              .then(function(){ txtBusy=false; sendTxtBtn.disabled=false; });
+          }
+          sendTxtBtn.onclick=sendTxt;
+          document.getElementById("clearTxt").onclick=function(){ txtEl.value=""; txtEl.focus(); };
           document.getElementById("shoot").onclick=function(){ if(!busy) fileEl.click(); };
           again.onclick=function(){ if(!busy) fileEl.click(); };
           fileEl.onchange=function(){
@@ -1709,6 +1842,430 @@ public sealed class SmallExamServer
             }).catch(function(e){
               say("连不上电脑："+e.message+"。请确认手机和电脑在同一 Wi-Fi，且 Nova 保持打开。","err");
             }).then(function(){ busy=false; fileEl.value=""; });
+          }
+        })();
+        </script>
+        </body>
+        </html>
+        """;
+
+    // ==================== 课件助手拍照（对话输入框） ====================
+
+    /// <summary>手机端「拍给助手」：拍一张 / 选一张 → 上传 → 直接加到对话输入框，可连续拍多张。</summary>
+    private async Task HandleAgentPhotoUpload(NetworkStream ns, Dictionary<string, string> headers,
+        string target, byte[] body)
+    {
+        var expected = AgentPhotoToken;
+        if (expected.Length == 0 ||
+            !string.Equals(QueryParam(target, "t").Trim(), expected, StringComparison.Ordinal))
+        {
+            await SendJson(ns, 401, "{\"ok\":false,\"error\":\"拍照码已失效，请在电脑上重新点一次拍照\"}");
+            return;
+        }
+        if (!headers.TryGetValue("content-type", out var ctype) ||
+            !ctype.Contains("multipart/form-data", StringComparison.OrdinalIgnoreCase))
+        {
+            await SendJson(ns, 400, "{\"ok\":false,\"error\":\"需要 multipart/form-data\"}");
+            return;
+        }
+        var boundary = ExtractParam(ctype, "boundary");
+        if (string.IsNullOrEmpty(boundary))
+        {
+            await SendJson(ns, 400, "{\"ok\":false,\"error\":\"缺少 boundary\"}");
+            return;
+        }
+        var parts = ParseMultipart(body, boundary);
+        var file = parts.FirstOrDefault(p => p.FileName.Length > 0) ?? parts.FirstOrDefault(p => p.Name == "file");
+        if (file is null || file.Data.Length == 0)
+        {
+            await SendJson(ns, 400, "{\"ok\":false,\"error\":\"缺少上传文件 file\"}");
+            return;
+        }
+        if (IsHeif(file.Data))
+        {
+            await SendJson(ns, 415, "{\"ok\":false,\"error\":\"HEIC 格式电脑无法解码，请把手机相机格式改为「兼容性最佳 / JPEG」\"}");
+            return;
+        }
+        LessonPhoto photo;
+        try
+        {
+            photo = DeliverAgentPhoto(file.Data, ExtFromMime(file.ContentType, file.FileName));
+        }
+        catch (Exception ex)
+        {
+            Log("[助手拍照] 保存照片失败：" + ex.Message);
+            await SendJson(ns, 500, "{\"ok\":false,\"error\":\"电脑保存照片失败\"}");
+            return;
+        }
+        await SendJson(ns, 200, $"{{\"ok\":true,\"seq\":{photo.Seq}}}");
+    }
+
+    /// <summary>手机端「打字发给助手」：校验本次拍照口令后，把文字直接填进打开二维码的助手输入框。</summary>
+    private async Task HandleAgentPhotoText(NetworkStream ns, string target, byte[] body)
+    {
+        var expected = AgentPhotoToken;
+        if (expected.Length == 0 ||
+            !string.Equals(QueryParam(target, "t").Trim(), expected, StringComparison.Ordinal))
+        {
+            await SendJson(ns, 401, "{\"ok\":false,\"error\":\"拍照码已失效，请在电脑上重新点一次拍照\"}");
+            return;
+        }
+        var text = "";
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("text", out var t)) text = t.GetString() ?? "";
+        }
+        catch { /* 非法 JSON 当作空内容 */ }
+        text = text.Replace("\r\n", "\n").Trim();
+        if (text.Length == 0)
+        {
+            await SendJson(ns, 400, "{\"ok\":false,\"error\":\"没有输入内容\"}");
+            return;
+        }
+        if (text.Length > 4000) text = text[..4000];
+        var handler = AgentPhotoTextReceived;
+        if (handler is null)
+        {
+            await SendJson(ns, 503, "{\"ok\":false,\"error\":\"电脑上没有正在接收的助手窗口\"}");
+            return;
+        }
+        handler(text);
+        await SendJson(ns, 200, "{\"ok\":true}");
+    }
+
+    /// <summary>手机打字填进助手输入框；局域网直传与拍题中继共用同一条链路。</summary>
+    internal void DeliverAgentPhotoText(string text)
+    {
+        var t = (text ?? "").Replace("\r\n", "\n").Trim();
+        if (t.Length == 0) return;
+        if (t.Length > 4000) t = t[..4000];
+        Log("[助手拍照] 收到手机文字：" + t.Length + " 字");
+        AgentPhotoTextReceived?.Invoke(t);
+    }
+
+    /// <summary>落盘并通知助手面板；局域网直传与拍题中继共用同一条链路。</summary>
+    internal LessonPhoto DeliverAgentPhoto(byte[] data, string ext)
+    {
+        var dir = Path.Combine(App.DataRoot, "agent-photos");
+        Directory.CreateDirectory(dir);
+        var seq = Interlocked.Increment(ref _agentPhotoSeq);
+        var path = Path.Combine(dir, $"{DateTime.Now:yyyyMMdd-HHmmss}-{seq}{ext}");
+        File.WriteAllBytes(path, data);
+        var photo = new LessonPhoto { Seq = seq, Path = path, ReceivedAt = DateTime.Now };
+        Log($"[助手拍照] 收到照片 #{seq}：{data.Length / 1024}KB → {path}");
+        AgentPhotoReceived?.Invoke(photo);
+        return photo;
+    }
+
+    private static string AgentPhotoPage() => """
+        <!doctype html>
+        <html lang="zh-CN">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+        <meta name="theme-color" content="#1d4ed8">
+        <title>Nova 助手拍照</title>
+        <style>
+        :root{--bg:#f2f4f8;--card:#fff;--fg:#18202f;--muted:#6b7280;--line:#e5e8ef;--pri:#1d4ed8;--ok:#0b7a45;--bad:#b91c1c;--soft:#eef2f9}
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        html,body{margin:0;padding:0}
+        body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+        .wrap{max-width:680px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+        .hd{padding:6px 4px 14px}
+        .hd h1{font-size:20px;margin:0;font-weight:700}
+        .hd .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+        .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+        .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-size:19px;font-weight:700;font-family:inherit}
+        .big:active{filter:brightness(.94)}
+        .big.ghost{background:var(--soft);color:var(--pri);font-size:16px;padding:14px;margin-top:10px}
+        .msg{font-size:13.5px;padding:11px 13px;border-radius:11px;margin-top:12px;line-height:1.55}
+        .msg.err{background:#fdecec;color:var(--bad)}
+        .msg.ok{background:#e9f7ef;color:var(--ok)}
+        .msg.info{background:#eef4ff;color:#1e40af}
+        .pv{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}
+        .pv img{display:block;width:100%;max-height:52vh;object-fit:contain;background:#fff}
+        .tip{display:flex;gap:8px;align-items:flex-start;background:#eef4ff;color:#1e40af;font-size:12.5px;padding:11px 13px;border-radius:11px;line-height:1.6;margin-top:12px}
+        .foot{color:var(--muted);font-size:11.5px;text-align:center;padding:10px 6px;line-height:1.7}
+        .lbl{font-size:13.5px;font-weight:650;color:#334155}
+        .seg{display:flex;gap:8px;margin-top:8px}
+        .seg button{flex:1;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe;font-size:16px;font-weight:600;font-family:inherit;color:#334155}
+        .txt{width:100%;min-height:88px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:#fbfcfe;color:var(--fg);resize:vertical}
+        /* 拍完先框选：框住要传给助手的区域，顺手转正 */
+        .crop{position:fixed;inset:0;z-index:200;background:#0b0f17;color:#e5e7eb;display:none;flex-direction:column}
+        .crop.open{display:flex}
+        .crop .ctop{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px}
+        .crop .ctop span{color:#cbd5e1}
+        .crop .ctop button{border:0;background:transparent;color:#93c5fd;font-size:15px;font-family:inherit;padding:8px}
+        .crop .cstage{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden}
+        .crop .cwrap{position:relative;display:inline-block;line-height:0}
+        .crop .cwrap img{display:block;max-width:94vw;max-height:62vh;width:auto;height:auto;
+          user-select:none;-webkit-user-drag:none;background:#000}
+        .crop .cbox{position:absolute;border:2px solid #60a5fa;box-shadow:0 0 0 9999px rgba(0,0,0,.58);
+          touch-action:none;box-sizing:border-box}
+        .crop .cbox i{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+          background:rgba(96,165,250,.28);border:2px solid #93c5fd;box-sizing:border-box}
+        .crop .cbtns{display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+        .crop .cbtns button{flex:1;border:0;border-radius:12px;padding:15px 8px;font-size:16px;font-weight:650;
+          font-family:inherit;background:#1e293b;color:#e2e8f0}
+        .crop .cbtns button.pri{background:var(--pri);color:#fff}
+        .crop .tip{text-align:center;color:#94a3b8;font-size:12px;padding:0 14px 6px;line-height:1.6}
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+          <div class="hd">
+            <h1>Nova 助手拍照</h1>
+            <div class="sub">拍下题目或学生作答，传回电脑后自动加到对话输入框（可连续拍多张）</div>
+          </div>
+          <div class="card">
+            <button class="big" id="shoot">📷 拍照</button>
+            <button class="big ghost" id="pick">🖼 从相册选</button>
+            <div class="msg info" id="msg">点「拍照」即可；拍完先传回电脑，再回到电脑上继续发消息。</div>
+            <div class="pv" id="pv" style="display:none"><img id="img" alt="预览"></div>
+            <div class="tip"><span>🔒</span><span>照片只传给这台电脑；跨网中继取回后云端立即删除，不在云端保存。</span></div>
+          </div>
+          <div class="card">
+            <div class="lbl">手机打字 → 电脑输入框</div>
+            <textarea id="txt" class="txt" placeholder="用手机输入法打字，点「发送到电脑」；文字会直接填进助手输入框"></textarea>
+            <div class="seg" style="margin-top:10px">
+              <button type="button" id="sendTxt" style="background:var(--pri);border-color:var(--pri);color:#fff">发送到电脑</button>
+              <button type="button" id="clearTxt">清空</button>
+            </div>
+            <div class="msg info" id="txtMsg" style="display:none"></div>
+          </div>
+          <div class="foot">Nova · 助手拍照</div>
+        </div>
+        <div class="crop" id="crop">
+          <div class="ctop"><span>框住要传给助手的区域</span><button id="cropCancel">取消</button></div>
+          <div class="cstage">
+            <div class="cwrap" id="cwrap">
+              <img id="cimg" alt="预览">
+              <div class="cbox" id="cbox">
+                <i data-c="0"></i><i data-c="1"></i><i data-c="2"></i><i data-c="3"></i>
+              </div>
+            </div>
+          </div>
+          <div class="tip">拖动四个角框住题目和解答；拍歪了点「旋转」转正</div>
+          <div class="cbtns">
+            <button id="cropRotate">↻ 旋转</button>
+            <button id="cropAll">用整张</button>
+            <button class="pri" id="cropOk">用这个区域</button>
+          </div>
+        </div>
+        <input id="cam" type="file" accept="image/*" capture="environment" style="display:none">
+        <input id="pickIn" type="file" accept="image/*" style="display:none">
+        <script>
+        (function(){
+          "use strict";
+          var T=new URLSearchParams(location.search).get("t")||"";
+          var cam=document.getElementById("cam"), pick=document.getElementById("pickIn");
+          var msg=document.getElementById("msg"), pv=document.getElementById("pv"), img=document.getElementById("img");
+          var busy=false;
+          function say(t,k){ msg.textContent=t; msg.className="msg "+(k||"info"); }
+          if(!T){ say("链接不完整：请回到电脑上重新点「拍照」再扫码。","err"); return; }
+          document.getElementById("shoot").onclick=function(){ if(!busy) cam.click(); };
+          document.getElementById("pick").onclick=function(){ if(!busy) pick.click(); };
+          function onPick(el){
+            return function(){
+              var f=el.files&&el.files[0];
+              if(!f) return;
+              el.value="";
+              busy=true;
+              openCrop(f);
+            };
+          }
+          cam.onchange=onPick(cam);
+          pick.onchange=onPick(pick);
+
+          // ── 手机打字 → 电脑助手输入框（和拍照同一个口令）──
+          var txtEl=document.getElementById("txt");
+          var txtMsg=document.getElementById("txtMsg");
+          var sendTxtBtn=document.getElementById("sendTxt");
+          var txtBusy=false;
+          function sayTxt(t,k){
+            txtMsg.textContent=t;
+            txtMsg.className="msg "+(k||"info");
+            txtMsg.style.display="block";
+          }
+          sendTxtBtn.onclick=function(){
+            var t=(txtEl.value||"").trim();
+            if(!t){ sayTxt("先打几个字再发","err"); return; }
+            if(txtBusy) return;
+            txtBusy=true; sendTxtBtn.disabled=true;
+            sayTxt("正在发送…","info");
+            fetch("/agentphoto/text?t="+encodeURIComponent(T),{
+              method:"POST",
+              headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({text:t})
+            }).then(function(r){ return r.json().catch(function(){ return {ok:false,error:"电脑返回异常"}; }); })
+              .then(function(j){
+                if(j&&j.ok){ txtEl.value=""; sayTxt("已填进电脑上的助手输入框，去电脑上点发送","ok"); }
+                else { sayTxt("发送失败："+((j&&j.error)||"未知错误"),"err"); }
+              }).catch(function(e){ sayTxt("发送失败："+e.message,"err"); })
+              .then(function(){ txtBusy=false; sendTxtBtn.disabled=false; });
+          };
+          document.getElementById("clearTxt").onclick=function(){ txtEl.value=""; txtEl.focus(); };
+
+          // ── 框选 / 转正（和板书拍照同一套：拍完先框住要传的区域，拍歪了转正）──
+          var cropEl=document.getElementById("crop");
+          var cwrap=document.getElementById("cwrap");
+          var cimg=document.getElementById("cimg");
+          var cbox=document.getElementById("cbox");
+          var C=null;
+
+          function openCrop(file){
+            if(/heic|heif/i.test(file.type||"")||/\.hei[cf]$/i.test(file.name||"")){
+              say("HEIC 格式电脑无法解码，请把手机相机格式改成「兼容性最佳 / JPEG」。","err");
+              busy=false; return;
+            }
+            var url=URL.createObjectURL(file), settled=false;
+            function show(src){
+              C={src:src,rot:0,rect:[0.05,0.08,0.95,0.92]};
+              bake();
+              cropEl.className="crop open";
+              layoutBox();
+            }
+            function fallback(){
+              var im=new Image();
+              im.onload=function(){ if(settled) return; settled=true; show(im); };
+              im.onerror=function(){
+                if(settled) return; settled=true;
+                try{ URL.revokeObjectURL(url); }catch(e){}
+                upload(file);   // 浏览器解不开就按原图传，交给电脑端
+              };
+              im.src=url;
+            }
+            if(window.createImageBitmap){
+              createImageBitmap(file,{imageOrientation:"from-image"}).then(function(bm){
+                if(settled) return; settled=true;
+                try{ URL.revokeObjectURL(url); }catch(e){}
+                show(bm);
+              }).catch(function(){ fallback(); });
+            } else { fallback(); }
+          }
+
+          function bake(){
+            var im=C.src, w=im.naturalWidth||im.width, h=im.naturalHeight||im.height;
+            if(!w||!h) return;
+            var k=Math.min(1, 1800/Math.max(w,h));
+            var bw=Math.round(w*k), bh=Math.round(h*k);
+            var swap=(C.rot%180)!==0;
+            var cv=document.createElement("canvas");
+            cv.width=swap?bh:bw; cv.height=swap?bw:bh;
+            var cx=cv.getContext("2d");
+            cx.save();
+            if(C.rot===90){ cx.translate(cv.width,0); cx.rotate(Math.PI/2); }
+            else if(C.rot===180){ cx.translate(cv.width,cv.height); cx.rotate(Math.PI); }
+            else if(C.rot===270){ cx.translate(0,cv.height); cx.rotate(-Math.PI/2); }
+            cx.drawImage(im,0,0,bw,bh);
+            cx.restore();
+            C.canvas=cv;
+            cimg.src=cv.toDataURL("image/jpeg",0.9);
+          }
+
+          function layoutBox(){
+            if(!C) return;
+            var r=C.rect;
+            cbox.style.left=(r[0]*100)+"%"; cbox.style.top=(r[1]*100)+"%";
+            cbox.style.width=((r[2]-r[0])*100)+"%"; cbox.style.height=((r[3]-r[1])*100)+"%";
+            var hs=cbox.querySelectorAll("i");
+            for(var i=0;i<hs.length;i++){
+              hs[i].style.left=(i===1||i===2)?"100%":"0%";
+              hs[i].style.top=(i>=2)?"100%":"0%";
+            }
+          }
+
+          (function bindCrop(){
+            var drag=-1;
+            cbox.addEventListener("pointerdown",function(ev){
+              var h=ev.target.closest("i");
+              if(!h) return;
+              drag=+h.getAttribute("data-c");
+              ev.preventDefault();
+              try{ cbox.setPointerCapture(ev.pointerId); }catch(e){}
+            });
+            cbox.addEventListener("pointermove",function(ev){
+              if(drag<0||!C) return;
+              ev.preventDefault();
+              var r=cwrap.getBoundingClientRect();
+              if(!r.width||!r.height) return;
+              var x=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));
+              var y=Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height));
+              var b=C.rect.slice();
+              if(drag===0){ b[0]=Math.min(x,b[2]-0.08); b[1]=Math.min(y,b[3]-0.08); }
+              else if(drag===1){ b[2]=Math.max(x,b[0]+0.08); b[1]=Math.min(y,b[3]-0.08); }
+              else if(drag===2){ b[2]=Math.max(x,b[0]+0.08); b[3]=Math.max(y,b[1]+0.08); }
+              else { b[0]=Math.min(x,b[2]-0.08); b[3]=Math.max(y,b[1]+0.08); }
+              C.rect=b;
+              layoutBox();
+            });
+            function stop(){ drag=-1; }
+            cbox.addEventListener("pointerup",stop);
+            cbox.addEventListener("pointercancel",stop);
+          })();
+
+          document.getElementById("cropCancel").onclick=function(){
+            closeCrop(); busy=false; say("已取消，可以重新拍照或选图。","info");
+          };
+          document.getElementById("cropRotate").onclick=function(){
+            if(!C) return;
+            C.rot=(C.rot+90)%360;
+            bake(); layoutBox();
+          };
+          document.getElementById("cropAll").onclick=function(){ exportCrop(true); };
+          document.getElementById("cropOk").onclick=function(){ exportCrop(false); };
+
+          function exportCrop(all){
+            if(!C||!C.canvas) return;
+            var cv=C.canvas, r=C.rect;
+            var sx=0, sy=0, sw=cv.width, sh=cv.height;
+            if(!all){
+              sx=Math.round(r[0]*cv.width); sy=Math.round(r[1]*cv.height);
+              sw=Math.max(1,Math.round((r[2]-r[0])*cv.width));
+              sh=Math.max(1,Math.round((r[3]-r[1])*cv.height));
+            }
+            var out=document.createElement("canvas");
+            out.width=sw; out.height=sh;
+            out.getContext("2d").drawImage(cv,sx,sy,sw,sh,0,0,sw,sh);
+            var finish=function(b){
+              closeCrop();
+              if(!b){ say("图片处理失败，请重拍","err"); busy=false; return; }
+              var f=null;
+              try{ f=new File([b],"photo.jpg",{type:"image/jpeg"}); }catch(e){ f=b; }
+              upload(f);
+            };
+            if(out.toBlob) out.toBlob(finish,"image/jpeg",0.9); else finish(null);
+          }
+
+          function closeCrop(){
+            cropEl.className="crop";
+            try{ cimg.removeAttribute("src"); }catch(e){}
+            C=null;
+          }
+
+          function upload(f){
+            try{
+              img.src=URL.createObjectURL(f);
+              pv.style.display="block";
+            }catch(e){}
+            if(/heic|heif/i.test(f.type||"")||/\.hei[cf]$/i.test(f.name||"")){
+              say("HEIC 格式电脑无法解码，请把手机相机格式改成「兼容性最佳 / JPEG」。","err");
+              busy=false; return;
+            }
+            busy=true;
+            say("正在上传到电脑…","info");
+            var fd=new FormData();
+            fd.append("file", f, f.name||"photo.jpg");
+            var url="/agentphoto/upload?t="+encodeURIComponent(T);
+            fetch(url,{method:"POST",body:fd}).then(function(r){
+              return r.json().catch(function(){ return {ok:false,error:"电脑返回异常（HTTP "+r.status+"）"}; });
+            }).then(function(j){
+              if(j&&j.ok){ say("已传到电脑，已加入对话输入框；可以接着拍下一张。","ok"); }
+              else { say("上传失败："+((j&&j.error)||"未知错误"),"err"); }
+            }).catch(function(e){
+              say("连不上电脑："+e.message+"。请确认手机和电脑在同一 Wi-Fi，且 Nova 保持打开。","err");
+            }).then(function(){ busy=false; });
           }
         })();
         </script>
@@ -2698,6 +3255,7 @@ public sealed class SmallExamServer
           if(!st){ if(done) done(); return; }
           var c=curClass();
           var url="/progress?class_id="+encodeURIComponent(c.id||"")+
+                  "&class_name="+encodeURIComponent(c.name||"")+
                   "&no="+encodeURIComponent(st.no||"")+"&name="+encodeURIComponent(st.name||"");
           fetch(url,{headers:auth()}).then(function(r){ return r.json().catch(function(){return null;}); }).then(function(j){
             if(j&&j.ok&&j.pages){
@@ -2786,29 +3344,23 @@ public sealed class SmallExamServer
           var n=needPages(), cs=classes(), rosterN=0;
           for(var i=0;i<cs.length;i++) rosterN+=((cs[i].students||[]).length);
           var canManual=rosterN>0;
-          return '<div class="card"><h2>选择考生信息的确定方式</h2>'+
-            '<div class="sumline">本场每生 '+n+' 页。两种方式都保留，随时可以切换；选完只影响电脑端要不要调用 AI。</div></div>'+
-            '<div class="card"><h2>方式一 · 手动确定考生</h2>'+
-            '<div class="sumline">按名单点一位考生 → 拍他的 '+n+' 页 → 下一位。电脑端直接用你点的人，不调用模型。</div>'+
-            '<div class="tip" style="margin:10px 0"><span>💰</span><span><b>优点：0 token、不花钱</b>，点谁是谁，结果确定；没配模型也能用。<br><b>缺点：</b>每位考生都要在手机上点一下，班级人多时更费时间。</span></div>'+
+          return '<div class="card"><h2>选人方式</h2>'+
+            '<div class="sumline">每生 '+n+' 页，随时可切换。</div>'+
             (canManual
-              ? '<button class="btn" style="margin-bottom:0" onclick="__h5.chooseMode(\'manual\')">用方式一（省 token / 省钱）</button>'
-              : '<button class="btn" disabled style="margin-bottom:0">用方式一（本场没有名册）</button>'+
-                '<div class="sumline" style="margin:8px 0 0">名册为空时无法按名单选人，请用方式二，或先在电脑上补名册。</div>')+
-            '</div>'+
-            '<div class="card"><h2>方式二 · 全自动 AI 识别</h2>'+
-            '<div class="sumline">不用选人，按顺序连拍；电脑自动识别第 1 页的班级/姓名/学号。</div>'+
-            '<div class="tip" style="margin:10px 0"><span>⚡</span><span><b>优点：最省时间</b>，老师只负责拍照，拍完基本不用点。<br><b>缺点：</b>每位考生第 1 页调用一次视觉模型，<b>费 token（花钱）</b>；识别不一定 100%，电脑上可能要按「待确认」改一下。</span></div>'+
-            '<button class="btn" style="margin-bottom:0" onclick="__h5.chooseMode(\'auto\')">用方式二（省时间 / 费 token）</button></div>';
+              ? '<button class="btn" style="margin:10px 0 8px" onclick="__h5.chooseMode(\'manual\')">手动选人 · 不花 token</button>'
+              : '<button class="btn" disabled style="margin:10px 0 8px">手动选人（本场没有名册）</button>')+
+            '<button class="btn" style="margin-bottom:0" onclick="__h5.chooseMode(\'auto\')">全自动识别 · 费 token</button>'+
+            '<div class="sumline" style="margin:8px 0 0">'+
+            (canManual?'手动：按名单点考生，电脑直接用，不调模型。':'名册为空，只能全自动，或先在电脑补名册。')+
+            '<br>全自动：连拍后电脑识别第 1 页的班级/姓名/学号，识别不准可在电脑上改。</div></div>';
         }
 
         function autoIntroHtml(){
           var n=needPages();
-          return '<div class="card"><h2>方式二 · 全自动 AI 识别</h2>'+
-            '<div class="sumline">一位考生连拍 '+n+' 页 → 拍完自动提示下一位。电脑端会识别第 1 页的班级/姓名/学号，识别不准时列表里会标「待确认」，点一下就能改。</div>'+
-            '<div class="tip" style="margin:10px 0"><span>⚡</span><span>省时间，但每位考生第 1 页调一次视觉模型（费 token）。</span></div>'+
-            '<button class="btn" onclick="__h5.startStack()">开始第 1 位考生</button>'+
-            '<button class="btn" style="background:var(--soft);color:var(--pri);margin-bottom:0" onclick="__h5.switchMode()">换一种方式（手动 / 全自动）</button></div>';
+          return '<div class="card"><h2>全自动识别</h2>'+
+            '<div class="sumline">一位考生连拍 '+n+' 页，拍完点「下一位」。</div>'+
+            '<button class="btn" style="margin:10px 0" onclick="__h5.startStack()">开始第 1 位考生</button>'+
+            '<button class="btn" style="background:var(--soft);color:var(--pri);margin-bottom:0" onclick="__h5.switchMode()">切换方式</button></div>';
         }
 
         function seqHtml(){
@@ -2842,7 +3394,33 @@ public sealed class SmallExamServer
               ? '<button class="btn" onclick="__h5.nextStack()">下一位考生（第 '+(stk.no+1)+' 位）</button>'
               : '<button class="btn" onclick="__h5.seqShootNext()">拍第 '+seqNext()+' 页</button>')+
             rows+'</div>'+
-            '<div class="tip"><span>💡</span><span>一位考生连拍 '+n+' 页，拍完点「下一位考生」。电脑端会自动识别第 1 页的班级/姓名/学号；识别不准时列表里会标「待确认」，点一下就能改。</span></div>';
+            '<div class="tip"><span>💡</span><span>一位考生连拍 '+n+' 页，识别不准在电脑上点「待确认」。</span></div>';
+        }
+
+        // ── 顺序拍的姓名回填：上传时电脑往往还没识别完，隔几秒问一次，拿到后把“考生N”换成姓名 ──
+        var stackPollTimer=0;
+        function stopStackPoll(){ if(stackPollTimer){ clearInterval(stackPollTimer); stackPollTimer=0; } }
+        function startStackPoll(){
+          stopStackPoll();
+          var stk=S.stack;
+          if(!stk) return;
+          if(stk.label&&stk.label.indexOf("考生")!==0) return;
+          var tries=0;
+          stackPollTimer=setInterval(function(){
+            if(!S.stack||S.stack!==stk){ stopStackPoll(); return; }
+            if(stk.label&&stk.label.indexOf("考生")!==0){ stopStackPoll(); return; }
+            if(++tries>36){ stopStackPoll(); return; }   // 最多等 3 分钟
+            fetch("/stack?stack_id="+encodeURIComponent(stk.id),{headers:auth()})
+              .then(function(r){ return r.json().catch(function(){return null;}); })
+              .then(function(j){
+                if(!j||!j.ok||!j.name) return;
+                if(j.name.indexOf("考生")===0) return;
+                if(S.stack!==stk) return;
+                stk.label=j.name;
+                render();
+                stopStackPoll();
+              }).catch(function(){});
+          },5000);
         }
 
         function render(){
@@ -2878,12 +3456,11 @@ public sealed class SmallExamServer
             var doneN=allStu.filter(isComplete).length;
             var leftN=allStu.length-doneN;
             body='<div class="card"><h2>选择学生（'+esc(cls.name)+' · '+allStu.length+' 人）</h2>'+
-              '<div class="sumline">已完成 <b>'+doneN+'</b> 人 · 未完成 <b>'+leftN+'</b> 人'+
-              (leftN>0?'　建议先点「未拍 / 已拍 x/y」的学生':'　全部拍齐了')+'</div>'+
+              '<div class="sumline">已完成 <b>'+doneN+'</b> · 未完成 <b>'+leftN+'</b></div>'+
               tabs+
               '<input class="search" id="q" placeholder="搜学号或姓名" value="'+esc(S.q)+'" oninput="__h5.search(this.value)">'+
               '<div id="grid">'+gridHtml()+'</div>'+
-              '<button class="btn" style="background:var(--soft);color:var(--pri);margin:10px 0 0" onclick="__h5.switchMode()">切换拍摄方式（手动 / 全自动）</button></div>';
+              '<button class="btn" style="background:var(--soft);color:var(--pri);margin:10px 0 0" onclick="__h5.switchMode()">切换方式</button></div>';
           }else{
             // —— 已选学生：人 + 页 + 拍照 全在一个卡片里，一屏可见 ——
             var done=0;
@@ -2919,7 +3496,7 @@ public sealed class SmallExamServer
               '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
               '<button class="btn" onclick="__h5.shootNext()">拍下一张（自动跳到未拍的页）</button>'+
               rows+'</div>'+
-              '<div class="tip"><span>💡</span><span>拍照时让试卷四边完整入镜、手机与纸面平行（不要斜着拍）；拍歪了可点「调整」拖四角框住试卷，电脑会按框的位置做透视矫正。关掉页面重新扫码，已拍记录会自动恢复。</span></div>';
+              '<div class="tip"><span>💡</span><span>试卷四边完整入镜、与纸面平行；拍歪了点「调整」拖四角。</span></div>';
           }
 
           app.innerHTML='<div class="hd"><div><h1>Nova 拍照上传</h1>'+
@@ -2932,10 +3509,8 @@ public sealed class SmallExamServer
         function footHtml(){
           var ua=navigator.userAgent||"";
           var wx=ua.indexOf("MicroMessenger")>=0;
-          var out='网页版 · 不装 App，拍完直接传到本机（'+(wx?"微信内核":"系统浏览器")+'）';
-          // 微信内置浏览器偶尔会拦截拍照/大文件上传，给出可操作的退路，而不是只报错
-          if(wx) out+='<br>如果拍照没反应或上传不动，点右上角 ··· → 在浏览器打开';
-          return out;
+          return '网页版 · 照片只传到本机'+
+            (wx?'<br>拍照没反应时点右上角 ··· 用浏览器打开':'');
         }
 
         window.__h5={
@@ -2960,6 +3535,7 @@ public sealed class SmallExamServer
             }).catch(function(e){ msg("网络失败，请重试："+((e&&e.message)||""),"err"); });
           },
           switchMode:function(){
+            stopStackPoll();
             S.mode=""; S.seqMode=false; S.stack=null; S.stuIdx=-1; S.msg="";
             render(); window.scrollTo(0,0);
           },
@@ -2969,17 +3545,18 @@ public sealed class SmallExamServer
             render(); window.scrollTo(0,0);
           },
           nextStack:function(){
+            stopStackPoll();
             S.stackSeq=(S.stack?S.stack.no:0)+1;
             S.stack=newStack(S.stackSeq); S.msg="";
             render(); window.scrollTo(0,0);
           },
           stopStack:function(){
+            stopStackPoll();
             S.stack=null; S.msg="";
             render(); window.scrollTo(0,0);
           },
           seqShoot:function(p){
             if(!S.stack) return;
-            msg("拍照时让试卷四边完整入镜、手机与纸面平行","info");
             pending=p; fileEl.value=""; fileEl.click();
           },
           seqShootNext:function(){
@@ -2991,7 +3568,7 @@ public sealed class SmallExamServer
             if(!s||!s.file){ msg("图已不在内存里，请重新拍","err"); return; }
             upload(s.file,p,s,s.quad||"");
           },
-          shoot:function(p){ if(!curStu()) return; msg("拍照时让试卷四边完整入镜、手机与纸面平行","info"); pending=p; fileEl.value=""; fileEl.click(); },
+          shoot:function(p){ if(!curStu()) return; pending=p; fileEl.value=""; fileEl.click(); },
           shootNext:function(){
             if(!curStu()) return;
             var n=Math.max(1,parseInt(S.info.pages||1,10));
@@ -3155,12 +3732,14 @@ public sealed class SmallExamServer
                 if(seqMode){
                   if(j.student&&stk){
                     stk.label=j.student;
-                    var nn=parseInt(String(j.student).replace(/[^0-9]/g,""),10);
-                    if(nn>0) stk.no=nn;
+                    // 只有占位名“考生N”才反推座号；真实姓名（可能含数字）不要拿来改编号
+                    var mt=/^考生(\d+)$/.exec(String(j.student));
+                    if(mt) stk.no=parseInt(mt[1],10);
                   }
                 }
                 else markUploaded(curStu(),p);
                 render();
+                if(seqMode) startStackPoll();   // 电脑识别完成后把“考生N”换成真实姓名
               }).catch(function(err){
                 var st=(err&&err.status)||0, body=(err&&err.body)||null;
                 if(st>=400&&st<500){                       // 口令/字段错误：重试没有意义

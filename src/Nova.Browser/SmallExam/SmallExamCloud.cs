@@ -432,6 +432,18 @@ public static class SmallExamCloud
         public string PendingExpiresAt { get; init; } = "";
         /// <summary>批量打印时是否勾选（仅界面状态，不持久化）；默认全选，老师通常想整班打印。</summary>
         public bool Selected { get; set; } = true;
+        /// <summary>本次成绩上传后，是否有家长查看过（由 ParentViewsAsync 回填）。</summary>
+        public bool Viewed { get; set; }
+        /// <summary>最近一次家长查看时间（ISO）。</summary>
+        public string LastViewAt { get; set; } = "";
+        /// <summary>列表里显示的查看状态。</summary>
+        public string ViewText => Parents <= 0 ? "—" : (Viewed ? "已看 " + ShortTime(LastViewAt) : "未看");
+
+        private static string ShortTime(string iso)
+        {
+            if (iso.Length >= 16 && DateTime.TryParse(iso, out var dt)) return dt.ToString("MM-dd HH:mm");
+            return "";
+        }
 
         public string Display => Name.Length > 0 ? (No.Length > 0 ? $"{Name}（{No}）" : Name) : No;
         public string BindText => Parents > 0
@@ -440,7 +452,7 @@ public static class SmallExamCloud
         public bool IsFull => Parents >= ParentLimit;
     }
 
-    /// <summary>家人共享里的一位家长（手机号已脱敏）。</summary>
+    /// <summary>家人共享里的一位家长（老师端显示完整手机号）。</summary>
     public sealed class FamilyMember
     {
         public int UserNo { get; init; }
@@ -494,6 +506,9 @@ public static class SmallExamCloud
         var rows = SmallExamScorePayload.Build(session);
         if (scopeClass is not null)
             rows = rows.Where(r => r.ClassName == scopeClass).ToList();
+        // 全是“考生N”这类占位身份时不上传：否则会整体覆盖云端、家长端出现“考生12”。
+        if (rows.Count == 0)
+            return new CloudUpload { Ok = false, Error = "还没有确认考生身份（姓名/学号待确认的行不算），请先在列表里点「待确认」选对考生。" };
         var exam = new Dictionary<string, object?>
         {
             ["id"] = session.CloudExamKey,
@@ -1429,8 +1444,171 @@ public static class SmallExamCloud
         return (true, "", items);
     }
 
+    /// <summary>某场次里一位学生的家长查看情况。</summary>
+    public sealed class ParentViewStat
+    {
+        public string StudentKey { get; init; } = "";
+        public string No { get; init; } = "";
+        public string Name { get; init; } = "";
+        public string ClassName { get; init; } = "";
+        public string LastViewAt { get; init; } = "";
+        public int Views { get; init; }
+        public bool Viewed { get; init; }
+    }
+
     /// <summary>
-    /// 老师查看某个学生已绑定的家长（家人共享）。手机号已脱敏；
+    /// 某场次每个学生的「家长已看 / 未看」统计。口径：本次成绩上传之后，
+    /// 是否有任意一位绑定家长打开过这个孩子的成绩页；重新上传成绩后自动归零。
+    /// </summary>
+    public static async Task<(bool Ok, string Error, List<ParentViewStat> Items)>
+        ParentViewsAsync(string examId, CancellationToken ct = default)
+    {
+        var path = "/nova/scores/parent_views?exam_id=" + Uri.EscapeDataString(examId ?? "");
+        var (ok, error, data) = await CampusAuth.Shared.GetJsonAsync(path, ct);
+        var items = new List<ParentViewStat>();
+        if (!ok) return (false, error, items);
+        if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("items", out var arr)
+            && arr.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var e in arr.EnumerateArray())
+            {
+                items.Add(new ParentViewStat
+                {
+                    StudentKey = Str(e, "student_key"),
+                    No = Str(e, "no"),
+                    Name = Str(e, "name"),
+                    ClassName = Str(e, "class_name"),
+                    LastViewAt = Str(e, "last_view_at"),
+                    Views = Int(e, "views"),
+                    Viewed = Bool(e, "viewed"),
+                });
+            }
+        }
+        return (true, "", items);
+    }
+
+    /// <summary>「班级家长管理」里的一个学生（不依赖某场考试，按班级名册算）。</summary>
+    public sealed class ParentClassStudent
+    {
+        public string StudentKey { get; init; } = "";
+        public string No { get; init; } = "";
+        public string Name { get; init; } = "";
+        public string ClassName { get; init; } = "";
+        public int Parents { get; init; }
+        public int ParentLimit { get; init; } = 3;
+        public string PendingCode { get; init; } = "";
+        public string PendingExpiresAt { get; init; } = "";
+        public string LastViewAt { get; set; } = "";
+        public int Views { get; set; }
+        /// <summary>批量打印/导出时是否勾选（仅界面状态）。</summary>
+        public bool Selected { get; set; } = true;
+
+        public string Display => Name.Length > 0 ? (No.Length > 0 ? $"{Name}（{No}）" : Name) : No;
+        public bool Viewed => ParsedView is not null;
+        public DateTime? ParsedView => LastViewAt.Length >= 16 && DateTime.TryParse(LastViewAt, out var d) ? d : null;
+        public string ViewText => ParsedView is { } d ? "已看 " + d.ToString("MM-dd HH:mm") : "从未查看";
+        public string BindText => Parents > 0
+            ? $"{Parents}/{ParentLimit} 位家长已绑定"
+            : (PendingCode.Length > 0 ? $"待家长绑定 · {PendingCode}" : "未发码");
+    }
+
+    /// <summary>「班级家长管理」里的一个班。</summary>
+    public sealed class ParentClass
+    {
+        public string ClassId { get; init; } = "";
+        public string ClassName { get; init; } = "";
+        public string Grade { get; init; } = "";
+        public int Total { get; init; }
+        public int Bound { get; init; }
+        public int Unbound { get; init; }
+        public int Pending { get; init; }
+        public List<ParentClassStudent> Students { get; init; } = [];
+
+        public string Display => $"{(Grade.Length > 0 ? Grade + " · " : "")}{ClassName}"
+                                 + $"（{Total} 人 · 已绑 {Bound}）";
+    }
+
+    /// <summary>按班级名册统计家长绑定（不依赖考试）：缺考的学生也在名单里。</summary>
+    public sealed class ParentOverview
+    {
+        public bool Ok { get; init; }
+        public string Error { get; init; } = "";
+        public int ParentLimit { get; init; } = 3;
+        public int TotalStudents { get; init; }
+        public int Bound { get; init; }
+        public int Unbound { get; init; }
+        public int Pending { get; init; }
+        public bool FromRoster { get; init; }
+        public List<ParentClass> Classes { get; init; } = [];
+
+        public static ParentOverview Fail(string error) => new() { Ok = false, Error = error };
+    }
+
+    /// <summary>
+    /// 老师侧「家长管理」：按班级名册（不是某一场考试）列出每个学生的家长绑定、
+    /// 待用绑定码、最近查看时间。缺考的学生也能在这里发码/解绑。
+    /// </summary>
+    public static async Task<ParentOverview> ParentOverviewAsync(CancellationToken ct = default)
+    {
+        var (ok, error, data) = await CampusAuth.Shared.GetJsonAsync("/nova/scores/parent_overview", ct);
+        if (!ok) return ParentOverview.Fail(error);
+        var limit = Int(data, "parent_limit");
+        if (limit <= 0) limit = 3;
+        var classes = new List<ParentClass>();
+        if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("classes", out var arr)
+            && arr.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var c in arr.EnumerateArray())
+            {
+                var students = new List<ParentClassStudent>();
+                if (c.TryGetProperty("students", out var stuArr) && stuArr.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var e in stuArr.EnumerateArray())
+                    {
+                        students.Add(new ParentClassStudent
+                        {
+                            StudentKey = Str(e, "student_key"),
+                            No = Str(e, "no"),
+                            Name = Str(e, "name"),
+                            ClassName = Str(e, "class_name"),
+                            Parents = Int(e, "parents"),
+                            ParentLimit = limit,
+                            PendingCode = Str(e, "pending_code"),
+                            PendingExpiresAt = Str(e, "pending_expires_at"),
+                            LastViewAt = Str(e, "last_view_at"),
+                            Views = Int(e, "views"),
+                        });
+                    }
+                }
+                classes.Add(new ParentClass
+                {
+                    ClassId = Str(c, "class_id"),
+                    ClassName = Str(c, "class_name"),
+                    Grade = Str(c, "grade"),
+                    Total = Int(c, "total"),
+                    Bound = Int(c, "bound"),
+                    Unbound = Int(c, "unbound"),
+                    Pending = Int(c, "pending"),
+                    Students = students,
+                });
+            }
+        }
+        var totals = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("totals", out var t) ? t : default;
+        return new ParentOverview
+        {
+            Ok = true,
+            ParentLimit = limit,
+            TotalStudents = Int(totals, "students"),
+            Bound = Int(totals, "bound"),
+            Unbound = Int(totals, "unbound"),
+            Pending = Int(totals, "pending"),
+            FromRoster = Bool(data, "from_roster"),
+            Classes = classes,
+        };
+    }
+
+    /// <summary>
+    /// 老师查看某个学生已绑定的家长（家人共享）。显示完整手机号；
     /// 每生最多 3 个账号（老师发码 + 家长邀请合计）。
     /// </summary>
     public static async Task<(bool Ok, string Error, List<FamilyMember> Items, int Used, int Limit)>
@@ -1475,9 +1653,11 @@ public static class SmallExamCloud
     /// 给某个学生生成绑定码（家长凭它绑定孩子）。<b>同一个学生同时只有一个有效码</b>——
     /// 再生成会自动作废上一个，所以重发前要提醒老师：已发出去的旧码会失效。
     /// </summary>
-    public static async Task<BindCode> NewBindCodeAsync(string studentKey, int expiresDays, CancellationToken ct = default)
+    public static async Task<BindCode> NewBindCodeAsync(string studentKey, int expiresDays,
+        bool forceNew = false, CancellationToken ct = default)
     {
-        var body = new { student_key = studentKey ?? "", expires_days = expiresDays };
+        // forceNew=true：作废这个学生手上未用的旧码，生成全新的一张（家长丢了条子/怀疑泄露时用）
+        var body = new { student_key = studentKey ?? "", expires_days = expiresDays, force_new = forceNew };
         var (ok, error, data) = await CampusAuth.Shared.PostJsonAsync(PathBindCode, body, ct);
         if (!ok) return BindCode.Fail(error);
         var stu = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("student", out var s) ? s : default;

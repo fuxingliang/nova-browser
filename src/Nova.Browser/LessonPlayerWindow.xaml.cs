@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -10,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Nova.Browser.Agent;
 using Nova.Browser.Controls;
 
 namespace Nova.Browser;
@@ -25,9 +27,10 @@ public sealed class LessonPlaylist
 /// 课堂全屏播放：只做一件事——把单文件 HTML 铺满屏幕。
 /// 退出 / 上一份 / 下一份 / 白板 按钮注入到网页内部，避免 WebView2 的 airspace 遮挡 WPF 浮层。
 /// </summary>
-public partial class LessonPlayerWindow : Window
+public partial class LessonPlayerWindow : Window, IAgentHost, IAgentReviewHost, IAgentPageContextHost, IAgentCloudPolicy, IAgentPlaybackHost
 {
     private readonly string _htmlPath;
+    private readonly int _startPage;
     private readonly LessonPlaylist? _playlist;
     private readonly Action<string>? _onEdit;
     private readonly WebView2 _webView = new();
@@ -36,6 +39,27 @@ public partial class LessonPlayerWindow : Window
     private LessonPlayerWindow? _stackedUnder;
     /// <summary>本窗口是不是「叠在上面放讲评」的那一层（叠层不新开拍照通道）。</summary>
     private bool _isStacked;
+
+    // ==================== 课堂 AI 侧栏 / 临时讲评 ====================
+
+    private const double DefaultAgentWidth = 420;
+    private double _agentWidth = DefaultAgentWidth;
+    /// <summary>AI 侧栏是否展开（首次点底部「AI」时延迟创建对话区）。</summary>
+    private bool _agentOpen;
+    private bool _agentAttached;
+    /// <summary>当前播放页号（1 起；由页面脚本随翻页回报）。</summary>
+    private int _currentPageNumber = 1;
+    /// <summary>当前整课课件的总页数（页面脚本回报；0 = 未知 / 非整课课件）。</summary>
+    private int _currentPageTotal;
+    /// <summary>正在播放临时讲评课件时，记住原课件与原页以便「返回原课件」。</summary>
+    private sealed class ReviewReturnState
+    {
+        public string Path { get; init; } = "";
+        public AgentPageInfo Info { get; init; } = new();
+    }
+    private ReviewReturnState? _reviewReturn;
+    private WholeLesson? _lessonCache;
+    private string _lessonCachePath = "";
 
     /// <summary>正在上课的课件播放器（没有则为空）。</summary>
     public static LessonPlayerWindow? Current => _current;
@@ -57,24 +81,40 @@ public partial class LessonPlayerWindow : Window
     /// <summary>是老师主动「退出课堂」而不是被换课件顶掉：用于下课后弹课堂表现榜单。</summary>
     private bool _exitByUser;
 
+    /// <summary>曾被最小化（还原时用来重新铺满显示器并压回最上层）。</summary>
+    private bool _wasMinimized;
+
     private static readonly IntPtr HwndTopmost = new(-1);
     private const uint SwpNoSize = 0x0001, SwpNoMove = 0x0002, SwpNoActivate = 0x0010, SwpShowWindow = 0x0040;
+    private const int WmSetIcon = 0x0080;
+    private static readonly IntPtr IconSmall = new(0);
+    private static readonly IntPtr IconBig = new(1);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint PrivateExtractIcons(string lpszFile, int nIconIndex, int cxIcon, int cyIcon,
+        [Out] IntPtr[] phicon, [Out] uint[] piconid, uint nIcons, uint nicolors);
+
     public LessonPlayerWindow(string htmlPath, LessonPlaylist? playlist = null, Action<string>? onEdit = null,
-        bool stack = false)
+        bool stack = false, int startPage = 0)
     {
         InitializeComponent();
+        try { _agentWidth = AgentUiPrefs.GetPanelWidth("player", DefaultAgentWidth); } catch { /* 用默认宽度 */ }
+        AgentPanel.WidthRequested += AgentWidth_Requested;
         _playlist = playlist;
         _onEdit = onEdit;
+        _startPage = Math.Max(0, startPage);
+        _currentPageNumber = _startPage > 0 ? _startPage : 1;
         if (onEdit != null)
             LoadingHint.Text = "Esc 退出 · F2 回编辑 · PgUp / PgDn 换份 · F9 白板 · Ctrl + / − 字号 · Ctrl+Shift + / − 版式";
         _htmlPath = playlist is { Paths.Count: > 0 } && playlist.Index >= 0 && playlist.Index < playlist.Paths.Count
             ? playlist.Paths[playlist.Index]
             : htmlPath;
-
         // 同一时间只保留一个课堂播放器：否则退出上一份后，旧窗口仍藏在后面继续出声。
         // 例外：上课中要放讲评时叠一层（stack=true），底下那份课件保持原页，关掉讲评就回来。
         var previous = _current;
@@ -93,6 +133,16 @@ public partial class LessonPlayerWindow : Window
                 try { previous.Close(); } catch { /* 已关闭 */ }
             }
         }
+
+        // 任务栏按钮显示当前课件名，最小化后一眼能找到（叠在上面的讲评层不单独占任务栏）
+        if (_isStacked) ShowInTaskbar = false;
+        try
+        {
+            var lessonName = Path.GetFileNameWithoutExtension(_htmlPath).Trim();
+            if (lessonName.StartsWith("整课-", StringComparison.Ordinal)) lessonName = lessonName[3..];
+            if (lessonName.Length > 0) Title = "课堂播放 · " + lessonName;
+        }
+        catch { /* 标题取不到不影响播放 */ }
 
         RemoteControlHub.Begin(_remoteToken);
         if (_isStacked) RemoteControlHub.ReviewOnTop = true;
@@ -114,6 +164,7 @@ public partial class LessonPlayerWindow : Window
         };
         _postitTimer.Tick += (_, _) =>
         {
+            if (WindowState == WindowState.Minimized) return; // 最小化切去干别的事时别让贴图继续压着别的窗口
             if (PostitWindow.Live.Count == 0) return;
             foreach (var win in PostitWindow.Live) win.KeepOnTop();
         };
@@ -133,6 +184,20 @@ public partial class LessonPlayerWindow : Window
             await InitAsync();
         };
         Closing += (_, _) => StopPlayback(); // 窗口还没销毁时先暂停媒体
+        SourceInitialized += (_, _) => ApplyTaskbarIcon();
+        StateChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Minimized) { _wasMinimized = true; return; }
+            if (!_wasMinimized) return;
+            _wasMinimized = false;
+            // 从任务栏还原：重新铺满所在显示器并压回最上层（课件仍停在原页）
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_disposed) return;
+                FitToMonitor();
+                Activate();
+            }));
+        };
         // 课堂工具里抽到的「本轮上台名单」→ 板书上的 解1/解2/解3/解4 显示学生姓名
         ClassroomToolsWindow.RoundChanged += OnToolsRoundChanged;
         Closed += (_, _) =>
@@ -288,7 +353,8 @@ public partial class LessonPlayerWindow : Window
     public void ReturnFromBoard()
     {
         if (_isStacked) return;
-        Show();
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
         ReassertTopmost();
     }
@@ -326,10 +392,42 @@ public partial class LessonPlayerWindow : Window
     /// <summary>任务栏偶尔会抢回最上层：不改位置 / 大小，只把窗口重新置顶。</summary>
     private void ReassertTopmost()
     {
+        if (WindowState == WindowState.Minimized) return; // 最小化时不要被重新抬到前台
         var h = new WindowInteropHelper(this).Handle;
         if (h == IntPtr.Zero) return;
         SetWindowPos(h, HwndTopmost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
     }
+
+    /// <summary>最小化到任务栏：课件继续播放（音频 / 视频不中断），点任务栏按钮回到全屏原页。</summary>
+    private void MinimizePlayer()
+    {
+        if (_isStacked || WindowState == WindowState.Minimized) return;
+        WindowState = WindowState.Minimized;
+    }
+
+    /// <summary>
+    /// 无边框窗口（WindowStyle=None）默认不会把 exe 图标应用到任务栏按钮，
+    /// 这里用 WM_SETICON 挂上 Nova 图标，最小化后任务栏一眼能认出是课堂播放。
+    /// </summary>
+    private void ApplyTaskbarIcon()
+    {
+        try
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var exe = Process.GetCurrentProcess().MainModule?.FileName;
+            if (string.IsNullOrEmpty(exe)) return;
+            var handles = new IntPtr[1];
+            var ids = new uint[1];
+            if (PrivateExtractIcons(exe, 0, 32, 32, handles, ids, 1, 0) != 1 || handles[0] == IntPtr.Zero) return;
+            _windowIcon = handles[0];
+            _ = SendMessage(hwnd, WmSetIcon, IconSmall, _windowIcon);
+            _ = SendMessage(hwnd, WmSetIcon, IconBig, _windowIcon);
+        }
+        catch { /* 图标设置失败不影响播放 */ }
+    }
+
+    private IntPtr _windowIcon;
 
     /// <summary>「编辑」：关掉全屏播放，把当前课件路径带回工作台回填题目 / 答案。</summary>
     private void ReturnToEditor()
@@ -513,6 +611,15 @@ public partial class LessonPlayerWindow : Window
                         _exitByUser = !_isStacked;
                         Close();
                         break;
+                    case "minimize":
+                        MinimizePlayer();
+                        break;
+                    case "ai":
+                        ToggleAgentPanel();
+                        break;
+                    case "backlesson":
+                        ReturnFromReview();
+                        break;
                     case "prev":
                         StepPage(-1);
                         break;
@@ -594,6 +701,35 @@ public partial class LessonPlayerWindow : Window
                             if (parts.Length == 3 && int.TryParse(parts[2], out var slot))
                                 ClassroomToolsWindow.ActOnSlot(slot, parts[1]);
                         }
+                        else if (msg is not null && msg.StartsWith("page:", StringComparison.Ordinal))
+                        {
+                            // 页面翻页（脚本监视 location.hash）：更新当前页号 / 总页数，AI 侧栏跟着刷新「当前页」
+                            // 格式：page:#N|M（M 可为 0 / 省略，表示非整课课件）
+                            var raw = msg[5..].Trim();
+                            var bar = raw.IndexOf('|');
+                            var total = 0;
+                            if (bar >= 0)
+                            {
+                                int.TryParse(raw[(bar + 1)..].Trim(), out total);
+                                raw = raw[..bar];
+                            }
+                            raw = raw.Trim().TrimStart('#');
+                            var changed = false;
+                            if (int.TryParse(raw, out var pn) && pn > 0 && pn != _currentPageNumber)
+                            {
+                                _currentPageNumber = pn;
+                                changed = true;
+                            }
+                            if (total != _currentPageTotal)
+                            {
+                                _currentPageTotal = total;
+                                changed = true;
+                            }
+                            if (changed && _agentOpen && _agentAttached)
+                            {
+                                try { AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+                            }
+                        }
                         break;
                 }
             };
@@ -617,9 +753,11 @@ public partial class LessonPlayerWindow : Window
                 // 换页 / 重载后把还在用的拍照二维码重新画出来
                 if (_boardPhoto is { Url.Length: > 0 } bp) ShowPhotoOverlay(bp.Url, bp.Hint);
                 await ApplyFontScaleAsync();
+                // 导航到讲评课件 / 返回原课件后，同步侧栏里的上下文（当前页 / 讲评状态）
+                try { if (_agentOpen && _agentAttached) AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
             };
             // 整课课件：旧模板的文件按当前模板重编译到播放缓存，库里的文件不动
-            core.Navigate(new Uri(WholeLessonHtml.PlayablePath(_htmlPath)).AbsoluteUri);
+            core.Navigate(StartUri(WholeLessonHtml.PlayablePath(_htmlPath, this)).AbsoluteUri);
         }
         catch (Exception ex)
         {
@@ -629,6 +767,14 @@ public partial class LessonPlayerWindow : Window
         }
     }
 
+    /// <summary>起始页：模板按 URL #N 定位（1 起）；没有指定页时按原样播放。</summary>
+    private Uri StartUri(string playablePath)
+    {
+        var uri = new Uri(playablePath).AbsoluteUri;
+        if (_startPage > 0) uri += "#" + _startPage;
+        return new Uri(uri);
+    }
+
     private void NavigateBy(int delta)
     {
         if (_playlist is null || _core is null) return;
@@ -636,11 +782,12 @@ public partial class LessonPlayerWindow : Window
         if (index < 0 || index >= _playlist.Paths.Count) return;
 
         _playlist.Index = index;
+        _reviewReturn = null; // 换份课件 = 离开讲评，回到正常连播
         LoadingMask.Visibility = Visibility.Visible;
         try
         {
             // 整课课件：旧模板的文件按当前模板重编译到播放缓存，库里的文件不动
-            _core.Navigate(new Uri(WholeLessonHtml.PlayablePath(_playlist.Paths[index])).AbsoluteUri);
+            _core.Navigate(new Uri(WholeLessonHtml.PlayablePath(_playlist.Paths[index], this)).AbsoluteUri);
         }
         catch { LoadingMask.Visibility = Visibility.Collapsed; }
     }
@@ -706,11 +853,13 @@ public partial class LessonPlayerWindow : Window
     private string BuildOverlayScript()
     {
         var hasPlaylist = _playlist is not null;
-        var hasPrev = hasPlaylist && _playlist!.Index > 0;
-        var hasNext = hasPlaylist && _playlist!.Index < _playlist.Paths.Count - 1;
+        var inReview = _reviewReturn is not null;
+        var hasPrev = hasPlaylist && _playlist!.Index > 0 && !inReview;
+        var hasNext = hasPlaylist && _playlist!.Index < _playlist.Paths.Count - 1 && !inReview;
         var captionsOn = _captionsOn;
         var immersive = _immersive;
-        var page = hasPlaylist ? $"{_playlist!.Index + 1} / {_playlist.Paths.Count}" : "";
+        var agentOpen = _agentOpen;
+        var page = hasPlaylist && !inReview ? $"{_playlist!.Index + 1} / {_playlist.Paths.Count}" : "";
 
         return $$"""
             (function () {
@@ -764,6 +913,10 @@ public partial class LessonPlayerWindow : Window
                                               max-width: 300px; overflow: hidden; text-overflow: ellipsis;
                                               white-space: nowrap; }
                   #nova-exit { background: rgba(190,32,32,.85) !important; border-color: rgba(255,140,140,.45) !important; }
+                  #nova-min { background: rgba(36,60,96,.85) !important; border-color: rgba(150,185,255,.45) !important; }
+                  #nova-ai { background: rgba(88,72,190,.9) !important; border-color: rgba(190,180,255,.5) !important; }
+                  #nova-ai.on { background: rgba(124,92,255,.98) !important; border-color: #efe9ff !important; }
+                  #nova-back { background: rgba(22,101,52,.92) !important; border-color: rgba(134,239,172,.55) !important; }
                   #nova-page { color: rgba(255,255,255,.6) !important;
                                font: 600 12.5px "Microsoft YaHei UI", system-ui, sans-serif !important; }
                   /* 问导航：多问题目在控制栏上方单列一行（1）（2）（3），点一下跳到该问 */
@@ -797,7 +950,8 @@ public partial class LessonPlayerWindow : Window
                   #nova-fold-bar { display: none; position: fixed; right: 14px; bottom: 10px;
                                    z-index: 2147483647; align-items: center; gap: 6px; }
                   body.nova-dock-folded #nova-fold-bar { display: flex; }
-                  #nova-dock-show, #nova-dock-show-exit {
+                  #nova-dock-show, #nova-dock-show-exit, #nova-dock-show-min,
+                  #nova-dock-show-ai, #nova-dock-show-back {
                                     padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35);
                                     background: rgba(15,18,24,.8); color: #fff; cursor: pointer;
                                     font: 600 12.5px "Microsoft YaHei UI", system-ui, sans-serif;
@@ -805,6 +959,12 @@ public partial class LessonPlayerWindow : Window
                                     -webkit-tap-highlight-color: transparent; }
                   #nova-dock-show-exit { background: rgba(190,32,32,.85) !important;
                                          border-color: rgba(255,140,140,.45) !important; }
+                  #nova-dock-show-ai { background: rgba(88,72,190,.9) !important;
+                                       border-color: rgba(190,180,255,.5) !important; }
+                  #nova-dock-show-ai.on { background: rgba(124,92,255,.98) !important;
+                                          border-color: #efe9ff !important; }
+                  #nova-dock-show-back { background: rgba(22,101,52,.92) !important;
+                                         border-color: rgba(134,239,172,.55) !important; }
                   /* 调整模式：选中任意文字 / 图形后可拖动、缩放、单独调字号 */
                   body.nova-adjusting .nova-dimmer { opacity: 1 !important; }
                   body.nova-adjusting #stage { cursor: default !important; }
@@ -841,7 +1001,8 @@ public partial class LessonPlayerWindow : Window
                   body.nova-touch #nova-adjust-bar { gap: 8px; padding: 4px 16px 8px; }
                   body.nova-touch #nova-adjust-bar .nova-ctl { min-height: 34px !important; min-width: 40px !important;
                                                                font-size: 13.5px !important; }
-                  body.nova-touch #nova-dock-show, body.nova-touch #nova-dock-show-exit {
+                  body.nova-touch #nova-dock-show, body.nova-touch #nova-dock-show-exit,
+                  body.nova-touch #nova-dock-show-min {
                                     padding: 6px 11px; font-size: 13.5px; border-radius: 9px; min-height: 34px; }
                   body.nova-touch #nova-more-panel { right: 18px; bottom: 60px; max-width: 420px; gap: 8px; }
                   body.nova-touch #nova-confirm .box { width: 440px; padding: 24px 26px; }
@@ -1564,6 +1725,26 @@ public partial class LessonPlayerWindow : Window
                 morePanel.classList.toggle('open');
               };
               dockRight.insertBefore(more, exit);
+
+              // 最小化到任务栏：切去别的软件处理事情，课件继续播放；点任务栏「课堂播放」回到全屏
+              if (!{{(_isStacked ? "true" : "false")}}) {
+                // 正在讲评：回来按钮（讲完临时课件回到原课件原页）
+                if ({{(inReview ? "true" : "false")}}) {
+                  const backBtn = mk('nova-back', '返回原课件', dockRight);
+                  backBtn.title = '结束讲评，回到原课件原来的那一页';
+                  backBtn.onclick = () => window.chrome.webview.postMessage('backlesson');
+                  dockRight.insertBefore(backBtn, exit);
+                }
+                // 课堂 AI 助手：在「最小化」左边，点开侧栏拍照批改学生解答
+                const aiBtn = mk('nova-ai', 'AI', dockRight);
+                aiBtn.title = '打开 / 收起 AI 课件助手：拍照批改学生解答，自动生成临时讲评课件';
+                aiBtn.onclick = () => window.chrome.webview.postMessage('ai');
+                dockRight.insertBefore(aiBtn, exit);
+                const minBtn = mk('nova-min', '最小化', dockRight);
+                minBtn.title = '最小化到任务栏（课件继续播放，点任务栏图标回到全屏）';
+                minBtn.onclick = () => window.chrome.webview.postMessage('minimize');
+                dockRight.insertBefore(minBtn, exit);
+              }
               window.addEventListener('pointerdown', function (e) {
                 if (!morePanel.classList.contains('open')) return;
                 if (e.target.closest && e.target.closest('#nova-more-panel, #nova-more')) return;
@@ -1596,6 +1777,42 @@ public partial class LessonPlayerWindow : Window
                 foldExit.title = '退出课堂（会二次确认）';
                 foldExit.onclick = () => { if (window.__novaConfirmExit) window.__novaConfirmExit(); };
                 foldBar.appendChild(foldExit);
+              }
+              if (!{{(_isStacked ? "true" : "false")}} && !document.getElementById('nova-dock-show-min')) {
+                const foldMin = document.createElement('button');
+                foldMin.id = 'nova-dock-show-min';
+                foldMin.textContent = '最小化';
+                foldMin.title = '最小化到任务栏（课件继续播放）';
+                foldMin.onclick = () => window.chrome.webview.postMessage('minimize');
+                foldBar.insertBefore(foldMin, document.getElementById('nova-dock-show-exit'));
+              }
+              if (!{{(_isStacked ? "true" : "false")}}) {
+                // 收起状态下同样放「AI」（在最小化左边）与讲评时的「返回原课件」
+                const foldBefore = document.getElementById('nova-dock-show-min') ||
+                                   document.getElementById('nova-dock-show-exit') || null;
+                let foldAi = document.getElementById('nova-dock-show-ai');
+                if (!foldAi) {
+                  foldAi = document.createElement('button');
+                  foldAi.id = 'nova-dock-show-ai';
+                  foldAi.textContent = 'AI';
+                  foldAi.title = '打开 / 收起 AI 课件助手：拍照批改学生解答';
+                  foldAi.onclick = () => window.chrome.webview.postMessage('ai');
+                }
+                if (foldAi.parentElement !== foldBar) foldBar.insertBefore(foldAi, foldBefore);
+                if ({{(inReview ? "true" : "false")}}) {
+                  let foldBack = document.getElementById('nova-dock-show-back');
+                  if (!foldBack) {
+                    foldBack = document.createElement('button');
+                    foldBack.id = 'nova-dock-show-back';
+                    foldBack.textContent = '返回原课件';
+                    foldBack.title = '结束讲评，回到原课件原来的那一页';
+                    foldBack.onclick = () => window.chrome.webview.postMessage('backlesson');
+                  }
+                  if (foldBack.parentElement !== foldBar) foldBar.insertBefore(foldBack, foldBar.firstChild);
+                } else {
+                  const staleBack = document.getElementById('nova-dock-show-back');
+                  if (staleBack && staleBack.parentElement) staleBack.parentElement.removeChild(staleBack);
+                }
               }
 
               // 底部控制条默认收起（整屏沉浸，只留课件）；老师点「控制」展开后本机记住
@@ -1827,6 +2044,49 @@ public partial class LessonPlayerWindow : Window
               window.addEventListener('pointerdown', novaPoke, { passive: true });
               window.addEventListener('keydown', novaPoke);
               novaPoke();
+
+              // AI 侧栏开关状态（按钮高亮 + 文案）：宿主展开 / 收起侧栏时调用
+              if (!window.__novaSetAiOpen) {
+                window.__novaSetAiOpen = function (open) {
+                  const b = document.getElementById('nova-ai');
+                  if (b) {
+                    b.classList.toggle('on', !!open);
+                    b.textContent = open ? 'AI ✓' : 'AI';
+                    b.title = open ? '收起 AI 课件助手' : '打开 AI 课件助手：拍照批改学生解答，自动生成临时讲评课件';
+                  }
+                  const f = document.getElementById('nova-dock-show-ai');
+                  if (f) {
+                    f.classList.toggle('on', !!open);
+                    f.title = open ? '收起 AI 课件助手' : '打开 AI 课件助手：拍照批改学生解答';
+                  }
+                };
+              }
+              window.__novaSetAiOpen({{(agentOpen ? "true" : "false")}});
+
+              // 当前页号 / 总页数回报：模板翻页用 history.replaceState 改 location.hash，这里定时比对后通知宿主
+              if (!window.__novaPageWatch) {
+                window.__novaPageWatch = true;
+                (function () {
+                  let lastKey = '';
+                  function totalPages() {
+                    try {
+                      return (window.__novaRender && typeof window.__novaRender.count === 'function')
+                        ? (window.__novaRender.count() | 0) : 0;
+                    } catch (e) { return 0; }
+                  }
+                  function report() {
+                    const total = totalPages();
+                    // 没写 hash 的整课课件从第 1 页开始：按 #1 回报
+                    const h = location.hash || (total > 0 ? '#1' : '');
+                    const key = h + '|' + total;
+                    if (key === lastKey) return;
+                    lastKey = key;
+                    try { window.chrome.webview.postMessage('page:' + h + '|' + total); } catch (e) { }
+                  }
+                  setInterval(report, 320);
+                  report();
+                })();
+              }
 
               if (!window.__novaEsc) {
                 window.__novaEsc = true;
@@ -2064,6 +2324,363 @@ public partial class LessonPlayerWindow : Window
                   p.style.display = p.style.display === 'block' ? 'none' : 'block';
                 };
         """;
+    }
+
+    // ==================== 课堂 AI 侧栏（IAgentHost / IAgentReviewHost / IAgentPageContextHost） ====================
+
+    /// <summary>当前正在播放的课件路径（连播换份后按队列里的当前份）。</summary>
+    private string CurrentPlayPath =>
+        _playlist is { Paths.Count: > 0 } && _playlist.Index >= 0 && _playlist.Index < _playlist.Paths.Count
+            ? _playlist.Paths[_playlist.Index]
+            : _htmlPath;
+
+    private WholeLesson? LoadCurrentLesson()
+    {
+        var path = CurrentPlayPath;
+        if (_lessonCache is not null && string.Equals(_lessonCachePath, path, StringComparison.OrdinalIgnoreCase))
+            return _lessonCache;
+        WholeLesson? lesson = null;
+        try { lesson = CoursewareLibraryWindow.LoadLesson(path); } catch { /* 读不出按无课件数据 */ }
+        _lessonCache = lesson;
+        _lessonCachePath = path;
+        return lesson;
+    }
+
+    private AgentPageInfo ComputeCurrentPageInfo()
+    {
+        var page = Math.Max(1, _currentPageNumber);
+        try
+        {
+            var lesson = LoadCurrentLesson();
+            if (lesson is not null) return ClassroomReviewDeck.ReadPage(lesson, page);
+        }
+        catch { /* 当前页读取失败返回页码 */ }
+        return new AgentPageInfo { Page = page };
+    }
+
+    public string Scope => "courseware";
+    public string? CoursewarePath => CurrentPlayPath;
+    public bool SkipCloudModelGate => true;
+
+    public string CoursewareTitle
+    {
+        get
+        {
+            try
+            {
+                var t = LoadCurrentLesson()?.Title ?? "";
+                if (!string.IsNullOrWhiteSpace(t)) return t.Trim();
+            }
+            catch { /* 读不出用文件名 */ }
+            try
+            {
+                var name = Path.GetFileNameWithoutExtension(CurrentPlayPath).Trim();
+                if (name.StartsWith("整课-", StringComparison.Ordinal)) name = name[3..];
+                return name;
+            }
+            catch { return ""; }
+        }
+    }
+
+    public string SelectedPage
+    {
+        get
+        {
+            if (_reviewReturn is { } r)
+                return (string.IsNullOrWhiteSpace(r.Info.Title) ? $"第 {r.Info.Page} 页" : r.Info.Title) + "（讲评中）";
+            try
+            {
+                var info = ComputeCurrentPageInfo();
+                if (!string.IsNullOrWhiteSpace(info.Title)) return info.Title;
+                return "第 " + Math.Max(1, _currentPageNumber) + " 页";
+            }
+            catch { return ""; }
+        }
+    }
+
+    public AgentPageInfo CurrentPageInfo
+    {
+        get
+        {
+            if (_reviewReturn is { } r)
+            {
+                var head = string.IsNullOrWhiteSpace(r.Info.Context) ? "" : r.Info.Context.TrimEnd() + "\n\n";
+                return new AgentPageInfo
+                {
+                    Page = r.Info.Page,
+                    Title = r.Info.Title,
+                    Question = r.Info.Question,
+                    Answer = r.Info.Answer,
+                    Context = head + "（当前正在播放由这批照片生成的临时讲评课件；老师若继续发来解答，仍按上面的原题批改。）",
+                };
+            }
+            return ComputeCurrentPageInfo();
+        }
+    }
+
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            try
+            {
+                var lesson = LoadCurrentLesson();
+                return Task.FromResult(lesson is null ? "" : DeckYaml.Write(lesson));
+            }
+            catch { return Task.FromResult(""); }
+        });
+    }
+
+    public Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = false, Error = "课堂播放中不改课件：请退出播放后在整课课件或课件编辑器里修改；这里只做课堂讲评（classroom.review）" });
+
+    public Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = false, Error = "课堂播放中不生成新课件：请到整课课件窗口制作；这里只做课堂讲评（classroom.review）" });
+
+    public Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = false, Error = "课堂播放中不支持回退课件：请到整课课件或课件编辑器里操作" });
+
+    public Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+        => Task.FromResult(new AgentApplyOutcome { Ok = false, Error = "课堂播放中不切换课件：请先退出播放，再在课件库 / 整课课件里打开" });
+
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => OnUiAsync(() => AgentPanel.ConfirmAsync(tool, action, summary, risk, ct));
+
+    public Task<string> PlayAsync(int page, CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            if (_core is null) return "播放器还在加载，稍后再试";
+            try
+            {
+                if (_reviewReturn is not null)
+                {
+                    var state = _reviewReturn;
+                    _reviewReturn = null;
+                    var playable = WholeLessonHtml.PlayablePath(state.Path, this);
+                    var target = page > 0 ? page : Math.Max(1, state.Info.Page);
+                    var uri = new Uri(playable).AbsoluteUri + "#" + target;
+                    LoadingMask.Visibility = Visibility.Visible;
+                    _currentPageNumber = 0;
+                    _core.Navigate(uri);
+                    await WaitForPageAsync(target, 5000, ct);
+                }
+                else if (page > 0)
+                {
+                    var err = await JumpToPageAsync(page, ct);
+                    if (err.Length > 0) return err;
+                }
+                return "";
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                return "切换页失败：" + ex.GetBaseException().Message;
+            }
+        });
+    }
+
+    // ==================== 翻页控制（IAgentPlaybackHost：配合 sleep 做定时自动翻页） ====================
+
+    public Task<string> PlaybackAsync(string action, int page, CancellationToken ct)
+    {
+        return OnUiAsync(async () =>
+        {
+            if (_core is null) return "播放器还在加载，稍后再试";
+            var act = (action ?? "").Trim().ToLowerInvariant();
+            try
+            {
+                if (act is "next" or "prev")
+                {
+                    var whole = await IsWholeLessonPageAsync();
+                    if (whole && _currentPageTotal > 0)
+                    {
+                        var target = _currentPageNumber + (act == "next" ? 1 : -1);
+                        if (target < 1) return "已经是第一页";
+                        if (target > _currentPageTotal) return "已经是最后一页";
+                        var jumpErr = await JumpToPageAsync(target, ct);
+                        if (jumpErr.Length > 0) return jumpErr;
+                        return PageSummary(act == "next" ? "已翻到下一页" : "已回到上一页");
+                    }
+                    // 非整课课件（如讲题课件）：派发方向键走页面自己的翻页逻辑
+                    StepPage(act == "next" ? 1 : -1);
+                    await Task.Delay(480, ct);
+                    return PageSummary(act == "next" ? "已执行下一页" : "已执行上一页");
+                }
+                if (act is "first" or "last" or "goto")
+                {
+                    if (act == "last" && _currentPageTotal <= 0)
+                        return "无法跳到最后一页：当前页面不是整课课件，没有页数信息";
+                    var target = act == "first" ? 1 : act == "last" ? _currentPageTotal : Math.Max(1, page);
+                    var err = await JumpToPageAsync(target, ct);
+                    if (err.Length > 0) return err;
+                    return PageSummary("已定位到第 " + target + " 页");
+                }
+                return "不支持的翻页动作：" + action + "（可用 next / prev / first / last / goto）";
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                return "翻页失败：" + ex.GetBaseException().Message;
+            }
+        });
+    }
+
+    private async Task<bool> IsWholeLessonPageAsync()
+    {
+        if (_core is null) return false;
+        try
+        {
+            return UnquoteJsString(await _core.ExecuteScriptAsync(
+                "String(!!(window.__novaRender && typeof window.__novaRender.goto === 'function'))")) == "true";
+        }
+        catch { return false; }
+    }
+
+    /// <summary>整课课件（含临时讲评 / 临时演示课件）按 #N 定位：改 hash 后刷新，停在目标页且揭示不提前展开。</summary>
+    private async Task<string> JumpToPageAsync(int target, CancellationToken ct)
+    {
+        if (_core is null) return "播放器还在加载，稍后再试";
+        if (!await IsWholeLessonPageAsync())
+            return "无法按页号跳转：当前页面不是整课课件（可用 next / prev 翻页）";
+        var t = Math.Max(1, target);
+        if (_currentPageTotal > 0 && t > _currentPageTotal)
+            return $"page 超出范围：共 {_currentPageTotal} 页（1–{_currentPageTotal}）";
+        if (t == _currentPageNumber && _currentPageTotal > 0) return "";
+        _currentPageNumber = 0; // 等新页号回报，避免把旧页号当成已到达
+        _ = _core.ExecuteScriptAsync(
+            "try{history.replaceState(null,'','#" + t + "');}catch(e){};location.reload();");
+        await WaitForPageAsync(t, 5000, ct);
+        if (_currentPageNumber != t) _currentPageNumber = t;
+        return "";
+    }
+
+    private async Task WaitForPageAsync(int target, int timeoutMs, CancellationToken ct)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(Math.Max(200, timeoutMs));
+        while (DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(120, ct);
+            if (_currentPageNumber == target) return;
+        }
+    }
+
+    private string PageSummary(string prefix)
+    {
+        var total = _currentPageTotal > 0 ? " / 共 " + _currentPageTotal + " 页" : "";
+        return prefix + $"（第 {Math.Max(1, _currentPageNumber)} 页{total}）";
+    }
+
+    public Task<string> PlayReviewFileAsync(string htmlPath, string title, CancellationToken ct)
+    {
+        return OnUiAsync(() =>
+        {
+            try
+            {
+                if (_core is null) return Task.FromResult("播放器还在加载，稍后再试");
+                if (string.IsNullOrWhiteSpace(htmlPath) || !File.Exists(htmlPath))
+                    return Task.FromResult("找不到讲评课件文件");
+                // 第一次进入讲评：记住原课件与原页（题目 / 答案快照），讲完点「返回原课件」回到这里
+                if (_reviewReturn is null)
+                {
+                    _reviewReturn = new ReviewReturnState
+                    {
+                        Path = CurrentPlayPath,
+                        Info = ComputeCurrentPageInfo(),
+                    };
+                }
+                LoadingMask.Visibility = Visibility.Visible;
+                _currentPageNumber = 1;
+                _currentPageTotal = 0;
+                var playable = WholeLessonHtml.PlayablePath(htmlPath, this);
+                _core.Navigate(new Uri(playable).AbsoluteUri);
+                try { if (_agentOpen && _agentAttached) AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+                return Task.FromResult("");
+            }
+            catch (Exception ex)
+            {
+                LoadingMask.Visibility = Visibility.Collapsed;
+                return Task.FromResult("播放讲评课件失败：" + ex.GetBaseException().Message);
+            }
+        });
+    }
+
+    /// <summary>讲评讲完：回到原课件原来那一页（保留连播队列与当前份）。</summary>
+    private void ReturnFromReview()
+    {
+        var state = _reviewReturn;
+        if (state is null) return;
+        _reviewReturn = null;
+        var page = Math.Max(1, state.Info.Page);
+        LoadingMask.Visibility = Visibility.Visible;
+        _currentPageNumber = 0;
+        _currentPageTotal = 0;
+        try
+        {
+            var playable = WholeLessonHtml.PlayablePath(state.Path, this);
+            _core?.Navigate(new Uri(playable).AbsoluteUri + "#" + page);
+        }
+        catch { LoadingMask.Visibility = Visibility.Collapsed; }
+        try { if (_agentOpen && _agentAttached) AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+    }
+
+    private Task<T> OnUiAsync<T>(Func<Task<T>> fn)
+    {
+        if (Dispatcher.CheckAccess()) return fn();
+        return Dispatcher.InvokeAsync(fn).Task.Unwrap();
+    }
+
+    /// <summary>底部「AI」按钮：展开 / 收起课堂 AI 助手侧栏（首次展开才创建对话区 WebView2）。</summary>
+    private void ToggleAgentPanel()
+    {
+        if (_isStacked) return;
+        _agentOpen = !_agentOpen;
+        ApplyAgentLayout();
+        if (_agentOpen)
+        {
+            if (!_agentAttached)
+            {
+                _agentAttached = true;
+                try { AgentPanel.Attach(this); } catch { /* 面板加载失败不影响播放 */ }
+            }
+            else
+            {
+                try { AgentPanel.RefreshContext(); } catch { /* 面板未就绪 */ }
+            }
+        }
+        try
+        {
+            _ = _core?.ExecuteScriptAsync(
+                "window.__novaSetAiOpen && window.__novaSetAiOpen(" + (_agentOpen ? "true" : "false") + ");");
+        }
+        catch { /* 页面已释放 */ }
+    }
+
+    private void ApplyAgentLayout()
+    {
+        var w = AgentPanelLayout.ClampWidth(_agentWidth, ActualWidth > 0 ? ActualWidth : Width);
+        AgentCol.Width = _agentOpen ? new GridLength(w) : new GridLength(0);
+        AgentSplitCol.Width = _agentOpen ? new GridLength(12) : new GridLength(0);
+        AgentSplitter.Visibility = _agentOpen ? Visibility.Visible : Visibility.Collapsed;
+        AgentHost.Visibility = _agentOpen ? Visibility.Visible : Visibility.Collapsed;
+        AgentPanel.Visibility = _agentOpen ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>面板顶栏「⇔」预设宽度：narrow / normal / wide / half / collapse（一体机触屏不用拖分隔条）。</summary>
+    private void AgentWidth_Requested(string action)
+    {
+        if (_isStacked) return;
+        if (string.Equals(action, "collapse", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_agentOpen) ToggleAgentPanel();
+            return;
+        }
+        var w = AgentPanelLayout.ResolveWidth(action, ActualWidth > 0 ? ActualWidth : Width, DefaultAgentWidth);
+        if (w <= 0) return;
+        _agentWidth = w;
+        if (!_agentOpen) ToggleAgentPanel();
+        else AgentCol.Width = new GridLength(w);
+        try { AgentUiPrefs.SetPanelWidth("player", w); } catch { /* 忽略 */ }
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)

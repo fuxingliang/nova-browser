@@ -284,6 +284,18 @@
       return next;
     } catch(e){ return ""; }
   };
+  // 独立板书页用：切到指定笔色（拍照 / 云图 / 粘贴插入讲评图后默认红笔）。
+  // 老师随后仍可点色板或取色器改回去，这里只负责把「插入图片」这个动作的默认笔色定好。
+  window.__novaBoardUsePen = function(color){
+    try {
+      const v = String(color || "");
+      if (!/^#[0-9a-f]{6}$/i.test(v)) return false;
+      prefs.penC = v.toLowerCase();
+      savePrefs();
+      refreshPenUI();
+      return true;
+    } catch(e){ return false; }
+  };
   // 独立板书页用：亮色 / 暗色切换（复用整课的主题逻辑，笔色跟着换，返回当前模式）
   window.__novaBoardToggleTheme = function(){
     try { toggleTheme(); return prefs.theme; } catch(e){ return ""; }

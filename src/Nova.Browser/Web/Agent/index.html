@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova 课件助手</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <button type="button" class="top-btn" id="historyBtn" title="对话记录" aria-label="对话记录">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+        </svg>
+      </button>
+      <div class="ctx" id="ctxTitle">Nova 课件助手</div>
+      <button type="button" class="top-btn" id="panelWidthBtn" title="调整 AI 助手宽度（预设宽度 / 收起，一体机不用拖动）" aria-label="调整助手宽度">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M2.5 10h15M6 6.5L2.5 10 6 13.5M14 6.5L17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button type="button" class="top-btn" id="newChatBtn" title="新建对话" aria-label="新建对话">＋</button>
+    </header>
+    <div class="width-menu" id="panelWidthMenu" role="menu" hidden>
+      <div class="wm-title">助手宽度</div>
+      <button type="button" class="wm-item" data-w="narrow"><span>窄</span><em>多看课件</em></button>
+      <button type="button" class="wm-item" data-w="normal"><span>标准</span><em>默认</em></button>
+      <button type="button" class="wm-item" data-w="wide"><span>宽</span><em>长内容好读</em></button>
+      <button type="button" class="wm-item" data-w="half"><span>半屏</span><em>占窗口一半</em></button>
+      <div class="wm-sep"></div>
+      <button type="button" class="wm-item collapse" data-w="collapse"><span>收起助手</span><em>腾出整屏</em></button>
+    </div>
+    <div id="sessionDrawer" hidden>
+      <div class="session-head">
+        <span class="title">对话</span>
+        <button type="button" class="session-close" id="sessionCloseBtn" title="关闭" aria-label="关闭">×</button>
+      </div>
+      <div class="session-tools">
+        <button type="button" class="new-session-btn" id="newSessionBtn">＋ 新建对话</button>
+      </div>
+      <div class="session-search">
+        <input type="text" id="sessionSearch" placeholder="搜索对话…" autocomplete="off" />
+      </div>
+      <div class="session-list" id="sessionList"></div>
+      <div class="session-foot">
+        <button type="button" id="clearSessionBtn">清空当前对话</button>
+        <button type="button" id="cleanSessionsBtn">清理空对话</button>
+      </div>
+    </div>
+    <main id="messages" aria-live="polite"></main>
+    <div class="waiting-bar" id="waitingBar" hidden>
+      <span class="waiting-dot"></span>
+      <span class="waiting-text" id="waitingText">任务已暂停，等待您的选择</span>
+      <button type="button" class="waiting-jump" id="waitingJump">前往选择</button>
+    </div>
+    <footer id="composer">
+      <div class="composer-box" id="composerBox">
+        <div class="pending-attachments" id="pendingAttachments" hidden></div>
+        <div class="composer-input-row">
+          <textarea id="input" rows="2" placeholder="说说想怎么改… 例：把第 3 页改成拖拽分类 / 打磨到全绿 / 校验一下 / 回退到上一版（支持粘贴或拖入图片）"></textarea>
+          <div class="top-pop-wrap task-quick-wrap" id="taskQuickWrap">
+            <button type="button" class="top-btn task-quick-btn idle" id="taskQuickBtn" title="任务进度（悬停查看，点击固定）" aria-label="任务进度">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <rect x="3" y="3.5" width="14" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M6 7.2l1.4 1.4L10 6M6 12.4h5.6M11.8 8.6h2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="tq-count" id="taskQuickCount" hidden>0/0</span>
+            </button>
+            <div class="top-pop task-quick-pop" id="taskQuickPop" role="tooltip">
+              <div class="tq-head">
+                <div>
+                  <div class="tq-eyebrow">TASK PROGRESS</div>
+                  <div class="tq-title" id="taskQuickTitle">暂无任务清单</div>
+                </div>
+                <div class="tq-frac" id="taskQuickFrac">—</div>
+              </div>
+              <div class="tq-bar"><i id="taskQuickBar"></i></div>
+              <div class="tq-list" id="taskQuickList"></div>
+              <button type="button" class="tq-jump" id="taskQuickJump" hidden>在对话中查看任务清单</button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-tip" id="composerTip" aria-hidden="true">Enter 发送 · Shift+Enter 换行</div>
+        <div class="composer-bar">
+          <div class="approval-picker" id="approvalPicker">
+            <button type="button" class="approval-btn" id="approvalBtn" title="审批方式">
+              <span class="shield">🛡</span>
+              <span class="label" id="approvalLabel">自动审批</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="approval-menu" id="approvalMenu" hidden></div>
+          </div>
+          <button type="button" class="web-toggle" id="webSearchBtn" title="联网搜索（默认关闭）：开启后助手可用 DeepSeek 搜索网页资料，再由当前模型整理">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M2.8 10h14.4M10 2.8c2.1 2 3.2 4.4 3.2 7.2s-1.1 5.2-3.2 7.2C7.9 15.2 6.8 12.8 6.8 10S7.9 4.8 10 2.8z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            <span class="web-state" id="webSearchState">关</span>
+          </button>
+          <div class="bar-right">
+            <button type="button" class="attach-btn" id="cameraBtn" title="拍照：手机扫码拍照，自动加到输入框" aria-label="拍照">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M7 5.5l.9-1.5h4.2l.9 1.5H16a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5h3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="10" cy="10.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <button type="button" class="attach-btn" id="attachBtn" title="添加图片（也支持 Ctrl+V 粘贴或拖入）" aria-label="添加图片">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="7" cy="8" r="1.4" fill="currentColor"/>
+                <path d="M4 14l4-3.5 3 2.5 2.5-2 2.5 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <input type="file" id="imageInput" accept="image/*" multiple hidden />
+            <div class="ctx-meter" id="ctxMeter">
+              <button type="button" class="ctx-btn" id="ctxBtn" title="上下文使用率">
+                <svg class="ctx-ring" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7.5" class="ctx-ring-bg"></circle>
+                  <circle cx="10" cy="10" r="7.5" class="ctx-ring-fg" id="ctxRingFg"></circle>
+                </svg>
+                <span class="ctx-pct" id="ctxPct">0%</span>
+              </button>
+              <div class="ctx-pop" id="ctxPop" role="tooltip">
+                <div class="ctx-pop-title">上下文使用率</div>
+                <div class="ctx-pop-value" id="ctxPopValue">0% of 32K</div>
+                <div class="ctx-pop-meta" id="ctxPopMeta"></div>
+                <div class="ctx-pop-divider"></div>
+                <button type="button" class="ctx-compress" id="ctxCompress">压缩</button>
+              </div>
+            </div>
+            <div class="model-picker" id="modelPicker">
+              <button type="button" id="modelBtn" class="model-btn" title="选择模型">
+                <span class="label" id="modelLabel">选择模型</span>
+                <span class="caret">▾</span>
+              </button>
+              <div class="model-menu" id="modelMenu" hidden></div>
+            </div>
+            <button id="sendBtn" type="button" class="primary" title="发送" aria-label="发送">↑</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <div class="photo-qr-card" id="photoQrCard" hidden>
+      <button type="button" class="pq-close" id="photoQrClose" title="关闭" aria-label="关闭">×</button>
+      <div class="pq-title">手机扫码 · 拍照到输入框</div>
+      <div class="pq-sub">拍完自动加到输入框；关闭二维码不会断开，可继续拍/打字</div>
+      <div class="pq-qr-wrap"><img id="photoQrImg" alt="拍照二维码" /></div>
+      <div class="pq-hint" id="photoQrHint"></div>
+      <div class="pq-status" id="photoQrStatus">等待拍照…</div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

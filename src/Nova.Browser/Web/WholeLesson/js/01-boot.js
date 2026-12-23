@@ -591,6 +591,36 @@
              (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
     }
     if (t === "geo") return geoHtml(b);
+    // 分栏容器（type=cols）：一页里左右分栏的卡片容器，每栏可放小标题 + 正文 + 图片 + 配色。
+    // 编辑器在每栏右上角加「🖼 加图 / 🎨 换色 / ✕ 删栏」按钮（__novaEdMark 只在编辑页设置）。
+    if (t === "cols"){
+      const rawCols = Array.isArray(b.columns) ? b.columns : [];
+      const shown = [];
+      rawCols.forEach(function(c, i){
+        if (c && (c.title || c.text || c.img)) shown.push({ c: c, i: i });
+      });
+      if (!shown.length) return "";
+      const ed = !!window.__novaEdMark;
+      let h = '<div class="' + tlCls(b.step, "cols cols-n" + Math.min(4, shown.length)) + '"' + tlAttr(b.step) + '>';
+      shown.forEach(function(sh){
+        const c = sh.c, ci = sh.i;
+        const tone = String(c.tone || "").toLowerCase();
+        const toneCls = (tone === "green" || tone === "red" || tone === "amber" || tone === "blue") ? " tone-" + tone : "";
+        h += '<div class="col' + toneCls + '" data-col="' + ci + '">';
+        if (ed) h += '<div class="col-ed">' +
+          '<button type="button" data-col-act="img" data-col="' + ci + '" title="插入 / 更换图片">🖼</button>' +
+          (c.img ? '<button type="button" data-col-act="noimg" data-col="' + ci + '" title="移除图片">🚫</button>' : '') +
+          '<button type="button" data-col-act="tone" data-col="' + ci + '" title="切换栏目配色">🎨</button>' +
+          (shown.length > 1 ? '<button type="button" data-col-act="del" data-col="' + ci + '" title="删除这一栏">✕</button>' : '') +
+          '</div>';
+        if (c.title) h += '<div class="col-t" data-col-f="title">' + rich(c.title) + '</div>';
+        if (c.img) h += '<figure class="col-fig"><img src="' + esc(c.img) + '" alt="' + esc(c.caption || "") + '">' +
+                        (c.caption ? '<figcaption data-col-f="caption">' + esc(c.caption) + '</figcaption>' : '') + '</figure>';
+        if (c.text) h += '<div class="col-b" data-col-f="text">' + rich(c.text) + '</div>';
+        h += '</div>';
+      });
+      return h + '</div>';
+    }
     const style = (b.style || "bullets").toLowerCase();
     // 模型有时把 lead/paragraph 写成 items 数组：取第一条，不要让整块变空
     const one = String(b.text || (b.items && b.items.length ? b.items[0] : "") || "");

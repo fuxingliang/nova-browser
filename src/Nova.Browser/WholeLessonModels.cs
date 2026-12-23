@@ -56,6 +56,30 @@ public sealed class WholeSlide
     public List<WholeBlock> Blocks { get; set; } = [];
 
     /// <summary>
+    /// 自定义上下顺序（编辑器里把任意元素上移 / 下移后记录）：元素键列表，如 "b:0"（第 0 个正文块）、
+    /// "f:0"（第 0 张插图）、"embed"、"r:0"（第 0 张揭示卡）、"x:table"（页级整件元素）。
+    /// 空 = 按默认渲染顺序。
+    /// </summary>
+    public List<string> Layout { get; set; } = [];
+
+    /// <summary>
+    /// 页面布局模式（实验）：空 / flow = 默认流式排版；canvas = 各元素按 canvasPos 的百分比矩形自由定位。
+    /// </summary>
+    public string LayoutMode { get; set; } = "";
+
+    /// <summary>
+    /// 自由画布模式（实验）：页面元素键 → 页面百分比矩形位置。键与 s.layout 同一套：
+    /// "b:0" / "f:0" / "r:0" / "x:items" / "embed" / "widget" / "task"，并排图组为 "b:0+f:0" 等。
+    /// </summary>
+    public Dictionary<string, WholeCanvasBox> CanvasPos { get; set; } = [];
+
+    /// <summary>
+    /// 自由画布元素（编辑器「插入 → 自由图形」）：按页面宽高百分比自由定位的矩形 / 圆角矩形 /
+    /// 椭圆 / 直线 / 箭头 / 文本框；支持拖动、缩放、旋转与对齐吸附，可设显示步号。
+    /// </summary>
+    public List<WholeFreeElement> Free { get; set; } = [];
+
+    /// <summary>
     /// 页型（nova.wholelesson/5）：cover / demo / compare / predict / drag-sort / define /
     /// practice / layered / summary / homework / generic。
     /// </summary>
@@ -604,6 +628,10 @@ public sealed class WholeFigure
     /// <summary>占正文宽度比例（0.15–0.45）。</summary>
     public double Width { get; set; } = 0.3;
     public string Alt { get; set; } = "";
+    /// <summary>显示步号（节拍）：0 / 1 = 进页即显示（默认），>1 = 到该步才出现；编辑器里可改。</summary>
+    public int Step { get; set; }
+    /// <summary>上下移动后的插入位置：-2 = 自动（默认）；-1 = 最前（第一个内容块之前）；N = 第 N 个内容块之后（0 基）。</summary>
+    public int AfterBlock { get; set; } = -2;
 }
 
 /// <summary>
@@ -616,6 +644,8 @@ public sealed class WholeEmbed
     public string Src { get; set; } = "";
     /// <summary>装配时读入的 HTML 正文；空 = 缺文件 / 未装配（校验器会报，播放端显示 alt 兜底）。</summary>
     public string Html { get; set; } = "";
+    /// <summary>这份教具正文是从哪个目录读的：播放时按它读回最新版本，教具改了课件就自动跟着变。</summary>
+    public string BaseDir { get; set; } = "";
     /// <summary>包间图注（显示在下方 / 编辑器工具条上）。</summary>
     public string Caption { get; set; } = "";
     /// <summary>bottom / top / right / left（默认 bottom：题干下整行，给教具最大视窗）。</summary>
@@ -624,6 +654,10 @@ public sealed class WholeEmbed
     public double Height { get; set; }
     /// <summary>读屏 / 加载失败兜底文字。</summary>
     public string Alt { get; set; } = "";
+    /// <summary>显示步号（节拍）：0 / 1 = 进页即显示（默认），>1 = 到该步才出现；编辑器里可改。</summary>
+    public int Step { get; set; }
+    /// <summary>上下移动后的插入位置：-2 = 自动（默认）；-1 = 最前（第一个内容块之前）；N = 第 N 个内容块之后（0 基）。</summary>
+    public int AfterBlock { get; set; } = -2;
 }
 
 /// <summary>页级交互件：只保留「拖拽分类」。bins 是筐，items 的 bin 是正确筐下标（0 起，-1 = 放哪个都算对）。</summary>
@@ -845,6 +879,21 @@ public sealed class LenientWidgetItemListConverter : JsonConverter<List<WholeWid
     }
 }
 
+/// <summary>
+/// 页面元素在页面里的百分比矩形位置（自由画布）：左上角 X/Y，宽 W，高 H，均为 0–100；
+/// Rot 旋转角度（度，-180–180）、Z 层级（越大越靠上）、Locked 锁定后编辑器不可拖动。
+/// </summary>
+public sealed class WholeCanvasBox
+{
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double W { get; set; } = 100;
+    public double H { get; set; } = 100;
+    public double Rot { get; set; }
+    public int Z { get; set; }
+    public bool Locked { get; set; }
+}
+
 public sealed class WholeBlock
 {
     /// <summary>text / box / image / video / audio / problem / geo（几何图）。</summary>
@@ -944,6 +993,63 @@ public sealed class WholeBlock
     public string Font { get; set; } = "";
     /// <summary>整块文字颜色：hot / ok / accent / kw / box / ink（空 = 默认墨色）。</summary>
     public string Color { get; set; } = "";
+    /// <summary>分栏容器的栏（type=cols 时用）：每栏 = 可选小标题 + 正文（多行富文本）+ 配色 + 可选图片。</summary>
+    public List<WholeColumn> Columns { get; set; } = [];
+}
+
+/// <summary>分栏容器里的一栏（type=cols；编辑器「插入 → 分栏容器」）。</summary>
+public sealed class WholeColumn
+{
+    public string Title { get; set; } = "";
+    public string Text { get; set; } = "";
+    /// <summary>栏目配色：空 = 默认卡片；blue / green / red / amber。</summary>
+    public string Tone { get; set; } = "";
+    /// <summary>栏内图片（data URI；空 = 无图）。</summary>
+    public string Img { get; set; } = "";
+    public string Caption { get; set; } = "";
+}
+
+/// <summary>
+/// 自由画布元素（editor「插入 → 自由图形」）：位置 / 大小都是页面内容区的百分比（0–100），
+/// 渲染时叠在页面内容之上，不影响正文流式排版。
+/// </summary>
+public sealed class WholeFreeElement
+{
+    /// <summary>rect / round / ellipse / line / arrow / text。</summary>
+    public string Kind { get; set; } = "rect";
+    public double X { get; set; } = 20;
+    public double Y { get; set; } = 20;
+    public double W { get; set; } = 24;
+    public double H { get; set; } = 12;
+    /// <summary>旋转角度（度，-180–180）。</summary>
+    public double Rot { get; set; }
+    /// <summary>填充色：空 = 无；blue / green / red / amber / ink / white / soft。</summary>
+    public string Fill { get; set; } = "";
+    /// <summary>线条颜色（line / arrow）：blue / green / red / amber / ink / white。</summary>
+    public string Stroke { get; set; } = "";
+    /// <summary>边线 / 线宽（px，0 = 无）。</summary>
+    public double StrokeW { get; set; }
+    /// <summary>文字（图形内居中 / 文本框内容，支持行内富文本）。</summary>
+    public string Text { get; set; } = "";
+    /// <summary>文字颜色：hot / ok / accent / kw / box / ink（空 = 默认）。</summary>
+    public string Color { get; set; } = "";
+    /// <summary>文字大小倍率（1 = 默认）。</summary>
+    public double Scale { get; set; } = 1;
+    /// <summary>显示步号：0 = 常驻；>0 = 到该步才显示。</summary>
+    public int Step { get; set; }
+    /// <summary>图片数据（data URI；kind=image 自由图片用）。</summary>
+    public string Img { get; set; } = "";
+    /// <summary>图片显示方式：cover（铺满裁剪，默认）/ contain（完整显示）。</summary>
+    public string Fit { get; set; } = "cover";
+    /// <summary>图片裁剪区域（原图百分比，默认整张图 0,0,100,100）。</summary>
+    public double CropX { get; set; }
+    public double CropY { get; set; }
+    public double CropW { get; set; } = 100;
+    public double CropH { get; set; } = 100;
+    /// <summary>组合 id（同一非空值的自由元素编为一组，整组选中 / 拖动；空 = 未组合）。</summary>
+    public string Group { get; set; } = "";
+    /// <summary>锁定：编辑器里锁定后不能拖动 / 缩放 / 旋转 / 删除（选中后点解锁恢复）。</summary>
+    public bool Locked { get; set; }
 }
 
 /// <summary>

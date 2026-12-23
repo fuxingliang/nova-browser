@@ -1,6 +1,7 @@
 <Window x:Class="Nova.Browser.RubricWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="评分标准管理"
         Width="900" Height="660" MinWidth="760" MinHeight="520"
@@ -106,6 +107,7 @@
             <Grid>
                 <TextBlock x:Name="HeaderText" Text="评分标准管理" Margin="14,0,0,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <controls:WindowButtons HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,0,46,0"/>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
                         Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                         Background="Transparent" BorderThickness="0"
@@ -175,7 +177,7 @@
                          VerticalScrollBarVisibility="Auto" Style="{StaticResource InputBox}"/>
 
                 <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"
-                           Text="得分点（每行一个，可用多种写法：18(1) 4分 要点 ／ 18题(8分，每小题4分)： + (1) 要点 ／ 1. 4分 要点）。点「导入…」可选 Word 参考答案（.docx）、文本，或直接选一张参考答案截图；也可以点下面那条虚线框后按 Ctrl+V 粘贴截图。配了判分模型时都由大模型直接读出题号 / 满分 / 得分点并自动对账。不确定写法先点「示例」。"/>
+                           Text="得分点（每行一个，可用多种写法：18(1) 4分 要点 ／ 18题(8分，每小题4分)： + (1) 要点 ／ 1. 4分 要点）。点「导入…」可选 Word 参考答案（.docx）、文本，或直接选一张参考答案截图；也可以点下面那条虚线框后按 Ctrl+V 粘贴截图。配了判分模型时都由大模型直接读出题号 / 满分 / 得分点并自动对账。直接粘贴整段参考答案原文的话，点文本框下方的「AI 整理」让大模型拆成得分点。不确定写法先点「示例」。"/>
 
                 <!-- 参考答案截图：拖入 / 点一下再 Ctrl+V；放好后点「识别」才调用大模型（省 token） -->
                 <Border x:Name="ShotZone" Grid.Row="5" Margin="0,4,0,6" Height="132" CornerRadius="8"
@@ -211,8 +213,13 @@
                          BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                          TextChanged="RItemsBox_TextChanged"/>
 
-                <TextBlock Grid.Row="7" x:Name="RPreview" Style="{StaticResource Note}" Margin="2,6,0,0" TextWrapping="Wrap"
-                           Text="尚未识别到得分点。"/>
+                <DockPanel Grid.Row="7" Margin="0,6,0,0">
+                    <Button DockPanel.Dock="Right" x:Name="AiParseButton" Content="AI 整理" Style="{StaticResource ActBtn}"
+                            Padding="12,3" VerticalAlignment="Top" Margin="8,0,0,0" Click="AiParseButton_Click"
+                            ToolTip="把上面文本框里粘贴的参考答案 / 评分标准原文交给大模型，拆成「题号 满分 要点」格式（只点这个按钮时才调用模型）"/>
+                    <TextBlock x:Name="RPreview" Style="{StaticResource Note}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Text="尚未识别到得分点。"/>
+                </DockPanel>
 
                 <DockPanel Grid.Row="8" Margin="0,12,0,0">
                     <Button DockPanel.Dock="Right" Content="关闭" Style="{StaticResource ActBtn}" Click="CloseButton_Click"/>

@@ -976,6 +976,64 @@ public static class TeachingCloud
         return (true, "", ReadStr(data, "shared_id"), ReadBool(data, "deduped"), ReadStr(data, "scope_label"));
     }
 
+    /// <summary>某份课件当前分享给了哪些班级（桌面端回显勾选状态）。</summary>
+    public static async Task<(bool Ok, string Error, List<string> Classes)> ParentShareStatusAsync(
+        string fullPath, CancellationToken ct = default)
+    {
+        var classes = new List<string>();
+        if (!CampusAuth.Shared.IsLoggedIn) return (false, "未登录", classes);
+        var rel = CloudPathOf(fullPath);
+        if (rel.Length == 0) return (false, "这类文件暂不支持分享", classes);
+        var (ok, error, data) = await CampusAuth.Shared.GetJsonAsync(
+            "/nova/files/parent_share?path=" + Uri.EscapeDataString(rel), ct);
+        if (!ok) return (false, ErrorText(error), classes);
+        if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("classes", out var arr)
+            && arr.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var e in arr.EnumerateArray())
+            {
+                var s = e.ValueKind == JsonValueKind.String ? (e.GetString() ?? "") : "";
+                if (s.Length > 0) classes.Add(s);
+            }
+        }
+        return (true, "", classes);
+    }
+
+    /// <summary>
+    /// 把课件分享给指定班级的家长（整体设置：传哪些班就分享给哪些班；空列表 = 全部取消）。
+    /// </summary>
+    public static async Task<(bool Ok, string Error, int Count)> SetParentShareAsync(
+        string fullPath, IEnumerable<(string Id, string Name)> classes, string kind = "",
+        CoursewareTags? tags = null, CancellationToken ct = default)
+    {
+        if (!CampusAuth.Shared.IsLoggedIn) return (false, "未登录", 0);
+        var rel = CloudPathOf(fullPath);
+        if (rel.Length == 0) return (false, "这类文件暂不支持分享", 0);
+        await UploadOneAsync(fullPath, ct);   // 本地刚生成、还没自动上传时也能立刻分享
+        var body = new Dictionary<string, object?>
+        {
+            ["path"] = rel,
+            ["classes"] = classes
+                .Where(c => !string.IsNullOrWhiteSpace(c.Name))
+                .Select(c => new Dictionary<string, string> { ["id"] = c.Id ?? "", ["name"] = c.Name.Trim() })
+                .ToList(),
+        };
+        if (kind.Length > 0) body["kind"] = kind;
+        if (tags is not null)
+        {
+            if (tags.Grade.Length > 0) body["grade"] = tags.Grade;
+            if (tags.Subject.Length > 0) body["subject"] = tags.Subject;
+        }
+        var (ok, error, data) = await CampusAuth.Shared.PostJsonAsync("/nova/files/parent_share/set", body, ct);
+        if (!ok) return (false, ErrorText(error), 0);
+        if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("ok", out var okEl)
+            && okEl.ValueKind == JsonValueKind.False)
+            return (false, ErrorText(ReadStr(data, "error")), 0);
+        var count = data.ValueKind == JsonValueKind.Object
+                    && data.TryGetProperty("count", out var c) && c.TryGetInt32(out var ci) ? ci : 0;
+        return (true, "", count);
+    }
+
     /// <summary>我可见的共享资源。</summary>
     public static async Task<(bool Ok, string Error, List<SharedFile> Items,
         List<string> Grades, List<string> Subjects, List<string> Kinds)>

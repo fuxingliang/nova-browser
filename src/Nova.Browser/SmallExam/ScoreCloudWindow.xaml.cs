@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -31,6 +32,10 @@ public partial class ScoreCloudWindow : Window
     private readonly SmallExamSession _session;
     private readonly string? _scopeClass;   // null = 整场；"" = 未分班；其它 = 只处理这个班
     private List<SmallExamCloud.StudentBinding> _items = [];
+    /// <summary>当前列表显示的视图（搜索 / 筛选 / 排序后的结果）。</summary>
+    private List<SmallExamCloud.StudentBinding> _view = [];
+    private string _sortKey = "class";
+    private bool _sortAsc = true;
     private SmallExamCloud.CloudExam? _cloudExam;
     private bool _busy;
 
@@ -168,7 +173,7 @@ public partial class ScoreCloudWindow : Window
     {
         var papers = _session.Papers
             .Where(p => p.Stage == SmallExamScorePayload.StageGraded
-                        && (p.StudentNo.Length > 0 || p.StudentName.Length > 0)
+                        && SmallExamScorePayload.Identified(p.StudentNo, p.StudentName)
                         && InScope(ClassOf(p).Name))
             .ToList();
         var ok = 0;
@@ -211,17 +216,188 @@ public partial class ScoreCloudWindow : Window
     {
         var (ok, error, items) = await SmallExamCloud.BindingAsync(_session.CloudExamKey);
         _items = ok ? items.Where(x => InScope(x.ClassName)).ToList() : [];
-        StudentList.ItemsSource = _items;
+
+        // 家长查看情况（本次成绩上传后是否看过）：单独接口，失败不影响发码/打印
+        var viewsOk = false;
+        if (ok)
+        {
+            var (vok, verr, views) = await SmallExamCloud.ParentViewsAsync(_session.CloudExamKey);
+            viewsOk = vok;
+            if (vok)
+            {
+                var map = new Dictionary<string, SmallExamCloud.ParentViewStat>();
+                foreach (var v in views) map[v.StudentKey] = v;
+                foreach (var it in _items)
+                {
+                    if (!map.TryGetValue(it.StudentKey, out var v)) continue;
+                    it.Viewed = v.Viewed;
+                    it.LastViewAt = v.LastViewAt;
+                }
+            }
+            else
+            {
+                ViewStatText.Text = "家长查看统计读取失败：" + Hint(verr);
+            }
+        }
+
+        StudentList.ItemsSource = null;   // 强制重画：查看状态是后填到行对象上的
+        ApplyView();
+        if (viewsOk) UpdateViewStat();
         if (!ok) CloudText.Text = "云端：" + Hint(error);
         UpdateButtons();
     }
+
+    // ──────────────────────── 搜索 / 筛选 / 排序 ────────────────────────
+
+    private static int NoNum(string no) => int.TryParse(no, out var n) ? n : int.MaxValue;
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyView();
+
+    private void FilterBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyView();
+
+    private void Header_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not GridViewColumnHeader h) return;
+        var key = (h.Content as string) switch
+        {
+            "学号" => "no",
+            "姓名" => "name",
+            "班级" => "class",
+            "家长绑定情况" => "parents",
+            "家长查看" => "view",
+            "绑定码" => "code",
+            _ => "",
+        };
+        if (key.Length == 0) return;
+        if (_sortKey == key) _sortAsc = !_sortAsc;
+        else { _sortKey = key; _sortAsc = true; }
+        ApplyView();
+    }
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e) => SetSelected(_view, true);
+
+    private void SelectNone_Click(object sender, RoutedEventArgs e) => SetSelected(_view, false);
+
+    private void InvertSelect_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var x in _view) x.Selected = !x.Selected;
+        RefreshRows();
+    }
+
+    private void SetSelected(IEnumerable<SmallExamCloud.StudentBinding> rows, bool value)
+    {
+        foreach (var x in rows) x.Selected = value;
+        RefreshRows();
+    }
+
+    /// <summary>勾选状态是行对象的普通属性，改完要让列表重画一次。</summary>
+    private void RefreshRows()
+    {
+        StudentList.ItemsSource = null;
+        StudentList.ItemsSource = _view;
+    }
+
+    /// <summary>把 _items 按搜索词 / 筛选 / 排序铺到列表上（不改动原始数据）。</summary>
+    private void ApplyView()
+    {
+        if (StudentList is null) return;   // InitializeComponent 期间 FilterBox 会先触发一次
+        IEnumerable<SmallExamCloud.StudentBinding> q = _items;
+        var kw = SearchBox?.Text?.Trim() ?? "";
+        if (kw.Length > 0)
+        {
+            q = q.Where(x => x.Name.Contains(kw, StringComparison.OrdinalIgnoreCase)
+                          || x.No.Contains(kw, StringComparison.OrdinalIgnoreCase)
+                          || x.ClassName.Contains(kw, StringComparison.OrdinalIgnoreCase)
+                          || x.PendingCode.Contains(kw, StringComparison.OrdinalIgnoreCase));
+        }
+        switch (FilterBox?.SelectedIndex ?? 0)
+        {
+            case 1: q = q.Where(x => x.Parents <= 0); break;
+            case 2: q = q.Where(x => x.Parents <= 0 && x.HasPendingCode); break;
+            case 3: q = q.Where(x => x.Parents > 0); break;
+            case 4: q = q.Where(x => x.Parents > 0 && !x.Viewed); break;
+            case 5: q = q.Where(x => x.Parents > 0 && x.Viewed); break;
+        }
+        var list = _sortKey switch
+        {
+            "no" => q.OrderBy(x => NoNum(x.No)).ThenBy(x => x.Name).ToList(),
+            "name" => q.OrderBy(x => x.Name, StringComparer.CurrentCulture).ToList(),
+            "parents" => q.OrderBy(x => x.Parents).ThenBy(x => x.Name).ToList(),
+            "view" => q.OrderBy(x => x.Viewed).ThenBy(x => x.LastViewAt).ToList(),
+            "code" => q.OrderBy(x => x.PendingCode).ToList(),
+            _ => q.OrderBy(x => x.ClassName).ThenBy(x => NoNum(x.No)).ToList(),
+        };
+        if (!_sortAsc) list.Reverse();
+        _view = list;
+        StudentList.ItemsSource = null;
+        StudentList.ItemsSource = _view;
+        if (CountText is not null)
+            CountText.Text = _view.Count == _items.Count
+                ? $"共 {_items.Count} 人"
+                : $"{_view.Count} / {_items.Count} 人";
+        UpdateButtons();
+    }
+
+    /// <summary>列表上方的家长查看汇总。</summary>
+    private void UpdateViewStat()
+    {
+        var bound = _items.Where(x => x.Parents > 0).ToList();
+        var viewed = bound.Count(x => x.Viewed);
+        var unviewed = bound.Count - viewed;
+        var unbound = _items.Count(x => x.Parents <= 0);
+        var rate = bound.Count > 0 ? $" · 未看率 {unviewed * 100.0 / bound.Count:0}%" : "";
+        ViewStatText.Text = $"家长查看（本次上传后）：已看 {viewed} 人 · 未看 {unviewed} 人"
+                            + $" · 还没有家长绑定 {unbound} 人{rate}";
+    }
+
+    /// <summary>把「已绑定但没看成绩」和「还没有家长绑定」的学生复制成文本，方便群发提醒。</summary>
+    private void CopyUnviewed_Click(object sender, RoutedEventArgs e)
+    {
+        var unviewed = SortStudents(_items.Where(x => x.Parents > 0 && !x.Viewed));
+        var unbound = SortStudents(_items.Where(x => x.Parents <= 0));
+        if (unviewed.Count == 0 && unbound.Count == 0)
+        {
+            StatusText.Text = "所有已绑定家长都看过本次成绩了。";
+            return;
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"家长未看成绩 {unviewed.Count} 人（{DateTime.Now:MM-dd HH:mm} 统计）：");
+        foreach (var x in unviewed) sb.AppendLine(StudentLine(x));
+        if (unbound.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"还没有家长绑定 {unbound.Count} 人（需先发绑定码）：");
+            foreach (var x in unbound) sb.AppendLine(StudentLine(x));
+        }
+
+        try
+        {
+            Clipboard.SetText(sb.ToString().TrimEnd());
+            StatusText.Text = $"已复制未看名单（未看 {unviewed.Count} 人、未绑定 {unbound.Count} 人）。";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "复制失败：" + ex.Message;
+        }
+    }
+
+    private static List<SmallExamCloud.StudentBinding> SortStudents(IEnumerable<SmallExamCloud.StudentBinding> src) =>
+        src.OrderBy(x => x.ClassName)
+           .ThenBy(x => int.TryParse(x.No, out var n) ? n : int.MaxValue)
+           .ToList();
+
+    private static string StudentLine(SmallExamCloud.StudentBinding x) =>
+        $"{x.ClassName} {x.No} {x.Name}".Trim();
 
     private void UpdateButtons()
     {
         UploadButton.IsEnabled = !_busy && CampusAuth.Shared.IsLoggedIn;
         var has = _items.Count > 0 && !_busy;
         PrintButton.IsEnabled = has;
-        CodeButton.IsEnabled = has && StudentList.SelectedItem is SmallExamCloud.StudentBinding;
+        var picked = StudentList.SelectedItem is SmallExamCloud.StudentBinding;
+        CodeButton.IsEnabled = has && picked;
+        RegenCodeButton.IsEnabled = has && picked;
     }
 
     private void SetBusy(bool busy, string? text = null)
@@ -343,25 +519,40 @@ public partial class ScoreCloudWindow : Window
         if (StudentList.SelectedItem is SmallExamCloud.StudentBinding it) await IssueCodeAsync(it);
     }
 
+    /// <summary>重新发码：作废这个学生手上未用的旧码，生成全新的码。</summary>
+    private async void RegenCodeButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (StudentList.SelectedItem is SmallExamCloud.StudentBinding it) await IssueCodeAsync(it, forceNew: true);
+    }
+
     private async void StudentList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (StudentList.SelectedItem is SmallExamCloud.StudentBinding it) await IssueCodeAsync(it);
     }
 
-    private async Task IssueCodeAsync(SmallExamCloud.StudentBinding it)
+    private async Task IssueCodeAsync(SmallExamCloud.StudentBinding it, bool forceNew = false)
     {
         if (_busy) return;
-        SetBusy(true, $"正在读取 {it.Display} 的绑定码…");
-        var bc = await SmallExamCloud.NewBindCodeAsync(it.StudentKey, CodeDays);
+        if (forceNew && !ConfirmDialog.Ask(this, "重新生成绑定码？",
+                $"将为「{it.Display}」生成一张新的家长绑定码。\n\n"
+                + "这个学生手上还没用过的旧码会立即作废。",
+                okText: "生成新码", cancelText: "取消",
+                note: "已绑定的家长不受影响。若有家长绑错了孩子，请先点「家长…」移除，再把新码发给对的人。"))
+            return;
+
+        SetBusy(true, forceNew ? $"正在为 {it.Display} 生成新的绑定码…" : $"正在读取 {it.Display} 的绑定码…");
+        var bc = await SmallExamCloud.NewBindCodeAsync(it.StudentKey, CodeDays, forceNew: forceNew);
         SetBusy(false);
         if (!bc.Ok)
         {
             StatusText.Text = "生成失败：" + Hint(bc.Error);
             return;
         }
-        StatusText.Text = bc.Reused
-            ? $"已显示 {it.Display} 手上仍在用的绑定码（{SmallExamCloud.DateText(bc.ExpiresAt)} 前有效，未换码）。"
-            : $"已为 {it.Display} 生成新的绑定码（{SmallExamCloud.DateText(bc.ExpiresAt)} 前有效）。";
+        StatusText.Text = forceNew
+            ? $"已为 {it.Display} 重新生成绑定码（{SmallExamCloud.DateText(bc.ExpiresAt)} 前有效），旧码已作废。"
+            : bc.Reused
+                ? $"已显示 {it.Display} 手上仍在用的绑定码（{SmallExamCloud.DateText(bc.ExpiresAt)} 前有效，未换码）。"
+                : $"已为 {it.Display} 生成新的绑定码（{SmallExamCloud.DateText(bc.ExpiresAt)} 前有效）。";
         new ParentCodeWindow(
             bc.StudentName.Length > 0 ? bc.StudentName : it.Name,
             bc.StudentNo.Length > 0 ? bc.StudentNo : it.No,
@@ -392,7 +583,7 @@ public partial class ScoreCloudWindow : Window
     {
         if (_busy || _items.Count == 0) return;
 
-        var chosen = _items.Where(i => i.Selected).ToList();
+        var chosen = _view.Where(i => i.Selected).ToList();
         if (chosen.Count == 0)
         {
             StatusText.Text = "先在左侧勾选要打印的学生（默认全选）。";
@@ -460,7 +651,7 @@ public partial class ScoreCloudWindow : Window
         }
     }
 
-    private static FixedDocument BuildSlips(List<(SmallExamCloud.StudentBinding Stu, string Code)> slips)
+    internal static FixedDocument BuildSlips(List<(SmallExamCloud.StudentBinding Stu, string Code)> slips)
     {
         var doc = new FixedDocument();
         var rowsPerPage = Math.Max(1, (int)((PageH - PageMargin * 2) / SlipH));
@@ -484,7 +675,7 @@ public partial class ScoreCloudWindow : Window
     }
 
     /// <summary>一条绑定条：左边二维码，右边姓名/班级/短码/说明。印成黑字白底（省墨、好扫）。</summary>
-    private static FrameworkElement BuildSlip(SmallExamCloud.StudentBinding stu, string code)
+    internal static FrameworkElement BuildSlip(SmallExamCloud.StudentBinding stu, string code)
     {
         var url = SmallExamCloud.BuildParentUrl(code);
 

@@ -51,7 +51,7 @@ internal static class LessonPipeline
         Model = o.Model,
     };
 
-    private static int MaxOut => Math.Clamp(AppSettings.LlmMaxOutputTokens, 512, 65536);
+    private static int MaxOut => AppSettings.NormalizeMaxOutputTokens(AppSettings.LlmMaxOutputTokens);
 
     // ══════════════════ 1. 教案 ══════════════════
 
@@ -107,7 +107,7 @@ internal static class LessonPipeline
             - name 不超过 12 字；point 写清定义 / 判定条件 / 关键步骤 / 易错点（40–100 字）。
             - 4–8 条；不要写教学目标，也不要写教学环节。
             """;
-        var (text, error) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System, 4000,
+        var (text, error) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System, MaxOut,
             usage, completeOutput: true);
         if (text is null)
         {
@@ -213,7 +213,7 @@ internal static class LessonPipeline
             prompt += "\n\n【本章教学计划（本课时是其中一节，知识点与难度要和整章衔接，不要重复别课时的内容）】\n" +
                       o.ChapterPlan;
         // 本地有本章教材索引时，教材原文（例题 / 习题）优先于模型记忆
-        var textbook = TextbookIndex.Find(o.Grade, o.Subject, tags.ChapterName);
+        var textbook = TextbookIndex.Find(o.Grade, o.Subject, tags.ChapterName, "", o.Textbook);
         if (textbook is not null)
             prompt += "\n\n【教材原文（" + textbook.Book + " · " + textbook.SectionId + " " +
                       textbook.SectionName + "）】\n" + textbook.Brief +
@@ -249,7 +249,7 @@ internal static class LessonPipeline
             }
         }
         var (text, error) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System,
-            Math.Max(MaxOut, 12000), usage, completeOutput: true);
+            MaxOut, usage, completeOutput: true);
         var plan = TeachingDocWindow.ParsePlanText(text, out error);
         var detailed = false;
         if (plan is null)
@@ -279,7 +279,7 @@ internal static class LessonPipeline
                   "作业也要有「挑战：…」一项。只输出完整 JSON。";
             var (better, _) = await LlmClient.ChatAsync(
                 prompt + repairTail,
-                o.Model, ct, Endpoint(o), System, Math.Max(MaxOut, 12000), usage, completeOutput: true);
+                o.Model, ct, Endpoint(o), System, MaxOut, usage, completeOutput: true);
             if (TeachingDocWindow.ParsePlanText(better, out _) is { } fixedPlan &&
                 !TeachingDocWindow.IsPlanFlat(fixedPlan))
                 plan = fixedPlan;
@@ -304,7 +304,7 @@ internal static class LessonPipeline
                         prompt + "\n\n上一版遗漏了这些知识点：" + string.Join("；", missing) +
                         "。请在保留已有内容的基础上补全（新增环节或并入相近环节），" +
                         "每个知识点都要有明确的定义或要点，并配例题 / 变式 / 辨析；knowledge 字段也要补全。只输出完整 JSON。",
-                        o.Model, ct, Endpoint(o), System, Math.Max(MaxOut, 12000), usage, completeOutput: true);
+                        o.Model, ct, Endpoint(o), System, MaxOut, usage, completeOutput: true);
                     if (TeachingDocWindow.ParsePlanText(repair, out _) is { } repaired)
                         plan = repaired;
                 }
@@ -355,7 +355,7 @@ internal static class LessonPipeline
             "knowledge 4–8 条；analysis 120 字以内；objectives / keyPoints / difficulties / materials / board / homework / reflection 写全。" +
             "只输出完整 JSON。";
         var (text, error) = await LlmClient.ChatAsync(skeletonPrompt, o.Model, ct, Endpoint(o), System,
-            Math.Max(MaxOut, 8000), usage, completeOutput: true);
+            MaxOut, usage, completeOutput: true);
         var plan = TeachingDocWindow.ParsePlanText(text, out error);
         if (plan is null || plan.Process.Count == 0)
         {
@@ -475,7 +475,7 @@ internal static class LessonPipeline
         var prompt = WholeLessonWindow.BuildOutlinePrompt(o.Grade, o.Subject, o.LessonType, o.Duration,
             o.Topic, o.Requirements, o.WithChecks, progressive: true, o.Method, "", []);
         // 本地有本章教材索引时，例题原文 / 习题当硬依据（和手动生成同一条规则）
-        var textbook = TextbookIndex.Find(o.Grade, o.Subject, tags.ChapterName);
+        var textbook = TextbookIndex.Find(o.Grade, o.Subject, tags.ChapterName, "", o.Textbook);
         if (textbook is not null)
         {
             prompt += "\n\n【教材原文（" + textbook.Book + " · " + textbook.SectionId + " " +
@@ -506,7 +506,7 @@ internal static class LessonPipeline
                       "只输出 JSON。";
         }
         var (text, error) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System,
-            Math.Max(MaxOut, 8000), usage, completeOutput: true);
+            MaxOut, usage, completeOutput: true);
         var lesson = text is null ? null : WholeLessonWindow.ParseOutline(text, out error);
         if (lesson is null)
         {
@@ -514,7 +514,7 @@ internal static class LessonPipeline
             var (retry, retryErr) = await LlmClient.ChatAsync(
                 prompt + "\n\n上次输出无法解析或没写完。这次从简：3 个环节、每环节 1-2 页，" +
                          "直接输出完整 JSON，不要展开思考。",
-                o.Model, ct, Endpoint(o), System, Math.Max(MaxOut, 32768), usage,
+                o.Model, ct, Endpoint(o), System, MaxOut, usage,
                 completeOutput: true, enableThinking: true);
             lesson = retry is null ? null : WholeLessonWindow.ParseOutline(retry, out retryErr);
         }
@@ -538,7 +538,7 @@ internal static class LessonPipeline
         step("排每一页的课堂动作（学生做什么）");
         var prompt = WholeLessonWindow.BuildPagePlanPrompt(lesson, o.Method, hasSource: true);
         var (text, error) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System,
-            Math.Max(MaxOut, 6000), usage, completeOutput: true);
+            MaxOut, usage, completeOutput: true);
         var cards = DeckPlan.Parse(text, lesson.Cycles.Count);
         // 概念课的硬性兜底：模型漏排定义页时补 1 页（正文生成时按教案里的定义写）
         if (o.Method is not null && o.Method.MustHave.Any(m => m.Contains("定义")))
@@ -574,7 +574,7 @@ internal static class LessonPipeline
         PipelineOptions o, WholeLesson lesson, Dictionary<int, List<DeckPlan.PagePlan>> cards,
         string planFull, CoursewareTags tags, Action<string> step, Action<LlmUsage>? usage, CancellationToken ct)
     {
-        var textbook = TextbookIndex.Find(o.Grade, o.Subject, tags.ChapterName);
+        var textbook = TextbookIndex.Find(o.Grade, o.Subject, tags.ChapterName, "", o.Textbook);
         var textbookBrief = textbook?.Brief ?? "";
         // 知识点清单：每个环节都要知道本课有哪些点，避免课件只写例题、不写定义
         var knowledge = planFull.Length > 0 ? LessonPlanSource.Section(planFull, "本课知识点") : "";
@@ -607,7 +607,7 @@ internal static class LessonPipeline
             {
                 step($"「{label}」第一次没写出，开着思考再试");
                 var (retry, retryErr) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System,
-                    Math.Max(MaxOut, 32768), usage, completeOutput: true, enableThinking: true);
+                    MaxOut, usage, completeOutput: true, enableThinking: true);
                 slides = retry is null ? null : WholeLessonWindow.ParseCycleSlides(retry, out retryErr);
             }
             slides ??= [];
@@ -718,7 +718,7 @@ internal static class LessonPipeline
                 请只补一句明确的问题（学生要回答 / 求什么），不超过 40 字；不要重复条件，不要给答案。
                 只输出 JSON：{"q":"问题"}
                 """;
-            var (reply, _) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System, 600,
+            var (reply, _) = await LlmClient.ChatAsync(prompt, o.Model, ct, Endpoint(o), System, MaxOut,
                 usage, completeOutput: true);
             var q = ParseQuestion(reply);
             if (q.Length == 0) continue;
@@ -765,13 +765,50 @@ internal static class LessonPipeline
 
     public static string SaveDeck(WholeLesson lesson, CoursewareTags tags, string genInfo)
     {
-        var folder = Path.Combine(AppSettings.GetLessonFolder(), "整课课件");
-        var html = WholeLessonHtml.Build(lesson);
-        // 同名课件已存在且不是同一课就另存新文件：一键备整章重跑时，老师在课件编辑器里
-        // 改过的同名课件不能被静默覆盖（云端按路径登记身份，覆盖后各端一起丢）
+        var rootFolder = Path.Combine(AppSettings.GetLessonFolder(), "整课课件");
+        // 默认落到章节目录（第6章 几何图形）；旧版还躺在「整课课件」根目录的，顺带搬过去再覆盖
+        var folder = CoursewareStore.WholeLessonFolder(tags);
         var baseName = $"整课-{SafeName(lesson.Title)}";
+        var legacy = Path.Combine(rootFolder, baseName + ".html");
+        if (File.Exists(legacy) && SameDeckTitle(legacy, lesson.Title))
+            folder = Path.GetDirectoryName(CoursewareStore.AdoptIntoFolder(legacy, folder)) ?? folder;
+        // 同名课件已存在且是同一课：重跑时保留老师在课件编辑器里的修改（自由图形 / 图片 / 排版 / 文字等），
+        // 与新生成的内容三方合并；同名但不是同一课则另存新文件，不覆盖（云端按路径登记身份）。
         var target = Path.Combine(folder, baseName + ".html");
-        var path = File.Exists(target) && !SameDeckTitle(target, lesson.Title)
+        JsonNode? oldSources = null;
+        JsonNode? mergePending = null;
+        var forceFresh = false;
+        if (File.Exists(target) && SameDeckTitle(target, lesson.Title))
+        {
+            oldSources = LessonMerge.ReadSidecarSources(target);
+            var oldLesson = LessonMerge.LoadFromSidecar(target);
+            if (oldLesson is not null)
+            {
+                var oldYaml = LessonMerge.ReadSidecarYaml(target, out var oldYamlPath);
+                var baseDir = oldYamlPath.Length > 0
+                    ? Path.GetDirectoryName(oldYamlPath) ?? ""
+                    : Path.GetDirectoryName(target) ?? "";
+                var conflicts = LessonMerge.FindConflicts(oldLesson, lesson, oldYaml, baseDir);
+                MergeChoice? choice = null;
+                if (conflicts.Count > 0)
+                {
+                    choice = MergeConflictWindow.AskActive(conflicts);
+                    if (choice is null)
+                    {
+                        // 取消覆盖：原课件保留不动，本次另存为新文件
+                        forceFresh = true;
+                        oldSources = null;
+                    }
+                }
+                if (!forceFresh)
+                {
+                    mergePending = LessonMerge.PendingNode(conflicts, choice);
+                    lesson = LessonMerge.MergeWithExisting(oldLesson, lesson, oldYaml, baseDir, out _, choice);
+                }
+            }
+        }
+        var html = WholeLessonHtml.Build(lesson);
+        var path = forceFresh || (File.Exists(target) && !SameDeckTitle(target, lesson.Title))
             ? CoursewareStore.WriteDocFileFresh(folder, baseName, html)
             : CoursewareStore.WriteDocFile(folder, baseName, html);
 
@@ -798,6 +835,8 @@ internal static class LessonPipeline
                 html = Path.GetFileName(path),
                 gen = genInfo,
                 lesson,
+                sources = oldSources,
+                mergePending,
             };
             LessonPack.SaveManifest(pack);
             TeachingContext.WriteSidecar(path, sidecar, "whole");
@@ -863,7 +902,7 @@ internal static class LessonPipeline
             - 如果输入本身就是单课时，就只返回 1 个课时。
             """;
         var (text, error) = await LlmClient.ChatAsync(prompt + reference, o.Model, ct, Endpoint(o), System,
-            Math.Max(MaxOut, 8000), completeOutput: true);
+            MaxOut, completeOutput: true);
         if (text is null) { step("拆课时失败：" + error); return ("", []); }
         try
         {

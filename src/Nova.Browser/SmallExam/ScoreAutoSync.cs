@@ -36,6 +36,7 @@ public static class ScoreAutoSync
         if (!AppSettings.ScoreAutoUpload) return;
         if (session is null || session.Id.Length == 0) return;
         if (SmallExamScorePayload.CountGraded(session) == 0) return;
+        if (!SmallExamScorePayload.HasIdentified(session)) return;   // 全是“考生N”占位：先让老师确认身份
         if (!CampusAuth.Shared.IsLoggedIn || !CampusAuth.Shared.HasFeature("score_cloud")) return;
 
         _due[session.Id] = DateTime.Now + FirstDelay;
@@ -82,6 +83,7 @@ public static class ScoreAutoSync
         if (!CampusAuth.Shared.IsLoggedIn) return (false, "未登录校园账号");
         if (!CampusAuth.Shared.HasFeature("score_cloud")) return (false, "未开通成绩上云");
         if (SmallExamScorePayload.CountGraded(session) == 0) return (false, "没有已判分的答卷");
+        if (!SmallExamScorePayload.HasIdentified(session)) return (false, "考生身份还没确认（“考生N”不算），请在列表里点「待确认」选对考生");
 
         _inFlight.Add(session.Id);
         try

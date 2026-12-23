@@ -80,6 +80,7 @@ public partial class BrowserTab : UserControl, INotifyPropertyChanged, IDisposab
 
     /// <summary>独立板书页是否已挂上「课堂工具本轮名单」事件（避免重复订阅）。</summary>
     private bool _boardRoundHooked;
+    private BoardPhoneWindow? _boardPhoto;   // 板书页的手机拍照会话（二维码画在页面右下角，不另开窗口）
 
     // 自维护的浏览历史（SDK 未开放 CoreWebView2.History，按 SourceChanged 自己记录）
     private readonly List<(string Url, string Title)> _history = [];
@@ -499,6 +500,44 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             WebView.CoreWebView2.ExecuteScriptAsync(VideoFocusScript);
         }
         catch { }
+    }
+
+    /// <summary>把键盘焦点交给页面（不注入脚本）：供外壳代按快捷键（例如「送 AI」的 Ctrl+V）。</summary>
+    public void FocusPage()
+    {
+        try { WebView.Focus(); } catch { }
+    }
+
+    /// <summary>
+    /// 把页内最像「聊天输入框」的可编辑元素聚焦（取可见、面积最大的 textarea / contenteditable），
+    /// 供外壳代按 Ctrl+V 把截图粘进 DeepSeek / 通义 等 AI 网页的输入框。
+    /// </summary>
+    public async Task<bool> FocusComposerAsync()
+    {
+        const string js = @"(function(){
+  var list = [].slice.call(document.querySelectorAll('textarea,[contenteditable=""true""]'));
+  var best = null, bestArea = 0;
+  for (var i = 0; i < list.length; i++){
+    var el = list[i], r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 16) continue;
+    var cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') continue;
+    var a = r.width * r.height;
+    if (a > bestArea){ bestArea = a; best = el; }
+  }
+  if (!best) return false;
+  try { best.focus(); } catch(e){}
+  try { best.scrollIntoView({ block: 'center' }); } catch(e){}
+  return true;
+})()";
+        try
+        {
+            var core = TryCore();
+            if (core is null) return false;
+            await core.ExecuteScriptAsync(js);
+            return true;
+        }
+        catch { return false; }
     }
 
     public void FindPrevious()
@@ -1018,7 +1057,8 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
             if (msg == "nova-board-photo")
             {
                 // 独立板书：手机扫码拍照 → 直接贴到黑板（只收图，不做识别）
-                if (IsBoardPage(WebView.CoreWebView2.Source)) BoardPhoneWindow.ShowFor(this);
+                // 二维码画在板书页右下角（底部按钮条上方），不弹居中窗口；收起二维码也不停收图
+                if (IsBoardPage(WebView.CoreWebView2.Source)) _ = ShowBoardPhotoOverlayAsync();
                 return;
             }
 
@@ -1335,6 +1375,47 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
 
     public void Navigate(string input) => TryCore()?.Navigate(ResolveUrl(input));
 
+    /// <summary>
+    /// 板书页「拍照」：起一个收图会话（不弹窗口），把二维码画到页面右下角、底部按钮条上方。
+    /// 收起二维码只隐藏卡片，会话继续接收；照片到了顺手更新「已收到 N 张」。
+    /// </summary>
+    private async Task ShowBoardPhotoOverlayAsync()
+    {
+        var win = BoardPhoneWindow.EnsureFor(this);
+        if (!ReferenceEquals(_boardPhoto, win))
+        {
+            if (_boardPhoto is not null) _boardPhoto.PhotoAdded -= OnBoardPhotoAdded;
+            _boardPhoto = win;
+            win.PhotoAdded += OnBoardPhotoAdded;
+        }
+        await win.StartSessionAsync();
+        var core = TryCore();
+        if (core is null) return;
+        try
+        {
+            var png = win.Url.Length > 0 ? QrCodeHelper.CreatePng(win.Url, 6) : null;
+            var uri = png is null ? "" : "data:image/png;base64," + Convert.ToBase64String(png);
+            await core.ExecuteScriptAsync(
+                "window.__novaBoardPhotoOpen && window.__novaBoardPhotoOpen(" +
+                JsonSerializer.Serialize(uri) + "," +
+                JsonSerializer.Serialize(win.Url) + "," +
+                JsonSerializer.Serialize(win.Hint) + ")");
+        }
+        catch { /* 导航间隙执行失败：下次点「拍照」再画 */ }
+    }
+
+    private void OnBoardPhotoAdded(int count)
+    {
+        var core = TryCore();
+        if (core is null) return;
+        try
+        {
+            _ = core.ExecuteScriptAsync(
+                "window.__novaBoardPhotoStatus && window.__novaBoardPhotoStatus(" + count + ")");
+        }
+        catch { /* 页面已切走 */ }
+    }
+
     /// <summary>手机输入：把文字插入网页当前焦点输入框（不触发页面其他行为）。</summary>
     public async Task<bool> InsertTextAtFocusAsync(string text)
     {
@@ -1344,11 +1425,27 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         var payload = System.Text.Json.JsonSerializer.Serialize(text);
         var script = $$"""
             (function () {
+              // 电脑上没点过输入框时，自动挑页面里最大的可见对话输入框（DeepSeek 等的对话框）
+              function pick() {
+                var list = [].slice.call(document.querySelectorAll('textarea,[contenteditable="true"]'));
+                var best = null, bestArea = 0;
+                for (var i = 0; i < list.length; i++) {
+                  var el = list[i], r = el.getBoundingClientRect();
+                  if (r.width < 40 || r.height < 16) continue;
+                  var cs = getComputedStyle(el);
+                  if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') continue;
+                  if (el.disabled || el.readOnly) continue;
+                  var a = r.width * r.height;
+                  if (a > bestArea) { bestArea = a; best = el; }
+                }
+                return best;
+              }
               var el = document.activeElement;
+              var tag = (el && el.tagName ? el.tagName : '').toLowerCase();
+              var editable = !!el && (el.isContentEditable || tag === 'input' || tag === 'textarea')
+                             && !el.disabled && !el.readOnly;
+              if (!editable) el = pick();
               if (!el) return 'no-focus';
-              var tag = (el.tagName || '').toLowerCase();
-              var editable = el.isContentEditable || tag === 'input' || tag === 'textarea';
-              if (!editable || el.disabled || el.readOnly) return 'not-editable';
               el.focus();
               var value = {{payload}};
               var ok = false;
@@ -1652,6 +1749,12 @@ window.__novaFind = {run: novaRun, go: novaGo, clear: novaClear};
         {
             ClassroomToolsWindow.RoundChanged -= OnBoardRoundChanged;
             _boardRoundHooked = false;
+        }
+        if (_boardPhoto is not null)
+        {
+            _boardPhoto.PhotoAdded -= OnBoardPhotoAdded;
+            _boardPhoto.End();
+            _boardPhoto = null;
         }
         WebView.Dispose();
         GC.SuppressFinalize(this);

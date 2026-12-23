@@ -153,6 +153,83 @@ public static class AnswerKeyAi
         }
     }
 
+    // ==================== 自由文本得分点整理（规则解析认不出时交给大模型） ====================
+
+    /// <summary>
+    /// 纯文本得分点整理：老师把参考答案 / 评分标准原文（如「第8题: 【答案】①… 评分标准：每点2分，答对3点计满分)」）
+    /// 直接粘贴到「得分点」文本框时，规则解析认不出这种自由格式；这里交给大模型拆成「题号 / 满分 / 要点」。
+    /// 与截图识别共用同一套校验（缺满分 / 缺要点只提示不阻断）。
+    /// </summary>
+    public static async Task<Result> ParseItemsAsync(string text, string fallbackName, CancellationToken ct)
+    {
+        var (endpoint, model) = ResolveModel();
+        if (model.Length == 0)
+            return new Result(false, null, "", "还没有配置判分模型", []);
+        if (string.IsNullOrWhiteSpace(text))
+            return new Result(false, null, "", "没有可解析的文本", []);
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(45));
+
+        var prompt = BuildItemsTextPrompt(text);
+        try
+        {
+            (var reply, var error) = await LlmClient.ChatAsync(prompt, model, timeout.Token, endpoint, SystemPrompt);
+            var dto = TryParseFix(reply);
+            if (dto?.items is not { Count: > 0 })
+            {
+                (reply, error) = await LlmClient.ChatAsync(
+                    prompt + "\n\n注意：上一次输出不是合法的 JSON 对象。请只输出 JSON 本身，不要任何说明文字。",
+                    model, timeout.Token, endpoint, SystemPrompt);
+                dto = TryParseFix(reply);
+            }
+            if (dto?.items is not { Count: > 0 })
+                return new Result(false, null, "", error.Length > 0 ? error : "模型没有返回有效得分点", []);
+
+            var items = new List<RubricItem>();
+            MergeItems(items, dto.items!);
+            // 要点里带换行会被「题号 满分 要点」的行式解析拆散，统一压成一行
+            foreach (var it in items)
+                it.Points = Regex.Replace(it.Points ?? "", @"\s+", " ").Trim();
+            return BuildResult(items, (dto.name ?? "").Trim(), (dto.requirements ?? "").Trim(),
+                ToNumber(dto.declaredTotal), fallbackName, "", []);
+        }
+        catch (OperationCanceledException)
+        {
+            return new Result(false, null, "", "模型响应超时（45 秒）", []);
+        }
+    }
+
+    private static string BuildItemsTextPrompt(string text)
+    {
+        const int maxChars = 30000;
+        var body = text.Length > maxChars ? text[..maxChars] : text;
+        var sb = new StringBuilder();
+        sb.AppendLine("下面是一段「参考答案 / 评分标准」文本（可能是老师从网页或 Word 里直接粘贴的，排版不规范）。");
+        sb.AppendLine("请把它整理成得分点 JSON，结构必须严格如下：");
+        sb.AppendLine("""
+        {
+          "name": "题号或名称（如 第8题）",
+          "declaredTotal": 0,
+          "requirements": "阅卷要求（没有就留空）",
+          "items": [
+            { "label": "8", "max": 6, "text": "答案要点 / 评分说明" }
+          ]
+        }
+        """);
+        sb.AppendLine("规则（务必遵守）：");
+        sb.AppendLine("1. label 用题号或「题号(小问)」（如 8、18(1)、9）；识别不出题号时写 \"1\"。");
+        sb.AppendLine("2. max 写该得分点满分：若文中写「每点 2 分，答对 3 点计满分」这类规则，要据此算出该题满分（2×3=6）填入 max；实在没有分值信息才写 0。");
+        sb.AppendLine("3. 如果文本只有一道题（如「第8题」），只输出 1 个得分点：label 写题号，把 ①②③④ 等全部答案要点完整写进 text，不要拆成多条；只有文本明确写了小问 (1)(2) 且各有分值时，才按小问拆成多条得分点。");
+        sb.AppendLine("4. text 忠实保留原文要点，不要漏点、不要编造，整理为一行文字。");
+        sb.AppendLine("5. declaredTotal 取文中的总分 / 满分，没有写 0；requirements 只放通用阅卷要求，没有留空。");
+        sb.AppendLine("6. 只输出 JSON 对象本身，不要解释、不要 markdown 代码块。");
+        sb.AppendLine();
+        sb.AppendLine("=== 文本 ===");
+        sb.Append(body);
+        return sb.ToString();
+    }
+
     // ==================== 参考答案截图：识图直接读成得分点 ====================
 
     /// <summary>

@@ -1,6 +1,7 @@
 <Window x:Class="Nova.Browser.HistoryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Nova.Browser.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="历史记录" Width="680" Height="520" MinWidth="560" MinHeight="320"
         WindowStartupLocation="CenterScreen" WindowStyle="None"
@@ -71,6 +72,7 @@
             <Grid>
                 <TextBlock Text="历史记录" Margin="14,0,0,0" VerticalAlignment="Center"
                            Foreground="{DynamicResource Theme.TextSecondary}" FontSize="13"/>
+                <controls:WindowButtons HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,0,46,0"/>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="46"
                         Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
                         Background="Transparent" BorderThickness="0"
@@ -110,8 +112,13 @@
                        Text="暂无浏览历史" HorizontalAlignment="Center" Margin="0,40,0,0"
                        Foreground="{DynamicResource Theme.TextMuted}" FontSize="13"/>
 
-            <!-- 按日期分组的记录列表 -->
-            <ListBox x:Name="HistoryList" MouseDoubleClick="HistoryList_DoubleClick">
+            <!-- 按日期分组的记录列表：分组默认会关闭虚拟化，2000 条一次铺开会卡数秒；
+                 开启分组虚拟化 + 回收，只创建可见的十几条容器，Ctrl+H 秒开 -->
+            <ListBox x:Name="HistoryList" MouseDoubleClick="HistoryList_DoubleClick"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                     ScrollViewer.CanContentScroll="True">
                 <ListBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>

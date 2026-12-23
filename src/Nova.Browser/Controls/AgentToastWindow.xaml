@@ -1,0 +1,58 @@
+<Window x:Class="Nova.Browser.Controls.AgentToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nova 通知" Width="388" Height="124"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        ResizeMode="NoResize" WindowStartupLocation="Manual"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Border x:Name="Card" Margin="10" CornerRadius="12"
+            Background="{DynamicResource Theme.Panel}"
+            BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1"
+            Cursor="Hand" MouseLeftButtonUp="Card_MouseLeftButtonUp">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.45" Color="Black"/>
+        </Border.Effect>
+        <Grid Margin="12,10,8,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="IconBadge" Width="38" Height="38" CornerRadius="10"
+                    VerticalAlignment="Center" Background="#2E5E8F">
+                <TextBlock x:Name="IconGlyph" Text="&#xE930;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                           Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="11,0,6,0" VerticalAlignment="Center">
+                <TextBlock x:Name="TitleText" Text="任务已完成" FontSize="13.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="MessageText" Text="" FontSize="12" Margin="0,3,0,0"
+                           Foreground="{DynamicResource Theme.TextSecondary}"
+                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34"/>
+                <TextBlock x:Name="HintText" Text="点击返回查看" FontSize="11" Margin="0,4,0,0"
+                           Foreground="{DynamicResource Theme.Link}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button x:Name="CloseButton" Grid.Column="2" VerticalAlignment="Top" Width="24" Height="24"
+                    Background="Transparent" BorderThickness="0" Cursor="Hand"
+                    Foreground="{DynamicResource Theme.TextMuted}"
+                    ToolTip="{DynamicResource Str.Close}" Click="Close_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.Hover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+            </Button>
+        </Grid>
+    </Border>
+</Window>

@@ -13,21 +13,56 @@
     }
   }
   // ── 外部教具（包间）：iframe 高度 =「剩余内容区 × height」，0 = 占满；窗口缩放后重算 ──
+  // 按「终态版面」（揭示卡 / 逐条内容全部展开）量可用高度，并预留教具后面同列内容的高度，
+  // 否则揭示卡展开后会把教具挤成细条（flex 压缩 + overflow:hidden）或把整页顶出屏幕。
   function embedFitFrames(){
-    const stage = $("stage"), wrap = $("pagewrap");
-    if (!stage) return;
-    const zoom = Math.max(0.5, Math.min(2, parseFloat(wrap && wrap.style.zoom) || 1));
-    document.querySelectorAll(".embedbox[data-emb-ratio]").forEach(function(box){
-      const frame = box.querySelector("iframe");
-      if (!frame) return;
-      const raw = Number(box.getAttribute("data-emb-ratio")) || 0;
-      const ratio = raw > 0 ? Math.max(0.25, Math.min(1, raw)) : 1;
-      // offsetTop 链是布局像素；乘 zoom 才是屏幕上的位置。剩余可见高度 ÷ zoom = 要写的 CSS 高度
-      let top = 0, n = box;
-      while (n && n !== stage){ top += n.offsetTop || 0; n = n.offsetParent; }
-      const availVisual = Math.max(220, stage.clientHeight - top * zoom - 12);
-      frame.style.height = Math.round(availVisual / zoom * ratio) + "px";
-    });
+    const stage = $("stage"), wrap = $("pagewrap"), body = $("body");
+    if (!stage || !wrap) return;
+    const boxes = Array.prototype.slice.call(document.querySelectorAll(".embedbox[data-emb-ratio]"));
+    if (!boxes.length) return;
+    const zoom = Math.max(0.5, Math.min(2, parseFloat(wrap.style.zoom) || 1));
+    const hadMeasure = wrap.classList.contains("measure-all");
+    const prevFlex = body ? body.style.flex : "";
+    const prevPad = body ? body.style.paddingTop : "";
+    if (!hadMeasure) wrap.classList.add("measure-all");
+    if (body){ body.style.flex = "0 0 auto"; body.style.paddingTop = "0px"; }
+    try {
+      boxes.forEach(function(box){
+        const frame = box.querySelector("iframe");
+        if (!frame) return;
+        const raw = Number(box.getAttribute("data-emb-ratio")) || 0;
+        const ratio = raw > 0 ? Math.max(0.25, Math.min(1, raw)) : 1;
+        // offsetTop 链是布局像素；乘 zoom 才是屏幕上的位置。剩余可见高度 ÷ zoom = 要写的 CSS 高度
+        let top = 0, n = box;
+        while (n && n !== stage){ top += n.offsetTop || 0; n = n.offsetParent; }
+        // 同列后面还有内容（揭示卡等）时预留它们的高度，教具只吃「真正剩下」的空间
+        let tailVisual = 0;
+        const parent = box.parentElement;
+        if (parent){
+          const pcs = getComputedStyle(parent);
+          if (String(pcs.flexDirection || "").indexOf("column") === 0){
+            const gapVisual = (parseFloat(pcs.rowGap) || 0) * zoom;
+            let seen = 0;
+            for (let sib = box.nextElementSibling; sib; sib = sib.nextElementSibling){
+              if (!sib || sib.nodeType !== 1 || !sib.getBoundingClientRect) continue;
+              if (getComputedStyle(sib).display === "none") continue;
+              const h = sib.getBoundingClientRect().height;
+              if (h > 0.5){ tailVisual += h + (seen ? gapVisual : 0); seen++; }
+            }
+          }
+        }
+        const availVisual = Math.max(0, stage.clientHeight - top * zoom - tailVisual - 12);
+        // 首选「剩余空间 × height」，最低 220；若整页内容本身已很满（220 会顶出舞台），
+        // 则退让到实际放得下的高度（最低 140），避免为了教具把整页撑出屏幕 / 出现拆页角标。
+        const preferCss = Math.max(220, Math.round(availVisual / zoom * ratio));
+        const maxFitCss = Math.max(140, Math.round(availVisual / zoom) - 46); // 46 ≈ 图注 + 边框 + 间距
+        const cssH = Math.max(140, Math.min(preferCss, maxFitCss));
+        frame.style.height = cssH + "px";
+      });
+    } finally {
+      if (body){ body.style.flex = prevFlex; body.style.paddingTop = prevPad; }
+      if (!hadMeasure) wrap.classList.remove("measure-all");
+    }
   }
   window.__novaEmbedFitAll = embedFitFrames;
   // ── 包间主题：把播放器当前明暗与调色板推给 sandbox 里的教具 ──
@@ -85,6 +120,243 @@
       window.dispatchEvent(new KeyboardEvent("keydown", { key: String(d.key || ""), bubbles: true }));
     } catch(_) {}
   });
+  // ── 页面上下顺序（任意元素都可上下调换）：把 #body 的直接子元素收成可排序组，按 s.layout 用 flex order 重排 ──
+  // 键约定：b:0 正文块 / f:0 插图 / embed 外部教具 / r:0 揭示卡 / x:<kind> 页级整件元素 / widget 交互件
+  function flowKeyOfNode(node){
+    if (!node || node.nodeType !== 1 || !node.classList) return "";
+    if (node.classList.contains("task") || node.classList.contains("hint2")) return "";
+    if (node.classList.contains("revbox")){
+      const ri = node.querySelector(".rev-item[data-ridx]");
+      return ri ? ("r:" + ri.getAttribute("data-ridx")) : "";
+    }
+    if (node.classList.contains("embedbox")) return "embed";
+    if (node.classList.contains("fig") && node.hasAttribute("data-fig")) return "f:" + node.getAttribute("data-fig");
+    if (node.hasAttribute("data-bidx") && !node.classList.contains("q-grid")) return "b:" + node.getAttribute("data-bidx");
+    if (node.classList.contains("widget")) return "widget";
+    const edx = node.getAttribute("data-edx");
+    if (edx) return edx === "embed" ? "embed" : ("x:" + edx);
+    return "";
+  }
+  function collectFlowEntries(root){
+    const out = [];
+    const kids = Array.prototype.slice.call(root.children || []);
+    for (let i = 0; i < kids.length; i++){
+      const el = kids[i];
+      if (!el || !el.classList) continue;
+      if (el.classList.contains("task") || el.classList.contains("hint2")) continue;
+      if (el.classList.contains("dst-note") || el.classList.contains("dst-replay")){
+        const lastD = out.length ? out[out.length - 1] : null;
+        if (lastD && lastD.key === "x:distribute"){ lastD.nodes.push(el); }
+        continue;
+      }
+      if (el.classList.contains("q-grid")){
+        const keys = [];
+        Array.prototype.forEach.call(el.querySelectorAll("[data-bidx], figure.fig[data-fig], .embedbox"), function(c){
+          const k = flowKeyOfNode(c);
+          if (k && keys.indexOf(k) < 0) keys.push(k);
+        });
+        if (keys.length) out.push({ key: keys[0], keys: keys, nodes: [el], el: el });
+        continue;
+      }
+      const k0 = flowKeyOfNode(el);
+      if (!k0) continue;
+      out.push({ key: k0, keys: [k0], nodes: [el], el: el });
+    }
+    return out;
+  }
+  function applyFlowOrder(bodyEl, s){
+    const entries = collectFlowEntries(bodyEl);
+    if (!entries.length){ window.__novaFlow = { order: [], groups: [], items: [] }; return; }
+    const layout = Array.isArray(s.layout) ? s.layout : [];
+    let ordered;
+    if (!layout.length){
+      ordered = entries.map(function(e, idx){ return { e: e, idx: idx }; });
+    } else {
+      const rank = {};
+      layout.forEach(function(k, idx){ if (k && rank[k] == null) rank[k] = idx; });
+      ordered = entries.map(function(e, idx){
+        let r = Infinity;
+        e.keys.forEach(function(k){ if (rank[k] != null) r = Math.min(r, rank[k]); });
+        return { e: e, r: isFinite(r) ? r : (100000 + idx), idx: idx };
+      }).sort(function(a, b){ return (a.r - b.r) || (a.idx - b.idx); });
+      ordered.forEach(function(o, n){
+        o.e.nodes.forEach(function(nd){ nd.style.order = String(10 + n); });
+      });
+    }
+    const flat = [], groups = [], items = [];
+    ordered.forEach(function(o){
+      groups.push(o.e.keys.slice());
+      o.e.keys.forEach(function(k){ flat.push(k); });
+      items.push({ keys: o.e.keys.slice(), el: o.e.el });
+    });
+    window.__novaFlow = { order: flat, groups: groups, items: items };
+  }
+  // ── 自由画布实验：按 s.canvasPos 把任意页面元素（正文块 / 图 / 揭示 / 整件元素 / 任务条…）
+  //    整体绝对定位到页面百分比矩形；并排图组（q-grid）作为一个整体定位，内部布局保持不变 ──
+  function canvasLeafKey(node){
+    if (!node || node.nodeType !== 1 || !node.classList) return "";
+    // 封面自由排版：封面各行独立定位（key = cv:<data-cf>），分割线为 cv:rule
+    if (node.closest && node.closest(".cover")){
+      if (node.classList.contains("cover-rule")) return "cv:rule";
+      if (node.hasAttribute && node.hasAttribute("data-cf")) return "cv:" + node.getAttribute("data-cf");
+    }
+    if (node.classList.contains("revbox")){
+      const ri = node.querySelector(".rev-item[data-ridx]");
+      return ri ? ("r:" + ri.getAttribute("data-ridx")) : "";
+    }
+    if (node.classList.contains("embedbox")) return "embed";
+    if (node.classList.contains("fig") && node.hasAttribute("data-fig")) return "f:" + node.getAttribute("data-fig");
+    if (node.hasAttribute("data-bidx") && !node.classList.contains("q-grid")) return "b:" + node.getAttribute("data-bidx");
+    if (node.classList.contains("widget")) return "widget";
+    const edx = node.getAttribute("data-edx");
+    if (edx) return edx === "embed" ? "embed" : ("x:" + edx);
+    return "";
+  }
+  function canvasKeyOfEl(el){
+    if (!el || !el.classList) return "";
+    // 旧式封面（is-cover）：页标题 / 教材定位 / 目标卡也可自由定位（key = cv:title / cv:meta / cv:goals）
+    if (el.id === "title") return "cv:title";
+    if (el.classList.contains("covermeta")) return "cv:meta";
+    if (el.classList.contains("covergoals")) return "cv:goals";
+    if (el.classList.contains("task")) return "task";
+    if (el.classList.contains("hint2")) return "hint2";
+    if (el.classList.contains("q-grid")){
+      const keys = [];
+      Array.prototype.forEach.call(el.querySelectorAll("[data-bidx], figure.fig[data-fig], .embedbox"), function(c){
+        const k = canvasLeafKey(c);
+        if (k && keys.indexOf(k) < 0) keys.push(k);
+      });
+      return keys.length ? keys.join("+") : "";
+    }
+    const k0 = canvasLeafKey(el);
+    if (k0) return k0;
+    if (el.classList.contains("dst-note")) return "dst-note";
+    if (el.classList.contains("dst-replay")) return "dst-replay";
+    return "";
+  }
+  function applyCanvasStyleToEl(el, s){
+    if (!el || !el.classList || !s) return false;
+    if (String(s.layoutMode || "").toLowerCase() !== "canvas") return false;
+    const map = s.canvasPos;
+    if (!map || typeof map !== "object") return false;
+    const key = canvasKeyOfEl(el);
+    const p = key ? map[key] : null;
+    if (!p) return false;
+    const x = Math.max(0, Math.min(100, Number(p.x) || 0));
+    const y = Math.max(0, Math.min(100, Number(p.y) || 0));
+    const w = Math.max(2, Math.min(100, Number(p.w) || 10));
+    const h = Math.max(2, Math.min(100, Number(p.h) || 10));
+    el.style.position = "absolute";
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+    el.style.width = w + "%";
+    el.style.height = h + "%";
+    el.style.margin = "0";
+    el.style.boxSizing = "border-box";
+    const rot = Number(p.rot) || 0;
+    el.style.transform = Math.abs(rot) > 0.01 ? ("rotate(" + rot + "deg)") : "";
+    if (Number(p.z)) el.style.zIndex = String(Number(p.z) | 0);
+    if (p.locked) el.classList.add("canvas-locked");
+    el.setAttribute("data-ckey", key);
+    return true;
+  }
+  function applyCanvasPositions(bodyEl, s){
+    if (!bodyEl || !s || String(s.layoutMode || "").toLowerCase() !== "canvas") return false;
+    const map = s.canvasPos;
+    if (!map || typeof map !== "object") return false;
+    let any = false;
+    Array.prototype.forEach.call(bodyEl.children, function(el){
+      if (!el || !el.classList) return;
+      if (el.classList.contains("freelayer")) return;
+      if (applyCanvasStyleToEl(el, s)) any = true;
+    });
+    // 封面自由排版：按 cv:<字段> 把封面各行独立绝对定位（.cover-top 改为 static 后百分比相对整页）
+    const cover = bodyEl.querySelector(".cover[data-cover]");
+    if (cover){
+      cover.classList.add("cover-canvas");
+      Array.prototype.forEach.call(cover.querySelectorAll("[data-cf], .cover-rule"), function(el){
+        if (applyCanvasStyleToEl(el, s)) any = true;
+      });
+    }
+    // 旧式封面（is-cover）：标题在 #body 之外，单独按 cv:title 定位；教材定位 / 目标卡由上面的 children 循环处理
+    const titleEl = document.getElementById("title");
+    if (titleEl && applyCanvasStyleToEl(titleEl, s)) any = true;
+    bodyEl.classList.toggle("body-canvas", any);
+    return any;
+  }
+  // ── 自由画布元素：按页面百分比绝对定位，叠在正文流之上（不参与正文排版） ──
+  function renderFree(s){
+    const bodyEl = $("body");
+    if (!bodyEl) return;
+    const old = bodyEl.querySelector(".freelayer");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const list = (s && s.free) || [];
+    if (!list.length) return;
+    const layer = document.createElement("div");
+    layer.className = "freelayer";
+    list.forEach(function(f, fi){
+      if (!f) return;
+      const kind = String(f.kind || "rect").toLowerCase();
+      const isLine = kind === "line" || kind === "arrow";
+      const isImage = kind === "image";
+      const el = document.createElement("div");
+      let cls = "free-item free-" + kind;
+      if (f.fill) cls += " free-fill-" + String(f.fill).toLowerCase();
+      if (isLine) cls += " free-stroke-" + String(f.stroke || "blue").toLowerCase();
+      if (isImage) cls += " free-fit-" + (String(f.fit || "cover").toLowerCase() === "contain" ? "contain" : "cover");
+      if (f.color) cls += " free-color-" + String(f.color).toLowerCase();
+      if (f.group) cls += " free-grouped";
+      if (f.locked) cls += " free-locked";
+      el.className = cls;
+      el.setAttribute("data-free", String(fi));
+      el.setAttribute("data-free-kind", kind);
+      const w = Math.max(1, Number(f.w) || 10), h = Math.max(1, Number(f.h) || 10);
+      const x = Math.max(0, Math.min(100 - w, Number(f.x) || 0));
+      const y = Math.max(0, Math.min(100 - h, Number(f.y) || 0));
+      el.style.left = x + "%";
+      el.style.top = y + "%";
+      el.style.width = w + "%";
+      el.style.height = h + "%";
+      const rot = Number(f.rot) || 0;
+      if (Math.abs(rot) > 0.01) el.style.transform = "rotate(" + rot + "deg)";
+      const scale = Number(f.scale) || 1;
+      if (Math.abs(scale - 1) > 0.005) el.style.setProperty("--fscale", String(scale));
+      const sw = Math.max(0, Math.min(8, Number(f.strokeW) || 0));
+      if (isLine) el.style.setProperty("--free-sw", (sw > 0 ? sw : 3) + "px");
+      else if (sw > 0) el.style.borderWidth = sw + "px";
+      const st = f.step | 0;
+      if (tlMode && st > 0){
+        el.classList.add("rv");
+        el.setAttribute("data-bstep", String(st));
+      }
+      if (isLine){
+        el.innerHTML = '<div class="free-shape"></div>';
+      } else if (isImage){
+        if (f.img){
+          const cw = Math.min(100, Math.max(2, Number(f.cropW) || 100));
+          const ch = Math.min(100, Math.max(2, Number(f.cropH) || 100));
+          const cx = Math.min(100 - cw, Math.max(0, Number(f.cropX) || 0));
+          const cy = Math.min(100 - ch, Math.max(0, Number(f.cropY) || 0));
+          const cropped = cx > 0.01 || cy > 0.01 || cw < 99.99 || ch < 99.99;
+          if (cropped){
+            el.classList.remove("free-fit-cover", "free-fit-contain");
+            el.classList.add("free-cropped");
+            el.innerHTML = '<img src="' + esc(f.img) + '" alt="" style="position:absolute;max-width:none;object-fit:fill;' +
+              'left:' + (-(cx / cw) * 100) + '%;top:' + (-(cy / ch) * 100) + '%;' +
+              'width:' + (10000 / cw) + '%;height:' + (10000 / ch) + '%">';
+          } else {
+            el.innerHTML = '<img src="' + esc(f.img) + '" alt="">';
+          }
+        } else {
+          el.innerHTML = '<div class="free-img-ph">双击选择图片</div>';
+        }
+      } else if (f.text){
+        el.innerHTML = '<div class="free-txt" data-free-f="text">' + rich(f.text) + '</div>';
+      }
+      layer.appendChild(el);
+    });
+    bodyEl.appendChild(layer);
+  }
   // ── 渲染 ──
   function render(keepReveal){
     const item = flat[i];
@@ -95,7 +367,11 @@
       '<span>' + esc([D.grade, D.chapter, (D.duration || 45) + " 分钟"].filter(Boolean).join(" · ")) + '</span>';
     $("kick").innerHTML = '<span class="no">' + (item.ci + 1) + '</span>' + esc(c.label) +
       '<span class="min">· ' + (c.minutes || 0) + ' 分钟</span>';
-    $("title").textContent = s.title || "";
+    const titleNode = $("title");
+    titleNode.removeAttribute("style");
+    titleNode.removeAttribute("data-ckey");
+    titleNode.classList.remove("canvas-locked");
+    titleNode.textContent = s.title || "";
     // ── 页级闸门（deck v3）：先定本页答案能不能出，再渲染内容块 ──
     v3Now = isV3(s);
     // 步骤时间线页：全部元素一次渲染、带 data-bstep，由单一游标 applyStep 控制显示，
@@ -120,10 +396,11 @@
     gateOpen = tlMode ? true : (!v3Now || gateN === 0 || gateAt >= gateN);
     // 参考层：讲解 / 归纳 / 提醒默认收起，主区只留题；老师按「参考」才展开
     const rawBlocks = s.blocks || [];
+    const isCover = (s.type || "").toLowerCase() === "cover";
     // 块级字号 / 字体 / 颜色（编辑器里改的）：zoom 会跟着重新排版，不会像 transform 那样和旁边文字重叠
     // 颜色只认语义色（与 C# NormColor 同一套），走主题变量，亮暗自动跟随
     const COLOR_VAR = { hot:"--hot", ok:"--ok", accent:"--accent", kw:"--kw", box:"--box-ink", ink:"--ink" };
-    const blkStyle = function(b){
+    const blkCss = function(b){
       const css = [];
       const z = Number(b && b.scale);
       if (z && Math.abs(z - 1) > 0.005) css.push("zoom:" + z);
@@ -135,6 +412,10 @@
         // 揭示卡正文自带 color:var(--ok-ink)：在卡片/块上换掉这个变量，卡内文字才跟着变
         css.push("--ok-ink:var(" + COLOR_VAR[col] + ")");
       }
+      return css;
+    };
+    const blkStyle = function(b){
+      const css = blkCss(b);
       return css.length ? ' style="' + css.join(";") + '"' : "";
     };
     // 揭示卡的块级字号 / 字体：和正文块同一套机制（编辑器里 A−A＋ / 字体下拉改的）
@@ -198,16 +479,18 @@
     const blkHtml = function(b){
       let h = blockHtml(b);
       if (!h) return "";
-      const st = blkStyle(b);
-      if (st) h = h.replace(/^<([a-zA-Z][\w-]*)/, '<$1' + st);
+      const idxB = rawBlocks.indexOf(b);
+      const css = blkCss(b);
+      if (css.length) h = h.replace(/^<([a-zA-Z][\w-]*)/, '<$1 style="' + css.join(";") + '"');
+      // data-bidx：块的数据下标（插图 / 外部教具上下移动时按它定位插在某块之后；不影响排版）
+      if (idxB >= 0) h = h.replace(/^<([a-zA-Z][\w-]*)/, '<$1 data-bidx="' + idxB + '"');
       // 编辑器（DeckEditorHtml）在页面里打开时，用注释标出每个块的数据下标；
       // 注释不参与排版，播放时这段走不到（__novaEdMark 只在编辑页设置）
-      return window.__novaEdMark ? '<!--b:' + rawBlocks.indexOf(b) + '-->' + h : h;
+      return window.__novaEdMark ? '<!--b:' + idxB + '-->' + h : h;
     };
     const bodyEl = $("body");
     bodyEl.className = "";
     // 封面单独排：大标题居中 + 教材定位 + 目标卡（不留 2/3 空白）
-    const isCover = (s.type || "").toLowerCase() === "cover";
     // 新式封面（灵犀《封面规范》）：meta 里写了 period / lesson_name / lesson_no / brand 就整屏独立排版；
     // 老课件没这些字段，继续走上面那套 is-cover（标题 + 目标卡），不影响已生成的课件
     const coverMode = isCover && !!(D.period || D.lessonName || D.lessonNo || D.brand);
@@ -247,6 +530,41 @@
           goals.map(function(r){ return '<div class="cg">' + rich(mathWords(r.content)) + '</div>'; }).join("") +
           '</div>');
     }
+    // 插图 / 外部教具的手动上下位置（afterBlock）：放在第 N 个内容块之后；-1 = 最前；-2 = 按原布局自动
+    const stagedAnchor = {};
+    const placeStaged = function(el, slot){
+      if (slot < 0){
+        const prevTop = stagedAnchor[-1];
+        if (prevTop && prevTop.parentNode === bodyEl) bodyEl.insertBefore(el, prevTop.nextSibling);
+        else {
+          const fr = bodyEl.querySelector("[data-bidx]");
+          if (fr){
+            let t = fr;
+            while (t.parentNode && t.parentNode !== bodyEl &&
+                   !(t.parentNode.classList && (t.parentNode.classList.contains("pgL") || t.parentNode.classList.contains("pgR"))))
+              t = t.parentNode;
+            (t.parentNode || bodyEl).insertBefore(el, t);
+          } else bodyEl.insertBefore(el, bodyEl.firstChild);
+        }
+        stagedAnchor[-1] = el;
+        return;
+      }
+      const roots = bodyEl.querySelectorAll("[data-bidx]");
+      let anchor = null;
+      for (let k = 0; k < roots.length; k++){
+        if ((+roots[k].getAttribute("data-bidx")) === slot){ anchor = roots[k]; break; }
+      }
+      if (!anchor){ bodyEl.appendChild(el); return; }
+      let top = anchor;
+      while (top.parentNode && top.parentNode !== bodyEl &&
+             !(top.parentNode.classList && (top.parentNode.classList.contains("pgL") || top.parentNode.classList.contains("pgR"))))
+        top = top.parentNode;
+      const parent = top.parentNode || bodyEl;
+      const prev = stagedAnchor[slot];
+      const after = (prev && prev.parentNode === parent) ? prev : top;
+      parent.insertBefore(el, after.nextSibling);
+      stagedAnchor[slot] = el;
+    };
     // 教材插图：与题干并排（right/left）或上下（top/bottom）；缺图（data 为空）不渲染，由校验器报
     const figs = (s.figures || []);
     if (figs.length){
@@ -261,9 +579,19 @@
         const fig = document.createElement("figure");
         fig.className = "fig";
         fig.setAttribute("data-fig", fi);
+        // 插图步号：>0 且走时间线时按步出现（编辑 / 播放共用同一套 .rv + data-bstep）
+        const fstep = f.step | 0;
+        if (tlMode && fstep > 0){
+          fig.classList.add("rv");
+          fig.setAttribute("data-bstep", String(fstep));
+        }
         fig.innerHTML = '<img src="' + f.data + '" alt="' + esc(f.alt || f.caption || "") + '">' +
                         (f.caption ? '<figcaption>' + esc(f.caption) + '</figcaption>' : '');
-        if (prob && (lay === "right" || lay === "left")){
+        const fAfter = (typeof f.afterBlock === "number") ? (f.afterBlock | 0) : -2;
+        if (fAfter >= -1){
+          if (w < 100) fig.style.cssText = "width:" + w + "%;margin:0 auto";
+          placeStaged(fig, fAfter);
+        } else if (prob && (lay === "right" || lay === "left")){
           // 同一页的左右图放进同一个两栏栅格：题干在左/右，图贴边
           let grid = prob.parentElement;
           if (!grid || !grid.classList || !grid.classList.contains("q-grid")){
@@ -272,7 +600,7 @@
             prob.parentNode.insertBefore(grid, prob);
             grid.appendChild(prob);
           }
-          grid.style.gridTemplateColumns = lay === "left" ? (w + "% 1fr") : ("1fr " + w + "%");
+          grid.style.setProperty("--qcols", lay === "left" ? (w + "% 1fr") : ("1fr " + w + "%"));
           if (lay === "left") grid.insertBefore(fig, prob); else grid.appendChild(fig);
         } else if (prob && lay === "top"){
           if (w < 100) fig.style.cssText = "width:" + w + "%;margin:0 auto";
@@ -295,6 +623,14 @@
       box.className = "embedbox";
       box.setAttribute("data-edx", "embed");
       box.setAttribute("data-emb-ratio", String(emb.height || 0));
+      const estep = emb.step | 0;
+      if (tlMode && estep > 0){
+        box.classList.add("rv");
+        box.setAttribute("data-bstep", String(estep));
+      }
+      // 每份教具记住「操作 / 批注」选择：翻步回来仍保持老师刚才的模式
+      const embKey = String(emb.src || emb.caption || "embed");
+      if (!window.__novaEmbedWrite) window.__novaEmbedWrite = {};
       const edit = !!window.__novaEdMark;
       box.innerHTML = edit
         ? '<div class="embed-bar"><span class="eb-tag">外部教具</span>' +
@@ -322,6 +658,38 @@
         cap.textContent = emb.caption;
         box.appendChild(cap);
       }
+      // 操作 / 批注切换：操作态教具可点可拖；批注态把教具压到墨迹层下面，笔迹能盖在教具上写。
+      if (!edit){
+        const bar = document.createElement("div");
+        bar.className = "embed-mode";
+        bar.innerHTML = '<button type="button" data-m="op">操作</button>' +
+                        '<button type="button" data-m="wr">批注</button>';
+        const opBtn = bar.querySelector('[data-m="op"]');
+        const wrBtn = bar.querySelector('[data-m="wr"]');
+        const paint = function(){
+          const wr = !!window.__novaEmbedWrite[embKey];
+          box.classList.toggle("emb-write", wr);
+          opBtn.classList.toggle("on", !wr);
+          wrBtn.classList.toggle("on", wr);
+        };
+        opBtn.onclick = function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          window.__novaEmbedWrite[embKey] = false;
+          paint();
+        };
+        wrBtn.onclick = function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          window.__novaEmbedWrite[embKey] = true;
+          paint();
+          // 还没开批注：顺手打开全局「批注」，老师点一下就能写
+          if (!document.body.classList.contains("annot-on")){
+            const ab = document.getElementById("annotBtn");
+            if (ab) ab.click();
+          }
+        };
+        box.appendChild(bar);
+        paint();
+      }
       if (edit){
         const capEl = box.querySelector("[data-emb-cap]");
         if (capEl) capEl.addEventListener("blur", function(){
@@ -334,14 +702,17 @@
         });
       }
       const prob = bodyEl.querySelector(".problem");
-      if (prob && (lay === "right" || lay === "left")){
+      const eAfter = (typeof emb.afterBlock === "number") ? (emb.afterBlock | 0) : -2;
+      if (eAfter >= -1){
+        placeStaged(box, eAfter);
+      } else if (prob && (lay === "right" || lay === "left")){
         let grid = prob.parentElement;
         if (!grid || !grid.classList || !grid.classList.contains("q-grid")){
           grid = document.createElement("div");
           grid.className = "q-grid";
           prob.parentNode.insertBefore(grid, prob);
         }
-        grid.style.gridTemplateColumns = lay === "left" ? "55% 1fr" : "1fr 55%";
+        grid.style.setProperty("--qcols", lay === "left" ? "55% 1fr" : "1fr 55%");
         if (lay === "left") grid.insertBefore(box, prob); else grid.appendChild(box);
       } else if (prob && lay === "top"){
         prob.parentNode.insertBefore(box, prob);
@@ -609,15 +980,25 @@
       }
       lh += '</ol>';
       bodyEl.insertAdjacentHTML("beforeend", lh);
-      // 悬挂缩进：列宽取本页最宽的徽章（「必做 1」这种 4 字标签也放得下），所有行共用同一个值
+      // 悬挂缩进：列宽取本页最宽的徽章（「必做 1」这种 4 字标签也放得下），所有行共用同一个值。
+      // 本块在时间线里可能带 .rv（未到步时 display:none），直接量宽度全是 0 → 列宽退回 3.2em，
+      // 长标签（如「相交线与垂线」）就会溢出列、和正文叠在一起。先临时摘掉 .rv 量完再放回。
+      const ilistEl = (bodyEl.lastElementChild && bodyEl.lastElementChild.classList &&
+                       bodyEl.lastElementChild.classList.contains("ilist"))
+        ? bodyEl.lastElementChild : bodyEl.querySelector(".ilist");
+      const ilistRv = !!(ilistEl && ilistEl.classList.contains("rv"));
+      if (ilistRv) ilistEl.classList.remove("rv");
       let maxW = 0;
       bodyEl.querySelectorAll(".ilist .li-badge").forEach(function(b){
-        maxW = Math.max(maxW, b.getBoundingClientRect().width);
+        // 用 offsetWidth（布局像素，不受 #pagewrap 自适应 zoom 影响）；
+        // getBoundingClientRect 会乘上当时的 zoom，渲染后 fitStage 再改 zoom 就会算错列宽
+        maxW = Math.max(maxW, b.offsetWidth || 0);
       });
       const colW = maxW > 0 ? Math.ceil(maxW + 8) + "px" : "3.2em";
       bodyEl.querySelectorAll(".ilist .li-item").forEach(function(li){
         li.style.gridTemplateColumns = colW + " 1fr";
       });
+      if (ilistRv) ilistEl.classList.add("rv");
       // 数据完整性硬校验：有 N 条就必须出现 N 条 —— 静默丢题比版面溢出严重，不许「通过」
       const rendered = bodyEl.querySelectorAll(".ilist .li-item").length;
       if (rendered !== N){
@@ -748,28 +1129,27 @@
     }
     if (tlMode && !isCover && !s.moveVisual){
       // 时间线：揭示卡一次全部进 DOM，未到步的用 .rv 收起（applyStep 按 data-bstep 放出来）。
-      // 这样「终态高度」量得到，vCenter 的顶边才稳定（逐条登场不跳），fitStage 也能按整页定字号。
+      // 每张揭示卡单独一层 .revbox 包装：这样它可以和正文块 / 插图 / 整件元素任意上下调换顺序。
       // 做减法：揭示卡就是「规范解答」，不再显示「揭示 1/2」标签，行与行紧密排列。
       const revAll = s.reveal || [];
-      if (revAll.length){
-        let rh = '<div class="revbox sol">';
-        revAll.forEach(function(r, k){
-          if (!r || !String(r.content || "").trim()) return;
-          const rs = r.step | 0;
-          rh += '<div class="rev-item' + (rs > 0 ? " rv" : "") + '" data-bstep="' + rs +
-                '" data-rstep="' + rs + '" data-ridx="' + k + '"' + revStyle(r) + '>' +
-                '<div class="rev-body">' + rich(mathWords(r.content || "")) + '</div></div>';
-        });
-        bodyEl.insertAdjacentHTML("beforeend", rh + '</div>');
-      }
+      revAll.forEach(function(r, k){
+        if (!r || !String(r.content || "").trim()) return;
+        const rs = r.step | 0;
+        bodyEl.insertAdjacentHTML("beforeend",
+          '<div class="revbox sol rev-one">' +
+          '<div class="rev-item' + (rs > 0 ? " rv" : "") + '" data-bstep="' + rs +
+          '" data-rstep="' + rs + '" data-ridx="' + k + '"' + revStyle(r) + '>' +
+          '<div class="rev-body">' + rich(mathWords(r.content || "")) + '</div></div></div>');
+      });
     } else if (!isCover && !s.moveVisual && v3Now && gateAt > 0 && (s.reveal || []).length){
       const revAll = s.reveal;
-      let rh = '<div class="revbox sol">';
       for (let k = 0; k < Math.min(gateAt, revAll.length); k++){
         const r = revAll[k] || {};
-        rh += '<div class="rev-item" data-ridx="' + k + '"' + revStyle(r) + '><div class="rev-body">' + rich(mathWords(r.content || "")) + '</div></div>';
+        bodyEl.insertAdjacentHTML("beforeend",
+          '<div class="revbox sol rev-one">' +
+          '<div class="rev-item" data-ridx="' + k + '"' + revStyle(r) + '>' +
+          '<div class="rev-body">' + rich(mathWords(r.content || "")) + '</div></div></div>');
       }
-      bodyEl.insertAdjacentHTML("beforeend", rh + '</div>');
     }
     // 易错对比卡（errorPair）：讲完解答才「关闭」错误 —— 排在揭示之后，一步整件出现。
     // 正确在左绿 ✓、错误在右红 ✗；只高亮「变的那一处符号」，各配一句错因，底部一句铁律。
@@ -821,6 +1201,13 @@
       if (s.errorPair.foot) eh += '<div class="cmp-foot">' + rich(mathWords(s.errorPair.foot)) + '</div>';
       bodyEl.insertAdjacentHTML("beforeend", eh + '</div>');
     }
+    // 自由画布元素（矩形 / 椭圆 / 直线 / 箭头 / 文本框）：绝对定位叠层，不参与正文流布局
+    renderFree(s);
+    // 应用自定义上下顺序（编辑器里把任意元素上移 / 下移后存在 s.layout）
+    applyFlowOrder(bodyEl, s);
+    // 自由画布实验：整页元素按记录好的百分比矩形绝对定位
+    applyCanvasPositions(bodyEl, s);
+    try { embedFitFrames(); } catch(e){}
     // 整页有没有可以聚焦的东西（题 / 图 / 音视频）；没有就不强行聚焦，免得投影上只剩标题
     document.body.classList.toggle("focusable", focusWorthy(s));
     // 本页题目：板书顶部按题号切换，每题一套独立手写；题目条默认收起，全屏时自动展开
@@ -878,9 +1265,10 @@
           }
           // 「学生做」条、交互件、揭示卡各自常驻或自带出现动画，不再按节拍拆；
           // 页级额外元素（D.exCss 来自注册表：并列条目 / 对比卡 / 结论条 / 分配律 / 易错卡 /
-          // 搬家图 / 横向流程卡）一次性全显示，也不拆节拍
+          // 搬家图 / 横向流程卡）一次性全显示，也不拆节拍；自由画布叠层也不进逐条单位
           if (el.classList.contains("task") ||
               el.classList.contains("widget") || el.classList.contains("revbox") ||
+              el.classList.contains("freelayer") ||
               (D.exCss || []).some(function(c){ return el.classList.contains(c); })) return;
           if (el.classList.contains("pgL") || el.classList.contains("pgR")){ walk(el); return; }
           // 例题：题干一个节拍
@@ -954,17 +1342,21 @@
 
   // 时间线：把「已到步、还没进 DOM」的揭示卡追加进来（只追加，不重建整页）。
   // 返回新追加的元素，交给 typeset 只排这几张，避免整页 MathJax 重排。
+  // 注意：每张揭示卡现在有独立的 .revbox 包装，查重必须查整页 #body，不能只看第一个 .revbox
+  // （否则会把第 2、3 张卡重复追加进第一个框里）。
   function growReveal(cur){
     const s = flat[i] && flat[i].s;
-    const box = document.querySelector("#body .revbox");
+    const bodyEl = $("body");
     const added = [];
-    if (!s || !box) return added;
+    if (!s || !bodyEl) return added;
     const revAll = s.reveal || [];
     for (let k = 0; k < revAll.length; k++){
       const r = revAll[k] || {};
       const rs = r.step | 0;
       if (rs > 0 && cur < rs) continue;
-      if (box.querySelector('[data-ridx="' + k + '"]')) continue;
+      if (bodyEl.querySelector('.rev-item[data-ridx="' + k + '"]')) continue;
+      const wrap = document.createElement("div");
+      wrap.className = "revbox sol rev-one";
       const div = document.createElement("div");
       div.className = "rev-item";
       div.setAttribute("data-rstep", String(rs));
@@ -974,10 +1366,12 @@
       if (z && Math.abs(z - 1) > 0.005) div.style.zoom = String(z);
       if (f) div.style.fontFamily = "'" + f + "',serif";
       div.innerHTML = '<div class="rev-body">' + rich(mathWords(r.content || "")) + '</div>';
-      box.appendChild(div);
+      wrap.appendChild(div);
+      bodyEl.appendChild(wrap);
+      // 播放中途新追加的揭示卡也要按自由画布坐标定位
+      if (applyCanvasStyleToEl(wrap, s)) bodyEl.classList.add("body-canvas");
       added.push(div);
     }
-    if (added.length) box.style.display = "";
     return added;
   }
 

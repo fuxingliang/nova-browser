@@ -1383,6 +1383,8 @@
                                                                     Tag="{Binding}" ToolTip="展开/收起这个人每一页"/>
                                                             <TextBlock Grid.Column="1" Text="{Binding StudentNo}" FontSize="12"
                                                                        VerticalAlignment="Center"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding StudentNo}"
                                                                        Foreground="{DynamicResource Theme.TextSecondary}"/>
                                                             <StackPanel Grid.Column="2" Orientation="Horizontal"
                                                                         VerticalAlignment="Center" ToolTip="{Binding InfoTip}">
@@ -1549,6 +1551,8 @@
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Grid.Column="0" Text="{Binding StudentNo}" FontSize="12"
                                                                    VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding StudentNo}"
                                                                    Foreground="{DynamicResource Theme.TextSecondary}"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding StudentName}" FontSize="12.5"
                                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -1883,6 +1887,10 @@
                                 Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
                                 Visibility="Collapsed" Click="GradePause_Click"
                                 ToolTip="暂停后不再发新的判分请求，已发出的会做完；点「继续」接着判"/>
+                        <Button x:Name="GradeLiveButton" Content="直播" Style="{StaticResource ActBtn}"
+                                Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                Visibility="Collapsed" Click="GradeLive_Click"
+                                ToolTip="打开「阅卷直播」窗口：整页扫描 + 逐题点亮 + 累计总分"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <!-- 两个固定动作：方案与判分互不依赖，顺序由老师决定；不再猜"下一步" -->

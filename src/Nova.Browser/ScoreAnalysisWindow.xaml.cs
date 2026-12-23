@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace Nova.Browser;
 
@@ -404,7 +405,8 @@ public partial class ScoreAnalysisWindow : Window
             return;
         }
 
-        var full = _rows[0].Full;
+        // 云端导入新建的场次可能个别学生缺满分：取有效满分的最大值，别拿 0 当满分把所有人算成不及格
+        var full = _rows.Select(r => r.Full).Where(f => f > 0).DefaultIfEmpty(0).Max();
         var average = _rows.Average(r => r.Total);
         var pass = _rows.Count(r => full > 0 && r.Total / full >= 0.6) * 100.0 / _rows.Count;
         var excellent = _rows.Count(r => full > 0 && r.Total / full >= 0.85) * 100.0 / _rows.Count;
@@ -543,6 +545,15 @@ public partial class ScoreAnalysisWindow : Window
         SmallExamSession session, List<SmallExamScorePayload.StudentScore> rows)
     {
         var questions = session.Plan.AllQuestions.ToList();
+        if (questions.Count == 0)
+        {
+            // 云端导入新建的场次没有切割方案：按逐题明细还原题目（题号 / 满分），逐题得分率才画得出来
+            var sample = rows.FirstOrDefault(r => r.Detail.Count > 0);
+            if (sample is null) return [];
+            questions = sample.Detail
+                .Select(d => new ExamQuestion { No = d.No, Kind = d.Kind, MaxScore = (int)Math.Round(d.Max) })
+                .ToList();
+        }
         var result = new List<QuestionRow>();
         for (var i = 0; i < questions.Count; i++)
         {
@@ -767,6 +778,51 @@ public partial class ScoreAnalysisWindow : Window
         StudentList.ItemsSource = null;
     }
 
+    /// <summary>大屏表彰：用当前筛选（场次 / 班级）的成绩开整屏展示窗口；先选展示模式，窗口里也能随时切换。</summary>
+    private void ShowcaseButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_rows.Count == 0)
+        {
+            StatusText.Text = "这场考试还没有成绩：先判分 / 同步后再看大屏表彰。";
+            return;
+        }
+        var menu = new ContextMenu
+        {
+            PlacementTarget = sender as UIElement ?? this,
+            Placement = PlacementMode.Bottom,
+        };
+        if (sender is FrameworkElement anchor)
+            menu.PlacementTarget = anchor;
+        foreach (var (mode, label) in new[]
+                 {
+                     (ScoreShowcaseMode.Classic, "群雄争霸（总览 + 分层榜单）"),
+                     (ScoreShowcaseMode.Runway, "王者归来（一位一位登台）"),
+                     (ScoreShowcaseMode.Credits, "群星璀璨（片尾字幕向上滚动）"),
+                     (ScoreShowcaseMode.Podium, "金榜题名（状元 / 榜眼 / 探花领奖台）"),
+                     (ScoreShowcaseMode.Fireworks, "捷报频传（烟花夜空 + 逐位喜报）"),
+                 })
+        {
+            var mi = new MenuItem { Header = label };
+            var m = mode;
+            mi.Click += (_, _) => OpenShowcase(m);
+            menu.Items.Add(mi);
+        }
+        menu.IsOpen = true;
+    }
+
+    private void OpenShowcase(ScoreShowcaseMode mode)
+    {
+        var item = SessionBox.SelectedItem as SessionItem;
+        var full = _rows.Select(r => r.Full).Where(f => f > 0).DefaultIfEmpty(0).Max();
+        var title = item?.Local?.Name ?? item?.Cloud?.Name ?? "成绩表彰";
+        var cls = _classFilter == AllClass ? "" : _classFilter;
+        var sub = string.Join(" · ", new[]
+        {
+            item?.Grade ?? "", item?.Subject ?? "", cls, $"{_rows.Count} 人",
+        }.Where(x => x.Length > 0));
+        new ScoreShowcaseWindow(title, sub, _rows, full, mode) { Owner = this }.ShowDialog();
+    }
+
     private void ExportButton_Click(object sender, RoutedEventArgs e)
     {
         if (_rows.Count == 0)
@@ -805,12 +861,6 @@ public partial class ScoreAnalysisWindow : Window
     }
 
     private static string Csv(string text) => "\"" + text.Replace("\"", "\"\"") + "\"";
-
-    private void MaxButton_Click(object sender, RoutedEventArgs e)
-    {
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
-    }
 
     /// <summary>看这名学生的批改图：本机优先，本机没有再从云端取（多页会一次打开）。</summary>
     private async void StudentImage_Click(object sender, RoutedEventArgs e)

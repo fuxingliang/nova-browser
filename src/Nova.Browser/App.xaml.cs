@@ -186,6 +186,10 @@ public partial class App : Application
         SitePermissions.Load(); // 读站点权限记忆（摄像头/麦克风/位置/通知等）
         PasswordStore.Load(); // 读密码库（DPAPI 加密，本机用户可解密）
         ThemeManager.LoadSaved(); // 按保存的主题加载配色（必须在窗口创建前）
+        Nova.Browser.Shell.ShellPrefs.Load();               // 外壳偏好：形态 / 密度 / 布局 / 视图状态
+        Nova.Browser.Shell.ShellModeManager.LoadSaved();    // 形态状态（Phase 1 才接窗口切换）
+        Nova.Browser.Shell.DensityManager.LoadSaved();      // 界面密度字典（与主题字典互不干扰）
+        Nova.Browser.Shell.ViewRegistry.RegisterDefaults(); // 登记已迁入的教学视图（P1 期间可能为空）
         DialogShell.Install();    // 统一多窗口行为：压暗 owner、错位、Esc 关闭、关闭后回焦
         LocaleManager.LoadSaved(); // 按保存的语言加载文案（必须在窗口创建前，NTP/设置页据此取文本）
         PhoneInputService.Initialize(); // 手机输入：全局跟踪输入框焦点 + 接收队列（须在窗口创建前）
@@ -239,13 +243,23 @@ public partial class App : Application
         // 以前这个异常被 DispatcherUnhandledException 兜住吞掉，表现为「启动后没有窗口、进程还在」，
         // 再点图标就报「已在运行但没有可激活的窗口」。按正常首实例继续启动。
         bool isFirstInstance;
-        try
-        {
-            isFirstInstance = InstanceMutex.WaitOne(0, false);
-        }
-        catch (AbandonedMutexException)
+        // 仅测试用：NOVA_ALLOW_MULTI=1 时跳过多实例互斥（配合独立 NOVA_DATA_DIR 同机双开，演示远程协助等）
+        var allowMulti = string.Equals(
+            System.Environment.GetEnvironmentVariable("NOVA_ALLOW_MULTI"), "1", StringComparison.Ordinal);
+        if (allowMulti)
         {
             isFirstInstance = true;
+        }
+        else
+        {
+            try
+            {
+                isFirstInstance = InstanceMutex.WaitOne(0, false);
+            }
+            catch (AbandonedMutexException)
+            {
+                isFirstInstance = true;
+            }
         }
         if (!isFirstInstance)
         {
@@ -275,6 +289,15 @@ public partial class App : Application
         {
             win = new MainWindow { InitialUrl = url }; // url 为 null 时恢复会话 / 打开 NTP
             win.Show();
+            Nova.Browser.Shell.ShellHost.Install(win); // 主窗口关闭 / 应用退出时收尾（可能隐藏着的）教学窗口
+#if DEBUG
+            // 自检必须在主窗口显示之后跑：它会创建并关闭一个窗口，放在前面会变成"最后一个窗口"导致直接退出
+            try { Nova.Browser.Shell.ShellSelfCheck.Run(); } catch { /* 自检失败不影响启动 */ }
+            // 开发自测：NOVA_SHELL_FAKE_TASK=1 时跑一个假任务，用来肉眼验跨形态进度指示
+            if (Environment.GetEnvironmentVariable("NOVA_SHELL_FAKE_TASK") == "1")
+                _ = Nova.Browser.Shell.TaskRunner.RunFakeAsync("一键备课（自测）", "deck.pipeline", 12);
+#endif
+            Nova.Browser.Shell.TaskIndicatorHost.Install(); // 跨形态进度指示：切到上网时显示后台任务
         }
         catch (Exception ex)
         {

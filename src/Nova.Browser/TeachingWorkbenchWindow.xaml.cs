@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Nova.Browser.Agent;
 
 namespace Nova.Browser;
 
@@ -12,7 +16,7 @@ namespace Nova.Browser;
 /// 教学工作台：按“课前备课 → 课中上课 → 课后作业 → 资源沉淀”组织入口。
 /// 已上线的模块直接打开；未上线的模块保留卡片与说明，点击只在底部提示，后续接入不改布局。
 /// </summary>
-public partial class TeachingWorkbenchWindow : Window
+public partial class TeachingWorkbenchWindow : Window, IAgentHost
 {
     public sealed class WorkItem
     {
@@ -31,13 +35,19 @@ public partial class TeachingWorkbenchWindow : Window
     public TeachingWorkbenchWindow(Window owner)
     {
         InitializeComponent();
+        try { _agentWidth = AgentUiPrefs.GetPanelWidth("workbench", 380); } catch { /* 用默认宽度 */ }
+        AgentPanel.WidthRequested += AgentWidth_Requested;
         _owner = owner;
         _auth = owner is MainWindow main ? main.Campus : CampusAuth.Shared;
         Owner = owner;
         StatusText.Text = "教学资料：" + TeachingCloud.LastStatus;
         TeachingCloud.StatusChanged += OnCloudStatus;
         Closed += (_, _) => TeachingCloud.StatusChanged -= OnCloudStatus;
-        Loaded += (_, _) => LoadContext();
+        Loaded += (_, _) =>
+        {
+            AgentPanel.Attach(this);
+            LoadContext();
+        };
 
         BeforeItems.ItemsSource = new[]
         {
@@ -135,8 +145,8 @@ public partial class TeachingWorkbenchWindow : Window
             },
             new WorkItem
             {
-                Title = "班级名单", Glyph = "\uE77B", Action = "roster", Ready = true,
-                Desc = "班级与学生名单，随机点名共用。",
+                Title = "班级管理和名册", Glyph = "\uE77B", Action = "roster", Ready = true,
+                Desc = "班级库与名册、家长绑定：缺考/请假也能发码、批量打印、导出表格。",
             },
         };
     }
@@ -232,6 +242,118 @@ public partial class TeachingWorkbenchWindow : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    // ==================== 课件助手（IAgentHost，与课件库共享会话） ====================
+
+    private bool _agentCollapsed;
+    private string _agentCoursewarePath = "";
+    private string _agentCoursewareTitle = "";
+
+    public string Scope => "workbench";
+    public string? CoursewarePath => _agentCoursewarePath.Length > 0 ? _agentCoursewarePath : null;
+    public string CoursewareTitle => _agentCoursewareTitle.Length > 0 ? _agentCoursewareTitle : "教学工作台";
+    public string SelectedPage => "";
+
+    private void SetAgentCourseware(string? path)
+    {
+        var full = "";
+        try { full = string.IsNullOrWhiteSpace(path) ? "" : Path.GetFullPath(path); }
+        catch { full = (path ?? "").Trim(); }
+        _agentCoursewarePath = full;
+        _agentCoursewareTitle = "";
+        if (full.Length > 0 && File.Exists(full))
+        {
+            try { _agentCoursewareTitle = CoursewareLibraryWindow.LoadLesson(full)?.Title ?? ""; } catch { /* 用文件名 */ }
+            if (_agentCoursewareTitle.Length == 0) _agentCoursewareTitle = Path.GetFileNameWithoutExtension(full);
+        }
+    }
+
+    public Task<string> GetCurrentYamlAsync(CancellationToken ct)
+        => AgentDeckBridge.GetYamlAsync(this, _agentCoursewarePath, ct);
+
+    public async Task<AgentApplyOutcome> ApplyYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.ApplyAsync(this, _agentCoursewarePath, yaml, source, note, ct);
+        if (outcome.Ok)
+        {
+            SetAgentCourseware(outcome.Path);
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, _agentCoursewarePath, _agentCoursewareTitle);
+        }
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> GenerateYamlAsync(string yaml, string source, string note, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.GenerateAsync(this, yaml, source, note, ct);
+        if (outcome.Ok)
+        {
+            SetAgentCourseware(outcome.Path);
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, _agentCoursewarePath, _agentCoursewareTitle);
+        }
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> RevertAsync(string? checkpointId, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.RevertAsync(this, _agentCoursewarePath, checkpointId, ct);
+        if (outcome.Ok) SetAgentCourseware(outcome.Path.Length > 0 ? outcome.Path : _agentCoursewarePath);
+        return outcome;
+    }
+
+    public async Task<AgentApplyOutcome> OpenCoursewareAsync(string path, CancellationToken ct)
+    {
+        var outcome = await AgentDeckBridge.OpenAsync(this, path, ct);
+        if (outcome.Ok)
+        {
+            SetAgentCourseware(outcome.Path.Length > 0 ? outcome.Path : path);
+            await AgentDeckBridge.BindSessionAsync(this, AgentPanel, _agentCoursewarePath, _agentCoursewareTitle);
+        }
+        return outcome;
+    }
+
+    public Task<string> ConfirmAsync(string tool, string action, string summary, string risk, CancellationToken ct)
+        => OnUiAsync(() => AgentPanel.ConfirmAsync(tool, action, summary, risk, ct));
+
+    public Task<string> PlayAsync(int page, CancellationToken ct)
+        => AgentDeckBridge.PlayAsync(this, _agentCoursewarePath, page, ct);
+
+    private Task<T> OnUiAsync<T>(Func<Task<T>> fn)
+    {
+        if (Dispatcher.CheckAccess()) return fn();
+        return Dispatcher.InvokeAsync(fn).Task.Unwrap();
+    }
+
+    private double _agentWidth = 380;
+
+    private void AgentToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _agentCollapsed = !_agentCollapsed;
+        var w = Controls.AgentPanelLayout.ClampWidth(_agentWidth, ActualWidth > 0 ? ActualWidth : Width);
+        AgentCol.Width = _agentCollapsed ? new GridLength(0) : new GridLength(w);
+        AgentPanel.Visibility = _agentCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        AgentToggleButton.Content = _agentCollapsed ? "展开 AI 助手" : "AI 助手";
+    }
+
+    /// <summary>面板顶栏「⇔」预设宽度（一体机触屏不用拖分隔条）。</summary>
+    private void AgentWidth_Requested(string action)
+    {
+        if (string.Equals(action, "collapse", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_agentCollapsed) AgentToggle_Click(this, new RoutedEventArgs());
+            return;
+        }
+        var w = Controls.AgentPanelLayout.ResolveWidth(action, ActualWidth > 0 ? ActualWidth : Width);
+        if (w <= 0) return;
+        _agentWidth = w;
+        if (_agentCollapsed)
+        {
+            _agentCollapsed = false;
+            AgentPanel.Visibility = Visibility.Visible;
+            AgentToggleButton.Content = "AI 助手";
+        }
+        AgentCol.Width = new GridLength(w);
+        try { AgentUiPrefs.SetPanelWidth("workbench", w); } catch { /* 忽略 */ }
+    }
 
     // ==================== 教学上下文 ====================
 

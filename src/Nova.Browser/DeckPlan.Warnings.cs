@@ -333,6 +333,7 @@ public static partial class DeckPlan
     {
         // 编辑器「转换 / 删除」会把这些字段置 null，JSON 反序列化后就是 null：先兜住再编步号
         s.Blocks ??= [];
+        s.Free ??= [];
         s.Reveal ??= [];
         s.Items ??= [];
         var blocks = s.Blocks ?? [];
@@ -348,6 +349,9 @@ public static partial class DeckPlan
             foreach (var b in blocks) if (b is not null) b.Step = 0;
             foreach (var r in s.Reveal) r.Step = 0;
             s.WidgetStep = 0;
+            foreach (var f in s.Figures) f.Step = 0;
+            foreach (var fr in s.Free) if (fr is not null) fr.Step = 0;
+            if (s.Embed is not null) s.Embed.Step = 0;
             foreach (var e in DeckExtras.All) e.SetStep(s, 0);
             s.StepCount = 1;
             return;
@@ -359,8 +363,9 @@ public static partial class DeckPlan
             foreach (var b in blocks)
                 if (b is not null && b.Type == "geo") b.Step = 0;
 
-        // 全空页：没有步可编（额外元素统一走注册表，别再逐个列字段）
-        if (blocks.Count == 0 && s.Widget is null && s.Reveal.Count == 0 && !DeckExtras.AnyContent(s))
+        // 全空页：没有步可编（额外元素统一走注册表，别再逐个列字段）；自由画布有元素就不算空页
+        if (blocks.Count == 0 && s.Widget is null && s.Reveal.Count == 0 && !DeckExtras.AnyContent(s)
+            && s.Figures.Count == 0 && s.Embed is null && s.Free.Count == 0)
         {
             s.StepCount = 0;
             s.WidgetStep = 0;
@@ -390,8 +395,15 @@ public static partial class DeckPlan
             var beats = e.Beats(s);
             if (st > 0 && beats > 0) maxEnd = Math.Max(maxEnd, st + beats - 1);
         }
+        // 教材插图 / 外部教具也可以手动指定显示步号（>0 保留，未设默认第 1 步进页即显示）
+        foreach (var f in s.Figures) if (f.Step > 0) maxEnd = Math.Max(maxEnd, f.Step);
+        if (s.Embed is not null && s.Embed.Step > 0) maxEnd = Math.Max(maxEnd, s.Embed.Step);
+        // 自由画布元素（自由图形 / 文本框）：step > 0 才参与步线，0 = 常驻
+        foreach (var fr in s.Free) if (fr is not null && fr.Step > 0) maxEnd = Math.Max(maxEnd, fr.Step);
 
         var next = maxEnd + 1;
+        foreach (var f in s.Figures) if (f.Step <= 0) f.Step = 1;
+        if (s.Embed is not null && s.Embed.Step <= 0) s.Embed.Step = 1;
         // 滑块探究件常驻（进页就在，不占拍）；拖拽件仍到步才出现
         if (s.Widget is { Kind: "slider" }) s.WidgetStep = 0;
         var widgetPlaced = s.Widget is null || s.WidgetStep > 0 || s.Widget.Kind == "slider";
@@ -460,6 +472,9 @@ public static partial class DeckPlan
                 var beats = e.Beats(s);
                 if (st > 0 && beats > 0) floor = Math.Max(floor, st + beats - 1);
             }
+            foreach (var f in s.Figures) if (f.Step > 0) floor = Math.Max(floor, f.Step);
+            if (s.Embed is not null && s.Embed.Step > 0) floor = Math.Max(floor, s.Embed.Step);
+            foreach (var fr in s.Free) if (fr is not null && fr.Step > 0) floor = Math.Max(floor, fr.Step);
             next = floor + 1;
         }
         foreach (var r in s.Reveal)
@@ -496,6 +511,9 @@ public static partial class DeckPlan
             var beats = e.Beats(s);
             if (st > 0 && beats > 0) end = Math.Max(end, st + beats - 1);
         }
+        foreach (var f in s.Figures) if (f.Step > 0) end = Math.Max(end, f.Step);
+        if (s.Embed is not null && s.Embed.Step > 0) end = Math.Max(end, s.Embed.Step);
+        foreach (var fr in s.Free) if (fr is not null && fr.Step > 0) end = Math.Max(end, fr.Step);
         s.StepCount = end;
     }
 
@@ -664,6 +682,81 @@ public static partial class DeckPlan
             if (removed > 0) n++;
         }
         return n;
+    }
+
+    /// <summary>
+    /// 定义卡防滥用（define 页的黄色框只放教材原话的定义 / 法则 / 结论）：
+    /// ① 框里是提问 / 辨析 / 练习（带问号、请问、吗…）→ 页面改为练习页，框改成题目块；
+    /// ② 框里既不是定义也不是法则 / 结论，却沿用默认「定义」标题 → 框题改成 提示 / 方法 / 情境 / 类比 / 要点。
+    /// 返回（改成练习页的页标题, 改框题的页标题）。
+    /// 必须排在 EnsureDefineVisible 之前：先把误用的提问页移出 define，再谈把揭示里的定义搬进主区。
+    /// </summary>
+    private static (List<string> AsPractice, List<string> Recaptioned) FixDefineMisuse(WholeLesson lesson)
+    {
+        var asPractice = new List<string>();
+        var recaptioned = new List<string>();
+        foreach (var s in lesson.Cycles.SelectMany(c => c.Slides))
+        {
+            if (NormalizeType(s.Type) != "define") continue;
+            if (s.MoveVisual is not null) continue;   // 搬家图自带「定义」黄框，不走这条
+            var boxes = (s.Blocks ?? []).Where(b => b.Type == "box").ToList();
+            if (boxes.Count == 0) continue;
+            var content = string.Join("\n", boxes.Select(BoxContent)).Trim();
+            if (content.Length == 0) continue;
+
+            if (LooksLikeQuestion(content))
+            {
+                s.Type = "practice";
+                if (string.IsNullOrWhiteSpace(s.Do) || s.Do == DefaultDo("define")) s.Do = DefaultDo("practice");
+                foreach (var b in boxes)
+                {
+                    var text = (b.Text ?? "").Trim();
+                    if (text.Length == 0 && b.Items.Count > 0) text = string.Join("\n", b.Items);
+                    b.Type = "problem";
+                    b.Text = text;
+                    b.Items = [];
+                    b.Caption = "";
+                }
+                asPractice.Add(s.Title);
+                continue;
+            }
+            // 自定义框题（boxCaption）是作者有意为之，不改
+            if (s.BoxCaption.Length > 0) continue;
+            // 真定义 / 法则 / 结论：保留「定义」标题；真正的定义还在揭示里时交给 EnsureDefineVisible 搬进来
+            if (IsDefinitionText(content) || ContainsAny(content, "法则", "性质", "结论", "定理", "规定", "公理")) continue;
+            if (s.Reveal.Any(r => IsDefinitionText(r.Content ?? ""))) continue;
+            var cap = CaptionFor(content);
+            foreach (var b in boxes) b.Caption = cap;
+            s.BoxCaption = cap;
+            recaptioned.Add(s.Title);
+        }
+        return (asPractice, recaptioned);
+    }
+
+    private static string BoxContent(WholeBlock b)
+    {
+        var body = (b.Text ?? "").Trim();
+        if (body.Length == 0 && b.Items.Count > 0) body = string.Join("\n", b.Items);
+        return body;
+    }
+
+    private static bool ContainsAny(string t, params string[] keys) => keys.Any(t.Contains);
+
+    /// <summary>框里像在提问 / 布置练习（而不是陈述定义）。</summary>
+    private static bool LooksLikeQuestion(string t)
+    {
+        if (t.Contains('？') || t.Contains('?')) return true;
+        return ContainsAny(t, "请问", "吗", "为什么", "是否", "试一试", "想一想", "做一做",
+            "判断下列", "填一填", "说说", "你能", "分别读作");
+    }
+
+    private static string CaptionFor(string t)
+    {
+        if (ContainsAny(t, "方法", "步骤", "技巧")) return "方法";
+        if (ContainsAny(t, "提示", "注意", "易错", "说明")) return "提示";
+        if (ContainsAny(t, "情境", "背景")) return "情境";
+        if (ContainsAny(t, "类比")) return "类比";
+        return "要点";
     }
 
     /// <summary>定义页的定义必须在主区可见：只写在 reveal 里的，搬到正文第一块，并从揭示中移除。</summary>
@@ -942,6 +1035,15 @@ public static partial class DeckPlan
         }
         if (flat.Count == 0) return null;
 
+        string MetaStr(params string[] keys)
+        {
+            foreach (var k in keys)
+            {
+                var v = YamlStr(meta, k);
+                if (v.Length > 0) return v;
+            }
+            return "";
+        }
         var lesson = new WholeLesson
         {
             Title = YamlStr(meta, "title"),
@@ -951,14 +1053,15 @@ public static partial class DeckPlan
             Chapter = YamlStr(meta, "chapter"),
             Duration = (int)Math.Round(ParseNum(YamlStr(meta, "minutes"))),
             // 封面六要素（灵犀《封面规范》）：只写在 meta 里，各课时只改 lesson_no / lesson_name / period
-            Brand = YamlStr(meta, "brand"),
-            Edition = YamlStr(meta, "edition"),
-            LessonNo = YamlStr(meta, "lesson_no"),
-            LessonName = YamlStr(meta, "lesson_name"),
-            Period = YamlStr(meta, "period"),
-            Org = YamlStr(meta, "org"),
-            CoverVariant = YamlStr(meta, "cover_variant"),
-            CoverWatermark = YamlStr(meta, "cover_watermark"),
+            Brand = MetaStr("brand"),
+            Edition = MetaStr("edition"),
+            LessonNo = MetaStr("lesson_no", "lessonNo"),
+            LessonName = MetaStr("lesson_name", "lessonName"),
+            Period = MetaStr("period"),
+            Org = MetaStr("org"),
+            CoverVariant = MetaStr("cover_variant", "coverVariant"),
+            CoverWatermark = MetaStr("cover_watermark", "coverWatermark"),
+            CoverScales = YamlCoverScales(meta),
         };
         if (lesson.Title.Length == 0) lesson.Title = fallbackTitle;
         if (lesson.Title.Length == 0) lesson.Title = "未命名课件";
@@ -1005,6 +1108,30 @@ public static partial class DeckPlan
         // 外部教具：同样按 lesson.yaml 目录把自包含 HTML 读进正文（播放时走 iframe srcdoc）
         ResolveEmbeds(lesson, baseDir);
         return lesson;
+    }
+
+    /// <summary>封面各行字号缩放：meta.cover_scales（兼容 coverScales）→ {brand: 1.5, lesson: 1.2…}。</summary>
+    private static Dictionary<string, double> YamlCoverScales(Dictionary<string, object?> meta)
+    {
+        var dict = new Dictionary<string, double>(StringComparer.Ordinal);
+        object? node = null;
+        if (!meta.TryGetValue("cover_scales", out node) && !meta.TryGetValue("coverScales", out node)) return dict;
+        if (node is not Dictionary<string, object?> map) return dict;
+        foreach (var (k, v) in map)
+        {
+            var raw = v switch
+            {
+                string s => s,
+                double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                float f => f.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                int i => i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                long l => l.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                _ => "",
+            };
+            var n = ParseNum(raw);
+            if (n > 0) dict[k] = n;
+        }
+        return dict;
     }
 
     /// <summary>页标题为空时，从题干取一小段当标题。</summary>
