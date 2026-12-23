@@ -1230,12 +1230,12 @@ public partial class AgentChatPanel : UserControl
         }
         var isHtml = full.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
                      full.EndsWith(".htm", StringComparison.OrdinalIgnoreCase);
-        // 课件类产物优先在 Nova 里打开（整课 / 编辑器 / 课件库窗口会切换过去）；宿主不支持时退回默认程序
+        // 课件类产物优先在 Nova 里打开；这是老师显式点击，所以允许把窗口显示出来（AI 后台读写不弹窗）
         if (isHtml && _host is not null)
         {
             try
             {
-                var outcome = await _host.OpenCoursewareAsync(full, CancellationToken.None);
+                var outcome = await AgentDeckBridge.OpenForUserAsync(Window.GetWindow(this), _host, full, CancellationToken.None);
                 if (outcome.Ok) return;
             }
             catch { /* 宿主打开失败时退回默认程序 */ }

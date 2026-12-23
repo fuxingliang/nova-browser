@@ -296,6 +296,11 @@ public partial class App : Application
             // 开发自测：NOVA_SHELL_FAKE_TASK=1 时跑一个假任务，用来肉眼验跨形态进度指示
             if (Environment.GetEnvironmentVariable("NOVA_SHELL_FAKE_TASK") == "1")
                 _ = Nova.Browser.Shell.TaskRunner.RunFakeAsync("一键备课（自测）", "deck.pipeline", 12);
+            // 开发自测：NOVA_BRIDGE_CHECK_YAML=<lesson.yaml> 时用后台隐藏窗口生成一份课件，
+            // 结果写到 App.DataRoot/shell/bridge-check.log（验证「AI 写课件不弹窗」）
+            var bridgeYaml = Environment.GetEnvironmentVariable("NOVA_BRIDGE_CHECK_YAML");
+            if (!string.IsNullOrWhiteSpace(bridgeYaml))
+                _ = Nova.Browser.Agent.AgentDeckBridge.RunHiddenGenerateCheckAsync(win, bridgeYaml!);
 #endif
             Nova.Browser.Shell.TaskIndicatorHost.Install(); // 跨形态进度指示：切到上网时显示后台任务
         }
